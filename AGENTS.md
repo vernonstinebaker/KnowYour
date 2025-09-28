@@ -49,25 +49,24 @@ Every development task must meet the following criteria before being considered 
 - [ ] Mock external dependencies appropriately
 
 ### 2. Build Verification
-- [ ] Application builds successfully without errors
-- [ ] Application builds without warnings
+- [ ] Application builds successfully without errors on iOS
+- [ ] Application builds successfully without errors on macOS
+- [ ] Application builds without warnings on both platforms
 - [ ] All compiler warnings addressed or explicitly documented
-
+- [ ] Cross-platform compatibility verified for shared KnowYourCore module
 ### 3. Test Execution
-- [ ] All existing tests continue to pass
-- [ ] All new tests pass
-- [ ] No test failures or flaky tests introduced
+- [ ] All existing tests continue to pass on iOS
+- [ ] All existing tests continue to pass on macOS
+- [ ] All new tests pass on both platforms
+- [ ] No test failures or flaky tests introduced on either platform
 
 ### 4. Version Control
 - [ ] Build successful and all tests passing
 - [ ] Code committed with meaningful, descriptive commit message
-- [ ] Code pushed to appropriate branch
+- [ ] Code pushed directly to main branch (mainline development)
 - [ ] Follow conventional commit format: `type(scope): description`
-
-### 5. Swift Standards
-- [ ] Follow Swift 6.2 standards and best practices
-- [ ] Use modern Swift features appropriately
-- [ ] Implement proper error handling with Result types or async/await
+- [ ] **No branching**: All development happens directly on main branch
+### 5. Code Style
 - [ ] Follow Swift API Design Guidelines
 - [ ] Use proper access control (private, internal, public)
 
@@ -89,6 +88,14 @@ Every development task must meet the following criteria before being considered 
 - [ ] Use clear, descriptive naming conventions
 - [ ] Maintain consistent file and folder structure
 
+### 8. UI Design Compliance
+- [ ] Follow UI Design Guide specifications (see UI-DESIGN-GUIDE.md)
+- [ ] Implement proper color scheme and accessibility standards
+- [ ] Use consistent typography hierarchy and spacing
+- [ ] Ensure proper component sizing and interaction patterns
+- [ ] Test UI across different device sizes and accessibility settings
+- [ ] Verify design consistency between iOS and macOS platforms
+
 ## Development Workflow
 
 ### 1. Planning Phase
@@ -98,15 +105,14 @@ Every development task must meet the following criteria before being considered 
 
 ### 2. Implementation Phase
 - Start with KnowYourCore implementation (data models, business logic)
-- Implement UI components in appropriate shell (KnowYourTeam/KnowYourFriends)
-- Write unit tests alongside implementation
-- Build and test frequently
-
+- Follow UI Design Guide for all user interface components
+- Ensure accessibility compliance and cross-platform compatibility
+- Implement proper error handling and loading states
 ### 3. Completion Phase
 - Run full test suite
 - Perform build verification
 - Code review (if working in team)
-- Commit and push with meaningful message
+- Commit and push directly to main branch with meaningful message
 
 ## Code Quality Standards
 
@@ -139,6 +145,17 @@ KnowYourTeam/
 - UI tests for critical user workflows
 - Integration tests for persistence and sync functionality
 - Mock external dependencies and services
+- Accessibility testing for VoiceOver and Dynamic Type
+- Cross-platform testing (iOS and macOS)
+- Design consistency verification
+
+## Documentation Requirements
+
+### Required Documentation Files
+- **AGENTS.md**: Development guidelines and workflow (this file)
+- **UI-DESIGN-GUIDE.md**: Comprehensive UI design specifications and standards
+- **README.md**: Project overview, setup instructions, and basic usage
+- Code documentation using Swift DocC format for public APIs
 
 ## Commit Message Format
 
@@ -157,10 +174,12 @@ type(scope): description
 **Examples**:
 - `feat(core): add Person data model with validation`
 - `fix(team): resolve crash when adding new team member`
-- `test(core): add unit tests for EventService`
-- `refactor(ui): extract PersonCard component for reusability`
-
-## Architecture Decisions
+### Why Mainline Development?
+1. **Simplicity**: No complex branching strategies to manage
+2. **Continuous Integration**: All changes integrated immediately
+3. **Faster Feedback**: Issues discovered quickly
+4. **Reduced Merge Conflicts**: No long-lived branches to merge
+5. **Quality Gates**: Strong definition of done ensures main stays stable
 
 ### Why Modular Architecture?
 1. **Separation of Concerns**: Core logic separated from UI

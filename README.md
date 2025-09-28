@@ -75,9 +75,9 @@ Your relationship data is personal and important. KnowYourTeam is designed with 
 
 ## Requirements
 
-- **macOS**: macOS 12.0 or later
-- **iOS**: iOS 15.0 or later
-- **iPadOS**: iPadOS 15.0 or later
+- **macOS**: macOS 14.0 or later
+- **iOS**: iOS 16.0 or later
+- **iPadOS**: iPadOS 16.0 or later
 
 ## Support
 
