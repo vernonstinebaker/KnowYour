@@ -1,0 +1,90 @@
+# KnowYourTeam
+
+Transform yourself from being a good manager/friend to a **great** manager/friend.
+
+## Overview
+
+KnowYourTeam is a multiplatform application (macOS, iOS, iPadOS) designed to help you memorize and recognize the people in your life. Whether you're a team leader, manager, or simply someone who wants to be a better friend, KnowYourTeam empowers you to remember the details that matter most.
+
+## Why KnowYourTeam?
+
+Great leaders and friends don't just remember names—they remember what makes each person unique. KnowYourTeam helps you capture, organize, and act on the personal details that strengthen relationships and build trust.
+
+## Key Features
+
+### 🧠 **People Recognition & Memory**
+- Store photos and key details about team members, friends, and colleagues
+- Quick lookup and recognition tools
+- Visual memory aids to help you remember faces and names
+
+### 📅 **Important Dates & Events**
+Never miss another important moment:
+- **Work anniversaries** - Celebrate career milestones
+- **Personal birthdays** - Remember the day that matters most to them
+- **Wedding anniversaries** - Honor their special relationships
+- **Relationship birthdays** - Remember their partner's, children's, or family members' birthdays
+- **Custom events** - Track any date that's meaningful to them
+
+### 🎯 **Personal Interests & Preferences**
+- Hobbies and passions
+- Favorite foods, drinks, or restaurants
+- Career goals and aspirations
+- Family details and relationships
+- Personal achievements and milestones
+
+### 🔔 **Smart Reminders**
+- Proactive notifications for upcoming important dates
+- Suggested actions and conversation starters
+- Customizable reminder timing (days or weeks in advance)
+
+### 💬 **Relationship Building Tools**
+- Send congratulations messages
+- Recognition suggestions for achievements
+- Conversation starter ideas based on their interests
+- Gift and gesture recommendations
+
+## Platforms
+
+- **macOS** - Full-featured desktop experience
+- **iOS** - On-the-go access and quick updates
+- **iPadOS** - Perfect balance of portability and functionality
+
+## Getting Started
+
+1. **Add People** - Start by adding the important people in your life
+2. **Capture Details** - Record birthdays, anniversaries, interests, and preferences
+3. **Set Reminders** - Configure notifications for important dates
+4. **Take Action** - Use the app's suggestions to strengthen your relationships
+
+## The Impact
+
+By remembering and acting on the details that matter to others, you'll:
+- Build stronger, more meaningful relationships
+- Increase trust and loyalty within your team
+- Demonstrate genuine care and attention
+- Stand out as a leader who truly values people
+- Create a more positive and connected environment
+
+## Privacy & Security
+
+Your relationship data is personal and important. KnowYourTeam is designed with privacy in mind:
+- All data is stored locally on your devices
+- Sync across your devices using your personal iCloud account
+- No third-party data sharing
+- You maintain complete control over your information
+
+## Requirements
+
+- **macOS**: macOS 12.0 or later
+- **iOS**: iOS 15.0 or later
+- **iPadOS**: iPadOS 15.0 or later
+
+## Support
+
+For questions, feedback, or support, please contact us at [support email].
+
+---
+
+*"People don't care how much you know until they know how much you care."* - Theodore Roosevelt
+
+Transform your relationships. Transform your leadership. Start with KnowYourTeam.
