@@ -5,6 +5,20 @@ import SwiftUI
 /// Provides sample data for development and testing purposes
 public class SampleDataProvider {
     
+    /// Loads profile image data from a given file path
+    private static func loadImageData(from filePath: String) -> Data? {
+        guard FileManager.default.fileExists(atPath: filePath) else { return nil }
+        return try? Data(contentsOf: URL(fileURLWithPath: filePath))
+    }
+    
+    /// Gets the path to a headshot image by index
+    private static func headshotPath(for index: Int) -> String? {
+        // Path to the KnowYourTeam test resources
+        let baseDir = "/Volumes/X9Pro/Local/Programming/Swift/KnowYour/KnowYourTeam/KnowYourTeamTests/headshots/headshots"
+        let filename = String(format: "headshot_%03d.jpg", (index % 48) + 1) // Cycle through available images
+        return "\(baseDir)/\(filename)"
+    }
+    
     /// Creates 30 comprehensive sample people with realistic data
     public static func createSamplePeople() -> [Person] {
         let sampleData: [(String, String, String, String, Int)] = [
@@ -49,14 +63,37 @@ public class SampleDataProvider {
             ("Joshua", "Baker", "IT Support Specialist", "IT Technician", 4)
         ]
         
-        return sampleData.map { firstName, lastName, currentTitle, onboardTitle, monthsAgo in
+        return sampleData.enumerated().map { (index, sampleItem) in
+            let (firstName, lastName, currentTitle, onboardTitle, monthsAgo) = sampleItem
             let onboardDate = Calendar.current.date(byAdding: .month, value: -monthsAgo, to: Date()) ?? Date()
+            
+            // Load real headshot image for this person
+            let profileImageData: Data?
+            if let imagePath = headshotPath(for: index),
+               let imageData = loadImageData(from: imagePath) {
+                profileImageData = imageData
+            } else {
+                // Fallback to placeholder if image loading fails
+                #if os(iOS)
+                profileImageData = createProfilePlaceholder(for: Person(
+                    firstName: firstName,
+                    lastName: lastName,
+                    currentTitle: currentTitle,
+                    onboardDate: onboardDate,
+                    onboardTitle: onboardTitle
+                ))
+                #else
+                profileImageData = nil
+                #endif
+            }
+            
             return Person(
                 firstName: firstName,
                 lastName: lastName,
                 currentTitle: currentTitle,
                 onboardDate: onboardDate,
-                onboardTitle: onboardTitle
+                onboardTitle: onboardTitle,
+                profileImageData: profileImageData
             )
         }
     }

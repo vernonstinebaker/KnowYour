@@ -48,6 +48,8 @@ struct TeamGridView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
+                // Apple Mail inspired search and add bar
+                mailStyleSearchBar
                 teamSelectorView
                 mainContentView
             }
@@ -55,7 +57,6 @@ struct TeamGridView: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
-            .searchable(text: $searchText, prompt: "Search team members")
             .toolbar {
                 toolbarContent
             }
@@ -84,6 +85,48 @@ struct TeamGridView: View {
     }
     
     // MARK: - View Components
+    
+    @ViewBuilder
+    private var mailStyleSearchBar: some View {
+        HStack(spacing: 8) {
+            // Search field with magnifying glass and clear button
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+                    .font(.system(size: 16))
+                
+                TextField("Search names or titles", text: $searchText)
+                    .textFieldStyle(PlainTextFieldStyle())
+                    .font(.system(size: 16))
+                
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                            .font(.system(size: 14))
+                    }
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(Color(.systemGray6))
+            .cornerRadius(10)
+            
+            // Inline add button
+            Button {
+                showingAddPerson = true
+            } label: {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 24))
+                    .foregroundColor(.accentColor)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(Color(.systemBackground))
+    }
     
     @ViewBuilder
     private var teamSelectorView: some View {
@@ -187,17 +230,9 @@ struct TeamGridView: View {
         ToolbarItem(placement: .navigationBarLeading) {
             settingsToolbarButton
         }
-        
-        ToolbarItem(placement: .navigationBarTrailing) {
-            addToolbarButton
-        }
         #else
         ToolbarItem {
             settingsToolbarButton
-        }
-        
-        ToolbarItem {
-            addToolbarButton
         }
         #endif
     }
@@ -215,24 +250,6 @@ struct TeamGridView: View {
                     .foregroundColor(.primary)
             }
             Text("Settings")
-                .font(.caption2)
-                .foregroundColor(.secondary)
-        }
-    }
-    
-    @ViewBuilder
-    private var addToolbarButton: some View {
-        VStack(spacing: 2) {
-            Button {
-                showingAddPerson = true
-            } label: {
-                Image(systemName: "plus")
-                    #if os(iOS)
-                    .font(.title2)
-                    #endif
-                    .foregroundColor(.primary)
-            }
-            Text("Add")
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }
