@@ -4,7 +4,7 @@ import SwiftData
 
 /// Represents a team or organization group containing multiple people
 @Model
-public final class Team: Identifiable, Hashable {
+public final class Team: Identifiable, Hashable, Sendable {
     @Attribute(.unique) public var id: UUID
     @Attribute public var name: String
     @Attribute public var teamDescription: String?
@@ -49,7 +49,7 @@ public final class Team: Identifiable, Hashable {
 }
 
 /// Predefined colors for teams
-public enum TeamColor: String, Codable, CaseIterable {
+public enum TeamColor: String, Codable, CaseIterable, Sendable {
     case blue = "blue"
     case green = "green"
     case orange = "orange"

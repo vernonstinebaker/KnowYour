@@ -52,7 +52,9 @@ struct TeamGridView: View {
                 mainContentView
             }
             .navigationTitle("KnowYourTeam")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .searchable(text: $searchText, prompt: "Search team members")
             .toolbar {
                 toolbarContent
@@ -123,7 +125,7 @@ struct TeamGridView: View {
         .padding(.vertical, 8)
         .background(
             Capsule()
-                .fill(selectedTeam?.id == team.id ? team.color : Color.secondary.opacity(0.2))
+                .fill(selectedTeam?.id == team.id ? team.color.color : Color.secondary.opacity(0.2))
         )
     }
     

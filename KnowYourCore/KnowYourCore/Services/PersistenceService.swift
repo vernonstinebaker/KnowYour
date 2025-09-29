@@ -3,16 +3,17 @@ import SwiftUI
 import SwiftData
 
 /// Protocol defining the interface for data persistence
-public protocol PersistenceManaging {
-    func fetchAllPeople() async throws -> [Person]
-    func fetchPerson(withId id: UUID) async throws -> Person?
-    func savePerson(_ person: Person) async throws
-    func deletePerson(withId id: UUID) async throws
-    func saveSettings(_ settings: AppSettings) async throws
-    func loadSettings() async throws -> AppSettings
+public protocol PersistenceManaging: Sendable {
+    @MainActor func fetchAllPeople() async throws -> [Person]
+    @MainActor func fetchPerson(withId id: UUID) async throws -> Person?
+    @MainActor func savePerson(_ person: Person) async throws
+    @MainActor func deletePerson(withId id: UUID) async throws
+    @MainActor func saveSettings(_ settings: AppSettings) async throws
+    @MainActor func loadSettings() async throws -> AppSettings
 }
 
 // MARK: - SwiftData Implementation
+@MainActor
 public class SwiftDataPersistenceService: PersistenceManaging {
     private let container: ModelContainer
     
