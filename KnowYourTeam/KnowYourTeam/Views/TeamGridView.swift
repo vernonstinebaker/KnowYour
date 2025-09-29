@@ -25,11 +25,26 @@ struct TeamGridView: View {
     @State private var showingAddToTeamSheet = false
     @State private var showingDeleteConfirmation = false
     
-    private let columns = [
-        GridItem(.flexible()),
-        GridItem(.flexible()),
-        GridItem(.flexible())
-    ]
+    // Adaptive columns based on screen size
+    private var adaptiveColumns: [GridItem] {
+        #if os(iOS)
+        let screenWidth = UIScreen.main.bounds.width
+        let columnCount: Int
+        
+        // Adaptive column count based on screen size
+        if screenWidth > 430 { // iPhone Pro Max and larger
+            columnCount = 3
+        } else if screenWidth > 375 { // Regular iPhone
+            columnCount = 3
+        } else { // iPhone mini and smaller
+            columnCount = 2
+        }
+        #else
+        let columnCount = 4 // macOS/iPad gets more columns
+        #endif
+        
+        return Array(repeating: GridItem(.flexible(), spacing: 8), count: columnCount)
+    }
     
     // Filtered people based on selected team and search text
     private var filteredPeople: [Person] {
@@ -55,6 +70,18 @@ struct TeamGridView: View {
     var body: some View {
         NavigationStack {
             ZStack {
+                // Background gradient
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color(.systemBackground),
+                        Color(.systemBackground).opacity(0.8),
+                        Color(.systemGroupedBackground)
+                    ]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea()
+                
                 // Main content
                 VStack(spacing: 0) {
                     teamSelectorView
@@ -152,9 +179,14 @@ struct TeamGridView: View {
                     }
                 }
             }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 10)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .stroke(.white.opacity(0.2), lineWidth: 0.5)
+            )
+            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
             
             Spacer()
             
@@ -175,8 +207,16 @@ struct TeamGridView: View {
                 Image(systemName: "plus")
                     .font(.system(size: 20, weight: .medium))
                     .foregroundColor(.white)
-                    .frame(width: 44, height: 44)
-                    .background(Color.accentColor, in: Circle())
+                    .frame(width: 50, height: 50)
+                    .background(
+                        Circle()
+                            .fill(Color.accentColor)
+                            .shadow(color: .accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
+                    )
+                    .overlay(
+                        Circle()
+                            .stroke(.white.opacity(0.3), lineWidth: 1)
+                    )
             }
             .menuStyle(.borderlessButton)
         }
@@ -195,7 +235,9 @@ struct TeamGridView: View {
             }
             .padding(.horizontal, 16)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, 12)
+        .background(.regularMaterial, in: Rectangle())
+        .background(Color.clear)
     }
     
     @ViewBuilder
@@ -203,13 +245,14 @@ struct TeamGridView: View {
         Button("All Teams") {
             selectedTeam = nil
         }
-        .font(.subheadline)
+        .font(.subheadline.weight(.medium))
         .foregroundColor(selectedTeam == nil ? .white : .primary)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
         .background(
             Capsule()
-                .fill(selectedTeam == nil ? Color.accentColor : Color.secondary.opacity(0.2))
+                .fill(selectedTeam == nil ? Color.accentColor : .thickMaterial)
+                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
         )
     }
     
@@ -218,13 +261,14 @@ struct TeamGridView: View {
         Button(team.name) {
             selectedTeam = team
         }
-        .font(.subheadline)
+        .font(.subheadline.weight(.medium))
         .foregroundColor(selectedTeam?.id == team.id ? .white : .primary)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 10)
         .background(
             Capsule()
-                .fill(selectedTeam?.id == team.id ? team.color.color : Color.secondary.opacity(0.2))
+                .fill(selectedTeam?.id == team.id ? team.color.color : .thickMaterial)
+                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
         )
     }
     
@@ -269,7 +313,7 @@ struct TeamGridView: View {
     @ViewBuilder
     private var teamGridView: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 0) {
+            LazyVGrid(columns: adaptiveColumns, spacing: 16) {
                 ForEach(filteredPeople) { person in
                     PersonCard(person: person, isSelected: selectedPeople.contains(person.id)) {
                         if isSelectionMode {
@@ -285,7 +329,8 @@ struct TeamGridView: View {
                     }
                 }
             }
-            .padding()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 8)
             .padding(.bottom, 80) // Extra padding for bottom overlay
         }
     }

@@ -89,12 +89,15 @@ struct PersonCard: View {
                     }
                 }
             }
-            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(.white.opacity(0.2), lineWidth: 0.5)
+            )
         }
         .frame(width: cardWidth, height: cardHeight)
         .buttonStyle(PersonCardButtonStyle())
-        .padding(.horizontal, 4)
-        .padding(.vertical, 4)
     }
 }
 
