@@ -31,6 +31,20 @@ import SwiftData
         }
     }
     
+    /// Save a team (insert if new, update if existing)
+    public func saveTeam(_ team: Team) async throws {
+        // For new teams, just insert them
+        context.insert(team)
+        
+        // If this is the first team, select it
+        if selectedTeamId == nil {
+            selectedTeamId = team.id
+        }
+        
+        try context.save()
+        loadTeams() // Refresh the published teams array
+    }
+
     /// Update an existing team
     public func updateTeam(_ team: Team) {
         team.updateModifiedDate()
@@ -92,6 +106,18 @@ import SwiftData
         return Array(team.memberIds)
     }
     
+    /// Assign multiple people to a team
+    public func assignMembersToTeam(personIds: [UUID], teamId: UUID) {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+        
+        for personId in personIds {
+            team.addMember(personId)
+        }
+        
+        saveChanges()
+        loadTeams() // Refresh the published teams array to update member counts
+    }
+    
     // MARK: - Persistence
     
     private func saveChanges() {
@@ -102,10 +128,14 @@ import SwiftData
         }
     }
     
-    private func loadInitialDataIfNeeded() {
-        // Check if we have any teams
+    private func loadTeams() {
         let fetchDescriptor = FetchDescriptor<Team>(sortBy: [SortDescriptor(\.createdDate, order: .forward)])
         teams = (try? context.fetch(fetchDescriptor)) ?? []
+    }
+    
+    private func loadInitialDataIfNeeded() {
+        // Load teams
+        loadTeams()
         
         // If no teams exist, create a default team
         if teams.isEmpty {

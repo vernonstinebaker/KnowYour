@@ -7,10 +7,11 @@ import KnowYourCore
 /// A card view displaying a team member's photo, name, and title
 struct PersonCard: View {
     let person: Person
+    let isSelected: Bool
     let onTap: () -> Void
     
-    private let cardSize: CGFloat = 160
-    private let imageSize: CGFloat = 120
+    private let cardWidth: CGFloat = 110
+    private let cardHeight: CGFloat = 140
     
     var body: some View {
         Button(action: onTap) {
@@ -20,7 +21,7 @@ struct PersonCard: View {
                     profileImage
                         .resizable()
                         .aspectRatio(contentMode: .fill)
-                        .frame(width: cardSize, height: cardSize)
+                        .frame(width: cardWidth, height: cardHeight)
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                 } else {
                     // Default placeholder
@@ -30,7 +31,7 @@ struct PersonCard: View {
                         #else
                         .fill(Color(nsColor: .systemGray))
                         #endif
-                        .frame(width: cardSize, height: cardSize)
+                        .frame(width: cardWidth, height: cardHeight)
                         .overlay(
                             Image(systemName: "person.fill")
                                 .font(.system(size: 40))
@@ -71,11 +72,29 @@ struct PersonCard: View {
                     .padding(.horizontal, 12)
                     .padding(.bottom, 16)
                 }
+                
+                // Selection indicator overlay
+                if isSelected {
+                    VStack {
+                        HStack {
+                            Spacer()
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.system(size: 20))
+                                .foregroundColor(.green)
+                                .background(Color.white, in: Circle())
+                                .padding(.trailing, 6)
+                                .padding(.top, 6)
+                        }
+                        Spacer()
+                    }
+                }
             }
             .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
         }
-        .frame(width: cardSize, height: cardSize)
+        .frame(width: cardWidth, height: cardHeight)
         .buttonStyle(PersonCardButtonStyle())
+        .padding(.horizontal, 4)
+        .padding(.vertical, 4)
     }
 }
 
@@ -98,7 +117,7 @@ struct PersonCardButtonStyle: ButtonStyle {
         onboardTitle: "Software Engineer"
     )
     
-    return PersonCard(person: samplePerson) {
+    return PersonCard(person: samplePerson, isSelected: false) {
         print("Person card tapped")
     }
     .padding()

@@ -21,7 +21,7 @@ struct ContentView: View {
     let container = try! ModelContainer(for: schema, configurations: [configuration])
     
     // Create persistence service and services
-    let persistenceService = SwiftDataPersistenceService(container: container)
+    let persistenceService = InMemoryPersistenceService()
     
     ContentView()
         .environmentObject(PersonService(persistenceService: persistenceService))

@@ -16,12 +16,19 @@ struct TeamGridView: View {
     
     @State private var selectedPerson: Person?
     @State private var showingAddPerson = false
+    @State private var showingAddTeam = false
     @State private var showingSettings = false
     @State private var selectedTeam: Team?
     @State private var searchText = ""
+    @State private var isSelectionMode = false
+    @State private var selectedPeople: Set<UUID> = []
+    @State private var showingAddToTeamSheet = false
+    @State private var showingDeleteConfirmation = false
     
     private let columns = [
-        GridItem(.adaptive(minimum: 160), spacing: 16)
+        GridItem(.flexible()),
+        GridItem(.flexible()),
+        GridItem(.flexible())
     ]
     
     // Filtered people based on selected team and search text
@@ -47,15 +54,22 @@ struct TeamGridView: View {
     
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                // Apple Mail inspired search and add bar
-                mailStyleSearchBar
-                teamSelectorView
-                mainContentView
+            ZStack {
+                // Main content
+                VStack(spacing: 0) {
+                    teamSelectorView
+                    mainContentView
+                }
+                
+                // Bottom overlay with semi-transparent search bar and new button
+                VStack {
+                    Spacer()
+                    bottomBar
+                }
             }
-            .navigationTitle("KnowYourTeam")
+            .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
+            .navigationBarTitleDisplayMode(.large)
             #endif
             .toolbar {
                 toolbarContent
@@ -67,18 +81,47 @@ struct TeamGridView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showingAddTeam) {
+                AddTeamView { team in
+                    Task {
+                        try await teamService.saveTeam(team)
+                    }
+                }
+            }
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
             }
             .sheet(item: $selectedPerson) { person in
                 PersonDetailView(person: person)
             }
+            .sheet(isPresented: $showingAddToTeamSheet) {
+                AddToTeamSheet(
+                    selectedPeople: Array(selectedPeople),
+                    teams: teamService.teams,
+                    onAssignToTeam: { teamId in
+                        Task {
+                            await assignSelectedPeopleToTeam(teamId)
+                        }
+                    }
+                )
+            }
+            .alert("Delete Selected People", isPresented: $showingDeleteConfirmation) {
+                Button("Cancel", role: .cancel) { }
+                Button("Delete", role: .destructive) {
+                    Task {
+                        await deleteSelectedPeople()
+                    }
+                }
+            } message: {
+                Text("Are you sure you want to delete \(selectedPeople.count) selected people? This action cannot be undone.")
+            }
             #if DEBUG
             .task {
-                await SampleDataProvider.loadSampleDataIfNeeded(
-                    personService: personService,
-                    teamService: teamService
-                )
+                // TODO: Fix SampleDataProvider import
+                // await SampleDataProvider.loadSampleDataIfNeeded(
+                //     personService: personService,
+                //     teamService: teamService
+                // )
             }
             #endif
         }
@@ -87,9 +130,9 @@ struct TeamGridView: View {
     // MARK: - View Components
     
     @ViewBuilder
-    private var mailStyleSearchBar: some View {
-        HStack(spacing: 8) {
-            // Search field with magnifying glass and clear button
+    private var bottomBar: some View {
+        HStack {
+            // Semi-transparent search bar
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass")
                     .foregroundColor(.secondary)
@@ -109,23 +152,36 @@ struct TeamGridView: View {
                     }
                 }
             }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .background(Color(.systemGray6))
-            .cornerRadius(10)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
             
-            // Inline add button
-            Button {
-                showingAddPerson = true
+            Spacer()
+            
+            // New add menu button positioned at bottom right
+            Menu {
+                Button {
+                    showingAddPerson = true
+                } label: {
+                    Label("Add Team Member", systemImage: "person.badge.plus")
+                }
+                
+                Button {
+                    showingAddTeam = true
+                } label: {
+                    Label("Add Team", systemImage: "person.3.sequence.fill")
+                }
             } label: {
-                Image(systemName: "plus.circle.fill")
-                    .font(.system(size: 24))
-                    .foregroundColor(.accentColor)
+                Image(systemName: "plus")
+                    .font(.system(size: 20, weight: .medium))
+                    .foregroundColor(.white)
+                    .frame(width: 44, height: 44)
+                    .background(Color.accentColor, in: Circle())
             }
+            .menuStyle(.borderlessButton)
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(Color(.systemBackground))
+        .padding(.bottom, 20)
     }
     
     @ViewBuilder
@@ -213,22 +269,144 @@ struct TeamGridView: View {
     @ViewBuilder
     private var teamGridView: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 20) {
+            LazyVGrid(columns: columns, spacing: 0) {
                 ForEach(filteredPeople) { person in
-                    PersonCard(person: person) {
-                        selectedPerson = person
+                    PersonCard(person: person, isSelected: selectedPeople.contains(person.id)) {
+                        if isSelectionMode {
+                            // Toggle selection
+                            if selectedPeople.contains(person.id) {
+                                selectedPeople.remove(person.id)
+                            } else {
+                                selectedPeople.insert(person.id)
+                            }
+                        } else {
+                            selectedPerson = person
+                        }
                     }
                 }
             }
             .padding()
+            .padding(.bottom, 80) // Extra padding for bottom overlay
         }
+    }
+    
+    // MARK: - Selection Actions
+    
+    private func showAddToTeamSheet() {
+        showingAddToTeamSheet = true
+    }
+    
+    private func showDeleteConfirmation() {
+        showingDeleteConfirmation = true
+    }
+    
+    private func assignSelectedPeopleToTeam(_ teamId: UUID) async {
+        logger.info("Assigning \(selectedPeople.count) people to team \(teamId)")
+        
+        // Assign the selected people to the team
+        teamService.assignMembersToTeam(personIds: Array(selectedPeople), teamId: teamId)
+        
+        // Clear selection and exit selection mode
+        selectedPeople.removeAll()
+        isSelectionMode = false
+        showingAddToTeamSheet = false
+    }
+    
+    private func deleteSelectedPeople() async {
+        logger.info("Deleting \(selectedPeople.count) selected people")
+        
+        // Get the selected people objects
+        let peopleToDelete = personService.people.filter { selectedPeople.contains($0.id) }
+        
+        // Delete each person
+        for person in peopleToDelete {
+            try? await personService.deletePerson(withId: person.id)
+        }
+        
+        // Clear selection and exit selection mode
+        selectedPeople.removeAll()
+        isSelectionMode = false
     }
     
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
+        // Leading toolbar items
         ToolbarItem(placement: .navigationBarLeading) {
-            settingsToolbarButton
+            if isSelectionMode {
+                Button("Cancel") {
+                    isSelectionMode = false
+                    selectedPeople.removeAll()
+                }
+                .foregroundColor(.accentColor)
+            } else {
+                Button("Select") {
+                    isSelectionMode = true
+                }
+                .foregroundColor(.accentColor)
+            }
+        }
+        
+        // Trailing toolbar items
+        ToolbarItem(placement: .navigationBarTrailing) {
+            HStack(spacing: 16) {
+                if isSelectionMode && !selectedPeople.isEmpty {
+                    // Selection actions
+                    Button {
+                        // Add to Team action
+                        showAddToTeamSheet()
+                    } label: {
+                        Image(systemName: "person.3.sequence.fill")
+                            .font(.title2)
+                            .foregroundColor(.accentColor)
+                    }
+                    
+                    Button {
+                        // Delete selected people
+                        showDeleteConfirmation()
+                    } label: {
+                        Image(systemName: "trash")
+                            .font(.title2)
+                            .foregroundColor(.red)
+                    }
+                } else {
+                    // Settings button styled like mail app
+                    Button {
+                        showingSettings = true
+                    } label: {
+                        Image(systemName: "gearshape.fill")
+                            .font(.title2)
+                            .foregroundColor(.accentColor)
+                    }
+                    
+                    // More options menu
+                    Menu {
+                        Button {
+                            // Sort options
+                        } label: {
+                            Label("Sort by Name", systemImage: "textformat.abc")
+                        }
+                        
+                        Button {
+                            // Filter options
+                        } label: {
+                            Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
+                        }
+                        
+                        Divider()
+                        
+                        Button {
+                            showingAddPerson = true
+                        } label: {
+                            Label("Add Person", systemImage: "person.badge.plus")
+                        }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .font(.title2)
+                            .foregroundColor(.accentColor)
+                    }
+                }
+            }
         }
         #else
         ToolbarItem {
