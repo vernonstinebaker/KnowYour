@@ -1,0 +1,142 @@
+import Foundation
+import Combine
+
+/// Service for managing application settings
+@MainActor
+public class SettingsService: ObservableObject {
+    @Published public private(set) var settings: AppSettings
+    @Published public private(set) var isLoading = false
+    @Published public private(set) var error: Error?
+    
+    private let persistenceService: PersistenceManaging
+    
+    public init(persistenceService: PersistenceManaging) {
+        self.persistenceService = persistenceService
+        self.settings = AppSettings()
+    }
+    
+    /// Load settings from persistence
+    public func loadSettings() async {
+        isLoading = true
+        error = nil
+        
+        do {
+            settings = try await persistenceService.loadSettings()
+            isLoading = false
+        } catch {
+            self.error = error
+            isLoading = false
+            // Keep default settings on error
+        }
+    }
+    
+    /// Save current settings to persistence
+    public func saveSettings() async throws {
+        isLoading = true
+        error = nil
+        
+        do {
+            try await persistenceService.saveSettings(settings)
+            isLoading = false
+        } catch {
+            self.error = error
+            isLoading = false
+            throw error
+        }
+    }
+    
+    /// Update biographical display settings
+    public func updateBiographicalSettings(_ newSettings: BiographicalDisplaySettings) async throws {
+        settings.biographicalDisplay = newSettings
+        try await saveSettings()
+    }
+    
+    /// Add a custom field definition
+    public func addCustomFieldDefinition(_ definition: CustomFieldDefinition) async throws {
+        settings.addCustomFieldDefinition(definition)
+        try await saveSettings()
+    }
+    
+    /// Remove a custom field definition
+    public func removeCustomFieldDefinition(withId id: UUID) async throws {
+        settings.removeCustomFieldDefinition(withId: id)
+        try await saveSettings()
+    }
+    
+    /// Update a custom field definition
+    public func updateCustomFieldDefinition(_ definition: CustomFieldDefinition) async throws {
+        settings.updateCustomFieldDefinition(definition)
+        try await saveSettings()
+    }
+    
+    /// Toggle visibility of a biographical field
+    public func toggleBiographicalField(_ field: BiographicalField, isVisible: Bool) async throws {
+        switch field {
+        case .birthday:
+            settings.biographicalDisplay.showBirthday = isVisible
+        case .age:
+            settings.biographicalDisplay.showAge = isVisible
+        case .onboardDate:
+            settings.biographicalDisplay.showOnboardDate = isVisible
+        case .yearsWithCompany:
+            settings.biographicalDisplay.showYearsWithCompany = isVisible
+        case .titleHistory:
+            settings.biographicalDisplay.showTitleHistory = isVisible
+        case .relationships:
+            settings.biographicalDisplay.showRelationships = isVisible
+        case .customFields:
+            settings.biographicalDisplay.showCustomFields = isVisible
+        }
+        
+        try await saveSettings()
+    }
+    
+    /// Update the display order of biographical fields
+    public func updateFieldDisplayOrder(_ newOrder: [BiographicalField]) async throws {
+        settings.biographicalDisplay.fieldDisplayOrder = newOrder
+        try await saveSettings()
+    }
+    
+    /// Toggle visibility of a custom field
+    public func toggleCustomFieldVisibility(_ fieldName: String, isVisible: Bool) async throws {
+        if isVisible {
+            settings.biographicalDisplay.visibleCustomFields.insert(fieldName)
+        } else {
+            settings.biographicalDisplay.visibleCustomFields.remove(fieldName)
+        }
+        
+        try await saveSettings()
+    }
+}
+
+// MARK: - Computed Properties
+public extension SettingsService {
+    /// Get the visible biographical fields in display order
+    var visibleBiographicalFields: [BiographicalField] {
+        return settings.biographicalDisplay.fieldDisplayOrder.filter { field in
+            switch field {
+            case .birthday:
+                return settings.biographicalDisplay.showBirthday
+            case .age:
+                return settings.biographicalDisplay.showAge
+            case .onboardDate:
+                return settings.biographicalDisplay.showOnboardDate
+            case .yearsWithCompany:
+                return settings.biographicalDisplay.showYearsWithCompany
+            case .titleHistory:
+                return settings.biographicalDisplay.showTitleHistory
+            case .relationships:
+                return settings.biographicalDisplay.showRelationships
+            case .customFields:
+                return settings.biographicalDisplay.showCustomFields
+            }
+        }
+    }
+    
+    /// Get visible custom field definitions
+    var visibleCustomFieldDefinitions: [CustomFieldDefinition] {
+        return settings.visibleCustomFieldDefinitions.filter { definition in
+            settings.biographicalDisplay.visibleCustomFields.contains(definition.name)
+        }
+    }
+}

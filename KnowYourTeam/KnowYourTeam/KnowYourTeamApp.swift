@@ -1,0 +1,79 @@
+//
+//  KnowYourTeamApp.swift
+//  KnowYourTeam
+//
+//  Created by Vernon Stinebaker on 9/28/25.
+//
+
+import SwiftUI
+import SwiftData
+import KnowYourCore
+import os.log
+
+@main
+struct KnowYourTeamApp: App {
+    private static let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "App")
+    
+    // Configure SwiftData container
+    private static let container: ModelContainer = {
+        let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "App")
+        logger.info("🏗️ Starting ModelContainer creation")
+        
+        let schema = Schema([
+            Person.self,
+            Team.self,
+            AppSettings.self
+        ] as! [any PersistentModel.Type])
+        logger.info("📋 Schema created with \(schema.entities.count) entities")
+        
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        logger.info("⚙️ ModelConfiguration created (isStoredInMemoryOnly: false)")
+        
+        do {
+            let container = try ModelContainer(for: schema, configurations: [configuration])
+            logger.info("✅ ModelContainer created successfully")
+            return container
+        } catch {
+            logger.error("❌ Failed to create SwiftData container: \(error.localizedDescription)")
+            fatalError("Failed to create SwiftData container: \(error)")
+        }
+    }()
+    
+    // Create persistence service and other services
+    private let persistenceService: SwiftDataPersistenceService
+    private let personService: PersonService
+    private let teamService: TeamService
+    private let settingsService: SettingsService
+    
+    init() {
+        Self.logger.info("🚀 KnowYourTeamApp.init() starting")
+        
+        Self.logger.info("🔧 Creating SwiftDataPersistenceService")
+        persistenceService = SwiftDataPersistenceService(container: Self.container)
+        Self.logger.info("✅ SwiftDataPersistenceService created")
+        
+        Self.logger.info("👤 Creating PersonService")
+        personService = PersonService(persistenceService: persistenceService)
+        Self.logger.info("✅ PersonService created")
+        
+        Self.logger.info("👥 Creating TeamService")
+        teamService = TeamService(container: Self.container)
+        Self.logger.info("✅ TeamService created")
+        
+        Self.logger.info("⚙️ Creating SettingsService")
+        settingsService = SettingsService(persistenceService: persistenceService)
+        Self.logger.info("✅ SettingsService created")
+        
+        Self.logger.info("🎉 KnowYourTeamApp.init() completed successfully")
+    }
+    
+    var body: some Scene {
+        WindowGroup {
+            ContentView()
+                .modelContainer(Self.container)
+                .environmentObject(personService)
+                .environmentObject(teamService)
+                .environmentObject(settingsService)
+        }
+    }
+}

@@ -1,0 +1,166 @@
+import Foundation
+import Combine
+
+/// Protocol defining the interface for person management
+public protocol PersonManaging {
+    func getAllPeople() async throws -> [Person]
+    func getPerson(withId id: UUID) async throws -> Person?
+    func savePerson(_ person: Person) async throws
+    func deletePerson(withId id: UUID) async throws
+    func searchPeople(query: String) async throws -> [Person]
+}
+
+/// Service for managing person data
+@MainActor public class PersonService: PersonManaging, ObservableObject {
+    @Published public private(set) var people: [Person] = []
+    @Published public private(set) var isLoading = false
+    @Published public private(set) var error: Error?
+    
+    private let persistenceService: PersistenceManaging
+    
+    public init(persistenceService: PersistenceManaging) {
+        self.persistenceService = persistenceService
+    }
+    
+    public func getAllPeople() async throws -> [Person] {
+        await MainActor.run {
+            isLoading = true
+            error = nil
+        }
+        
+        do {
+            let fetchedPeople = try await persistenceService.fetchAllPeople()
+            await MainActor.run {
+                people = fetchedPeople.sorted { $0.displayName < $1.displayName }
+                isLoading = false
+            }
+            return people
+        } catch {
+            await MainActor.run {
+                self.error = error
+                isLoading = false
+            }
+            throw error
+        }
+    }
+    
+    public func getPerson(withId id: UUID) async throws -> Person? {
+        return try await persistenceService.fetchPerson(withId: id)
+    }
+    
+    public func savePerson(_ person: Person) async throws {
+        await MainActor.run {
+            isLoading = true
+            error = nil
+        }
+        
+        do {
+            person.updateLastModified()
+            
+            try await persistenceService.savePerson(person)
+            
+            await MainActor.run {
+                // Update local array
+                if let index = people.firstIndex(where: { $0.id == person.id }) {
+                    people[index] = person
+                } else {
+                    people.append(person)
+                }
+                
+                // Re-sort the array
+                people.sort { $0.displayName < $1.displayName }
+                isLoading = false
+            }
+        } catch {
+            await MainActor.run {
+                self.error = error
+                isLoading = false
+            }
+            throw error
+        }
+    }
+    
+    public func deletePerson(withId id: UUID) async throws {
+        await MainActor.run {
+            isLoading = true
+            error = nil
+        }
+        
+        do {
+            try await persistenceService.deletePerson(withId: id)
+            await MainActor.run {
+                people.removeAll { $0.id == id }
+                isLoading = false
+            }
+        } catch {
+            await MainActor.run {
+                self.error = error
+                isLoading = false
+            }
+            throw error
+        }
+    }
+    
+    public func searchPeople(query: String) async throws -> [Person] {
+        if query.isEmpty {
+            return people
+        }
+        
+        let lowercasedQuery = query.lowercased()
+        return people.filter { person in
+            person.firstName.lowercased().contains(lowercasedQuery) ||
+            person.lastName.lowercased().contains(lowercasedQuery) ||
+            person.currentTitle.lowercased().contains(lowercasedQuery) ||
+            (person.preferredName?.lowercased().contains(lowercasedQuery) ?? false)
+        }
+    }
+    
+    /// Add a new person with image data
+    public func addPerson(
+        firstName: String,
+        lastName: String,
+        title: String,
+        onboardDate: Date,
+        imageData: Data? = nil
+    ) async throws -> Person {
+        let person = Person(
+            firstName: firstName,
+            lastName: lastName,
+            currentTitle: title,
+            onboardDate: onboardDate,
+            onboardTitle: title,
+            profileImageData: imageData
+        )
+        
+        try await savePerson(person)
+        return person
+    }
+    
+    /// Update person's profile image
+    public func updatePersonImage(_ personId: UUID, imageData: Data?) async throws {
+        guard let person = try await getPerson(withId: personId) else {
+            throw PersonServiceError.personNotFound
+        }
+        
+        person.profileImageData = imageData
+        try await savePerson(person)
+    }
+}
+
+// MARK: - Errors
+public enum PersonServiceError: LocalizedError {
+    case personNotFound
+    case invalidData
+    case saveFailed
+    
+    public var errorDescription: String? {
+        switch self {
+        case .personNotFound:
+            return "Person not found"
+        case .invalidData:
+            return "Invalid person data"
+        case .saveFailed:
+            return "Failed to save person"
+        }
+    }
+}

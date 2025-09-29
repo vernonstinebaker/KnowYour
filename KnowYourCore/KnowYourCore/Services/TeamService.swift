@@ -1,0 +1,125 @@
+import Foundation
+import Combine
+import SwiftData
+
+/// Service for managing teams and their members using SwiftData
+@MainActor public class TeamService: ObservableObject {
+    @Published public var teams: [Team] = []
+    @Published public var selectedTeamId: UUID?
+    
+    private let container: ModelContainer
+    private let context: ModelContext
+    
+    public init(container: ModelContainer) {
+        self.container = container
+        self.context = container.mainContext
+        
+        // Load initial data if needed
+        loadInitialDataIfNeeded()
+    }
+    
+    // MARK: - Team Management
+    
+    /// Add a new team
+    public func addTeam(_ team: Team) {
+        context.insert(team)
+        saveChanges()
+        
+        // If this is the first team, select it
+        if selectedTeamId == nil {
+            selectedTeamId = team.id
+        }
+    }
+    
+    /// Update an existing team
+    public func updateTeam(_ team: Team) {
+        team.updateModifiedDate()
+        saveChanges()
+    }
+    
+    /// Delete a team
+    public func deleteTeam(id: UUID) {
+        guard let teamToDelete = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
+        context.delete(teamToDelete)
+        saveChanges()
+        
+        // If we deleted the selected team, select the first available team
+        if selectedTeamId == id {
+            selectedTeamId = teams.first?.id
+        }
+    }
+    
+    /// Get team by ID
+    public func team(for id: UUID) -> Team? {
+        teams.first { $0.id == id }
+    }
+    
+    /// Get the currently selected team
+    public var selectedTeam: Team? {
+        guard let selectedTeamId = selectedTeamId else { return nil }
+        return team(for: selectedTeamId)
+    }
+    
+    /// Select a team
+    public func selectTeam(id: UUID?) {
+        selectedTeamId = id
+    }
+    
+    // MARK: - Member Management
+    
+    /// Add a person to a team
+    public func addPersonToTeam(personId: UUID, teamId: UUID) {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+        team.addMember(personId)
+        saveChanges()
+    }
+    
+    /// Remove a person from a team
+    public func removePersonFromTeam(personId: UUID, teamId: UUID) {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+        team.removeMember(personId)
+        saveChanges()
+    }
+    
+    /// Get teams that contain a specific person
+    public func teams(containing personId: UUID) -> [Team] {
+        teams.filter { $0.memberIds.contains(personId) }
+    }
+    
+    // MARK: - Persistence
+    
+    private func saveChanges() {
+        do {
+            try context.save()
+        } catch {
+            // Log error using proper logging mechanism in production
+        }
+    }
+    
+    private func loadInitialDataIfNeeded() {
+        // Check if we have any teams
+        let fetchDescriptor = FetchDescriptor<Team>(sortBy: [SortDescriptor(\.createdDate, order: .forward)])
+        teams = (try? context.fetch(fetchDescriptor)) ?? []
+        
+        // If no teams exist, create a default team
+        if teams.isEmpty {
+            let defaultTeam = Team(name: "My Team", teamDescription: "Default team")
+            addTeam(defaultTeam)
+        }
+    }
+}
+
+// MARK: - Sample Data
+public extension TeamService {
+    static let shared = TeamService(container: try! ModelContainer(for: Team.self))
+    
+    /// Create sample teams for previews and testing
+    static func createSampleTeams() -> [Team] {
+        [
+            Team(name: "Engineering", teamDescription: "Software development team", color: .blue),
+            Team(name: "Design", teamDescription: "Product design team", color: .purple),
+            Team(name: "Marketing", teamDescription: "Marketing and growth team", color: .orange),
+            Team(name: "Sales", teamDescription: "Sales and business development", color: .green)
+        ]
+    }
+}

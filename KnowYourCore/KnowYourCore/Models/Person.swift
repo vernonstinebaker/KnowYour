@@ -1,0 +1,218 @@
+import Foundation
+import SwiftUI
+import SwiftData
+
+/// Core data model representing a person in the team
+@Model
+public final class Person: Identifiable, Codable, Hashable {
+    @Attribute(.unique) public var id: UUID
+    
+    // Name information
+    @Attribute public var firstName: String
+    @Attribute public var middleName: String?
+    @Attribute public var lastName: String
+    @Attribute public var preferredName: String?
+    
+    // Professional information
+    @Attribute public var currentTitle: String
+    @Attribute public var onboardDate: Date
+    @Attribute public var onboardTitle: String
+    @Attribute public var titleHistory: [TitleHistoryEntry]
+    @Attribute public var teamId: UUID?
+    
+    // Personal information
+    @Attribute public var birthday: Date?
+    @Attribute public var profileImageData: Data?
+    
+    // Relationships
+    @Attribute public var relationships: [Relationship]
+    
+    // Custom fields
+    @Attribute public var customFields: [String: CustomFieldValue]
+    
+    // Metadata
+    @Attribute public var createdDate: Date
+    @Attribute public var lastModifiedDate: Date
+    
+    public init(
+        id: UUID = UUID(),
+        firstName: String,
+        middleName: String? = nil,
+        lastName: String,
+        preferredName: String? = nil,
+        currentTitle: String,
+        onboardDate: Date,
+        onboardTitle: String,
+        titleHistory: [TitleHistoryEntry] = [],
+        teamId: UUID? = nil,
+        birthday: Date? = nil,
+        profileImageData: Data? = nil,
+        relationships: [Relationship] = [],
+        customFields: [String: CustomFieldValue] = [:],
+        createdDate: Date = Date(),
+        lastModifiedDate: Date = Date()
+    ) {
+        self.id = id
+        self.firstName = firstName
+        self.middleName = middleName
+        self.lastName = lastName
+        self.preferredName = preferredName
+        self.currentTitle = currentTitle
+        self.onboardDate = onboardDate
+        self.onboardTitle = onboardTitle
+        self.titleHistory = titleHistory
+        self.teamId = teamId
+        self.birthday = birthday
+        self.profileImageData = profileImageData
+        self.relationships = relationships
+        self.customFields = customFields
+        self.createdDate = createdDate
+        self.lastModifiedDate = lastModifiedDate
+    }
+
+    // MARK: - Codable Conformance
+
+    private enum CodingKeys: String, CodingKey {
+        case id
+        case firstName
+        case middleName
+        case lastName
+        case preferredName
+        case currentTitle
+        case onboardDate
+        case onboardTitle
+        case titleHistory
+        case teamId
+        case birthday
+        case profileImageData
+        case relationships
+        case customFields
+        case createdDate
+        case lastModifiedDate
+    }
+
+    required public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(UUID.self, forKey: .id)
+        self.firstName = try container.decode(String.self, forKey: .firstName)
+        self.middleName = try container.decodeIfPresent(String.self, forKey: .middleName)
+        self.lastName = try container.decode(String.self, forKey: .lastName)
+        self.preferredName = try container.decodeIfPresent(String.self, forKey: .preferredName)
+        self.currentTitle = try container.decode(String.self, forKey: .currentTitle)
+        self.onboardDate = try container.decode(Date.self, forKey: .onboardDate)
+        self.onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
+        self.titleHistory = try container.decode([TitleHistoryEntry].self, forKey: .titleHistory)
+        self.teamId = try container.decodeIfPresent(UUID.self, forKey: .teamId)
+        self.birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
+        self.profileImageData = try container.decodeIfPresent(Data.self, forKey: .profileImageData)
+        self.relationships = try container.decode([Relationship].self, forKey: .relationships)
+        self.customFields = try container.decode([String: CustomFieldValue].self, forKey: .customFields)
+        self.createdDate = try container.decode(Date.self, forKey: .createdDate)
+        self.lastModifiedDate = try container.decode(Date.self, forKey: .lastModifiedDate)
+    }
+
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(firstName, forKey: .firstName)
+        try container.encodeIfPresent(middleName, forKey: .middleName)
+        try container.encode(lastName, forKey: .lastName)
+        try container.encodeIfPresent(preferredName, forKey: .preferredName)
+        try container.encode(currentTitle, forKey: .currentTitle)
+        try container.encode(onboardDate, forKey: .onboardDate)
+        try container.encode(onboardTitle, forKey: .onboardTitle)
+        try container.encode(titleHistory, forKey: .titleHistory)
+        try container.encodeIfPresent(teamId, forKey: .teamId)
+        try container.encodeIfPresent(birthday, forKey: .birthday)
+        try container.encodeIfPresent(profileImageData, forKey: .profileImageData)
+        try container.encode(relationships, forKey: .relationships)
+        try container.encode(customFields, forKey: .customFields)
+        try container.encode(createdDate, forKey: .createdDate)
+        try container.encode(lastModifiedDate, forKey: .lastModifiedDate)
+    }
+}
+
+// MARK: - Computed Properties
+public extension Person {
+    /// Display name using preferred name if available, otherwise first name
+    var displayName: String {
+        preferredName ?? firstName
+    }
+    
+    /// Full name combining first, middle (if available), and last name
+    var fullName: String {
+        var components = [firstName]
+        if let middleName = middleName, !middleName.isEmpty {
+            components.append(middleName)
+        }
+        components.append(lastName)
+        return components.joined(separator: " ")
+    }
+    
+    /// SwiftUI `Image` created from `profileImageData`, or `nil` if no data.
+    var profileImage: Image? {
+        guard let data = profileImageData else { return nil }
+#if os(macOS)
+        guard let nsImage = NSImage(data: data) else { return nil }
+        return Image(nsImage: nsImage)
+#else
+        guard let uiImage = UIImage(data: data) else { return nil }
+        return Image(uiImage: uiImage)
+#endif
+    }
+    
+    /// Years since onboard date
+    var yearsWithCompany: Int {
+        Calendar.current.dateComponents([.year], from: onboardDate, to: Date()).year ?? 0
+    }
+    
+    /// Age if birthday is available
+    var age: Int? {
+        guard let birthday = birthday else { return nil }
+        return Calendar.current.dateComponents([.year], from: birthday, to: Date()).year
+    }
+}
+
+// MARK: - Mutating Methods
+public extension Person {
+    /// Update the last modified date
+    func updateLastModified() {
+        lastModifiedDate = Date()
+    }
+    
+    /// Add a new title to the history and update current title
+    func updateTitle(_ newTitle: String, effectiveDate: Date = Date()) {
+        let historyEntry = TitleHistoryEntry(
+            title: currentTitle,
+            startDate: titleHistory.last?.endDate ?? onboardDate,
+            endDate: effectiveDate
+        )
+        titleHistory.append(historyEntry)
+        currentTitle = newTitle
+        updateLastModified()
+    }
+    
+    /// Add or update a custom field
+    func setCustomField(_ key: String, value: CustomFieldValue) {
+        customFields[key] = value
+        updateLastModified()
+    }
+    
+    /// Remove a custom field
+    func removeCustomField(_ key: String) {
+        customFields.removeValue(forKey: key)
+        updateLastModified()
+    }
+    
+    /// Add a relationship
+    func addRelationship(_ relationship: Relationship) {
+        relationships.append(relationship)
+        updateLastModified()
+    }
+    
+    /// Remove a relationship
+    func removeRelationship(withId id: UUID) {
+        relationships.removeAll { $0.id == id }
+        updateLastModified()
+    }
+}
