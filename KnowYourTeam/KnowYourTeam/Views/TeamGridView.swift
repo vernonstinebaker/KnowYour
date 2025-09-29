@@ -3,6 +3,10 @@ import SwiftData
 import KnowYourCore
 import os.log
 
+#if os(iOS)
+import UIKit
+#endif
+
 /// Main view displaying the team members in a grid layout
 struct TeamGridView: View {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamGridView")
@@ -149,46 +153,46 @@ struct TeamGridView: View {
     
     /// Creates 30 comprehensive sample people with realistic data
     private func createComprehensiveSampleData() -> [Person] {
-        let sampleData: [(String, String, String, String, Int, UIColor)] = [
+        let sampleData: [(String, String, String, String, Int, Color)] = [
             // Engineering Team
-            ("Sarah", "Chen", "Senior Software Engineer", "Software Engineer", 8, .systemBlue),
-            ("Michael", "Rodriguez", "DevOps Manager", "DevOps Engineer", 12, .systemIndigo),
-            ("Emily", "Johnson", "Full Stack Developer", "Junior Developer", 3, .systemTeal),
-            ("David", "Kim", "Principal Engineer", "Senior Engineer", 15, .systemCyan),
-            ("Rachel", "Thompson", "Frontend Developer", "Developer", 5, .systemBlue),
-            ("James", "Wilson", "Backend Developer", "Developer", 6, .systemIndigo),
+            ("Sarah", "Chen", "Senior Software Engineer", "Software Engineer", 8, .blue),
+            ("Michael", "Rodriguez", "DevOps Manager", "DevOps Engineer", 12, .indigo),
+            ("Emily", "Johnson", "Full Stack Developer", "Junior Developer", 3, .teal),
+            ("David", "Kim", "Principal Engineer", "Senior Engineer", 15, .cyan),
+            ("Rachel", "Thompson", "Frontend Developer", "Developer", 5, .blue),
+            ("James", "Wilson", "Backend Developer", "Developer", 6, .indigo),
             
             // Product Team
-            ("Lisa", "Anderson", "Senior Product Manager", "Product Manager", 7, .systemGreen),
-            ("Kevin", "Brown", "Product Owner", "Associate PM", 4, .systemMint),
-            ("Amanda", "Garcia", "Product Analyst", "Business Analyst", 2, .systemGreen),
-            ("Ryan", "Davis", "VP of Product", "Product Manager", 10, .systemTeal),
-            ("Jessica", "Miller", "Technical Product Manager", "PM", 6, .systemGreen),
-            ("Alex", "Martinez", "Product Designer", "UX Designer", 5, .systemMint),
+            ("Lisa", "Anderson", "Senior Product Manager", "Product Manager", 7, .green),
+            ("Kevin", "Brown", "Product Owner", "Associate PM", 4, .mint),
+            ("Amanda", "Garcia", "Product Analyst", "Business Analyst", 2, .green),
+            ("Ryan", "Davis", "VP of Product", "Product Manager", 10, .teal),
+            ("Jessica", "Miller", "Technical Product Manager", "PM", 6, .green),
+            ("Alex", "Martinez", "Product Designer", "UX Designer", 5, .mint),
             
             // Design Team
-            ("Sophie", "Taylor", "Head of Design", "Senior Designer", 11, .systemPurple),
-            ("Daniel", "Lee", "UX Designer", "Designer", 4, .systemPink),
-            ("Maya", "Patel", "Visual Designer", "Graphic Designer", 3, .systemPurple),
-            ("Chris", "Moore", "Design Systems Lead", "UX Designer", 8, .systemIndigo),
-            ("Anna", "White", "User Researcher", "UX Researcher", 6, .systemPink),
-            ("Jordan", "Jackson", "Motion Designer", "Designer", 5, .systemPurple),
+            ("Sophie", "Taylor", "Head of Design", "Senior Designer", 11, .purple),
+            ("Daniel", "Lee", "UX Designer", "Designer", 4, .pink),
+            ("Maya", "Patel", "Visual Designer", "Graphic Designer", 3, .purple),
+            ("Chris", "Moore", "Design Systems Lead", "UX Designer", 8, .indigo),
+            ("Anna", "White", "User Researcher", "UX Researcher", 6, .pink),
+            ("Jordan", "Jackson", "Motion Designer", "Designer", 5, .purple),
             
             // Marketing Team  
-            ("Nicole", "Harris", "Marketing Director", "Marketing Manager", 9, .systemOrange),
-            ("Tyler", "Clark", "Content Marketing Manager", "Content Writer", 4, .systemYellow),
-            ("Samantha", "Lewis", "Social Media Manager", "Marketing Coordinator", 3, .systemOrange),
-            ("Andrew", "Walker", "Growth Marketing Lead", "Marketing Analyst", 6, .systemRed),
-            ("Megan", "Hall", "Brand Manager", "Marketing Associate", 5, .systemOrange),
-            ("Brandon", "Young", "Performance Marketing Specialist", "Digital Marketer", 4, .systemYellow),
+            ("Nicole", "Harris", "Marketing Director", "Marketing Manager", 9, .orange),
+            ("Tyler", "Clark", "Content Marketing Manager", "Content Writer", 4, .yellow),
+            ("Samantha", "Lewis", "Social Media Manager", "Marketing Coordinator", 3, .orange),
+            ("Andrew", "Walker", "Growth Marketing Lead", "Marketing Analyst", 6, .red),
+            ("Megan", "Hall", "Brand Manager", "Marketing Associate", 5, .orange),
+            ("Brandon", "Young", "Performance Marketing Specialist", "Digital Marketer", 4, .yellow),
             
             // Operations Team
-            ("Jennifer", "Allen", "Head of Operations", "Operations Manager", 12, .systemRed),
-            ("Steven", "King", "HR Business Partner", "HR Coordinator", 7, .systemBrown),
-            ("Lauren", "Scott", "Finance Manager", "Financial Analyst", 8, .systemRed),
-            ("Matthew", "Green", "Customer Success Manager", "Account Manager", 5, .systemGray),
-            ("Ashley", "Adams", "Executive Assistant", "Assistant", 6, .systemBrown),
-            ("Joshua", "Baker", "IT Support Specialist", "IT Technician", 4, .systemGray)
+            ("Jennifer", "Allen", "Head of Operations", "Operations Manager", 12, .red),
+            ("Steven", "King", "HR Business Partner", "HR Coordinator", 7, .brown),
+            ("Lauren", "Scott", "Finance Manager", "Financial Analyst", 8, .red),
+            ("Matthew", "Green", "Customer Success Manager", "Account Manager", 5, .gray),
+            ("Ashley", "Adams", "Executive Assistant", "Assistant", 6, .brown),
+            ("Joshua", "Baker", "IT Support Specialist", "IT Technician", 4, .gray)
         ]
         
         return sampleData.map { firstName, lastName, currentTitle, onboardTitle, monthsAgo, color in
@@ -202,14 +206,17 @@ struct TeamGridView: View {
             )
             
             // Generate a colored placeholder image based on initials
-            if let imageData = createProfilePlaceholder(for: person, color: color) {
+            #if os(iOS)
+            if let imageData = createProfilePlaceholder(for: person, color: UIColor(color)) {
                 person.profileImageData = imageData
             }
+            #endif
             
             return person
         }
     }
     
+    #if os(iOS)
     /// Creates a colored circular placeholder image with initials
     private func createProfilePlaceholder(for person: Person, color: UIColor) -> Data? {
         let size = CGSize(width: 120, height: 120)
@@ -241,6 +248,7 @@ struct TeamGridView: View {
         
         return image.pngData()
     }
+    #endif
 }
 
 // MARK: - Preview
