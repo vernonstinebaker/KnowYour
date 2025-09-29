@@ -54,16 +54,15 @@ struct PersonCard: View {
                 // Name and title overlay
                 VStack {
                     Spacer()
-                    VStack(spacing: 2) {
-                        Text(person.displayName)
-                            .font(.headline)
-                            .fontWeight(.semibold)
+                    VStack(spacing: 4) {
+                        Text("\(person.firstName) \(person.lastName)")
+                            .font(.system(.subheadline, weight: .semibold))
                             .foregroundColor(.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                         
                         Text(person.currentTitle)
-                            .font(.caption)
+                            .font(.system(.caption))
                             .foregroundColor(.white.opacity(0.9))
                             .lineLimit(2)
                             .multilineTextAlignment(.center)

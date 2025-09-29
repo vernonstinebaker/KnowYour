@@ -86,6 +86,12 @@ import SwiftData
         teams.filter { $0.memberIds.contains(personId) }
     }
     
+    /// Get member IDs for a specific team
+    public func getTeamMembers(teamId: UUID) -> [UUID] {
+        guard let team = team(for: teamId) else { return [] }
+        return Array(team.memberIds)
+    }
+    
     // MARK: - Persistence
     
     private func saveChanges() {

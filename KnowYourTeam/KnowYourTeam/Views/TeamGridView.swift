@@ -17,15 +17,73 @@ struct TeamGridView: View {
     @State private var selectedPerson: Person?
     @State private var showingAddPerson = false
     @State private var showingSettings = false
+    @State private var selectedTeam: Team?
+    @State private var searchText = ""
     
     private let columns = [
         GridItem(.adaptive(minimum: 160), spacing: 16)
     ]
     
+    // Filtered people based on selected team and search text
+    private var filteredPeople: [Person] {
+        var people = personService.people
+        
+        // Filter by selected team
+        if let selectedTeam = selectedTeam {
+            let teamMemberIds = teamService.getTeamMembers(teamId: selectedTeam.id)
+            people = people.filter { teamMemberIds.contains($0.id) }
+        }
+        
+        // Filter by search text
+        if !searchText.isEmpty {
+            people = people.filter { person in
+                person.displayName.localizedCaseInsensitiveContains(searchText) ||
+                person.currentTitle.localizedCaseInsensitiveContains(searchText)
+            }
+        }
+        
+        return people
+    }
+    
     var body: some View {
         NavigationStack {
-            ZStack {
-                if personService.people.isEmpty {
+            VStack(spacing: 0) {
+                // Team selector
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 12) {
+                        // "All Teams" button
+                        Button("All Teams") {
+                            selectedTeam = nil
+                        }
+                        .font(.subheadline)
+                        .foregroundColor(selectedTeam == nil ? .white : .primary)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 8)
+                        .background(
+                            Capsule()
+                                .fill(selectedTeam == nil ? Color.accentColor : Color.secondary.opacity(0.2))
+                        )
+                        
+                        // Team buttons
+                        ForEach(teamService.teams) { team in
+                            Button(team.name) {
+                                selectedTeam = team
+                            }
+                            .font(.subheadline)
+                            .foregroundColor(selectedTeam?.id == team.id ? .white : .primary)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(
+                                Capsule()
+                                    .fill(selectedTeam?.id == team.id ? team.color : Color.secondary.opacity(0.2))
+                            )
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                }
+                .padding(.vertical, 8)
+                
+                if filteredPeople.isEmpty {
                     // Empty state
                     VStack(spacing: 20) {
                         Image(systemName: "person.3.fill")
@@ -37,23 +95,26 @@ struct TeamGridView: View {
                                 .font(.title2)
                                 .fontWeight(.semibold)
                             
-                            Text("Add your first team member to get started")
+                            Text(searchText.isEmpty ? "Add your first team member to get started" : "No members match your search")
                                 .font(.body)
                                 .foregroundColor(.secondary)
                                 .multilineTextAlignment(.center)
                         }
                         
-                        Button("Add Team Member") {
-                            showingAddPerson = true
+                        if searchText.isEmpty {
+                            Button("Add Team Member") {
+                                showingAddPerson = true
+                            }
+                            .buttonStyle(.borderedProminent)
                         }
-                        .buttonStyle(.borderedProminent)
                     }
                     .padding()
+                    Spacer()
                 } else {
                     // Team grid
                     ScrollView {
                         LazyVGrid(columns: columns, spacing: 20) {
-                            ForEach(personService.people) { person in
+                            ForEach(filteredPeople) { person in
                                 PersonCard(person: person) {
                                     selectedPerson = person
                                 }
@@ -63,37 +124,68 @@ struct TeamGridView: View {
                     }
                 }
             }
-            .navigationTitle("Know Your Team")
+            .navigationTitle("KnowYourTeam")
+            .navigationBarTitleDisplayMode(.inline)
+            .searchable(text: $searchText, prompt: "Search team members")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Settings") {
-                        showingSettings = true
+                    VStack(spacing: 2) {
+                        Button {
+                            showingSettings = true
+                        } label: {
+                            Image(systemName: "gearshape.fill")
+                                .font(.title2)
+                                .foregroundColor(.primary)
+                        }
+                        Text("Settings")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
                 }
                 
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button {
-                        showingAddPerson = true
-                    } label: {
-                        Image(systemName: "plus")
+                    VStack(spacing: 2) {
+                        Button {
+                            showingAddPerson = true
+                        } label: {
+                            Image(systemName: "plus")
+                                .font(.title2)
+                                .foregroundColor(.primary)
+                        }
+                        Text("Add")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
                 }
             }
 #else
             .toolbar {
                 ToolbarItem {
-                    Button("Settings") {
-                        showingSettings = true
+                    VStack(spacing: 2) {
+                        Button {
+                            showingSettings = true
+                        } label: {
+                            Image(systemName: "gearshape.fill")
+                                .foregroundColor(.primary)
+                        }
+                        Text("Settings")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
                 }
                 
                 ToolbarItem {
-                    Button {
-                        showingAddPerson = true
-                    } label: {
-                        Image(systemName: "plus")
+                    VStack(spacing: 2) {
+                        Button {
+                            showingAddPerson = true
+                        } label: {
+                            Image(systemName: "plus")
+                                .foregroundColor(.primary)
+                        }
+                        Text("Add")
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
                     }
                 }
             }
@@ -217,33 +309,31 @@ struct TeamGridView: View {
     }
     
     #if os(iOS)
-    /// Creates a colored circular placeholder image with initials
+    /// Creates a gray square placeholder image with head icon
     private func createProfilePlaceholder(for person: Person, color: UIColor) -> Data? {
         let size = CGSize(width: 120, height: 120)
         let renderer = UIGraphicsImageRenderer(size: size)
         
         let image = renderer.image { context in
-            // Draw colored circle background
-            color.setFill()
-            context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
+            // Draw gray square background
+            UIColor.systemGray4.setFill()
+            context.cgContext.fill(CGRect(origin: .zero, size: size))
             
-            // Draw initials
-            let initials = "\(person.firstName.prefix(1))\(person.lastName.prefix(1))"
-            let attributes: [NSAttributedString.Key: Any] = [
-                .font: UIFont.systemFont(ofSize: 48, weight: .semibold),
-                .foregroundColor: UIColor.white
-            ]
-            
-            let attributedString = NSAttributedString(string: initials, attributes: attributes)
-            let stringSize = attributedString.size()
-            let drawingRect = CGRect(
-                x: (size.width - stringSize.width) / 2,
-                y: (size.height - stringSize.height) / 2,
-                width: stringSize.width,
-                height: stringSize.height
+            // Draw person head icon using SF Symbol
+            let iconSize: CGFloat = 60
+            let iconRect = CGRect(
+                x: (size.width - iconSize) / 2,
+                y: (size.height - iconSize) / 2,
+                width: iconSize,
+                height: iconSize
             )
             
-            attributedString.draw(in: drawingRect)
+            // Create person.fill SF Symbol
+            let symbolConfig = UIImage.SymbolConfiguration(pointSize: iconSize, weight: .medium)
+            if let personIcon = UIImage(systemName: "person.fill", withConfiguration: symbolConfig) {
+                UIColor.systemGray2.setFill()
+                personIcon.draw(in: iconRect, blendMode: .normal, alpha: 1.0)
+            }
         }
         
         return image.pngData()
