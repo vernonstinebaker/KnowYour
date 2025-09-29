@@ -65,13 +65,25 @@ struct AddToTeamSheet: View {
                     }
                 }
             }
+            #if os(iOS)
             .listStyle(.insetGrouped)
+            #else
+            .listStyle(.bordered)
+            #endif
             .scrollContentBackground(.hidden)
             }
             .navigationTitle("Add to Team")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: {
+                    #if os(iOS)
+                    .navigationBarTrailing
+                    #else
+                    .primaryAction
+                    #endif
+                }()) {
                     Button("Cancel") {
                         dismiss()
                     }

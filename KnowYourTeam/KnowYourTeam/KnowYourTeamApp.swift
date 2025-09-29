@@ -77,11 +77,12 @@ struct KnowYourTeamApp: App {
                 .task {
                     #if DEBUG
                     // Load sample data in development builds
-                    await SampleDataProvider.loadSampleDataIfNeeded(
-                        personService: personService,
-                        teamService: teamService
-                    )
-                    Self.logger.info("📊 Sample data loading completed")
+                    // TODO: Fix SampleDataProvider import issue
+                    // await SampleDataProvider.loadSampleDataIfNeeded(
+                    //     personService: personService,
+                    //     teamService: teamService
+                    // )
+                    Self.logger.info("📊 Sample data loading temporarily disabled")
                     #endif
                 }
         }

@@ -67,16 +67,28 @@ struct TeamGridView: View {
         return people
     }
     
+    private var backgroundColors: [Color] {
+        #if os(iOS)
+        return [
+            Color(.systemBackground),
+            Color(.systemBackground).opacity(0.8),
+            Color(.systemGroupedBackground)
+        ]
+        #else
+        return [
+            Color(NSColor.controlBackgroundColor),
+            Color(NSColor.controlBackgroundColor).opacity(0.8),
+            Color(NSColor.unemphasizedSelectedContentBackgroundColor)
+        ]
+        #endif
+    }
+    
     var body: some View {
         NavigationStack {
             ZStack {
                 // Background gradient
                 LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color(.systemBackground),
-                        Color(.systemBackground).opacity(0.8),
-                        Color(.systemGroupedBackground)
-                    ]),
+                    gradient: Gradient(colors: backgroundColors),
                     startPoint: .top,
                     endPoint: .bottom
                 )
