@@ -92,15 +92,51 @@ struct PersonCardButtonStyle: ButtonStyle {
 // MARK: - Preview
 #Preview {
     let samplePerson = Person(
-        firstName: "John",
-        lastName: "Doe",
+        firstName: "Sarah",
+        lastName: "Chen",
         currentTitle: "Senior Software Engineer",
-        onboardDate: Date(),
-        onboardTitle: "Engineer"
+        onboardDate: Calendar.current.date(byAdding: .month, value: -8, to: Date()) ?? Date(),
+        onboardTitle: "Software Engineer"
     )
     
+    // Add a sample profile image with initials
+    if let profileImageData = createSampleProfileImage(initials: "SC", color: .systemBlue) {
+        samplePerson.profileImageData = profileImageData
+    }
+    
     PersonCard(person: samplePerson) {
-        // Person card tapped
+        print("Person card tapped")
     }
     .padding()
+}
+
+/// Creates a sample profile image for preview purposes
+private func createSampleProfileImage(initials: String, color: UIColor) -> Data? {
+    let size = CGSize(width: 120, height: 120)
+    let renderer = UIGraphicsImageRenderer(size: size)
+    
+    let image = renderer.image { context in
+        // Draw colored circle background
+        color.setFill()
+        context.cgContext.fillEllipse(in: CGRect(origin: .zero, size: size))
+        
+        // Draw initials
+        let attributes: [NSAttributedString.Key: Any] = [
+            .font: UIFont.systemFont(ofSize: 48, weight: .semibold),
+            .foregroundColor: UIColor.white
+        ]
+        
+        let attributedString = NSAttributedString(string: initials, attributes: attributes)
+        let stringSize = attributedString.size()
+        let drawingRect = CGRect(
+            x: (size.width - stringSize.width) / 2,
+            y: (size.height - stringSize.height) / 2,
+            width: stringSize.width,
+            height: stringSize.height
+        )
+        
+        attributedString.draw(in: drawingRect)
+    }
+    
+    return image.pngData()
 }

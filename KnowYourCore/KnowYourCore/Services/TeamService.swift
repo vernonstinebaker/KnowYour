@@ -116,10 +116,11 @@ public extension TeamService {
     /// Create sample teams for previews and testing
     static func createSampleTeams() -> [Team] {
         [
-            Team(name: "Engineering", teamDescription: "Software development team", color: .blue),
-            Team(name: "Design", teamDescription: "Product design team", color: .purple),
-            Team(name: "Marketing", teamDescription: "Marketing and growth team", color: .orange),
-            Team(name: "Sales", teamDescription: "Sales and business development", color: .green)
+            Team(name: "Engineering", teamDescription: "Software development and technical innovation", color: .blue),
+            Team(name: "Product", teamDescription: "Product strategy and user experience", color: .green),
+            Team(name: "Design", teamDescription: "Creative design and brand experience", color: .purple),
+            Team(name: "Marketing", teamDescription: "Growth, marketing, and customer acquisition", color: .orange),
+            Team(name: "Operations", teamDescription: "Business operations and support", color: .red)
         ]
     }
 }
