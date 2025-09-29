@@ -28,11 +28,25 @@
 		};
 /* End PBXContainerItemProxy section */
 
+/* Begin PBXCopyFilesBuildPhase section */
+		30D4101195FB4AF3A1AE73DA /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				77A94F60B8384851BAFE476E /* KnowYourCore.framework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		3D0DE3692E89682C007E3A5B /* KnowYourTeamTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; name = KnowYourTeamTests.xctest; path = /Volumes/X9Pro/Local/Programming/Swift/KnowYour/KnowYourTeam/build/Debug/KnowYourTeam.app/Contents/PlugIns/KnowYourTeamTests.xctest; sourceTree = "<absolute>"; };
-		3D0DE36A2E89682C007E3A5B /* KnowYourTeamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; name = KnowYourTeamUITests.xctest; path = "/Volumes/X9Pro/Local/Programming/Swift/KnowYour/KnowYourTeam/build/Debug/KnowYourTeamUITests-Runner.app/Contents/PlugIns/KnowYourTeamUITests.xctest"; sourceTree = "<absolute>"; };
 		3D0DE38D2E896992007E3A5B /* KnowYourCore.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; path = KnowYourCore.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		3D0DE3902E896992007E3A5B /* KnowYourTeam.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = KnowYourTeam.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D0DE3C72E8974D2007E3A5B /* KnowYourTeamTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KnowYourTeamTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D0DE3C82E8974D2007E3A5B /* KnowYourTeamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KnowYourTeamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -66,20 +80,6 @@
 		};
 /* End PBXFrameworksBuildPhase section */
 
-/* Begin PBXCopyFilesBuildPhase section */
-		30D4101195FB4AF3A1AE73DA /* Embed Frameworks */ = {
-			isa = PBXCopyFilesBuildPhase;
-			buildActionMask = 2147483647;
-			dstPath = "";
-			dstSubfolderSpec = 10;
-			files = (
-				77A94F60B8384851BAFE476E /* KnowYourCore.framework in Embed Frameworks */,
-			);
-			name = "Embed Frameworks";
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-/* End PBXCopyFilesBuildPhase section */
-
 /* Begin PBXGroup section */
 		3D0DE38C2E896992007E3A5B /* Frameworks */ = {
 			isa = PBXGroup;
@@ -97,6 +97,8 @@
 				3D6ACFB72E88D15E00A536B2 /* KnowYourTeamUITests */,
 				3D0DE38C2E896992007E3A5B /* Frameworks */,
 				3D0DE3902E896992007E3A5B /* KnowYourTeam.app */,
+				3D0DE3C72E8974D2007E3A5B /* KnowYourTeamTests.xctest */,
+				3D0DE3C82E8974D2007E3A5B /* KnowYourTeamUITests.xctest */,
 			);
 			sourceTree = "<group>";
 		};
@@ -146,7 +148,7 @@
 			packageProductDependencies = (
 			);
 			productName = KnowYourTeamTests;
-			productReference = 3D0DE3692E89682C007E3A5B /* KnowYourTeamTests.xctest */;
+			productReference = 3D0DE3C72E8974D2007E3A5B /* KnowYourTeamTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 		3D6ACFB32E88D15E00A536B2 /* KnowYourTeamUITests */ = {
@@ -169,7 +171,7 @@
 			packageProductDependencies = (
 			);
 			productName = KnowYourTeamUITests;
-			productReference = 3D0DE36A2E89682C007E3A5B /* KnowYourTeamUITests.xctest */;
+			productReference = 3D0DE3C82E8974D2007E3A5B /* KnowYourTeamUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */

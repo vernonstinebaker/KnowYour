@@ -48,148 +48,15 @@ struct TeamGridView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                // Team selector
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 12) {
-                        // "All Teams" button
-                        Button("All Teams") {
-                            selectedTeam = nil
-                        }
-                        .font(.subheadline)
-                        .foregroundColor(selectedTeam == nil ? .white : .primary)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(
-                            Capsule()
-                                .fill(selectedTeam == nil ? Color.accentColor : Color.secondary.opacity(0.2))
-                        )
-                        
-                        // Team buttons
-                        ForEach(teamService.teams) { team in
-                            Button(team.name) {
-                                selectedTeam = team
-                            }
-                            .font(.subheadline)
-                            .foregroundColor(selectedTeam?.id == team.id ? .white : .primary)
-                            .padding(.horizontal, 16)
-                            .padding(.vertical, 8)
-                            .background(
-                                Capsule()
-                                    .fill(selectedTeam?.id == team.id ? team.color : Color.secondary.opacity(0.2))
-                            )
-                        }
-                    }
-                    .padding(.horizontal, 16)
-                }
-                .padding(.vertical, 8)
-                
-                if filteredPeople.isEmpty {
-                    // Empty state
-                    VStack(spacing: 20) {
-                        Image(systemName: "person.3.fill")
-                            .font(.system(size: 60))
-                            .foregroundColor(.secondary)
-                        
-                        VStack(spacing: 8) {
-                            Text("No Team Members")
-                                .font(.title2)
-                                .fontWeight(.semibold)
-                            
-                            Text(searchText.isEmpty ? "Add your first team member to get started" : "No members match your search")
-                                .font(.body)
-                                .foregroundColor(.secondary)
-                                .multilineTextAlignment(.center)
-                        }
-                        
-                        if searchText.isEmpty {
-                            Button("Add Team Member") {
-                                showingAddPerson = true
-                            }
-                            .buttonStyle(.borderedProminent)
-                        }
-                    }
-                    .padding()
-                    Spacer()
-                } else {
-                    // Team grid
-                    ScrollView {
-                        LazyVGrid(columns: columns, spacing: 20) {
-                            ForEach(filteredPeople) { person in
-                                PersonCard(person: person) {
-                                    selectedPerson = person
-                                }
-                            }
-                        }
-                        .padding()
-                    }
-                }
+                teamSelectorView
+                mainContentView
             }
             .navigationTitle("KnowYourTeam")
             .navigationBarTitleDisplayMode(.inline)
             .searchable(text: $searchText, prompt: "Search team members")
-            #if os(iOS)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    VStack(spacing: 2) {
-                        Button {
-                            showingSettings = true
-                        } label: {
-                            Image(systemName: "gearshape.fill")
-                                .font(.title2)
-                                .foregroundColor(.primary)
-                        }
-                        Text("Settings")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    VStack(spacing: 2) {
-                        Button {
-                            showingAddPerson = true
-                        } label: {
-                            Image(systemName: "plus")
-                                .font(.title2)
-                                .foregroundColor(.primary)
-                        }
-                        Text("Add")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                }
+                toolbarContent
             }
-#else
-            .toolbar {
-                ToolbarItem {
-                    VStack(spacing: 2) {
-                        Button {
-                            showingSettings = true
-                        } label: {
-                            Image(systemName: "gearshape.fill")
-                                .foregroundColor(.primary)
-                        }
-                        Text("Settings")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                
-                ToolbarItem {
-                    VStack(spacing: 2) {
-                        Button {
-                            showingAddPerson = true
-                        } label: {
-                            Image(systemName: "plus")
-                                .foregroundColor(.primary)
-                        }
-                        Text("Add")
-                            .font(.caption2)
-                            .foregroundColor(.secondary)
-                    }
-                }
-            }
-#endif
             .sheet(isPresented: $showingAddPerson) {
                 AddPersonView { person in
                     Task {
@@ -211,6 +78,161 @@ struct TeamGridView: View {
                 )
             }
             #endif
+        }
+    }
+    
+    // MARK: - View Components
+    
+    @ViewBuilder
+    private var teamSelectorView: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 12) {
+                allTeamsButton
+                ForEach(teamService.teams) { team in
+                    teamButton(for: team)
+                }
+            }
+            .padding(.horizontal, 16)
+        }
+        .padding(.vertical, 8)
+    }
+    
+    @ViewBuilder
+    private var allTeamsButton: some View {
+        Button("All Teams") {
+            selectedTeam = nil
+        }
+        .font(.subheadline)
+        .foregroundColor(selectedTeam == nil ? .white : .primary)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(
+            Capsule()
+                .fill(selectedTeam == nil ? Color.accentColor : Color.secondary.opacity(0.2))
+        )
+    }
+    
+    @ViewBuilder
+    private func teamButton(for team: Team) -> some View {
+        Button(team.name) {
+            selectedTeam = team
+        }
+        .font(.subheadline)
+        .foregroundColor(selectedTeam?.id == team.id ? .white : .primary)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 8)
+        .background(
+            Capsule()
+                .fill(selectedTeam?.id == team.id ? team.color : Color.secondary.opacity(0.2))
+        )
+    }
+    
+    @ViewBuilder
+    private var mainContentView: some View {
+        if filteredPeople.isEmpty {
+            emptyStateView
+        } else {
+            teamGridView
+        }
+    }
+    
+    @ViewBuilder
+    private var emptyStateView: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "person.3.fill")
+                .font(.system(size: 60))
+                .foregroundColor(.secondary)
+            
+            VStack(spacing: 8) {
+                Text("No Team Members")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                
+                Text(searchText.isEmpty ? "Add your first team member to get started" : "No members match your search")
+                    .font(.body)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            
+            if searchText.isEmpty {
+                Button("Add Team Member") {
+                    showingAddPerson = true
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding()
+        Spacer()
+    }
+    
+    @ViewBuilder
+    private var teamGridView: some View {
+        ScrollView {
+            LazyVGrid(columns: columns, spacing: 20) {
+                ForEach(filteredPeople) { person in
+                    PersonCard(person: person) {
+                        selectedPerson = person
+                    }
+                }
+            }
+            .padding()
+        }
+    }
+    
+    @ToolbarContentBuilder
+    private var toolbarContent: some ToolbarContent {
+        #if os(iOS)
+        ToolbarItem(placement: .navigationBarLeading) {
+            settingsToolbarButton
+        }
+        
+        ToolbarItem(placement: .navigationBarTrailing) {
+            addToolbarButton
+        }
+        #else
+        ToolbarItem {
+            settingsToolbarButton
+        }
+        
+        ToolbarItem {
+            addToolbarButton
+        }
+        #endif
+    }
+    
+    @ViewBuilder
+    private var settingsToolbarButton: some View {
+        VStack(spacing: 2) {
+            Button {
+                showingSettings = true
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    #if os(iOS)
+                    .font(.title2)
+                    #endif
+                    .foregroundColor(.primary)
+            }
+            Text("Settings")
+                .font(.caption2)
+                .foregroundColor(.secondary)
+        }
+    }
+    
+    @ViewBuilder
+    private var addToolbarButton: some View {
+        VStack(spacing: 2) {
+            Button {
+                showingAddPerson = true
+            } label: {
+                Image(systemName: "plus")
+                    #if os(iOS)
+                    .font(.title2)
+                    #endif
+                    .foregroundColor(.primary)
+            }
+            Text("Add")
+                .font(.caption2)
+                .foregroundColor(.secondary)
         }
     }
 }
