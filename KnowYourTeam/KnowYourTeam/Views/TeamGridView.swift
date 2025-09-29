@@ -251,7 +251,7 @@ struct TeamGridView: View {
         .padding(.vertical, 10)
         .background(
             Capsule()
-                .fill(selectedTeam == nil ? Color.accentColor : .thickMaterial)
+                .fill(selectedTeam == nil ? Color.accentColor : Color.secondary.opacity(0.3))
                 .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
         )
     }
@@ -267,7 +267,7 @@ struct TeamGridView: View {
         .padding(.vertical, 10)
         .background(
             Capsule()
-                .fill(selectedTeam?.id == team.id ? team.color.color : .thickMaterial)
+                .fill(selectedTeam?.id == team.id ? team.color.color : Color.secondary.opacity(0.3))
                 .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
         )
     }
