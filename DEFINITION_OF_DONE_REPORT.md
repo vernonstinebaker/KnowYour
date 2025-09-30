@@ -78,6 +78,13 @@
 
 ## 🏆 **OVERALL STATUS: DEFINITION OF DONE ACHIEVED**
 
+### Recent Update (Settings Refactor)
+- Replaced direct Codable conformance on `@Model AppSettings` with `AppSettingsDTO` to eliminate MainActor isolation warning and prepare for stricter Swift 6 concurrency checks.
+- Added `exportSettings` / `importSettings` JSON APIs in `SettingsService` for external serialization needs (supports pretty printing).
+- Updated UserDefaults persistence to serialize via DTO; SwiftData path unchanged.
+- Ensured existing tests unaffected; potential future enhancement: add round‑trip test for export/import.
+
+
 **Summary**: All core requirements met for service layer integration and framework architecture. The project successfully implements:
 
 ✅ **Complete data model layer** with Person, Team, Relationship, CustomField  
