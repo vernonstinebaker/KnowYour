@@ -194,27 +194,34 @@ struct TeamGridView: View {
                 }
                 
                 // Floating add button for all platforms
-                ZStack(alignment: .bottomTrailing) {
-                    Color.clear
-                    
-                    Menu {
-                        Button {
-                            showingAddPerson = true
+                VStack {
+                    Spacer()
+                    HStack {
+                        Spacer()
+                        Menu {
+                            Button {
+                                showingAddPerson = true
+                            } label: {
+                                Label("Add Person", systemImage: "person.fill.badge.plus")
+                            }
+                            
+                            Button {
+                                showingAddTeam = true
+                            } label: {
+                                Label("Add Team", systemImage: "person.3.sequence.fill")
+                            }
                         } label: {
-                            Label("Add Person", systemImage: "person.fill.badge.plus")
+                            Image(systemName: "plus")
+                                .font(.title3.weight(.medium))
+                                .foregroundStyle(.primary)
+                                .frame(width: 40, height: 40)
                         }
-                        
-                        Button {
-                            showingAddTeam = true
-                        } label: {
-                            Label("Add Team", systemImage: "person.3.sequence.fill")
-                        }
-                    } label: {
-                        LiquidGlassAddButton {
-                            // Menu action handled by Menu itself
-                        }
+                        .buttonStyle(GlassAddButtonStyle())
+                        .frame(width: 45, height: 45)
+                        .clipShape(Circle())
+                        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+                        .padding(16)
                     }
-                    .padding(16)
                 }
         }
         .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
