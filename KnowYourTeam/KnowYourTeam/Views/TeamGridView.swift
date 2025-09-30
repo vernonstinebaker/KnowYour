@@ -48,19 +48,27 @@ struct TeamGridView: View {
     // Dynamic columns that adapt to available width
     private func adaptiveColumns(for geometry: GeometryProxy) -> [GridItem] {
         let availableWidth = geometry.size.width - 32 // Account for horizontal padding
+        
+        #if os(iOS)
         let minCardWidth: CGFloat = 120 // Minimum width for a person card
         let spacing: CGFloat = 16
         
         // Calculate optimal column count
         let columnCount = max(2, Int(availableWidth / (minCardWidth + spacing)))
         
-        #if os(iOS)
         // iOS constraints: 2-4 columns max depending on device
         let maxColumns = availableWidth > 600 ? 4 : (availableWidth > 400 ? 3 : 2)
         let finalColumnCount = min(columnCount, maxColumns)
         #else
-        // macOS: Allow more columns for larger screens, cap at 6
-        let finalColumnCount = min(columnCount, 6)
+        // macOS: Larger cards with better spacing
+        let minCardWidth: CGFloat = 150 // Minimum width for macOS cards
+        let spacing: CGFloat = 20
+        
+        // Calculate optimal column count for macOS
+        let columnCount = max(2, Int(availableWidth / (minCardWidth + spacing)))
+        
+        // macOS: Allow more columns for larger screens, cap at 5 for better aesthetics
+        let finalColumnCount = min(columnCount, 5)
         #endif
         
         return Array(repeating: GridItem(.flexible(), spacing: spacing), count: finalColumnCount)
@@ -95,10 +103,12 @@ struct TeamGridView: View {
             Color(.systemGroupedBackground)
         ]
         #else
+        // Enhanced macOS background with Liquid Glass aesthetic
         return [
-            Color(NSColor.controlBackgroundColor),
-            Color(NSColor.controlBackgroundColor).opacity(0.8),
-            Color(NSColor.unemphasizedSelectedContentBackgroundColor)
+            Color(NSColor.windowBackgroundColor).opacity(0.95),
+            Color(NSColor.controlBackgroundColor).opacity(0.7),
+            Color(NSColor.unemphasizedSelectedContentBackgroundColor).opacity(0.5),
+            Color(NSColor.separatorColor).opacity(0.1)
         ]
         #endif
     }
@@ -106,13 +116,45 @@ struct TeamGridView: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Background gradient
+                #if os(iOS)
+                // iOS Background gradient
                 LinearGradient(
                     gradient: Gradient(colors: backgroundColors),
                     startPoint: .top,
                     endPoint: .bottom
                 )
                 .ignoresSafeArea()
+                #else
+                // macOS Enhanced Liquid Glass background
+                ZStack {
+                    // Deep gradient background
+                    LinearGradient(
+                        gradient: Gradient(colors: backgroundColors),
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                    .ignoresSafeArea()
+                    
+                    // Subtle mesh gradient overlay for depth
+                    RadialGradient(
+                        gradient: Gradient(colors: [
+                            Color.white.opacity(0.1),
+                            Color.clear,
+                            Color.black.opacity(0.05)
+                        ]),
+                        center: .topTrailing,
+                        startRadius: 100,
+                        endRadius: 800
+                    )
+                    .ignoresSafeArea()
+                    
+                    // Ultra-thin material overlay for glass effect
+                    Rectangle()
+                        .fill(.ultraThinMaterial)
+                        .opacity(0.3)
+                        .ignoresSafeArea()
+                }
+                #endif
                 
                 // Main content
                 VStack(spacing: 0) {
@@ -213,11 +255,15 @@ struct TeamGridView: View {
                     logger.error("File picker error: \(error.localizedDescription)")
                 }
             }
-            #if DEBUG
             .task {
-                // Sample data loading disabled during development to avoid default teams
+                // Load initial data when view appears
+                do {
+                    try await personService.getAllPeople()
+                    logger.info("Loaded \(personService.people.count) people")
+                } catch {
+                    logger.error("Failed to load people: \(error.localizedDescription)")
+                }
             }
-            #endif
         }
 
 
@@ -250,12 +296,44 @@ struct TeamGridView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
+            #if os(iOS)
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
                     .stroke(.white.opacity(0.2), lineWidth: 0.5)
             )
             .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
+            #else
+            // Enhanced macOS search bar with Liquid Glass design
+            .background(
+                ZStack {
+                    // Base material layer
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(.ultraThinMaterial)
+                    
+                    // Gradient overlay for depth
+                    RoundedRectangle(cornerRadius: 16)
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [
+                                    Color.white.opacity(0.15),
+                                    Color.clear,
+                                    Color.black.opacity(0.05)
+                                ]),
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                    
+                    // Inner highlight
+                    RoundedRectangle(cornerRadius: 16)
+                        .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                        .padding(0.5)
+                }
+            )
+            .shadow(color: .black.opacity(0.15), radius: 12, x: 0, y: 6)
+            .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+            #endif
             
             Spacer()
             
@@ -276,6 +354,7 @@ struct TeamGridView: View {
                 Image(systemName: "plus")
                     .font(.system(size: 20, weight: .medium))
                     .foregroundColor(.white)
+                    #if os(iOS)
                     .frame(width: 50, height: 50)
                     .background(
                         Circle()
@@ -286,6 +365,38 @@ struct TeamGridView: View {
                         Circle()
                             .stroke(.white.opacity(0.3), lineWidth: 1)
                     )
+                    #else
+                    // Enhanced macOS add button with Liquid Glass design
+                    .frame(width: 56, height: 56)
+                    .background(
+                        ZStack {
+                            // Base color
+                            Circle()
+                                .fill(Color.accentColor)
+                            
+                            // Gradient overlay for depth
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [
+                                            Color.white.opacity(0.4),
+                                            Color.clear,
+                                            Color.black.opacity(0.1)
+                                        ]),
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                            
+                            // Inner highlight ring
+                            Circle()
+                                .stroke(Color.white.opacity(0.4), lineWidth: 1)
+                                .padding(2)
+                        }
+                    )
+                    .shadow(color: .accentColor.opacity(0.4), radius: 12, x: 0, y: 6)
+                    .shadow(color: .black.opacity(0.1), radius: 3, x: 0, y: 2)
+                    #endif
             }
             .menuStyle(.borderlessButton)
         }
@@ -304,9 +415,49 @@ struct TeamGridView: View {
             }
             .padding(.horizontal, 16)
         }
+        #if os(iOS)
         .padding(.vertical, 12)
         .background(.regularMaterial, in: Rectangle())
         .background(Color.clear)
+        #else
+        // Enhanced macOS team selector with Liquid Glass design
+        .padding(.vertical, 16)
+        .background(
+            ZStack {
+                // Base material layer
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                
+                // Subtle gradient overlay
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.white.opacity(0.1),
+                        Color.clear,
+                        Color.black.opacity(0.05)
+                    ]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                
+                // Top border highlight
+                VStack {
+                    Rectangle()
+                        .fill(Color.white.opacity(0.2))
+                        .frame(height: 0.5)
+                    Spacer()
+                }
+            }
+        )
+        .overlay(
+            // Bottom separator
+            VStack {
+                Spacer()
+                Rectangle()
+                    .fill(Color.black.opacity(0.1))
+                    .frame(height: 0.5)
+            }
+        )
+        #endif
     }
     
     @ViewBuilder
@@ -316,6 +467,7 @@ struct TeamGridView: View {
         }
         .font(.subheadline.weight(.medium))
         .foregroundColor(selectedTeam == nil ? .white : .primary)
+        #if os(iOS)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(
@@ -323,6 +475,45 @@ struct TeamGridView: View {
                 .fill(selectedTeam == nil ? Color.accentColor : Color.secondary.opacity(0.3))
                 .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
         )
+        #else
+        // Enhanced macOS button with Liquid Glass design
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .background(
+            ZStack {
+                if selectedTeam == nil {
+                    // Active state with enhanced glass effect
+                    Capsule()
+                        .fill(Color.accentColor)
+                        .overlay(
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [
+                                            Color.white.opacity(0.3),
+                                            Color.clear,
+                                            Color.black.opacity(0.1)
+                                        ]),
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                        )
+                        .shadow(color: .accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
+                        .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+                } else {
+                    // Inactive state with subtle material
+                    Capsule()
+                        .fill(.regularMaterial)
+                        .overlay(
+                            Capsule()
+                                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                        )
+                        .shadow(color: .black.opacity(0.05), radius: 1, x: 0, y: 0.5)
+                }
+            }
+        )
+        #endif
     }
     
     @ViewBuilder
@@ -332,6 +523,7 @@ struct TeamGridView: View {
         }
         .font(.subheadline.weight(.medium))
         .foregroundColor(selectedTeam?.id == team.id ? .white : .primary)
+        #if os(iOS)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(
@@ -339,6 +531,45 @@ struct TeamGridView: View {
                 .fill(selectedTeam?.id == team.id ? team.color.color : Color.secondary.opacity(0.3))
                 .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
         )
+        #else
+        // Enhanced macOS team button with Liquid Glass design
+        .padding(.horizontal, 24)
+        .padding(.vertical, 12)
+        .background(
+            ZStack {
+                if selectedTeam?.id == team.id {
+                    // Active state with team color and glass effect
+                    Capsule()
+                        .fill(team.color.color)
+                        .overlay(
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [
+                                            Color.white.opacity(0.3),
+                                            Color.clear,
+                                            Color.black.opacity(0.1)
+                                        ]),
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                        )
+                        .shadow(color: team.color.color.opacity(0.3), radius: 8, x: 0, y: 4)
+                        .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+                } else {
+                    // Inactive state with subtle material
+                    Capsule()
+                        .fill(.regularMaterial)
+                        .overlay(
+                            Capsule()
+                                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                        )
+                        .shadow(color: .black.opacity(0.05), radius: 1, x: 0, y: 0.5)
+                }
+            }
+        )
+        #endif
     }
     
     @ViewBuilder
@@ -433,7 +664,14 @@ struct TeamGridView: View {
     private var teamGridView: some View {
         GeometryReader { geometry in
             ScrollView {
-                LazyVGrid(columns: adaptiveColumns(for: geometry), spacing: 16) {
+                LazyVGrid(
+                    columns: adaptiveColumns(for: geometry),
+                    #if os(iOS)
+                    spacing: 16
+                    #else
+                    spacing: 20 // Better spacing for macOS
+                    #endif
+                ) {
                     ForEach(filteredPeople) { person in
                         PersonCard(person: person, isSelected: selectedPeople.contains(person.id)) {
                             if isSelectionMode {
@@ -449,9 +687,16 @@ struct TeamGridView: View {
                         }
                     }
                 }
+                #if os(iOS)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
                 .padding(.bottom, 80) // Extra padding for bottom overlay
+                #else
+                // Enhanced macOS grid padding
+                .padding(.horizontal, 24)
+                .padding(.vertical, 16)
+                .padding(.bottom, 100) // Extra padding for bottom overlay
+                #endif
             }
         }
     }
@@ -665,10 +910,75 @@ struct TeamGridView: View {
             }
         }
         #else
-        ToolbarItem {
-            HStack(spacing: 12) {
-                settingsToolbarButton
-                moreOptionsMenu
+        // Enhanced macOS toolbar with better spacing and hierarchy
+        ToolbarItem(placement: .primaryAction) {
+            HStack(spacing: 20) {
+                if isSelectionMode && !selectedPeople.isEmpty {
+                    // Selection mode actions with enhanced design
+                    HStack(spacing: 16) {
+                        Button {
+                            showAddToTeamSheet()
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: "person.3.sequence.fill")
+                                    .font(.system(size: 18, weight: .medium))
+                                    .foregroundColor(.accentColor)
+                                Text("Add to Team")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                        )
+                        
+                        Button {
+                            showDeleteConfirmation()
+                        } label: {
+                            VStack(spacing: 4) {
+                                Image(systemName: "trash")
+                                    .font(.system(size: 18, weight: .medium))
+                                    .foregroundColor(.red)
+                                Text("Delete")
+                                    .font(.caption2)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                        .buttonStyle(PlainButtonStyle())
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 8)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 8)
+                                .stroke(Color.red.opacity(0.2), lineWidth: 0.5)
+                        )
+                    }
+                } else {
+                    // Normal mode toolbar buttons
+                    HStack(spacing: 16) {
+                        enhancedSettingsButton
+                        enhancedMoreOptionsMenu
+                    }
+                }
+                
+                // Selection toggle button
+                if !filteredPeople.isEmpty {
+                    Button(isSelectionMode ? "Cancel" : "Select") {
+                        if isSelectionMode {
+                            isSelectionMode = false
+                            selectedPeople.removeAll()
+                        } else {
+                            isSelectionMode = true
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
             }
         }
         #endif
@@ -697,6 +1007,75 @@ struct TeamGridView: View {
     }
     
     @ViewBuilder
+    private var enhancedMoreOptionsMenu: some View {
+        Menu {
+            Button {
+                showingTeamManagement = true
+            } label: {
+                Label("Manage Teams", systemImage: "person.3.sequence")
+            }
+            
+            Divider()
+            
+            Button {
+                // Sort options
+            } label: {
+                Label("Sort by Name", systemImage: "textformat.abc")
+            }
+
+            Button {
+                // Filter options
+            } label: {
+                Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
+            }
+            
+            Divider()
+            
+            Menu {
+                Button {
+                    shareAllData()
+                } label: {
+                    Label("Share All Data", systemImage: "square.and.arrow.up")
+                }
+                
+                if let selectedTeam = selectedTeam {
+                    Button {
+                        shareTeamData(teamId: selectedTeam.id)
+                    } label: {
+                        Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence")
+                    }
+                }
+            } label: {
+                Label("Share Data", systemImage: "square.and.arrow.up")
+            }
+            
+            Button {
+                showImportDialog()
+            } label: {
+                Label("Import Data", systemImage: "square.and.arrow.down")
+            }
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundColor(.accentColor)
+                Text("More")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .menuStyle(.borderlessButton)
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+        )
+        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+    }
+    
+    @ViewBuilder
     private var settingsToolbarButton: some View {
         VStack(spacing: 2) {
             Button {
@@ -712,6 +1091,31 @@ struct TeamGridView: View {
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }
+    }
+    
+    @ViewBuilder
+    private var enhancedSettingsButton: some View {
+        Button {
+            showingSettings = true
+        } label: {
+            VStack(spacing: 4) {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundColor(.accentColor)
+                Text("Settings")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+        )
+        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
     }
 }
 

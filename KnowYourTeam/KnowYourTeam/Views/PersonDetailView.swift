@@ -15,6 +15,7 @@ struct PersonDetailView: View {
     let person: Person
     
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var teamService: TeamService
     
     var body: some View {
         NavigationStack {
@@ -112,6 +113,9 @@ struct PersonDetailView: View {
                                     value: "\(person.relationships.count) relationship\(person.relationships.count == 1 ? "" : "s")"
                                 )
                             }
+                            
+                            // Team memberships section
+                            TeamMembershipsView(personId: person.id)
                         }
                         .padding()
                     }
@@ -175,6 +179,54 @@ struct BiographicalFieldView: View {
             Text(value)
                 .font(.body)
                 .foregroundColor(.primary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+/// View for displaying team memberships with swipe-to-delete functionality
+struct TeamMembershipsView: View {
+    let personId: UUID
+    @EnvironmentObject var teamService: TeamService
+    
+    private var memberTeams: [Team] {
+        teamService.teams(containing: personId)
+    }
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("Teams")
+                .font(.headline)
+                .foregroundColor(.primary)
+            
+            if memberTeams.isEmpty {
+                Text("Not assigned to any teams")
+                    .font(.body)
+                    .foregroundColor(.secondary)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(memberTeams, id: \.id) { team in
+                        HStack {
+                            Circle()
+                                .fill(team.color.color)
+                                .frame(width: 8, height: 8)
+                            
+                            Text(team.name)
+                                .font(.body)
+                                .foregroundColor(.primary)
+                            
+                            Spacer()
+                        }
+                        .contentShape(Rectangle())
+                        .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+                            Button("Remove", role: .destructive) {
+                                teamService.removePersonFromTeam(personId: personId, teamId: team.id)
+                            }
+                            .tint(.red)
+                        }
+                    }
+                }
+            }
         }
         .padding(.vertical, 4)
     }

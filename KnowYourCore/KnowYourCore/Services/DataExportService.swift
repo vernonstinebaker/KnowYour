@@ -153,6 +153,15 @@ public class DataExportService {
             try await teamService.saveTeam(team)
         }
         
+        // Restore team memberships from the exported data
+        await MainActor.run {
+            for teamDTO in export.teams {
+                for memberId in teamDTO.memberIds {
+                    teamService.addPersonToTeam(personId: memberId, teamId: teamDTO.id)
+                }
+            }
+        }
+        
         // Apply settings if included
         if let settingsDTO = export.settings {
             let encoder = JSONEncoder()
@@ -186,6 +195,21 @@ public class DataExportService {
             } else {
                 // Add new team
                 try await teamService.saveTeam(team)
+            }
+        }
+        
+        // Restore team memberships from the exported data
+        await MainActor.run {
+            for teamDTO in export.teams {
+                for memberId in teamDTO.memberIds {
+                    // Only add if the person exists and isn't already a member
+                    if personService.people.contains(where: { $0.id == memberId }) {
+                        let existingMembers = teamService.getTeamMembers(teamId: teamDTO.id)
+                        if !existingMembers.contains(memberId) {
+                            teamService.addPersonToTeam(personId: memberId, teamId: teamDTO.id)
+                        }
+                    }
+                }
             }
         }
     }
