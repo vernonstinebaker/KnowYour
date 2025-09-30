@@ -41,6 +41,9 @@ struct TeamGridView: View {
     @State private var showingTeamManagement = false
     @State private var showingShareSheet = false
     @State private var shareContent: ShareContent?
+    @State private var showingImportConfirmation = false
+    @State private var showingFilePicker = false
+    @State private var importStrategy: ImportStrategy = .merge
     
     // Dynamic columns that adapt to available width
     private func adaptiveColumns(for geometry: GeometryProxy) -> [GridItem] {
@@ -177,10 +180,37 @@ struct TeamGridView: View {
             .sheet(isPresented: $showingShareSheet) {
                 if let shareContent = shareContent {
                     #if os(iOS)
-                    ShareSheet(activityItems: [shareContent.text, shareContent.fileURL])
+                    IOSShareView(shareContent: shareContent)
                     #else
                     MacShareView(shareContent: shareContent)
                     #endif
+                }
+            }
+            .confirmationDialog("Import Data", isPresented: $showingImportConfirmation) {
+                Button("Merge with Existing") {
+                    importStrategy = .merge
+                    showingFilePicker = true
+                }
+                Button("Replace All Data") {
+                    importStrategy = .replace
+                    showingFilePicker = true
+                }
+                Button("Cancel", role: .cancel) { }
+            } message: {
+                Text("Choose how to import the data. Merge will add to existing data, Replace will delete all current data.")
+            }
+            .fileImporter(
+                isPresented: $showingFilePicker,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                switch result {
+                case .success(let urls):
+                    if let url = urls.first {
+                        importData(from: url)
+                    }
+                case .failure(let error):
+                    logger.error("File picker error: \(error.localizedDescription)")
                 }
             }
             #if DEBUG
@@ -469,7 +499,7 @@ struct TeamGridView: View {
     private func shareAllData() {
         Task {
             do {
-                let export = try dataExportService.createFullExport()
+                let export = try await dataExportService.createFullExport()
                 let content = try dataExportService.createShareContent(export: export)
                 await MainActor.run {
                     shareContent = content
@@ -492,6 +522,37 @@ struct TeamGridView: View {
                 }
             } catch {
                 logger.error("Failed to create team export: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    private func showImportDialog() {
+        showingImportConfirmation = true
+    }
+    
+    private func importData(from url: URL) {
+        Task {
+            do {
+                // Start accessing the security-scoped resource
+                guard url.startAccessingSecurityScopedResource() else {
+                    await MainActor.run {
+                        logger.error("Failed to access security-scoped resource")
+                    }
+                    return
+                }
+                defer { url.stopAccessingSecurityScopedResource() }
+                
+                let jsonData = try Data(contentsOf: url)
+                let export = try dataExportService.importFromJSON(jsonData)
+                try await dataExportService.importAndApplyData(export, mergeStrategy: importStrategy)
+                
+                await MainActor.run {
+                    logger.info("Successfully imported data with \(export.people.count) people and \(export.teams.count) teams")
+                }
+            } catch {
+                await MainActor.run {
+                    logger.error("Failed to import data: \(error.localizedDescription)")
+                }
             }
         }
     }
@@ -589,6 +650,12 @@ struct TeamGridView: View {
                         } label: {
                             Label("Share Data", systemImage: "square.and.arrow.up")
                         }
+                        
+                        Button {
+                            showImportDialog()
+                        } label: {
+                            Label("Import Data", systemImage: "square.and.arrow.down")
+                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .font(.title2)
@@ -651,6 +718,152 @@ struct TeamGridView: View {
 // MARK: - Platform-specific Share Views
 
 #if os(iOS)
+struct IOSShareView: View {
+    let shareContent: ShareContent
+    @Environment(\.dismiss) private var dismiss
+    @State private var showingDocumentPicker = false
+    @State private var showingSystemShare = false
+    
+    var body: some View {
+        NavigationView {
+            VStack(spacing: 24) {
+                VStack(spacing: 8) {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 48))
+                        .foregroundColor(.accentColor)
+                    
+                    Text("Share Team Data")
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                    
+                    Text(shareContent.text)
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal)
+                }
+                .padding(.top)
+                
+                VStack(spacing: 16) {
+                    // Save to Files button
+                    Button {
+                        showingDocumentPicker = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "folder")
+                                .font(.title3)
+                            Text("Save to Files")
+                                .font(.body.weight(.medium))
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        .foregroundColor(.primary)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
+                        )
+                    }
+                    
+                    // Copy JSON button
+                    Button {
+                        copyToClipboard()
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "doc.on.doc")
+                                .font(.title3)
+                            Text("Copy JSON")
+                                .font(.body.weight(.medium))
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        .foregroundColor(.primary)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
+                        )
+                    }
+                    
+                    // Share via System button
+                    Button {
+                        showingSystemShare = true
+                    } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "square.and.arrow.up")
+                                .font(.title3)
+                            Text("Share via System")
+                                .font(.body.weight(.medium))
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        .foregroundColor(.primary)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 16)
+                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 12)
+                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
+                        )
+                    }
+                }
+                .padding(.horizontal, 24)
+                
+                Spacer()
+            }
+            .navigationTitle("Share")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                    .foregroundColor(.accentColor)
+                }
+            }
+        }
+        .fileExporter(
+            isPresented: $showingDocumentPicker,
+            document: JSONDocument(data: shareContent.jsonData),
+            contentType: .json,
+            defaultFilename: shareContent.fileName
+        ) { result in
+            switch result {
+            case .success:
+                dismiss()
+            case .failure:
+                // Handle error silently for now
+                break
+            }
+        }
+        .sheet(isPresented: $showingSystemShare) {
+            if let fileURL = shareContent.fileURL {
+                ShareSheet(activityItems: [fileURL])
+            } else {
+                // Fallback to sharing the JSON data directly
+                ShareSheet(activityItems: [JSONDocument(data: shareContent.jsonData)])
+            }
+        }
+    }
+    
+    private func copyToClipboard() {
+        if let jsonString = String(data: shareContent.jsonData, encoding: .utf8) {
+            UIPasteboard.general.string = jsonString
+        }
+        dismiss()
+    }
+}
+
 struct ShareSheet: UIViewControllerRepresentable {
     let activityItems: [Any]
     
@@ -659,6 +872,27 @@ struct ShareSheet: UIViewControllerRepresentable {
     }
     
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+
+struct JSONDocument: FileDocument {
+    static var readableContentTypes: [UTType] { [.json] }
+    
+    let data: Data
+    
+    init(data: Data) {
+        self.data = data
+    }
+    
+    init(configuration: ReadConfiguration) throws {
+        guard let data = configuration.file.regularFileContents else {
+            throw CocoaError(.fileReadCorruptFile)
+        }
+        self.data = data
+    }
+    
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
 }
 #else
 struct MacShareView: View {
@@ -698,7 +932,7 @@ struct MacShareView: View {
     private func saveToFile() {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [.json]
-        savePanel.nameFieldStringValue = shareContent.fileURL.lastPathComponent
+        savePanel.nameFieldStringValue = shareContent.fileName
         
         if savePanel.runModal() == .OK, let url = savePanel.url {
             do {

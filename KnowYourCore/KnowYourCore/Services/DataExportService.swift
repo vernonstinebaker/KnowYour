@@ -14,7 +14,7 @@ public class DataExportService {
     }
     
     /// Creates a complete export of all team data
-    public func createFullExport() throws -> TeamDataExport {
+    public func createFullExport() async throws -> TeamDataExport {
         let personDTOs = personService.people.map { PersonDTO(model: $0) }
         let teamDTOs = teamService.teams.map { team in
             let memberIds = teamService.getTeamMembers(teamId: team.id)
@@ -60,11 +60,28 @@ public class DataExportService {
         return try encoder.encode(export)
     }
     
-    /// Creates a temporary file for sharing
+    /// Creates a temporary file for sharing with improved error handling
     public func createTemporaryFile(data: Data, fileName: String) throws -> URL {
         let tempDir = FileManager.default.temporaryDirectory
         let fileURL = tempDir.appendingPathComponent(fileName)
-        try data.write(to: fileURL)
+        
+        // Ensure the temporary directory exists
+        if !FileManager.default.fileExists(atPath: tempDir.path) {
+            try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true, attributes: nil)
+        }
+        
+        // Remove existing file if it exists
+        if FileManager.default.fileExists(atPath: fileURL.path) {
+            try FileManager.default.removeItem(at: fileURL)
+        }
+        
+        // Write the data with error context
+        do {
+            try data.write(to: fileURL, options: [.atomic])
+        } catch {
+            throw DataExportError.exportFailed("Failed to write temporary file: \(error.localizedDescription)")
+        }
+        
         return fileURL
     }
     
@@ -72,12 +89,34 @@ public class DataExportService {
     public func createShareContent(export: TeamDataExport) throws -> ShareContent {
         let jsonData = try exportAsJSON(export)
         let fileName = "KnowYourTeam-Export-\(DateFormatter.filenameDateFormatter.string(from: Date())).json"
-        let fileURL = try createTemporaryFile(data: jsonData, fileName: fileName)
+        
+        // Try to create temporary file, but don't fail if it doesn't work
+        var fileURL: URL?
+        do {
+            fileURL = try createTemporaryFile(data: jsonData, fileName: fileName)
+        } catch {
+            // Log the error but continue without file URL
+            print("Warning: Could not create temporary file: \(error.localizedDescription)")
+        }
         
         return ShareContent(
             text: "KnowYourTeam Data Export - \(export.people.count) people, \(export.teams.count) teams",
             fileURL: fileURL,
-            jsonData: jsonData
+            jsonData: jsonData,
+            fileName: fileName
+        )
+    }
+    
+    /// Creates shareable content optimized for iOS sharing (no file system dependency)
+    public func createInMemoryShareContent(export: TeamDataExport) throws -> ShareContent {
+        let jsonData = try exportAsJSON(export)
+        let fileName = "KnowYourTeam-Export-\(DateFormatter.filenameDateFormatter.string(from: Date())).json"
+        
+        return ShareContent(
+            text: "KnowYourTeam Data Export - \(export.people.count) people, \(export.teams.count) teams",
+            fileURL: nil,
+            jsonData: jsonData,
+            fileName: fileName
         )
     }
     
@@ -155,8 +194,16 @@ public class DataExportService {
 /// Content prepared for sharing
 public struct ShareContent {
     public let text: String
-    public let fileURL: URL
+    public let fileURL: URL?
     public let jsonData: Data
+    public let fileName: String
+    
+    public init(text: String, fileURL: URL?, jsonData: Data, fileName: String) {
+        self.text = text
+        self.fileURL = fileURL
+        self.jsonData = jsonData
+        self.fileName = fileName
+    }
 }
 
 /// Strategy for importing data
@@ -170,6 +217,8 @@ public enum DataExportError: LocalizedError {
     case teamNotFound
     case exportFailed(String)
     case importFailed(String)
+    case fileAccessDenied
+    case temporaryFileCreationFailed
     
     public var errorDescription: String? {
         switch self {
@@ -179,6 +228,21 @@ public enum DataExportError: LocalizedError {
             return "Export failed: \(message)"
         case .importFailed(let message):
             return "Import failed: \(message)"
+        case .fileAccessDenied:
+            return "Unable to access the selected file. Please ensure the app has permission to access this location."
+        case .temporaryFileCreationFailed:
+            return "Unable to create temporary file. Please try using the copy or system share options instead."
+        }
+    }
+    
+    public var recoverySuggestion: String? {
+        switch self {
+        case .fileAccessDenied:
+            return "Try selecting a file from your Documents or iCloud Drive folder, or use the Files app to grant access."
+        case .temporaryFileCreationFailed:
+            return "Use the 'Copy JSON' option to copy the data to your clipboard, or try the 'Share via System' option."
+        default:
+            return nil
         }
     }
 }
