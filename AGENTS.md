@@ -90,9 +90,11 @@ Every development task must meet the following criteria before being considered 
 
 ### 8. UI Design Compliance
 - [ ] Follow UI Design Guide specifications (see UI-DESIGN-GUIDE.md)
+- [ ] Use most current UI standards including Liquid Glass design patterns as appropriate
 - [ ] Implement proper color scheme and accessibility standards
 - [ ] Use consistent typography hierarchy and spacing
 - [ ] Ensure proper component sizing and interaction patterns
+- [ ] Apply modern visual effects: translucent materials, subtle shadows, and depth layering
 - [ ] Test UI across different device sizes and accessibility settings
 - [ ] Verify design consistency between iOS and macOS platforms
 
@@ -106,6 +108,7 @@ Every development task must meet the following criteria before being considered 
 ### 2. Implementation Phase
 - Start with KnowYourCore implementation (data models, business logic)
 - Follow UI Design Guide for all user interface components
+- Apply Liquid Glass design patterns using SwiftUI materials (.ultraThinMaterial, .regularMaterial, etc.)
 - Ensure accessibility compliance and cross-platform compatibility
 - Implement proper error handling and loading states
 ### 3. Completion Phase

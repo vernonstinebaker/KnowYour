@@ -58,7 +58,7 @@ struct KnowYourTeamTests {
         }
         
         // Test that the view can be created without crashing
-        #expect(personCard != nil)
+        _ = personCard
         
         // We can't easily test the tap action in unit tests without UI testing framework
         // but we can verify the closure is stored
@@ -68,7 +68,7 @@ struct KnowYourTeamTests {
         let teamGridView = TeamGridView()
         
         // Test that the view can be created without crashing
-        #expect(teamGridView != nil)
+        _ = teamGridView
     }
     
     @Test func testPersonDetailViewCreation() async throws {
@@ -83,7 +83,7 @@ struct KnowYourTeamTests {
         let detailView = PersonDetailView(person: person)
         
         // Test that the view can be created without crashing
-        #expect(detailView != nil)
+        _ = detailView
     }
     
     @Test func testAddPersonViewCreation() async throws {
@@ -94,7 +94,7 @@ struct KnowYourTeamTests {
         }
         
         // Test that the view can be created without crashing
-        #expect(addPersonView != nil)
+        _ = addPersonView
         
         // Test that the callback is stored (we can't easily test the actual callback execution)
         #expect(savedPerson == nil) // Should be nil initially
@@ -104,10 +104,10 @@ struct KnowYourTeamTests {
         let settingsView = SettingsView()
         
         // Test that the view can be created without crashing
-        #expect(settingsView != nil)
+        _ = settingsView
     }
     
-    @Test func testEditPersonViewCreation() async throws {
+    @Test @MainActor func testEditPersonViewCreation() async throws {
         let person = Person(
             firstName: "Charlie",
             lastName: "Davis",
@@ -119,13 +119,50 @@ struct KnowYourTeamTests {
         let editView = EditPersonView(person: person)
         
         // Test that the view can be created without crashing
-        #expect(editView != nil)
+        _ = editView
     }
     
     @Test @MainActor func testContentViewCreation() async throws {
         let contentView = ContentView()
         
         // Test that the main content view can be created without crashing
-        #expect(contentView != nil)
+        _ = contentView
+    }
+    
+    @Test @MainActor func testTeamManagementSheetCreation() async throws {
+        let sheet = TeamManagementSheet()
+        
+        // Test that the team management sheet can be created without crashing
+        _ = sheet
+    }
+    
+    @Test @MainActor func testTeamManagementSectionCreation() async throws {
+        let section = TeamManagementSection()
+        
+        // Test that the team management section can be created without crashing
+        _ = section
+    }
+    
+    @Test @MainActor func testAddTeamViewCreation() async throws {
+        var savedTeam: Team?
+        let addTeamView = AddTeamView { team in
+            savedTeam = team
+        }
+        
+        // Test that the add team view can be created without crashing
+        _ = addTeamView
+        #expect(savedTeam == nil) // Should be nil initially
+    }
+    
+    @Test @MainActor func testAddToTeamSheetCreation() async throws {
+        let teams: [Team] = []
+        let sheet = AddToTeamSheet(
+            selectedPeople: [], 
+            teams: teams, 
+            onAssignToTeam: { _ in }
+        )
+        
+        // Test that the add to team sheet can be created without crashing
+        _ = sheet
     }
 }

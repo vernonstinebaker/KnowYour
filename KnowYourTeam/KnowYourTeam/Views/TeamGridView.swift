@@ -26,6 +26,7 @@ struct TeamGridView: View {
     @State private var showingDeleteConfirmation = false
     @State private var showingDeleteTeamConfirmation = false
     @State private var teamToDelete: Team?
+    @State private var showingTeamManagement = false
     
     // Adaptive columns based on screen size
     private static func createAdaptiveColumns() -> [GridItem] {
@@ -133,6 +134,9 @@ struct TeamGridView: View {
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
+            }
+            .sheet(isPresented: $showingTeamManagement) {
+                TeamManagementSheet()
             }
             .sheet(item: $selectedPerson) { person in
                 PersonDetailView(person: person)
@@ -515,6 +519,14 @@ struct TeamGridView: View {
 
                     Menu {
                         Button {
+                            showingTeamManagement = true
+                        } label: {
+                            Label("Manage Teams", systemImage: "person.3.sequence")
+                        }
+                        
+                        Divider()
+                        
+                        Button {
                             // Sort options
                         } label: {
                             Label("Sort by Name", systemImage: "textformat.abc")
@@ -524,14 +536,6 @@ struct TeamGridView: View {
                             // Filter options
                         } label: {
                             Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
-                        }
-
-                        Divider()
-
-                        Button {
-                            showingAddPerson = true
-                        } label: {
-                            Label("Add Person", systemImage: "person.badge.plus")
                         }
                     } label: {
                         Image(systemName: "ellipsis.circle")
@@ -543,9 +547,34 @@ struct TeamGridView: View {
         }
         #else
         ToolbarItem {
-            settingsToolbarButton
+            HStack(spacing: 12) {
+                settingsToolbarButton
+                moreOptionsMenu
+            }
         }
         #endif
+    }
+    
+    @ViewBuilder
+    private var moreOptionsMenu: some View {
+        Menu {
+            Button {
+                showingTeamManagement = true
+            } label: {
+                Label("Manage Teams", systemImage: "person.3.sequence")
+            }
+        } label: {
+            VStack(spacing: 2) {
+                Image(systemName: "ellipsis.circle")
+                    #if os(iOS)
+                    .font(.title2)
+                    #endif
+                    .foregroundColor(.primary)
+                Text("More")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
     }
     
     @ViewBuilder
