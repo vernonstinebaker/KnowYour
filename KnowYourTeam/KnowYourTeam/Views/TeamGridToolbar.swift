@@ -14,20 +14,19 @@ struct TeamGridToolbar: View {
     let showImportDialog: () -> Void
     
     var body: some View {
-        HStack(spacing: 16) {
-            // Settings Button
-            LiquidGlassButton(
-                title: "Settings",
-                systemImage: "gearshape.fill"
-            ) {
+        HStack(spacing: 12) {
+            // Settings Button - Simple Apple Mail style
+            Button {
                 showingSettings = true
+            } label: {
+                Image(systemName: "gearshape.fill")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(.secondary)
             }
+            .buttonStyle(PlainButtonStyle())
             
-            // More Options Menu
-            LiquidGlassMenuButton(
-                title: "More",
-                systemImage: "ellipsis.circle"
-            ) {
+            // More Options Menu - Simple style
+            Menu {
                 Button {
                     showingTeamManagement = true
                 } label: {
@@ -73,53 +72,28 @@ struct TeamGridToolbar: View {
                 } label: {
                     Label("Import Data", systemImage: "square.and.arrow.down")
                 }
+            } label: {
+                Image(systemName: "ellipsis.circle")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(.secondary)
             }
+            .buttonStyle(PlainButtonStyle())
             
-            // Selection Toggle Button
+            // Selection Toggle Button - Simplified
             if !filteredPeople.isEmpty {
-                selectionToggleButton
+                Button(isSelectionMode ? "Cancel" : "Select") {
+                    if isSelectionMode {
+                        isSelectionMode = false
+                        selectedPeople.removeAll()
+                    } else {
+                        isSelectionMode = true
+                    }
+                }
+                .font(.system(size: 14, weight: .medium))
+                .foregroundColor(isSelectionMode ? .red : .accentColor)
+                .buttonStyle(PlainButtonStyle())
             }
         }
     }
-    
-    @ViewBuilder
-    private var selectionToggleButton: some View {
-        Button(isSelectionMode ? "Cancel" : "Select") {
-            if isSelectionMode {
-                isSelectionMode = false
-                selectedPeople.removeAll()
-            } else {
-                isSelectionMode = true
-            }
-        }
-        .font(.system(size: 14, weight: .medium))
-        .foregroundColor(isSelectionMode ? .red : .white)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(
-            ZStack {
-                Capsule()
-                    .fill(.regularMaterial)
-                Capsule()
-                    .fill((isSelectionMode ? Color.red : Color.accentColor).opacity(0.8))
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color.white.opacity(0.2),
-                                Color.clear,
-                                Color.black.opacity(0.08)
-                            ]),
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-            }
-        )
-        .overlay(
-            Capsule()
-                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
-        )
-        .shadow(color: (isSelectionMode ? Color.red : Color.accentColor).opacity(0.2), radius: 4, x: 0, y: 2)
-    }
+
 }

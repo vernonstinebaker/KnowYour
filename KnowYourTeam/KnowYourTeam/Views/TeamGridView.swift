@@ -193,21 +193,40 @@ struct TeamGridView: View {
                 
                 // Main content
                 VStack(spacing: 0) {
+                    #if os(iOS)
+                    // Custom search header with integrated add button for iOS
+                    if !isSelectionMode {
+                        searchHeaderView
+                            .padding(.horizontal, 16)
+                            .padding(.top, 8)
+                    }
+                    #endif
+                    
                     teamSelectorView
                     mainContentView
                 }
                 
-                // Floating add button
+                #if !os(iOS)
+                // Floating add button (only for macOS)
                 LiquidGlassAddButton(
                     showingAddPerson: $showingAddPerson,
                     showingAddTeam: $showingAddTeam
                 )
+                #endif
             }
             .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
+            #else
+            .navigationBarTitleDisplayMode(.inline)
             #endif
+            #if os(iOS)
+            // Only use searchable for selection mode on iOS
+            .searchable(text: $searchText, prompt: "Search names or titles", isPresented: .constant(isSelectionMode))
+            #else
+            // Always use searchable on macOS
             .searchable(text: $searchText, prompt: "Search names or titles")
+            #endif
             .toolbar {
                 toolbarContent
             }
@@ -325,26 +344,26 @@ struct TeamGridView: View {
             .padding(.horizontal, 16)
         }
         .padding(.vertical, 12)
-        .background(
-            ZStack {
-                // Base translucent material layer for both platforms
-                Rectangle()
-                    .fill(.regularMaterial)
-                
-                #if !os(iOS)
-                // Enhanced macOS-specific glass effects
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(0.12),
-                        Color.clear,
-                        Color.black.opacity(0.04)
-                    ]),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                #endif
-            }
-        )
+//        .background(
+//            ZStack {
+//                // Base translucent material layer for both platforms
+//                Rectangle()
+//                    .fill(.regularMaterial)
+//                
+//                #if !os(iOS)
+//                // Enhanced macOS-specific glass effects
+//                LinearGradient(
+//                    gradient: Gradient(colors: [
+//                        Color.white.opacity(0.12),
+//                        Color.clear,
+//                        Color.black.opacity(0.04)
+//                    ]),
+//                    startPoint: .top,
+//                    endPoint: .bottom
+//                )
+//                #endif
+//            }
+//        )
         .overlay(
             VStack {
                 #if !os(iOS)
@@ -362,10 +381,60 @@ struct TeamGridView: View {
         )
     }
     
+    @ViewBuilder
+    private var searchHeaderView: some View {
+        HStack(spacing: 12) {
+            // Custom search field
+            HStack {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+                    .font(.system(size: 16, weight: .medium))
+                
+                TextField("Search names or titles", text: $searchText)
+                    .textFieldStyle(PlainTextFieldStyle())
+                
+                if !searchText.isEmpty {
+                    Button {
+                        searchText = ""
+                    } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .foregroundColor(.secondary)
+                            .font(.system(size: 16))
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 10)
+            .background(
+                RoundedRectangle(cornerRadius: 10)
+                    .fill(.regularMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 10)
+                            .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
+                    )
+            )
+            
+            // Compact add button
+            Menu {
+                Button {
+                    showingAddPerson = true
+                } label: {
+                    Label("Add Person", systemImage: "person.badge.plus")
+                }
+                
+                Button {
+                    showingAddTeam = true
+                } label: {
+                    Label("Add Team", systemImage: "person.3.sequence.fill")
+                }
+            } label: {
+                Image(systemName: "plus.circle.fill")
+                    .font(.system(size: 28, weight: .medium))
+                    .foregroundColor(.accentColor)
+            }
+        }
+    }
 
-    
-
-    
     @ViewBuilder
     private var mainContentView: some View {
         if !filteredPeople.isEmpty {
