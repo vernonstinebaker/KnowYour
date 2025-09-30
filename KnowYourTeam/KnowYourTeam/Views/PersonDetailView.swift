@@ -247,9 +247,9 @@ struct PersonDetailView: View {
                         )
                     }
                     #else
-                    // iOS: Conditional layout based on screen size
+                    // iOS: Conditional layout based on screen size and device type
                     Group {
-                        if geometry.size.width > 768 {
+                        if UIDevice.current.userInterfaceIdiom == .pad || geometry.size.width > 768 {
                             // iPad landscape: Use sidebar layout
                             HStack(spacing: 0) {
                                 // Left side - Photo and basic info (40% width)
@@ -556,50 +556,9 @@ struct TeamMembershipsView: View {
             } else {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(memberTeams, id: \.id) { team in
-                        HStack(spacing: 12) {
-                            Circle()
-                                .fill(team.color.color)
-                                .frame(width: 10, height: 10)
-                            
-                            Text(team.name)
-                                .font(.subheadline.weight(.medium))
-                                .foregroundColor(.white)
-                            
-                            Spacer()
+                        TeamMembershipPillView(team: team) {
+                            teamService.removePersonFromTeam(personId: personId, teamId: team.id)
                         }
-                        .contentShape(Rectangle())
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 10)
-                        .background(
-                            ZStack {
-                                // Base glass layer
-                                Capsule()
-                                    .fill(.regularMaterial)
-                                
-                                // Team color overlay
-                                Capsule()
-                                    .fill(team.color.color.opacity(0.8))
-                                
-                                // Glass effect overlay
-                                Capsule()
-                                    .fill(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                Color.white.opacity(0.2),
-                                                Color.clear,
-                                                Color.black.opacity(0.08)
-                                            ]),
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                    )
-                            }
-                        )
-                        .overlay(
-                            Capsule()
-                                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
-                        )
-                        .shadow(color: team.color.color.opacity(0.2), radius: 4, x: 0, y: 2)
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button("Remove", role: .destructive) {
                                 teamService.removePersonFromTeam(personId: personId, teamId: team.id)

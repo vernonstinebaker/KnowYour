@@ -490,148 +490,24 @@ struct TeamGridView: View {
     private var teamSelectorView: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
-                allTeamsButton
-                ForEach(teamService.teams) { team in
-                    teamButton(for: team)
+                AllTeamsPillView(isSelected: selectedTeam == nil) {
+                    selectedTeam = nil
                 }
-        }
-        .padding(.horizontal, 16)
+                ForEach(teamService.teams) { team in
+                    TeamSelectorPillView(team: team, isSelected: selectedTeam?.id == team.id) {
+                        selectedTeam = team
+                    }
+                }
+            }
+            .padding(.horizontal, 16)
         }
         .padding(.vertical, 12)
-        .background(
-            ZStack {
-                // Base translucent material layer for both platforms
-                Rectangle()
-                    .fill(.regularMaterial)
-                
-                #if !os(iOS)
-                // Enhanced macOS-specific effects
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(0.08),
-                        Color.clear,
-                        Color.black.opacity(0.03)
-                    ]),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                #endif
-            }
-        )
-        .overlay(
-            VStack {
-                #if !os(iOS)
-                // Top highlight for macOS
-                Rectangle()
-                    .fill(Color.white.opacity(0.15))
-                    .frame(height: 0.5)
-                #endif
-                Spacer()
-                // Bottom separator for both platforms
-                Rectangle()
-                    .fill(Color.black.opacity(0.08))
-                    .frame(height: 0.5)
-            }
-        )
+        .background(Color.clear)
     }
     
-    @ViewBuilder
-    private var allTeamsButton: some View {
-        Button("All Teams") {
-            selectedTeam = nil
-        }
-        .font(.subheadline.weight(.medium))
-        .foregroundColor(selectedTeam == nil ? .white : .primary)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(
-            ZStack {
-                if selectedTeam == nil {
-                    // Active state with translucent glass effect
-                    Capsule()
-                        .fill(.regularMaterial)
-                    
-                    Capsule()
-                        .fill(Color.accentColor.opacity(0.85))
-                        
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                gradient: Gradient(colors: [
-                                    Color.white.opacity(0.25),
-                                    Color.clear,
-                                    Color.black.opacity(0.08)
-                                ]),
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                } else {
-                    // Inactive state with subtle translucent material
-                    Capsule()
-                        .fill(.regularMaterial)
-                    
-                    Capsule()
-                        .fill(Color.secondary.opacity(0.2))
-                }
-            }
-        )
-        .overlay(
-            Capsule()
-                .stroke(Color.white.opacity(selectedTeam == nil ? 0.3 : 0.15), lineWidth: 0.5)
-        )
-        .shadow(color: selectedTeam == nil ? .accentColor.opacity(0.2) : .black.opacity(0.05), 
-                radius: selectedTeam == nil ? 6 : 2, x: 0, y: selectedTeam == nil ? 3 : 1)
-    }
+
     
-    @ViewBuilder
-    private func teamButton(for team: Team) -> some View {
-        Button(team.name) {
-            selectedTeam = team
-        }
-        .font(.subheadline.weight(.medium))
-        .foregroundColor(selectedTeam?.id == team.id ? .white : .primary)
-        .padding(.horizontal, 20)
-        .padding(.vertical, 10)
-        .background(
-            ZStack {
-                if selectedTeam?.id == team.id {
-                    // Active state with translucent team color and glass effect
-                    Capsule()
-                        .fill(.regularMaterial)
-                    
-                    Capsule()
-                        .fill(team.color.color.opacity(0.85))
-                        
-                    Capsule()
-                        .fill(
-                            LinearGradient(
-                                gradient: Gradient(colors: [
-                                    Color.white.opacity(0.25),
-                                    Color.clear,
-                                    Color.black.opacity(0.08)
-                                ]),
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                } else {
-                    // Inactive state with subtle translucent material
-                    Capsule()
-                        .fill(.regularMaterial)
-                    
-                    Capsule()
-                        .fill(Color.secondary.opacity(0.2))
-                }
-            }
-        )
-        .overlay(
-            Capsule()
-                .stroke(Color.white.opacity(selectedTeam?.id == team.id ? 0.3 : 0.15), lineWidth: 0.5)
-        )
-        .shadow(color: selectedTeam?.id == team.id ? team.color.color.opacity(0.2) : .black.opacity(0.05), 
-                radius: selectedTeam?.id == team.id ? 6 : 2, x: 0, y: selectedTeam?.id == team.id ? 3 : 1)
-    }
+
     
     @ViewBuilder
     private var mainContentView: some View {
