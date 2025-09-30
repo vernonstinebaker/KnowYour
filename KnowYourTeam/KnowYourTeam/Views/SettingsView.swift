@@ -9,11 +9,6 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
-                Section("Teams") {
-                    // Team deletion management
-                    TeamManagementSection()
-                }
-                
                 Section("Biographical Information Display") {
                     Toggle("Show Birthday", isOn: Binding(
                         get: { settingsService.settings.biographicalDisplay.showBirthday },

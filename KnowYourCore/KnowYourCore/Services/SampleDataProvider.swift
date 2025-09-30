@@ -109,6 +109,46 @@ public class SampleDataProvider {
         ]
     }
     
+    /// Creates exportable sample data structure
+    public static func createSampleDataExport() -> TeamDataExport {
+        let people = createSamplePeople()
+        let teams = createSampleTeams()
+        
+        // Convert to DTOs
+        let personDTOs = people.map { PersonDTO(model: $0) }
+        var teamDTOs: [TeamDTO] = []
+        
+        // Distribute people across teams and create team DTOs with member IDs
+        for (teamIndex, team) in teams.enumerated() {
+            let teamMemberIds = people.enumerated().compactMap { (personIndex, person) in
+                personIndex % teams.count == teamIndex ? person.id : nil
+            }
+            teamDTOs.append(TeamDTO(model: team, memberIds: teamMemberIds))
+        }
+        
+        return TeamDataExport(
+            people: personDTOs,
+            teams: teamDTOs
+        )
+    }
+    
+    /// Exports sample data as JSON
+    public static func exportSampleDataAsJSON(prettyPrinted: Bool = true) throws -> Data {
+        let exportData = createSampleDataExport()
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        if prettyPrinted {
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        }
+        return try encoder.encode(exportData)
+    }
+    
+    /// Saves sample data export to file
+    public static func saveSampleDataToFile(filePath: String, prettyPrinted: Bool = true) throws {
+        let jsonData = try exportSampleDataAsJSON(prettyPrinted: prettyPrinted)
+        try jsonData.write(to: URL(fileURLWithPath: filePath))
+    }
+    
     /// Populates services with sample data if they are empty
     public static func loadSampleDataIfNeeded(personService: PersonService, teamService: TeamService) async {
         // Add sample people if none exist

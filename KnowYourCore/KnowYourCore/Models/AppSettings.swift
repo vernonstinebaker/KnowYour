@@ -19,7 +19,7 @@ public final class AppSettings {
 }
 
 /// Settings for configuring biographical information display
-public struct BiographicalDisplaySettings: Codable {
+public struct BiographicalDisplaySettings: Codable, Sendable {
     public var showBirthday: Bool
     public var showAge: Bool
     public var showOnboardDate: Bool
