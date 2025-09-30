@@ -27,28 +27,26 @@ struct TeamGridView: View {
 
     @State private var showingTeamManagement = false
     
-    // Adaptive columns based on screen size
-    private static func createAdaptiveColumns() -> [GridItem] {
-        #if os(iOS)
-        let screenWidth = UIScreen.main.bounds.width
-        let columnCount: Int
+    // Dynamic columns that adapt to available width
+    private func adaptiveColumns(for geometry: GeometryProxy) -> [GridItem] {
+        let availableWidth = geometry.size.width - 32 // Account for horizontal padding
+        let minCardWidth: CGFloat = 120 // Minimum width for a person card
+        let spacing: CGFloat = 16
         
-        // Adaptive column count based on screen size
-        if screenWidth > 430 { // iPhone Pro Max and larger
-            columnCount = 3
-        } else if screenWidth > 375 { // Regular iPhone
-            columnCount = 3
-        } else { // iPhone mini and smaller
-            columnCount = 2
-        }
+        // Calculate optimal column count
+        let columnCount = max(2, Int(availableWidth / (minCardWidth + spacing)))
+        
+        #if os(iOS)
+        // iOS constraints: 2-4 columns max depending on device
+        let maxColumns = availableWidth > 600 ? 4 : (availableWidth > 400 ? 3 : 2)
+        let finalColumnCount = min(columnCount, maxColumns)
         #else
-        let columnCount = 4 // macOS/iPad gets more columns
+        // macOS: Allow more columns for larger screens, cap at 6
+        let finalColumnCount = min(columnCount, 6)
         #endif
         
-        return Array(repeating: GridItem(.flexible(), spacing: 8), count: columnCount)
+        return Array(repeating: GridItem(.flexible(), spacing: spacing), count: finalColumnCount)
     }
-    
-    private let adaptiveColumns = Self.createAdaptiveColumns()
     
     // Filtered people based on selected team and search text
     private var filteredPeople: [Person] {
@@ -379,26 +377,28 @@ struct TeamGridView: View {
     
     @ViewBuilder
     private var teamGridView: some View {
-        ScrollView {
-            LazyVGrid(columns: adaptiveColumns, spacing: 16) {
-                ForEach(filteredPeople) { person in
-                    PersonCard(person: person, isSelected: selectedPeople.contains(person.id)) {
-                        if isSelectionMode {
-                            // Toggle selection
-                            if selectedPeople.contains(person.id) {
-                                selectedPeople.remove(person.id)
+        GeometryReader { geometry in
+            ScrollView {
+                LazyVGrid(columns: adaptiveColumns(for: geometry), spacing: 16) {
+                    ForEach(filteredPeople) { person in
+                        PersonCard(person: person, isSelected: selectedPeople.contains(person.id)) {
+                            if isSelectionMode {
+                                // Toggle selection
+                                if selectedPeople.contains(person.id) {
+                                    selectedPeople.remove(person.id)
+                                } else {
+                                    selectedPeople.insert(person.id)
+                                }
                             } else {
-                                selectedPeople.insert(person.id)
+                                selectedPerson = person
                             }
-                        } else {
-                            selectedPerson = person
                         }
                     }
                 }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+                .padding(.bottom, 80) // Extra padding for bottom overlay
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .padding(.bottom, 80) // Extra padding for bottom overlay
         }
     }
     
