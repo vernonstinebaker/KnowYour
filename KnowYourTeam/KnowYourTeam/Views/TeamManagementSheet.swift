@@ -81,6 +81,40 @@ struct TeamManagementSheet: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { showingAddTeam = true }) {
                         Image(systemName: "plus")
+                            .font(.system(size: 16, weight: .medium))
+                            .foregroundColor(.white)
+                            .frame(width: 32, height: 32)
+                            .background(
+                                ZStack {
+                                    // Base translucent material
+                                    Circle()
+                                        .fill(.regularMaterial)
+                                    
+                                    // Accent color overlay with transparency
+                                    Circle()
+                                        .fill(Color.accentColor.opacity(0.8))
+                                    
+                                    // Glass highlight
+                                    Circle()
+                                        .fill(
+                                            LinearGradient(
+                                                gradient: Gradient(colors: [
+                                                    Color.white.opacity(0.3),
+                                                    Color.clear,
+                                                    Color.black.opacity(0.1)
+                                                ]),
+                                                startPoint: .topLeading,
+                                                endPoint: .bottomTrailing
+                                            )
+                                        )
+                                }
+                            )
+                            .overlay(
+                                Circle()
+                                    .stroke(.white.opacity(0.4), lineWidth: 1)
+                            )
+                            .shadow(color: .accentColor.opacity(0.3), radius: 4, x: 0, y: 2)
+                            .shadow(color: .black.opacity(0.1), radius: 1, x: 0, y: 0.5)
                     }
                     .accessibilityLabel("Add Team")
                 }

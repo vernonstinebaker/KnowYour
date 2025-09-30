@@ -50,25 +50,27 @@ struct TeamGridView: View {
         let availableWidth = geometry.size.width - 32 // Account for horizontal padding
         
         #if os(iOS)
-        let minCardWidth: CGFloat = 120 // Minimum width for a person card
-        let spacing: CGFloat = 16
+        // Check if this is iPad with larger screen
+        let isLargeScreen = availableWidth > 600
+        let minCardWidth: CGFloat = isLargeScreen ? 160 : 120 // Larger cards for iPad
+        let spacing: CGFloat = 12 // Reduced spacing for tighter layout
         
         // Calculate optimal column count
         let columnCount = max(2, Int(availableWidth / (minCardWidth + spacing)))
         
-        // iOS constraints: 2-4 columns max depending on device
-        let maxColumns = availableWidth > 600 ? 4 : (availableWidth > 400 ? 3 : 2)
+        // iOS constraints: More columns for larger screens
+        let maxColumns = isLargeScreen ? 6 : (availableWidth > 400 ? 3 : 2)
         let finalColumnCount = min(columnCount, maxColumns)
         #else
-        // macOS: Larger cards with better spacing
-        let minCardWidth: CGFloat = 150 // Minimum width for macOS cards
-        let spacing: CGFloat = 20
+        // macOS: Even larger cards with tighter spacing
+        let minCardWidth: CGFloat = 180 // Increased card size for macOS
+        let spacing: CGFloat = 16 // Reduced spacing for better density
         
         // Calculate optimal column count for macOS
-        let columnCount = max(2, Int(availableWidth / (minCardWidth + spacing)))
+        let columnCount = max(3, Int(availableWidth / (minCardWidth + spacing)))
         
-        // macOS: Allow more columns for larger screens, cap at 5 for better aesthetics
-        let finalColumnCount = min(columnCount, 5)
+        // macOS: Allow more columns for larger screens, increased cap for better use of space
+        let finalColumnCount = min(columnCount, 7)
         #endif
         
         return Array(repeating: GridItem(.flexible(), spacing: spacing), count: finalColumnCount)
@@ -103,12 +105,12 @@ struct TeamGridView: View {
             Color(.systemGroupedBackground)
         ]
         #else
-        // Enhanced macOS background with Liquid Glass aesthetic
+        // Modern macOS gradient with rich, attractive colors
         return [
-            Color(NSColor.windowBackgroundColor).opacity(0.95),
-            Color(NSColor.controlBackgroundColor).opacity(0.7),
-            Color(NSColor.unemphasizedSelectedContentBackgroundColor).opacity(0.5),
-            Color(NSColor.separatorColor).opacity(0.1)
+            Color(red: 0.05, green: 0.05, blue: 0.12), // Deep navy
+            Color(red: 0.08, green: 0.12, blue: 0.20), // Rich dark blue
+            Color(red: 0.12, green: 0.08, blue: 0.25), // Deep purple-blue
+            Color(red: 0.06, green: 0.08, blue: 0.15) // Very dark blue
         ]
         #endif
     }
@@ -125,9 +127,9 @@ struct TeamGridView: View {
                 )
                 .ignoresSafeArea()
                 #else
-                // macOS Enhanced Liquid Glass background
+                // Modern macOS background with sophisticated Liquid Glass design
                 ZStack {
-                    // Deep gradient background
+                    // Rich gradient foundation
                     LinearGradient(
                         gradient: Gradient(colors: backgroundColors),
                         startPoint: .topLeading,
@@ -135,23 +137,48 @@ struct TeamGridView: View {
                     )
                     .ignoresSafeArea()
                     
-                    // Subtle mesh gradient overlay for depth
+                    // Multiple depth layers for visual richness
+                    // Top accent light
                     RadialGradient(
                         gradient: Gradient(colors: [
-                            Color.white.opacity(0.1),
-                            Color.clear,
-                            Color.black.opacity(0.05)
+                            Color.cyan.opacity(0.15),
+                            Color.blue.opacity(0.1),
+                            Color.clear
                         ]),
-                        center: .topTrailing,
-                        startRadius: 100,
+                        center: .topLeading,
+                        startRadius: 50,
+                        endRadius: 400
+                    )
+                    .ignoresSafeArea()
+                    
+                    // Bottom accent light
+                    RadialGradient(
+                        gradient: Gradient(colors: [
+                            Color.purple.opacity(0.12),
+                            Color.pink.opacity(0.08),
+                            Color.clear
+                        ]),
+                        center: .bottomTrailing,
+                        startRadius: 80,
+                        endRadius: 500
+                    )
+                    .ignoresSafeArea()
+                    
+                    // Central highlight
+                    RadialGradient(
+                        gradient: Gradient(colors: [
+                            Color.white.opacity(0.08),
+                            Color.clear
+                        ]),
+                        center: .center,
+                        startRadius: 200,
                         endRadius: 800
                     )
                     .ignoresSafeArea()
                     
-                    // Ultra-thin material overlay for glass effect
+                    // Glass material overlay
                     Rectangle()
-                        .fill(.ultraThinMaterial)
-                        .opacity(0.3)
+                        .fill(.ultraThinMaterial.opacity(0.6))
                         .ignoresSafeArea()
                 }
                 #endif
@@ -258,7 +285,7 @@ struct TeamGridView: View {
             .task {
                 // Load initial data when view appears
                 do {
-                    try await personService.getAllPeople()
+                    _ = try await personService.getAllPeople()
                     logger.info("Loaded \(personService.people.count) people")
                 } catch {
                     logger.error("Failed to load people: \(error.localizedDescription)")
@@ -304,34 +331,40 @@ struct TeamGridView: View {
             )
             .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
             #else
-            // Enhanced macOS search bar with Liquid Glass design
+            // Premium macOS search bar with vibrant Liquid Glass design
             .background(
                 ZStack {
-                    // Base material layer
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(.ultraThinMaterial)
+                    // Base glass layer with subtle tint
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(.regularMaterial)
                     
-                    // Gradient overlay for depth
-                    RoundedRectangle(cornerRadius: 16)
+                    // Rich gradient overlay for premium feel
+                    RoundedRectangle(cornerRadius: 18)
                         .fill(
                             LinearGradient(
                                 gradient: Gradient(colors: [
-                                    Color.white.opacity(0.15),
-                                    Color.clear,
-                                    Color.black.opacity(0.05)
+                                    Color.white.opacity(0.25),
+                                    Color.cyan.opacity(0.08),
+                                    Color.blue.opacity(0.05),
+                                    Color.black.opacity(0.08)
                                 ]),
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
                     
-                    // Inner highlight
-                    RoundedRectangle(cornerRadius: 16)
-                        .stroke(Color.white.opacity(0.3), lineWidth: 1)
+                    // Multiple highlight rings for depth
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(Color.white.opacity(0.4), lineWidth: 1.5)
                         .padding(0.5)
+                    
+                    RoundedRectangle(cornerRadius: 18)
+                        .stroke(Color.cyan.opacity(0.2), lineWidth: 0.5)
+                        .padding(1.5)
                 }
             )
-            .shadow(color: .black.opacity(0.15), radius: 12, x: 0, y: 6)
+            .shadow(color: .cyan.opacity(0.15), radius: 20, x: 0, y: 10)
+            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
             .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
             #endif
             
@@ -357,29 +390,21 @@ struct TeamGridView: View {
                     #if os(iOS)
                     .frame(width: 50, height: 50)
                     .background(
-                        Circle()
-                            .fill(Color.accentColor)
-                            .shadow(color: .accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
-                    )
-                    .overlay(
-                        Circle()
-                            .stroke(.white.opacity(0.3), lineWidth: 1)
-                    )
-                    #else
-                    // Enhanced macOS add button with Liquid Glass design
-                    .frame(width: 56, height: 56)
-                    .background(
                         ZStack {
-                            // Base color
+                            // Base translucent material
                             Circle()
-                                .fill(Color.accentColor)
+                                .fill(.regularMaterial)
                             
-                            // Gradient overlay for depth
+                            // Accent color overlay with transparency
+                            Circle()
+                                .fill(Color.accentColor.opacity(0.8))
+                            
+                            // Glass highlight
                             Circle()
                                 .fill(
                                     LinearGradient(
                                         gradient: Gradient(colors: [
-                                            Color.white.opacity(0.4),
+                                            Color.white.opacity(0.3),
                                             Color.clear,
                                             Color.black.opacity(0.1)
                                         ]),
@@ -387,21 +412,78 @@ struct TeamGridView: View {
                                         endPoint: .bottomTrailing
                                     )
                                 )
-                            
-                            // Inner highlight ring
-                            Circle()
-                                .stroke(Color.white.opacity(0.4), lineWidth: 1)
-                                .padding(2)
                         }
                     )
-                    .shadow(color: .accentColor.opacity(0.4), radius: 12, x: 0, y: 6)
-                    .shadow(color: .black.opacity(0.1), radius: 3, x: 0, y: 2)
+                    .overlay(
+                        Circle()
+                            .stroke(.white.opacity(0.4), lineWidth: 1)
+                    )
+                    .shadow(color: .accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
+                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+                    #else
+                    // Premium macOS add button with translucent Liquid Glass design
+                    .frame(width: 64, height: 64)
+                    .background(
+                        ZStack {
+                            // Base translucent material
+                            Circle()
+                                .fill(.regularMaterial)
+                            
+                            // Vibrant accent overlay with transparency
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [
+                                            Color.blue.opacity(0.9),
+                                            Color.cyan.opacity(0.7),
+                                            Color.blue.opacity(0.6)
+                                        ]),
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                            
+                            // Glass overlay for premium effect
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [
+                                            Color.white.opacity(0.4),
+                                            Color.clear,
+                                            Color.black.opacity(0.08)
+                                        ]),
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
+                            
+                            // Multiple highlight rings for depth
+                            Circle()
+                                .stroke(Color.white.opacity(0.5), lineWidth: 1.5)
+                                .padding(1)
+                            
+                            Circle()
+                                .stroke(Color.cyan.opacity(0.2), lineWidth: 0.8)
+                                .padding(3)
+                        }
+                    )
+                    .shadow(color: .cyan.opacity(0.25), radius: 16, x: 0, y: 8)
+                    .shadow(color: .blue.opacity(0.2), radius: 8, x: 0, y: 4)
+                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
                     #endif
             }
             .menuStyle(.borderlessButton)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 20)
+    }
+    
+    private var gridSpacing: CGFloat {
+        #if os(iOS)
+        return 12 // Tighter vertical spacing
+        #else
+        return 16 // Reduced vertical spacing for macOS
+        #endif
     }
     
     @ViewBuilder
@@ -412,52 +494,45 @@ struct TeamGridView: View {
                 ForEach(teamService.teams) { team in
                     teamButton(for: team)
                 }
-            }
-            .padding(.horizontal, 16)
         }
-        #if os(iOS)
+        .padding(.horizontal, 16)
+        }
         .padding(.vertical, 12)
-        .background(.regularMaterial, in: Rectangle())
-        .background(Color.clear)
-        #else
-        // Enhanced macOS team selector with Liquid Glass design
-        .padding(.vertical, 16)
         .background(
             ZStack {
-                // Base material layer
+                // Base translucent material layer for both platforms
                 Rectangle()
-                    .fill(.ultraThinMaterial)
+                    .fill(.regularMaterial)
                 
-                // Subtle gradient overlay
+                #if !os(iOS)
+                // Enhanced macOS-specific effects
                 LinearGradient(
                     gradient: Gradient(colors: [
-                        Color.white.opacity(0.1),
+                        Color.white.opacity(0.08),
                         Color.clear,
-                        Color.black.opacity(0.05)
+                        Color.black.opacity(0.03)
                     ]),
                     startPoint: .top,
                     endPoint: .bottom
                 )
-                
-                // Top border highlight
-                VStack {
-                    Rectangle()
-                        .fill(Color.white.opacity(0.2))
-                        .frame(height: 0.5)
-                    Spacer()
-                }
+                #endif
             }
         )
         .overlay(
-            // Bottom separator
             VStack {
-                Spacer()
+                #if !os(iOS)
+                // Top highlight for macOS
                 Rectangle()
-                    .fill(Color.black.opacity(0.1))
+                    .fill(Color.white.opacity(0.15))
+                    .frame(height: 0.5)
+                #endif
+                Spacer()
+                // Bottom separator for both platforms
+                Rectangle()
+                    .fill(Color.black.opacity(0.08))
                     .frame(height: 0.5)
             }
         )
-        #endif
     }
     
     @ViewBuilder
@@ -467,53 +542,46 @@ struct TeamGridView: View {
         }
         .font(.subheadline.weight(.medium))
         .foregroundColor(selectedTeam == nil ? .white : .primary)
-        #if os(iOS)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(
-            Capsule()
-                .fill(selectedTeam == nil ? Color.accentColor : Color.secondary.opacity(0.3))
-                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-        )
-        #else
-        // Enhanced macOS button with Liquid Glass design
-        .padding(.horizontal, 24)
-        .padding(.vertical, 12)
-        .background(
             ZStack {
                 if selectedTeam == nil {
-                    // Active state with enhanced glass effect
-                    Capsule()
-                        .fill(Color.accentColor)
-                        .overlay(
-                            Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color.white.opacity(0.3),
-                                            Color.clear,
-                                            Color.black.opacity(0.1)
-                                        ]),
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                        )
-                        .shadow(color: .accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
-                        .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-                } else {
-                    // Inactive state with subtle material
+                    // Active state with translucent glass effect
                     Capsule()
                         .fill(.regularMaterial)
-                        .overlay(
-                            Capsule()
-                                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                    
+                    Capsule()
+                        .fill(Color.accentColor.opacity(0.85))
+                        
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [
+                                    Color.white.opacity(0.25),
+                                    Color.clear,
+                                    Color.black.opacity(0.08)
+                                ]),
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
                         )
-                        .shadow(color: .black.opacity(0.05), radius: 1, x: 0, y: 0.5)
+                } else {
+                    // Inactive state with subtle translucent material
+                    Capsule()
+                        .fill(.regularMaterial)
+                    
+                    Capsule()
+                        .fill(Color.secondary.opacity(0.2))
                 }
             }
         )
-        #endif
+        .overlay(
+            Capsule()
+                .stroke(Color.white.opacity(selectedTeam == nil ? 0.3 : 0.15), lineWidth: 0.5)
+        )
+        .shadow(color: selectedTeam == nil ? .accentColor.opacity(0.2) : .black.opacity(0.05), 
+                radius: selectedTeam == nil ? 6 : 2, x: 0, y: selectedTeam == nil ? 3 : 1)
     }
     
     @ViewBuilder
@@ -523,63 +591,56 @@ struct TeamGridView: View {
         }
         .font(.subheadline.weight(.medium))
         .foregroundColor(selectedTeam?.id == team.id ? .white : .primary)
-        #if os(iOS)
         .padding(.horizontal, 20)
         .padding(.vertical, 10)
         .background(
-            Capsule()
-                .fill(selectedTeam?.id == team.id ? team.color.color : Color.secondary.opacity(0.3))
-                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-        )
-        #else
-        // Enhanced macOS team button with Liquid Glass design
-        .padding(.horizontal, 24)
-        .padding(.vertical, 12)
-        .background(
             ZStack {
                 if selectedTeam?.id == team.id {
-                    // Active state with team color and glass effect
-                    Capsule()
-                        .fill(team.color.color)
-                        .overlay(
-                            Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color.white.opacity(0.3),
-                                            Color.clear,
-                                            Color.black.opacity(0.1)
-                                        ]),
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                        )
-                        .shadow(color: team.color.color.opacity(0.3), radius: 8, x: 0, y: 4)
-                        .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-                } else {
-                    // Inactive state with subtle material
+                    // Active state with translucent team color and glass effect
                     Capsule()
                         .fill(.regularMaterial)
-                        .overlay(
-                            Capsule()
-                                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                    
+                    Capsule()
+                        .fill(team.color.color.opacity(0.85))
+                        
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                gradient: Gradient(colors: [
+                                    Color.white.opacity(0.25),
+                                    Color.clear,
+                                    Color.black.opacity(0.08)
+                                ]),
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
                         )
-                        .shadow(color: .black.opacity(0.05), radius: 1, x: 0, y: 0.5)
+                } else {
+                    // Inactive state with subtle translucent material
+                    Capsule()
+                        .fill(.regularMaterial)
+                    
+                    Capsule()
+                        .fill(Color.secondary.opacity(0.2))
                 }
             }
         )
-        #endif
+        .overlay(
+            Capsule()
+                .stroke(Color.white.opacity(selectedTeam?.id == team.id ? 0.3 : 0.15), lineWidth: 0.5)
+        )
+        .shadow(color: selectedTeam?.id == team.id ? team.color.color.opacity(0.2) : .black.opacity(0.05), 
+                radius: selectedTeam?.id == team.id ? 6 : 2, x: 0, y: selectedTeam?.id == team.id ? 3 : 1)
     }
     
     @ViewBuilder
     private var mainContentView: some View {
-        if teamService.teams.isEmpty {
-            combinedNoTeamsAndMembersEmptyState
-        } else if filteredPeople.isEmpty {
-            noTeamMembersEmptyState
-        } else {
+        if !filteredPeople.isEmpty {
             teamGridView
+        } else if teamService.teams.isEmpty {
+            combinedNoTeamsAndMembersEmptyState
+        } else {
+            noTeamMembersEmptyState
         }
     }
 
@@ -666,11 +727,7 @@ struct TeamGridView: View {
             ScrollView {
                 LazyVGrid(
                     columns: adaptiveColumns(for: geometry),
-                    #if os(iOS)
-                    spacing: 16
-                    #else
-                    spacing: 20 // Better spacing for macOS
-                    #endif
+                    spacing: gridSpacing
                 ) {
                     ForEach(filteredPeople) { person in
                         PersonCard(person: person, isSelected: selectedPeople.contains(person.id)) {
@@ -931,11 +988,29 @@ struct TeamGridView: View {
                         .buttonStyle(PlainButtonStyle())
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .background(
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(.regularMaterial)
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(
+                                        LinearGradient(
+                                            gradient: Gradient(colors: [
+                                                Color.white.opacity(0.1),
+                                                Color.clear,
+                                                Color.black.opacity(0.05)
+                                            ]),
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                            }
+                        )
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                                .stroke(Color.white.opacity(0.25), lineWidth: 0.5)
                         )
+                        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                         
                         Button {
                             showDeleteConfirmation()
@@ -952,11 +1027,29 @@ struct TeamGridView: View {
                         .buttonStyle(PlainButtonStyle())
                         .padding(.horizontal, 12)
                         .padding(.vertical, 8)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                        .background(
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(.regularMaterial)
+                                RoundedRectangle(cornerRadius: 8)
+                                    .fill(
+                                        LinearGradient(
+                                            gradient: Gradient(colors: [
+                                                Color.white.opacity(0.1),
+                                                Color.clear,
+                                                Color.red.opacity(0.05)
+                                            ]),
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                            }
+                        )
                         .overlay(
                             RoundedRectangle(cornerRadius: 8)
                                 .stroke(Color.red.opacity(0.2), lineWidth: 0.5)
                         )
+                        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                     }
                 } else {
                     // Normal mode toolbar buttons
@@ -976,8 +1069,35 @@ struct TeamGridView: View {
                             isSelectionMode = true
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.small)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(isSelectionMode ? .red : .white)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 8)
+                    .background(
+                        ZStack {
+                            Capsule()
+                                .fill(.regularMaterial)
+                            Capsule()
+                                .fill((isSelectionMode ? Color.red : Color.accentColor).opacity(0.8))
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [
+                                            Color.white.opacity(0.2),
+                                            Color.clear,
+                                            Color.black.opacity(0.08)
+                                        ]),
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    )
+                                )
+                        }
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+                    )
+                    .shadow(color: (isSelectionMode ? Color.red : Color.accentColor).opacity(0.2), radius: 4, x: 0, y: 2)
                 }
             }
         }
@@ -1058,21 +1178,40 @@ struct TeamGridView: View {
             VStack(spacing: 4) {
                 Image(systemName: "ellipsis.circle")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(.white)
                 Text("More")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.white.opacity(0.9))
             }
         }
         .menuStyle(.borderlessButton)
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+        .background(
+            ZStack {
+                Capsule()
+                    .fill(.regularMaterial)
+                Capsule()
+                    .fill(Color.accentColor.opacity(0.8))
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                Color.white.opacity(0.2),
+                                Color.clear,
+                                Color.black.opacity(0.08)
+                            ]),
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+            }
         )
-        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+        .overlay(
+            Capsule()
+                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+        )
+        .shadow(color: Color.accentColor.opacity(0.2), radius: 4, x: 0, y: 2)
     }
     
     @ViewBuilder
@@ -1101,21 +1240,40 @@ struct TeamGridView: View {
             VStack(spacing: 4) {
                 Image(systemName: "gearshape.fill")
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(.accentColor)
+                    .foregroundColor(.white)
                 Text("Settings")
                     .font(.caption2)
-                    .foregroundColor(.secondary)
+                    .foregroundColor(.white.opacity(0.9))
             }
         }
         .buttonStyle(PlainButtonStyle())
-        .padding(.horizontal, 12)
+        .padding(.horizontal, 16)
         .padding(.vertical, 8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+        .background(
+            ZStack {
+                Capsule()
+                    .fill(.regularMaterial)
+                Capsule()
+                    .fill(Color.accentColor.opacity(0.8))
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                Color.white.opacity(0.2),
+                                Color.clear,
+                                Color.black.opacity(0.08)
+                            ]),
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+            }
         )
-        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+        .overlay(
+            Capsule()
+                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+        )
+        .shadow(color: Color.accentColor.opacity(0.2), radius: 4, x: 0, y: 2)
     }
 }
 

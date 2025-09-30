@@ -14,12 +14,18 @@ struct PersonCard: View {
     #endif
     
     #if os(iOS)
-    private let cardWidth: CGFloat = 110
-    private let cardHeight: CGFloat = 140
+    // Adaptive sizing based on device - larger for iPad
+    private var cardWidth: CGFloat {
+        // Detect iPad-sized screens
+        return UIScreen.main.bounds.width > 600 ? 160 : 120
+    }
+    private var cardHeight: CGFloat {
+        return UIScreen.main.bounds.width > 600 ? 200 : 150
+    }
     #else
-    // Larger cards for macOS mouse interaction
-    private let cardWidth: CGFloat = 140
-    private let cardHeight: CGFloat = 180
+    // Even larger cards for macOS with better proportions
+    private let cardWidth: CGFloat = 180
+    private let cardHeight: CGFloat = 220
     #endif
     
     var body: some View {
@@ -41,12 +47,28 @@ struct PersonCard: View {
                         .fill(
                             LinearGradient(
                                 gradient: Gradient(colors: [
-                                    Color(NSColor.controlBackgroundColor),
-                                    Color(NSColor.controlBackgroundColor).opacity(0.8)
+                                    Color(red: 0.15, green: 0.15, blue: 0.25),
+                                    Color(red: 0.12, green: 0.16, blue: 0.28),
+                                    Color(red: 0.08, green: 0.12, blue: 0.22)
                                 ]),
-                                startPoint: .top,
-                                endPoint: .bottom
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
+                        )
+                        .overlay(
+                            // Subtle glass effect for placeholders
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(
+                                    LinearGradient(
+                                        gradient: Gradient(colors: [
+                                            Color.white.opacity(0.1),
+                                            Color.clear,
+                                            Color.black.opacity(0.05)
+                                        ]),
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    )
+                                )
                         )
                         #endif
                         .frame(width: cardWidth, height: cardHeight)
@@ -119,22 +141,41 @@ struct PersonCard: View {
                     .stroke(.white.opacity(0.2), lineWidth: 0.5)
             )
             #else
-            // Enhanced macOS shadow and border with hover effects
+            // Premium macOS shadow and border with sophisticated hover effects
             .shadow(
-                color: .black.opacity(isHovered ? 0.25 : 0.15),
+                color: .cyan.opacity(isHovered ? 0.2 : 0.05),
+                radius: isHovered ? 20 : 8,
+                x: 0,
+                y: isHovered ? 12 : 4
+            )
+            .shadow(
+                color: .black.opacity(isHovered ? 0.3 : 0.2),
                 radius: isHovered ? 16 : 12,
                 x: 0,
                 y: isHovered ? 8 : 6
             )
+            .shadow(
+                color: .black.opacity(0.1),
+                radius: 4,
+                x: 0,
+                y: 2
+            )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(
-                        Color.white.opacity(isHovered ? 0.4 : 0.2),
-                        lineWidth: isHovered ? 1 : 0.5
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                Color.white.opacity(isHovered ? 0.6 : 0.3),
+                                Color.cyan.opacity(isHovered ? 0.3 : 0.1)
+                            ]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: isHovered ? 1.5 : 1
                     )
             )
-            .scaleEffect(isHovered ? 1.02 : 1.0)
-            .animation(.easeOut(duration: 0.2), value: isHovered)
+            .scaleEffect(isHovered ? 1.03 : 1.0)
+            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
             .onHover { hovering in
                 isHovered = hovering
             }
