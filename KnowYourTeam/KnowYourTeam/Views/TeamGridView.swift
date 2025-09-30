@@ -299,12 +299,58 @@ struct TeamGridView: View {
     @ViewBuilder
     private var mainContentView: some View {
         if teamService.teams.isEmpty {
-            noTeamsEmptyState
+            combinedNoTeamsAndMembersEmptyState
         } else if filteredPeople.isEmpty {
             noTeamMembersEmptyState
         } else {
             teamGridView
         }
+    }
+
+    @ViewBuilder
+    private var combinedNoTeamsAndMembersEmptyState: some View {
+        VStack(spacing: 48) {
+            // Reuse existing layouts but without their internal spacers by recreating minimal content
+            VStack(spacing: 20) {
+                Image(systemName: "person.fill")
+                    .font(.system(size: 60))
+                    .foregroundColor(.secondary)
+                VStack(spacing: 8) {
+                    Text("No Team Members")
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                    Text(searchText.isEmpty ? "Add your first team member to get started" : "No members match your search")
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                if searchText.isEmpty {
+                    Button("Add Team Member") { showingAddPerson = true }
+                        .buttonStyle(.borderedProminent)
+                }
+            }
+            .padding(.horizontal)
+
+            VStack(spacing: 20) {
+                Image(systemName: "person.3.fill")
+                    .font(.system(size: 60))
+                    .foregroundColor(.secondary)
+                VStack(spacing: 8) {
+                    Text("No Teams")
+                        .font(.title2)
+                        .fontWeight(.semibold)
+                    Text("Create your first team to organize your team members")
+                        .font(.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                Button("Add Team") { showingAddTeam = true }
+                    .buttonStyle(.borderedProminent)
+            }
+            .padding(.horizontal)
+            Spacer()
+        }
+        .padding(.top, 40)
     }
     
     @ViewBuilder
