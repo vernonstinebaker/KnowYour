@@ -12,8 +12,7 @@ struct TeamManagementSheet: View {
     @State private var showingAddTeam = false
     @State private var teamToDelete: Team?
     @State private var showingDeleteConfirmation = false
-    @State private var selectedTeam: Team?
-    @State private var showingEditTeam = false
+    @State private var teamToEdit: Team?
     
     // Filtered teams based on search
     private var filteredTeams: [Team] {
@@ -104,10 +103,8 @@ struct TeamManagementSheet: View {
                 teamService.addTeam(team)
             }
         }
-        .sheet(isPresented: $showingEditTeam) {
-            if let team = selectedTeam {
-                EditTeamView(team: team)
-            }
+        .sheet(item: $teamToEdit) { team in
+            EditTeamView(team: team)
         }
         .confirmationDialog(
             "Delete Team",
@@ -257,8 +254,7 @@ struct TeamManagementSheet: View {
     }
     
     private func editTeam(_ team: Team) {
-        selectedTeam = team
-        showingEditTeam = true
+        teamToEdit = team
     }
     
     private func confirmDelete(_ team: Team) {
