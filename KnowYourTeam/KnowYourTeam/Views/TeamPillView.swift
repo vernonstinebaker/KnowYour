@@ -105,18 +105,22 @@ struct TeamPillView: View {
                         .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
                 )
             #else
-            // Enhanced macOS styling
+            // Enhanced macOS styling with better visibility
             Capsule()
-                .fill(team.color.color.opacity(0.15))
+                .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(glassGradient.opacity(0.6))
+                        .fill(team.color.color.opacity(0.25))
                 )
                 .overlay(
                     Capsule()
-                        .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                        .fill(glassGradient.opacity(0.8))
                 )
-                .shadow(color: team.color.color.opacity(0.1), radius: 2, x: 0, y: 1)
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(0.25), lineWidth: 0.5)
+                )
+                .shadow(color: team.color.color.opacity(0.15), radius: 3, x: 0, y: 1.5)
             #endif
         }
     }
@@ -237,18 +241,22 @@ struct AllTeamsPillView: View {
                         .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
                 )
             #else
-            // Enhanced macOS styling
+            // Enhanced macOS styling with better visibility for All Teams
             Capsule()
-                .fill(Color.accentColor.opacity(0.15))
+                .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(glassGradient.opacity(0.6))
+                        .fill(Color.accentColor.opacity(0.25))
                 )
                 .overlay(
                     Capsule()
-                        .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                        .fill(glassGradient.opacity(0.8))
                 )
-                .shadow(color: Color.accentColor.opacity(0.1), radius: 2, x: 0, y: 1)
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(0.25), lineWidth: 0.5)
+                )
+                .shadow(color: Color.accentColor.opacity(0.15), radius: 3, x: 0, y: 1.5)
             #endif
         }
     }

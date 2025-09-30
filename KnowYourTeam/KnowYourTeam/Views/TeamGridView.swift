@@ -378,8 +378,7 @@ struct TeamGridView: View {
             )
         } else {
             NoTeamMembersEmptyState(
-                searchText: searchText,
-                showingAddPerson: $showingAddPerson
+                showingAddPerson: $showingAddPerson, searchText: searchText
             )
         }
     }
