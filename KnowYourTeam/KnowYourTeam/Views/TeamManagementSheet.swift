@@ -172,18 +172,13 @@ struct TeamManagementSheet: View {
                     onEdit: { editTeam(team) },
                     onDelete: { confirmDelete(team) }
                 )
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .padding(.vertical, 4)
             }
         }
         #if os(iOS)
         .searchable(text: $searchText, prompt: "Search teams...")
-        .listStyle(.plain)
-        .background(.regularMaterial)
+        .listStyle(.insetGrouped)
         #else
-        .listStyle(.plain)
-        .background(.regularMaterial)
+        .listStyle(.sidebar)
         #endif
     }
     
@@ -276,39 +271,32 @@ private struct TeamRowView: View {
     let onDelete: () -> Void
     
     var body: some View {
-        HStack(spacing: 16) {  // M spacing between color indicator and content
-            // Team color indicator with liquid glass effect
+        HStack(spacing: 12) {
+            // Team color indicator - simplified for list context
             Circle()
                 .fill(team.color.color.gradient)
-                .frame(width: 32, height: 32)
+                .frame(width: 28, height: 28)
                 .overlay {
                     Text(String(team.name.prefix(1).uppercased()))
-                        .font(.system(.caption, design: .rounded, weight: .semibold))
+                        .font(.system(.caption2, design: .rounded, weight: .semibold))
                         .foregroundColor(.white)
                 }
-                .shadow(color: team.color.color.opacity(0.3), radius: 4, x: 0, y: 2)
                 .accessibilityLabel("Team color: \(team.color.rawValue)")
             
-            // Team info
-            VStack(alignment: .leading, spacing: 4) {  // XS spacing within component
+            // Team info - standard list row layout
+            VStack(alignment: .leading, spacing: 2) {  
                 HStack {
                     Text(team.name)
-                        .font(.headline)
+                        .font(.body)
+                        .fontWeight(.medium)
                         .foregroundColor(.primary)
                     
                     Spacer()
                     
-                    // Member count badge with liquid glass styling
+                    // Member count - simplified for list context
                     if memberCount > 0 {
-                        Text("\(memberCount) member\(memberCount == 1 ? "" : "s")")
+                        Text("\(memberCount)")
                             .font(.caption)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(
-                                Capsule()
-                                    .fill(.regularMaterial)
-                                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-                            )
                             .foregroundColor(.secondary)
                             .accessibilityLabel("\(memberCount) team members")
                     }
@@ -316,19 +304,12 @@ private struct TeamRowView: View {
                 
                 if let description = team.teamDescription, !description.isEmpty {
                     Text(description)
-                        .font(.subheadline)
+                        .font(.caption)
                         .foregroundColor(.secondary)
-                        .lineLimit(2)
+                        .lineLimit(1)
                 }
             }
         }
-        .padding(.vertical, 8)
-        .padding(.horizontal, 16)
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.ultraThinMaterial)
-                .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
-        )
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Team: \(team.name). \(memberCount) members. \(team.teamDescription ?? "")")
