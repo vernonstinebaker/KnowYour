@@ -2,7 +2,7 @@ import Foundation
 import SwiftUI
 
 /// Service for exporting and sharing team data
-public class DataExportService: ObservableObject {
+public class DataExportService {
     private let personService: PersonService
     private let teamService: TeamService
     private let settingsService: SettingsService
@@ -20,7 +20,9 @@ public class DataExportService: ObservableObject {
             let memberIds = teamService.getTeamMembers(teamId: team.id)
             return TeamDTO(model: team, memberIds: memberIds)
         }
-        let settingsDTO = AppSettingsDTO(model: settingsService.settings)
+        let settingsDTO = await MainActor.run {
+            AppSettingsDTO(model: settingsService.settings)
+        }
         
         return TeamDataExport(
             people: personDTOs,
@@ -113,8 +115,17 @@ public class DataExportService: ObservableObject {
         }
         
         // Apply settings if included
-        if let settingsModel = export.settings?.toModel() {
-            settingsService.updateSettings(settingsModel)
+        if let settingsDTO = export.settings {
+            let encoder = JSONEncoder()
+            let settingsData = try encoder.encode(settingsDTO)
+            await MainActor.run {
+                do {
+                    try settingsService.importSettings(from: settingsData)
+                } catch {
+                    // Handle import error silently for now
+                }
+            }
+            try await settingsService.saveSettings()
         }
     }
     
