@@ -189,16 +189,17 @@ struct TeamGridView: View {
                     mainContentView
                 }
                 
-                // Bottom overlay with semi-transparent search bar and new button
-                VStack {
-                    Spacer()
-                    bottomBar
-                }
+                // Floating add button
+                LiquidGlassAddButton(
+                    showingAddPerson: $showingAddPerson,
+                    showingAddTeam: $showingAddTeam
+                )
             }
             .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             #endif
+            .searchable(text: $searchText, prompt: "Search names or titles")
             .toolbar {
                 toolbarContent
             }
@@ -295,86 +296,6 @@ struct TeamGridView: View {
     }
     
     // MARK: - View Components
-    
-    @ViewBuilder
-    private var bottomBar: some View {
-        HStack {
-            // Semi-transparent search bar
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(.secondary)
-                    .font(.system(size: 16))
-                
-                TextField("Search names or titles", text: $searchText)
-                    .textFieldStyle(PlainTextFieldStyle())
-                    .font(.system(size: 16))
-                
-                if !searchText.isEmpty {
-                    Button {
-                        searchText = ""
-                    } label: {
-                        Image(systemName: "xmark.circle.fill")
-                            .foregroundColor(.secondary)
-                            .font(.system(size: 14))
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            #if os(iOS)
-            .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(
-                RoundedRectangle(cornerRadius: 14)
-                    .stroke(.white.opacity(0.2), lineWidth: 0.5)
-            )
-            .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
-            #else
-            // Premium macOS search bar with vibrant Liquid Glass design
-            .background(
-                ZStack {
-                    // Base glass layer with subtle tint
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(.regularMaterial)
-                    
-                    // Rich gradient overlay for premium feel
-                    RoundedRectangle(cornerRadius: 18)
-                        .fill(
-                            LinearGradient(
-                                gradient: Gradient(colors: [
-                                    Color.white.opacity(0.25),
-                                    Color.cyan.opacity(0.08),
-                                    Color.blue.opacity(0.05),
-                                    Color.black.opacity(0.08)
-                                ]),
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                    
-                    // Multiple highlight rings for depth
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(Color.white.opacity(0.4), lineWidth: 1.5)
-                        .padding(0.5)
-                    
-                    RoundedRectangle(cornerRadius: 18)
-                        .stroke(Color.cyan.opacity(0.2), lineWidth: 0.5)
-                        .padding(1.5)
-                }
-            )
-            .shadow(color: .cyan.opacity(0.15), radius: 20, x: 0, y: 10)
-            .shadow(color: .black.opacity(0.2), radius: 8, x: 0, y: 4)
-            .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
-            #endif
-            
-            // Unified add button component
-            LiquidGlassAddButton(
-                showingAddPerson: $showingAddPerson,
-                showingAddTeam: $showingAddTeam
-            )
-        }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 16)
-    }
     
     private var gridSpacing: CGFloat {
         return 14 // Unified spacing for both platforms
