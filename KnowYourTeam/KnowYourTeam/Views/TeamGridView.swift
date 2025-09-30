@@ -24,8 +24,7 @@ struct TeamGridView: View {
     @State private var selectedPeople: Set<UUID> = []
     @State private var showingAddToTeamSheet = false
     @State private var showingDeleteConfirmation = false
-    @State private var showingDeleteTeamConfirmation = false
-    @State private var teamToDelete: Team?
+
     @State private var showingTeamManagement = false
     
     // Adaptive columns based on screen size
@@ -168,20 +167,8 @@ struct TeamGridView: View {
             }
             #endif
         }
-        .confirmationDialog(
-            "Delete Team",
-            isPresented: $showingDeleteTeamConfirmation,
-            presenting: teamToDelete
-        ) { team in
-            Button("Delete \(team.name)", role: .destructive) {
-                teamService.deleteTeam(id: team.id)
-                if selectedTeam?.id == team.id { selectedTeam = nil }
-                teamToDelete = nil
-            }
-            Button("Cancel", role: .cancel) { teamToDelete = nil }
-        } message: { team in
-            Text("Are you sure you want to delete the team ‘\(team.name)’? This action cannot be undone.")
-        }
+
+
     }
     
     // MARK: - View Components
@@ -504,18 +491,7 @@ struct TeamGridView: View {
                             .foregroundColor(.accentColor)
                     }
                     
-                    // More options menu
-                    if let selectedTeam {
-                        Button {
-                            teamToDelete = selectedTeam
-                            showingDeleteTeamConfirmation = true
-                        } label: {
-                            Image(systemName: "trash")
-                                .font(.title2)
-                                .foregroundColor(.red)
-                        }
-                        .accessibilityLabel("Delete team \(selectedTeam.name)")
-                    }
+
 
                     Menu {
                         Button {
