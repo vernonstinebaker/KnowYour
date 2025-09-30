@@ -194,10 +194,28 @@ struct TeamGridView: View {
                 }
                 
                 // Floating add button for all platforms
-                LiquidGlassAddButton(
-                    showingAddPerson: $showingAddPerson,
-                    showingAddTeam: $showingAddTeam
-                )
+                ZStack(alignment: .bottomTrailing) {
+                    Color.clear
+                    
+                    Menu {
+                        Button {
+                            showingAddPerson = true
+                        } label: {
+                            Label("Add Person", systemImage: "person.fill.badge.plus")
+                        }
+                        
+                        Button {
+                            showingAddTeam = true
+                        } label: {
+                            Label("Add Team", systemImage: "person.3.sequence.fill")
+                        }
+                    } label: {
+                        LiquidGlassAddButton {
+                            // Menu action handled by Menu itself
+                        }
+                    }
+                    .padding(16)
+                }
         }
         .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
         #if os(iOS)
