@@ -292,8 +292,6 @@ struct TeamGridView: View {
                 }
             }
         }
-
-
     }
     
     // MARK: - View Components
@@ -368,122 +366,18 @@ struct TeamGridView: View {
             .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
             #endif
             
-            Spacer()
-            
-            // New add menu button positioned at bottom right
-            Menu {
-                Button {
-                    showingAddPerson = true
-                } label: {
-                    Label("Add Team Member", systemImage: "person.badge.plus")
-                }
-                
-                Button {
-                    showingAddTeam = true
-                } label: {
-                    Label("Add Team", systemImage: "person.3.sequence.fill")
-                }
-            } label: {
-                Image(systemName: "plus")
-                    .font(.system(size: 20, weight: .medium))
-                    .foregroundColor(.white)
-                    #if os(iOS)
-                    .frame(width: 50, height: 50)
-                    .background(
-                        ZStack {
-                            // Base translucent material
-                            Circle()
-                                .fill(.regularMaterial)
-                            
-                            // Accent color overlay with transparency
-                            Circle()
-                                .fill(Color.accentColor.opacity(0.8))
-                            
-                            // Glass highlight
-                            Circle()
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color.white.opacity(0.3),
-                                            Color.clear,
-                                            Color.black.opacity(0.1)
-                                        ]),
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                        }
-                    )
-                    .overlay(
-                        Circle()
-                            .stroke(.white.opacity(0.4), lineWidth: 1)
-                    )
-                    .shadow(color: .accentColor.opacity(0.3), radius: 8, x: 0, y: 4)
-                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-                    #else
-                    // Premium macOS add button with translucent Liquid Glass design
-                    .frame(width: 64, height: 64)
-                    .background(
-                        ZStack {
-                            // Base translucent material
-                            Circle()
-                                .fill(.regularMaterial)
-                            
-                            // Vibrant accent overlay with transparency
-                            Circle()
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color.blue.opacity(0.9),
-                                            Color.cyan.opacity(0.7),
-                                            Color.blue.opacity(0.6)
-                                        ]),
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                            
-                            // Glass overlay for premium effect
-                            Circle()
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color.white.opacity(0.4),
-                                            Color.clear,
-                                            Color.black.opacity(0.08)
-                                        ]),
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                            
-                            // Multiple highlight rings for depth
-                            Circle()
-                                .stroke(Color.white.opacity(0.5), lineWidth: 1.5)
-                                .padding(1)
-                            
-                            Circle()
-                                .stroke(Color.cyan.opacity(0.2), lineWidth: 0.8)
-                                .padding(3)
-                        }
-                    )
-                    .shadow(color: .cyan.opacity(0.25), radius: 16, x: 0, y: 8)
-                    .shadow(color: .blue.opacity(0.2), radius: 8, x: 0, y: 4)
-                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-                    #endif
-            }
-            .menuStyle(.borderlessButton)
+            // Unified add button component
+            LiquidGlassAddButton(
+                showingAddPerson: $showingAddPerson,
+                showingAddTeam: $showingAddTeam
+            )
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 20)
+        .padding(.bottom, 16)
     }
     
     private var gridSpacing: CGFloat {
-        #if os(iOS)
-        return 12 // Tighter vertical spacing
-        #else
-        return 16 // Reduced vertical spacing for macOS
-        #endif
+        return 14 // Unified spacing for both platforms
     }
     
     @ViewBuilder
@@ -962,149 +856,23 @@ struct TeamGridView: View {
                         .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                     }
                 } else {
-                    // Normal mode toolbar buttons
-                    HStack(spacing: 16) {
-                        enhancedSettingsButton
-                        enhancedMoreOptionsMenu
-                    }
-                }
-                
-                // Selection toggle button
-                if !filteredPeople.isEmpty {
-                    Button(isSelectionMode ? "Cancel" : "Select") {
-                        if isSelectionMode {
-                            isSelectionMode = false
-                            selectedPeople.removeAll()
-                        } else {
-                            isSelectionMode = true
-                        }
-                    }
-                    .font(.system(size: 14, weight: .medium))
-                    .foregroundColor(isSelectionMode ? .red : .white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 8)
-                    .background(
-                        ZStack {
-                            Capsule()
-                                .fill(.regularMaterial)
-                            Capsule()
-                                .fill((isSelectionMode ? Color.red : Color.accentColor).opacity(0.8))
-                            Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color.white.opacity(0.2),
-                                            Color.clear,
-                                            Color.black.opacity(0.08)
-                                        ]),
-                                        startPoint: .top,
-                                        endPoint: .bottom
-                                    )
-                                )
-                        }
+                    // Unified toolbar component
+                    TeamGridToolbar(
+                        showingSettings: $showingSettings,
+                        showingTeamManagement: $showingTeamManagement,
+                        isSelectionMode: $isSelectionMode,
+                        selectedPeople: $selectedPeople,
+                        filteredPeople: filteredPeople,
+                        selectedTeam: selectedTeam,
+                        shareAllData: shareAllData,
+                        shareTeamData: shareTeamData,
+                        showImportDialog: showImportDialog
                     )
-                    .overlay(
-                        Capsule()
-                            .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
-                    )
-                    .shadow(color: (isSelectionMode ? Color.red : Color.accentColor).opacity(0.2), radius: 4, x: 0, y: 2)
                 }
             }
         }
         #endif
     }
-    
-
-    
-    @ViewBuilder
-    private var enhancedMoreOptionsMenu: some View {
-        Menu {
-            Button {
-                showingTeamManagement = true
-            } label: {
-                Label("Manage Teams", systemImage: "person.3.sequence")
-            }
-            
-            Divider()
-            
-            Button {
-                // Sort options
-            } label: {
-                Label("Sort by Name", systemImage: "textformat.abc")
-            }
-
-            Button {
-                // Filter options
-            } label: {
-                Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
-            }
-            
-            Divider()
-            
-            Menu {
-                Button {
-                    shareAllData()
-                } label: {
-                    Label("Share All Data", systemImage: "square.and.arrow.up")
-                }
-                
-                if let selectedTeam = selectedTeam {
-                    Button {
-                        shareTeamData(teamId: selectedTeam.id)
-                    } label: {
-                        Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence")
-                    }
-                }
-            } label: {
-                Label("Share Data", systemImage: "square.and.arrow.up")
-            }
-            
-            Button {
-                showImportDialog()
-            } label: {
-                Label("Import Data", systemImage: "square.and.arrow.down")
-            }
-        } label: {
-            VStack(spacing: 4) {
-                Image(systemName: "ellipsis.circle")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(.white)
-                Text("More")
-                    .font(.caption2)
-                    .foregroundColor(.white.opacity(0.9))
-            }
-        }
-        .menuStyle(.borderlessButton)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(
-            ZStack {
-                Capsule()
-                    .fill(.regularMaterial)
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.8))
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color.white.opacity(0.2),
-                                Color.clear,
-                                Color.black.opacity(0.08)
-                            ]),
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-            }
-        )
-        .overlay(
-            Capsule()
-                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
-        )
-        .shadow(color: Color.accentColor.opacity(0.2), radius: 4, x: 0, y: 2)
-    }
-    
-
     
     @ViewBuilder
     private var enhancedSettingsButton: some View {
