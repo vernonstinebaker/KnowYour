@@ -49,7 +49,7 @@ public final class Team: Identifiable, Hashable {
 }
 
 /// Predefined colors for teams
-public enum TeamColor: String, Codable, CaseIterable, Sendable {
+public enum TeamColor: String, Codable, CaseIterable { 
     case blue = "blue"
     case green = "green"
     case orange = "orange"

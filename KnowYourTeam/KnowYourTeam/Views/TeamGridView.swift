@@ -158,13 +158,23 @@ struct TeamGridView: View {
             }
             #if DEBUG
             .task {
-                // TODO: Fix SampleDataProvider import
-                // await SampleDataProvider.loadSampleDataIfNeeded(
-                //     personService: personService,
-                //     teamService: teamService
-                // )
+                // Sample data loading disabled during development to avoid default teams
             }
             #endif
+        }
+        .confirmationDialog(
+            "Delete Team",
+            isPresented: $showingDeleteTeamConfirmation,
+            presenting: teamToDelete
+        ) { team in
+            Button("Delete \(team.name)", role: .destructive) {
+                teamService.deleteTeam(id: team.id)
+                if selectedTeam?.id == team.id { selectedTeam = nil }
+                teamToDelete = nil
+            }
+            Button("Cancel", role: .cancel) { teamToDelete = nil }
+        } message: { team in
+            Text("Are you sure you want to delete the team ‘\(team.name)’? This action cannot be undone.")
         }
     }
     
@@ -470,21 +480,33 @@ struct TeamGridView: View {
                     }
                     
                     // More options menu
+                    if let selectedTeam {
+                        Button {
+                            teamToDelete = selectedTeam
+                            showingDeleteTeamConfirmation = true
+                        } label: {
+                            Image(systemName: "trash")
+                                .font(.title2)
+                                .foregroundColor(.red)
+                        }
+                        .accessibilityLabel("Delete team \(selectedTeam.name)")
+                    }
+
                     Menu {
                         Button {
                             // Sort options
                         } label: {
                             Label("Sort by Name", systemImage: "textformat.abc")
                         }
-                        
+
                         Button {
                             // Filter options
                         } label: {
                             Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
                         }
-                        
+
                         Divider()
-                        
+
                         Button {
                             showingAddPerson = true
                         } label: {
