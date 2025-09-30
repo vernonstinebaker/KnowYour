@@ -148,7 +148,8 @@ public class SwiftDataPersistenceService: PersistenceManaging {
     
     public func saveSettings(_ settings: AppSettings) async throws {
         do {
-            let data = try JSONEncoder().encode(settings)
+            let dto = AppSettingsDTO(model: settings)
+            let data = try JSONEncoder().encode(dto)
             userDefaults.set(data, forKey: settingsKey)
         } catch {
             throw PersistenceError.encodingFailed(error)
@@ -161,7 +162,8 @@ public class SwiftDataPersistenceService: PersistenceManaging {
         }
         
         do {
-            return try JSONDecoder().decode(AppSettings.self, from: data)
+            let dto = try JSONDecoder().decode(AppSettingsDTO.self, from: data)
+            return dto.toModel()
         } catch {
             throw PersistenceError.decodingFailed(error)
         }

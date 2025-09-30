@@ -109,11 +109,11 @@ public class SettingsService: ObservableObject {
     }
 }
 
-// MARK: - Computed Properties
+// MARK: - Computed Properties & Export/Import
 public extension SettingsService {
     /// Get the visible biographical fields in display order
     var visibleBiographicalFields: [BiographicalField] {
-        return settings.biographicalDisplay.fieldDisplayOrder.filter { field in
+        settings.biographicalDisplay.fieldDisplayOrder.filter { field in
             switch field {
             case .birthday:
                 return settings.biographicalDisplay.showBirthday
@@ -135,8 +135,22 @@ public extension SettingsService {
     
     /// Get visible custom field definitions
     var visibleCustomFieldDefinitions: [CustomFieldDefinition] {
-        return settings.visibleCustomFieldDefinitions.filter { definition in
+        settings.visibleCustomFieldDefinitions.filter { definition in
             settings.biographicalDisplay.visibleCustomFields.contains(definition.name)
         }
+    }
+    
+    // MARK: - Export / Import
+    public func exportSettings(prettyPrinted: Bool = false) throws -> Data {
+        let dto = AppSettingsDTO(model: settings)
+        let encoder = JSONEncoder()
+        if prettyPrinted { encoder.outputFormatting = [.prettyPrinted, .sortedKeys] }
+        return try encoder.encode(dto)
+    }
+    
+    public func importSettings(from data: Data) throws {
+        let decoder = JSONDecoder()
+        let dto = try decoder.decode(AppSettingsDTO.self, from: data)
+        self.settings = dto.toModel()
     }
 }

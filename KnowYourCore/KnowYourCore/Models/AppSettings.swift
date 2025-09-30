@@ -3,7 +3,7 @@ import SwiftData
 
 /// Application settings
 @Model
-public final class AppSettings: Codable {
+public final class AppSettings {
     public var biographicalDisplay: BiographicalDisplaySettings
     public var customFieldDefinitions: [CustomFieldDefinition]
     
@@ -15,24 +15,7 @@ public final class AppSettings: Codable {
         self.customFieldDefinitions = customFieldDefinitions
     }
     
-    // MARK: - Codable
 
-    private enum CodingKeys: String, CodingKey {
-        case biographicalDisplay
-        case customFieldDefinitions
-    }
-
-    required public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.biographicalDisplay = try container.decode(BiographicalDisplaySettings.self, forKey: .biographicalDisplay)
-        self.customFieldDefinitions = try container.decode([CustomFieldDefinition].self, forKey: .customFieldDefinitions)
-    }
-
-    public func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(biographicalDisplay, forKey: .biographicalDisplay)
-        try container.encode(customFieldDefinitions, forKey: .customFieldDefinitions)
-    }
 }
 
 /// Settings for configuring biographical information display
