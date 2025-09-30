@@ -502,7 +502,41 @@ struct TeamGridView: View {
             .padding(.horizontal, 16)
         }
         .padding(.vertical, 12)
-        .background(Color.clear)
+        .background(
+            ZStack {
+                // Base translucent material layer for both platforms
+                Rectangle()
+                    .fill(.regularMaterial)
+                
+                #if !os(iOS)
+                // Enhanced macOS-specific glass effects
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.white.opacity(0.12),
+                        Color.clear,
+                        Color.black.opacity(0.04)
+                    ]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                #endif
+            }
+        )
+        .overlay(
+            VStack {
+                #if !os(iOS)
+                // Top highlight for macOS glass effect
+                Rectangle()
+                    .fill(Color.white.opacity(0.18))
+                    .frame(height: 0.5)
+                #endif
+                Spacer()
+                // Bottom separator for both platforms
+                Rectangle()
+                    .fill(Color.black.opacity(0.08))
+                    .frame(height: 0.5)
+            }
+        )
     }
     
 
@@ -980,27 +1014,7 @@ struct TeamGridView: View {
         #endif
     }
     
-    @ViewBuilder
-    private var moreOptionsMenu: some View {
-        Menu {
-            Button {
-                showingTeamManagement = true
-            } label: {
-                Label("Manage Teams", systemImage: "person.3.sequence")
-            }
-        } label: {
-            VStack(spacing: 2) {
-                Image(systemName: "ellipsis.circle")
-                    #if os(iOS)
-                    .font(.title2)
-                    #endif
-                    .foregroundColor(.primary)
-                Text("More")
-                    .font(.caption2)
-                    .foregroundColor(.secondary)
-            }
-        }
-    }
+
     
     @ViewBuilder
     private var enhancedMoreOptionsMenu: some View {
@@ -1090,23 +1104,7 @@ struct TeamGridView: View {
         .shadow(color: Color.accentColor.opacity(0.2), radius: 4, x: 0, y: 2)
     }
     
-    @ViewBuilder
-    private var settingsToolbarButton: some View {
-        VStack(spacing: 2) {
-            Button {
-                showingSettings = true
-            } label: {
-                Image(systemName: "gearshape.fill")
-                    #if os(iOS)
-                    .font(.title2)
-                    #endif
-                    .foregroundColor(.primary)
-            }
-            Text("Settings")
-                .font(.caption2)
-                .foregroundColor(.secondary)
-        }
-    }
+
     
     @ViewBuilder
     private var enhancedSettingsButton: some View {
