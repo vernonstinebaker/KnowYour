@@ -26,48 +26,83 @@ struct LiquidGlassAddButton: View {
                 } label: {
                     Image(systemName: "plus")
                         .font(.system(size: 20, weight: .medium))
-                        .foregroundColor(.white)
+                        .foregroundColor(.primary)
                         .frame(width: 60, height: 60)
-                        .background(liquidGlassBackground)
-                        .overlay(liquidGlassOverlay)
-                        .shadow(color: .accentColor.opacity(0.25), radius: 12, x: 0, y: 6)
-                        .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+                        .background(enhancedLiquidGlassBackground)
+                        .overlay(enhancedLiquidGlassOverlay)
+                        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+                        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                 }
+                #if os(macOS)
+                .menuStyle(.button)
+                .menuIndicator(.hidden)
+                #else
                 .menuStyle(.borderlessButton)
+                #endif
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 20)
         }
     }
     
-    private var liquidGlassBackground: some View {
+    private var enhancedLiquidGlassBackground: some View {
         ZStack {
-            // Base translucent material
+            // Base ultra-translucent material (like iOS search bar)
             Circle()
-                .fill(.regularMaterial)
+                .fill(.ultraThinMaterial)
             
-            // Accent color overlay with transparency
+            // Very subtle accent tint (much more transparent)
             Circle()
-                .fill(Color.accentColor.opacity(0.8))
+                .fill(Color.accentColor.opacity(0.15))
             
-            // Glass highlight
+            // Subtle glass depth effect
+            Circle()
+                .fill(
+                    RadialGradient(
+                        gradient: Gradient(colors: [
+                            Color.white.opacity(0.2),
+                            Color.white.opacity(0.1),
+                            Color.clear,
+                            Color.black.opacity(0.05)
+                        ]),
+                        center: .topLeading,
+                        startRadius: 15,
+                        endRadius: 35
+                    )
+                )
+            
+            // Very subtle inner highlight
             Circle()
                 .fill(
                     LinearGradient(
                         gradient: Gradient(colors: [
-                            Color.white.opacity(0.3),
-                            Color.clear,
-                            Color.black.opacity(0.1)
+                            Color.white.opacity(0.25),
+                            Color.clear
                         ]),
                         startPoint: .topLeading,
-                        endPoint: .bottomTrailing
+                        endPoint: .center
                     )
                 )
+                .frame(width: 25, height: 25)
+                .offset(x: -6, y: -6)
         }
     }
     
-    private var liquidGlassOverlay: some View {
-        Circle()
-            .stroke(.white.opacity(0.4), lineWidth: 1)
+    private var enhancedLiquidGlassOverlay: some View {
+        ZStack {
+            // Very subtle primary glass rim
+            Circle()
+                .stroke(.white.opacity(0.3), lineWidth: 1)
+            
+            // Ultra-subtle inner rim
+            Circle()
+                .stroke(.white.opacity(0.15), lineWidth: 0.5)
+                .padding(1.5)
+            
+            // Minimal accent glow
+            Circle()
+                .stroke(Color.accentColor.opacity(0.2), lineWidth: 0.5)
+                .padding(-0.5)
+        }
     }
 }
