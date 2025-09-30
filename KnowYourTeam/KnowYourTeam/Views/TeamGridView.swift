@@ -27,6 +27,14 @@ struct TeamGridView: View {
         )
     }
     
+    // Selection management service
+    private var selectionManager: SelectionManager {
+        SelectionManager(
+            personService: personService,
+            teamService: teamService
+        )
+    }
+    
     @State private var selectedPerson: Person?
     @State private var showingAddPerson = false
     @State private var showingAddTeam = false
@@ -40,7 +48,7 @@ struct TeamGridView: View {
 
     @State private var showingTeamManagement = false
     @State private var showingShareSheet = false
-    @State private var shareContent: ShareContent?
+    @State private var shareContent: KnowYourCore.ShareContent?
     @State private var showingImportConfirmation = false
     @State private var showingFilePicker = false
     @State private var importStrategy: ImportStrategy = .merge
@@ -363,86 +371,20 @@ struct TeamGridView: View {
         if !filteredPeople.isEmpty {
             teamGridView
         } else if teamService.teams.isEmpty {
-            combinedNoTeamsAndMembersEmptyState
+            CombinedNoTeamsAndMembersEmptyState(
+                showingAddPerson: $showingAddPerson,
+                showingAddTeam: $showingAddTeam,
+                searchText: searchText
+            )
         } else {
-            noTeamMembersEmptyState
+            NoTeamMembersEmptyState(
+                searchText: searchText,
+                showingAddPerson: $showingAddPerson
+            )
         }
     }
 
-    @ViewBuilder
-    private var combinedNoTeamsAndMembersEmptyState: some View {
-        VStack(spacing: 48) {
-            // Reuse existing layouts but without their internal spacers by recreating minimal content
-            VStack(spacing: 20) {
-                Image(systemName: "person.fill")
-                    .font(.system(size: 60))
-                    .foregroundColor(.secondary)
-                VStack(spacing: 8) {
-                    Text("No Team Members")
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                    Text(searchText.isEmpty ? "Add your first team member to get started" : "No members match your search")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                if searchText.isEmpty {
-                    Button("Add Team Member") { showingAddPerson = true }
-                        .buttonStyle(.borderedProminent)
-                }
-            }
-            .padding(.horizontal)
 
-            VStack(spacing: 20) {
-                Image(systemName: "person.3.fill")
-                    .font(.system(size: 60))
-                    .foregroundColor(.secondary)
-                VStack(spacing: 8) {
-                    Text("No Teams")
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                    Text("Create your first team to organize your team members")
-                        .font(.body)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                }
-                Button("Add Team") { showingAddTeam = true }
-                    .buttonStyle(.borderedProminent)
-            }
-            .padding(.horizontal)
-            Spacer()
-        }
-        .padding(.top, 40)
-    }
-    
-    @ViewBuilder
-    private var noTeamMembersEmptyState: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "person.fill")
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
-            
-            VStack(spacing: 8) {
-                Text("No Team Members")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                
-                Text(searchText.isEmpty ? "Add your first team member to get started" : "No members match your search")
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            
-            if searchText.isEmpty {
-                Button("Add Team Member") {
-                    showingAddPerson = true
-                }
-                .buttonStyle(.borderedProminent)
-            }
-        }
-        .padding()
-        Spacer()
-    }
     
 
     
@@ -494,10 +436,7 @@ struct TeamGridView: View {
     }
     
     private func assignSelectedPeopleToTeam(_ teamId: UUID) async {
-        logger.info("Assigning \(selectedPeople.count) people to team \(teamId)")
-        
-        // Assign the selected people to the team
-        teamService.assignMembersToTeam(personIds: Array(selectedPeople), teamId: teamId)
+        await selectionManager.assignSelectedPeopleToTeam(selectedPeople, teamId: teamId)
         
         // Clear selection and exit selection mode
         selectedPeople.removeAll()
@@ -506,15 +445,7 @@ struct TeamGridView: View {
     }
     
     private func deleteSelectedPeople() async {
-        logger.info("Deleting \(selectedPeople.count) selected people")
-        
-        // Get the selected people objects
-        let peopleToDelete = personService.people.filter { selectedPeople.contains($0.id) }
-        
-        // Delete each person
-        for person in peopleToDelete {
-            try? await personService.deletePerson(withId: person.id)
-        }
+        await selectionManager.deleteSelectedPeople(selectedPeople)
         
         // Clear selection and exit selection mode
         selectedPeople.removeAll()
@@ -842,241 +773,6 @@ struct TeamGridView: View {
 
 // MARK: - Platform-specific Share Views
 
-#if os(iOS)
-struct IOSShareView: View {
-    let shareContent: ShareContent
-    @Environment(\.dismiss) private var dismiss
-    @State private var showingDocumentPicker = false
-    @State private var showingSystemShare = false
-    
-    var body: some View {
-        NavigationView {
-            VStack(spacing: 24) {
-                VStack(spacing: 8) {
-                    Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 48))
-                        .foregroundColor(.accentColor)
-                    
-                    Text("Share Team Data")
-                        .font(.title2)
-                        .fontWeight(.semibold)
-                    
-                    Text(shareContent.text)
-                        .font(.body)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal)
-                }
-                .padding(.top)
-                
-                VStack(spacing: 16) {
-                    // Save to Files button
-                    Button {
-                        showingDocumentPicker = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "folder")
-                                .font(.title3)
-                            Text("Save to Files")
-                                .font(.body.weight(.medium))
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
-                        )
-                    }
-                    
-                    // Copy JSON button
-                    Button {
-                        copyToClipboard()
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "doc.on.doc")
-                                .font(.title3)
-                            Text("Copy JSON")
-                                .font(.body.weight(.medium))
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
-                        )
-                    }
-                    
-                    // Share via System button
-                    Button {
-                        showingSystemShare = true
-                    } label: {
-                        HStack(spacing: 12) {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(.title3)
-                            Text("Share via System")
-                                .font(.body.weight(.medium))
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
-                        )
-                    }
-                }
-                .padding(.horizontal, 24)
-                
-                Spacer()
-            }
-            .navigationTitle("Share")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                    .foregroundColor(.accentColor)
-                }
-            }
-        }
-        .fileExporter(
-            isPresented: $showingDocumentPicker,
-            document: JSONDocument(data: shareContent.jsonData),
-            contentType: .json,
-            defaultFilename: shareContent.fileName
-        ) { result in
-            switch result {
-            case .success:
-                dismiss()
-            case .failure:
-                // Handle error silently for now
-                break
-            }
-        }
-        .sheet(isPresented: $showingSystemShare) {
-            if let fileURL = shareContent.fileURL {
-                ShareSheet(activityItems: [fileURL])
-            } else {
-                // Fallback to sharing the JSON data directly
-                ShareSheet(activityItems: [JSONDocument(data: shareContent.jsonData)])
-            }
-        }
-    }
-    
-    private func copyToClipboard() {
-        if let jsonString = String(data: shareContent.jsonData, encoding: .utf8) {
-            UIPasteboard.general.string = jsonString
-        }
-        dismiss()
-    }
-}
-
-struct ShareSheet: UIViewControllerRepresentable {
-    let activityItems: [Any]
-    
-    func makeUIViewController(context: Context) -> UIActivityViewController {
-        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
-    }
-    
-    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
-}
-
-struct JSONDocument: FileDocument {
-    static var readableContentTypes: [UTType] { [.json] }
-    
-    let data: Data
-    
-    init(data: Data) {
-        self.data = data
-    }
-    
-    init(configuration: ReadConfiguration) throws {
-        guard let data = configuration.file.regularFileContents else {
-            throw CocoaError(.fileReadCorruptFile)
-        }
-        self.data = data
-    }
-    
-    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
-    }
-}
-#else
-struct MacShareView: View {
-    let shareContent: ShareContent
-    @Environment(\.dismiss) private var dismiss
-    
-    var body: some View {
-        VStack(spacing: 20) {
-            Text("Share Team Data")
-                .font(.title2)
-                .fontWeight(.semibold)
-            
-            Text(shareContent.text)
-                .foregroundColor(.secondary)
-            
-            VStack(spacing: 12) {
-                Button("Save to File") {
-                    saveToFile()
-                }
-                .buttonStyle(.borderedProminent)
-                
-                Button("Copy JSON") {
-                    copyToClipboard()
-                }
-                .buttonStyle(.bordered)
-                
-                Button("Cancel") {
-                    dismiss()
-                }
-                .buttonStyle(.bordered)
-            }
-        }
-        .padding(24)
-        .frame(minWidth: 300)
-    }
-    
-    private func saveToFile() {
-        let savePanel = NSSavePanel()
-        savePanel.allowedContentTypes = [.json]
-        savePanel.nameFieldStringValue = shareContent.fileName
-        
-        if savePanel.runModal() == .OK, let url = savePanel.url {
-            do {
-                try shareContent.jsonData.write(to: url)
-                dismiss()
-            } catch {
-                // Handle error
-            }
-        }
-    }
-    
-    private func copyToClipboard() {
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        pasteboard.setString(String(data: shareContent.jsonData, encoding: .utf8) ?? "", forType: .string)
-        dismiss()
-    }
-}
-#endif
 
 // MARK: - Preview
 #Preview {
