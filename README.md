@@ -79,6 +79,20 @@ Your relationship data is personal and important. KnowYourTeam is designed with 
 - **iOS**: iOS 16.0 or later
 - **iPadOS**: iPadOS 16.0 or later
 
+## Development Roadmap
+
+### Recently Completed (v0.0.2)
+- ✅ Fixed team editing bug (blank sheet issue)
+- ✅ Improved team management UI following Apple HIG
+- ✅ Removed redundant delete buttons from main view
+
+### Upcoming Enhancements
+1. **🎯 Selection UX** - Fix select button to only be active when team members are displayed
+2. **📱 Responsive Design** - Dynamic headshot grid that adapts to device/window size
+3. **📊 Data Portability** - Convert test data to importable/exportable structure
+4. **📤 Sharing Features** - Add proximity sharing, AirDrop, messaging, and file export
+5. **🔄 Data Consistency** - Ensure sharing format consistency across all export methods
+
 ## Support
 
 For questions, feedback, or support, please contact us at [support email].

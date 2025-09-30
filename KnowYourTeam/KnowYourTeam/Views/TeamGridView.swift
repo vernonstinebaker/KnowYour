@@ -451,7 +451,7 @@ struct TeamGridView: View {
                     selectedPeople.removeAll()
                 }
                 .foregroundColor(.accentColor)
-            } else {
+            } else if !filteredPeople.isEmpty {
                 Button("Select") {
                     isSelectionMode = true
                 }
