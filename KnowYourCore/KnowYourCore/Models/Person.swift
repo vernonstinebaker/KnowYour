@@ -4,7 +4,7 @@ import SwiftData
 
 /// Core data model representing a person in the team
 @Model
-public final class Person: Identifiable, Codable, Hashable, Sendable {
+public final class Person: Identifiable, Codable, Hashable {
     @Attribute(.unique) public var id: UUID
     
     // Name information

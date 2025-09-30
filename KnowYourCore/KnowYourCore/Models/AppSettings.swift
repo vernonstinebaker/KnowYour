@@ -3,7 +3,7 @@ import SwiftData
 
 /// Application settings
 @Model
-public final class AppSettings: Codable, Sendable {
+public final class AppSettings: Codable {
     public var biographicalDisplay: BiographicalDisplaySettings
     public var customFieldDefinitions: [CustomFieldDefinition]
     

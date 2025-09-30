@@ -4,7 +4,7 @@ import SwiftData
 
 /// Represents a team or organization group containing multiple people
 @Model
-public final class Team: Identifiable, Hashable, Sendable {
+public final class Team: Identifiable, Hashable {
     @Attribute(.unique) public var id: UUID
     @Attribute public var name: String
     @Attribute public var teamDescription: String?
