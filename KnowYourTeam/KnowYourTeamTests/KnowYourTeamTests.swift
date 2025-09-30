@@ -53,7 +53,7 @@ struct KnowYourTeamTests {
         )
         
         var tapped = false
-        let personCard = PersonCard(person: person) {
+        let personCard = PersonCard(person: person, isSelected: false) {
             tapped = true
         }
         

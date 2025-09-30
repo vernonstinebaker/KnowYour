@@ -97,19 +97,26 @@ public struct CustomFieldDefinition: Identifiable, Codable, Hashable, Sendable {
     }
 }
 
-/// Types of custom fields
+/// Types of custom fields supported in the application
 public enum CustomFieldType: String, CaseIterable, Codable, Sendable {
+    /// Free-form text input field
     case text = "Text"
+    /// Numeric input field for integers and decimals
     case number = "Number"
+    /// Date picker field for temporal values
     case date = "Date"
+    /// Boolean toggle field for yes/no values
     case boolean = "Yes/No"
+    /// URL input field with validation
     case url = "URL"
     
+    /// Human-readable display name for the field type
     public var displayName: String {
         return rawValue
     }
     
-    /// Create a default value for this field type
+    /// Creates a sensible default value for this field type
+    /// - Returns: A CustomFieldValue with appropriate default content
     public func defaultValue() -> CustomFieldValue {
         switch self {
         case .text:

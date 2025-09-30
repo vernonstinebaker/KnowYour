@@ -1,7 +1,6 @@
 import SwiftUI
 import KnowYourCore
 
-// Temporary simplified Person model for demo
 
 
 /// A card view displaying a team member's photo, name, and title

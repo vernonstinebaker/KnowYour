@@ -74,17 +74,7 @@ struct KnowYourTeamApp: App {
                 .environmentObject(personService)
                 .environmentObject(teamService)
                 .environmentObject(settingsService)
-                .task {
-                    #if DEBUG
-                    // Load sample data in development builds
-                    // TODO: Fix SampleDataProvider import issue
-                    // await SampleDataProvider.loadSampleDataIfNeeded(
-                    //     personService: personService,
-                    //     teamService: teamService
-                    // )
-                    Self.logger.info("📊 Sample data loading temporarily disabled")
-                    #endif
-                }
+
         }
     }
 }

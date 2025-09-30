@@ -2,13 +2,37 @@ import Foundation
 import SwiftUI
 import SwiftData
 
-/// Protocol defining the interface for data persistence
+/// Protocol defining the interface for data persistence across different storage backends
 public protocol PersistenceManaging: Sendable {
+    /// Fetches all people from the persistence store
+    /// - Returns: Array of all Person objects
+    /// - Throws: PersistenceError if the operation fails
     @MainActor func fetchAllPeople() async throws -> [Person]
+    
+    /// Fetches a specific person by their unique identifier
+    /// - Parameter id: The unique identifier of the person
+    /// - Returns: The Person object if found, nil otherwise
+    /// - Throws: PersistenceError if the operation fails
     @MainActor func fetchPerson(withId id: UUID) async throws -> Person?
+    
+    /// Saves a person to the persistence store
+    /// - Parameter person: The Person object to save
+    /// - Throws: PersistenceError if the save operation fails
     @MainActor func savePerson(_ person: Person) async throws
+    
+    /// Deletes a person from the persistence store
+    /// - Parameter id: The unique identifier of the person to delete
+    /// - Throws: PersistenceError if the delete operation fails
     @MainActor func deletePerson(withId id: UUID) async throws
+    
+    /// Saves application settings to the persistence store
+    /// - Parameter settings: The AppSettings object to save
+    /// - Throws: PersistenceError if the save operation fails
     @MainActor func saveSettings(_ settings: AppSettings) async throws
+    
+    /// Loads application settings from the persistence store
+    /// - Returns: The AppSettings object, or default settings if none exist
+    /// - Throws: PersistenceError if the load operation fails
     @MainActor func loadSettings() async throws -> AppSettings
 }
 

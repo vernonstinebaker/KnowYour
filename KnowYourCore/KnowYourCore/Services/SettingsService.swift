@@ -141,14 +141,14 @@ public extension SettingsService {
     }
     
     // MARK: - Export / Import
-    public func exportSettings(prettyPrinted: Bool = false) throws -> Data {
+    func exportSettings(prettyPrinted: Bool = false) throws -> Data {
         let dto = AppSettingsDTO(model: settings)
         let encoder = JSONEncoder()
         if prettyPrinted { encoder.outputFormatting = [.prettyPrinted, .sortedKeys] }
         return try encoder.encode(dto)
     }
     
-    public func importSettings(from data: Data) throws {
+    func importSettings(from data: Data) throws {
         let decoder = JSONDecoder()
         let dto = try decoder.decode(AppSettingsDTO.self, from: data)
         self.settings = dto.toModel()

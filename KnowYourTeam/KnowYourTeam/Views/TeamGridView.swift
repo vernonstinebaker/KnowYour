@@ -28,7 +28,7 @@ struct TeamGridView: View {
     @State private var teamToDelete: Team?
     
     // Adaptive columns based on screen size
-    private var adaptiveColumns: [GridItem] {
+    private static func createAdaptiveColumns() -> [GridItem] {
         #if os(iOS)
         let screenWidth = UIScreen.main.bounds.width
         let columnCount: Int
@@ -47,6 +47,8 @@ struct TeamGridView: View {
         
         return Array(repeating: GridItem(.flexible(), spacing: 8), count: columnCount)
     }
+    
+    private let adaptiveColumns = Self.createAdaptiveColumns()
     
     // Filtered people based on selected team and search text
     private var filteredPeople: [Person] {
@@ -382,34 +384,7 @@ struct TeamGridView: View {
         Spacer()
     }
     
-@ViewBuilder
-    private var noTeamsEmptyState: some View {
-        VStack(spacing: 20) {
-            Image(systemName: "person.3.fill")
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
-            
-            VStack(spacing: 8) {
-                Text("No Teams")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                
-                Text("Create your first team to organize your team members")
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            
-            if searchText.isEmpty {
-                Button("Add Team") {
-                    showingAddTeam = true
-                }
-                .buttonStyle(.borderedProminent)
-            }
-        }
-        .padding()
-        Spacer()
-    }
+
     
     @ViewBuilder
     private var teamGridView: some View {

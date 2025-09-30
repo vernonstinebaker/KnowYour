@@ -48,17 +48,27 @@ public final class Team: Identifiable, Hashable {
     }
 }
 
-/// Predefined colors for teams
+/// Predefined colors for teams with semantic color mapping
 public enum TeamColor: String, Codable, CaseIterable { 
+    /// Professional blue - suitable for leadership teams
     case blue = "blue"
+    /// Fresh green - ideal for growth and development teams
     case green = "green"
+    /// Energetic orange - perfect for creative and marketing teams
     case orange = "orange"
+    /// Bold red - great for urgent or critical teams
     case red = "red"
+    /// Royal purple - excellent for executive and strategic teams
     case purple = "purple"
+    /// Bright yellow - suitable for innovation and research teams
     case yellow = "yellow"
+    /// Warm pink - ideal for customer service and support teams
     case pink = "pink"
+    /// Deep indigo - perfect for technical and engineering teams
     case indigo = "indigo"
+    /// Calming teal - great for wellness and HR teams
     case teal = "teal"
+    /// Modern mint - suitable for design and UX teams
     case mint = "mint"
     
     public var color: Color {
