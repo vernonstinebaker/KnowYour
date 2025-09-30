@@ -213,16 +213,14 @@ struct TeamGridView: View {
                     showingAddTeam: $showingAddTeam
                 )
                 #endif
-            }
-            .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
-            #else
-            .navigationBarTitleDisplayMode(.inline)
-            #endif
+        }
+        .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.large)
+        #endif
             #if os(iOS)
             // Only use searchable for selection mode on iOS
-            .searchable(text: $searchText, prompt: "Search names or titles", isPresented: .constant(isSelectionMode))
+            .searchable(text: $searchText, isPresented: .constant(isSelectionMode), prompt: "Search names or titles")
             #else
             // Always use searchable on macOS
             .searchable(text: $searchText, prompt: "Search names or titles")
@@ -364,21 +362,21 @@ struct TeamGridView: View {
 //                #endif
 //            }
 //        )
-        .overlay(
-            VStack {
-                #if !os(iOS)
-                // Top highlight for macOS glass effect
-                Rectangle()
-                    .fill(Color.white.opacity(0.18))
-                    .frame(height: 0.5)
-                #endif
-                Spacer()
-                // Bottom separator for both platforms
-                Rectangle()
-                    .fill(Color.black.opacity(0.08))
-                    .frame(height: 0.5)
-            }
-        )
+//        .overlay(
+//            VStack {
+//                #if !os(iOS)
+//                // Top highlight for macOS glass effect
+//                Rectangle()
+//                    .fill(Color.white.opacity(0.18))
+//                    .frame(height: 0.5)
+//                #endif
+//                Spacer()
+//                // Bottom separator for both platforms
+//                Rectangle()
+//                    .fill(Color.black.opacity(0.08))
+//                    .frame(height: 0.5)
+//            }
+//        )
     }
     
     @ViewBuilder

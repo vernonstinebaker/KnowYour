@@ -18,7 +18,7 @@ public final class AppSettings {
 
 }
 
-/// Settings for configuring biographical information display
+/// Settings for configuring biographical information display  
 public struct BiographicalDisplaySettings: Codable, Sendable {
     public var showBirthday: Bool
     public var showAge: Bool
@@ -54,7 +54,7 @@ public struct BiographicalDisplaySettings: Codable, Sendable {
 }
 
 /// Represents different biographical fields that can be displayed
-public enum BiographicalField: String, CaseIterable, Codable { 
+public enum BiographicalField: String, CaseIterable, Codable, Sendable { 
     case birthday = "Birthday"
     case age = "Age"
     case onboardDate = "Onboard Date"
