@@ -24,6 +24,8 @@ struct TeamGridView: View {
     @State private var selectedPeople: Set<UUID> = []
     @State private var showingAddToTeamSheet = false
     @State private var showingDeleteConfirmation = false
+    @State private var showingDeleteTeamConfirmation = false
+    @State private var teamToDelete: Team?
     
     // Adaptive columns based on screen size
     private var adaptiveColumns: [GridItem] {
@@ -286,17 +288,19 @@ struct TeamGridView: View {
     
     @ViewBuilder
     private var mainContentView: some View {
-        if filteredPeople.isEmpty {
-            emptyStateView
+        if teamService.teams.isEmpty {
+            noTeamsEmptyState
+        } else if filteredPeople.isEmpty {
+            noTeamMembersEmptyState
         } else {
             teamGridView
         }
     }
     
     @ViewBuilder
-    private var emptyStateView: some View {
+    private var noTeamMembersEmptyState: some View {
         VStack(spacing: 20) {
-            Image(systemName: "person.3.fill")
+            Image(systemName: "person.fill")
                 .font(.system(size: 60))
                 .foregroundColor(.secondary)
             
@@ -314,6 +318,35 @@ struct TeamGridView: View {
             if searchText.isEmpty {
                 Button("Add Team Member") {
                     showingAddPerson = true
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding()
+        Spacer()
+    }
+    
+@ViewBuilder
+    private var noTeamsEmptyState: some View {
+        VStack(spacing: 20) {
+            Image(systemName: "person.3.fill")
+                .font(.system(size: 60))
+                .foregroundColor(.secondary)
+            
+            VStack(spacing: 8) {
+                Text("No Teams")
+                    .font(.title2)
+                    .fontWeight(.semibold)
+                
+                Text("Create your first team to organize your team members")
+                    .font(.body)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            
+            if searchText.isEmpty {
+                Button("Add Team") {
+                    showingAddTeam = true
                 }
                 .buttonStyle(.borderedProminent)
             }

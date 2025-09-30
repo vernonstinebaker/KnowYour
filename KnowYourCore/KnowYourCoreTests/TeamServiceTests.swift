@@ -8,7 +8,8 @@ struct TeamServiceTests {
         let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let service = TeamService(container: container)
         
-        #expect(!service.teams.isEmpty)
+        // No default teams should exist on initialization
+        #expect(service.teams.isEmpty)
     }
     
     @Test func testAddTeam() async throws {

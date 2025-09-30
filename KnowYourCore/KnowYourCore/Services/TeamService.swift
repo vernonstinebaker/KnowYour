@@ -24,6 +24,7 @@ import SwiftData
     public func addTeam(_ team: Team) {
         context.insert(team)
         saveChanges()
+        loadTeams() // Refresh published teams
         
         // If this is the first team, select it
         if selectedTeamId == nil {
@@ -56,6 +57,27 @@ import SwiftData
         guard let teamToDelete = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
         context.delete(teamToDelete)
         saveChanges()
+        
+        // Refresh the teams array
+        loadTeams()
+        
+        // If we deleted the selected team, select the first available team
+        if selectedTeamId == id {
+            selectedTeamId = teams.first?.id
+        }
+    }
+    
+    /// Show confirmation dialog for team deletion
+    public func confirmDeleteTeam(id: UUID) async throws {
+        guard let teamToDelete = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
+        
+        // Here you would typically present a confirmation dialog
+        // For now, we'll just proceed with deletion
+        context.delete(teamToDelete)
+        saveChanges()
+        
+        // Refresh the teams array
+        loadTeams()
         
         // If we deleted the selected team, select the first available team
         if selectedTeamId == id {
@@ -134,14 +156,8 @@ import SwiftData
     }
     
     private func loadInitialDataIfNeeded() {
-        // Load teams
+        // Load teams (no default teams are created automatically)
         loadTeams()
-        
-        // If no teams exist, create a default team
-        if teams.isEmpty {
-            let defaultTeam = Team(name: "My Team", teamDescription: "Default team")
-            addTeam(defaultTeam)
-        }
     }
 }
 
