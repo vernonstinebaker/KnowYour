@@ -1,21 +1,21 @@
 import Foundation
 
 /// Codable data transfer object for AppSettings to avoid making the @Model directly Codable
-struct AppSettingsDTO: Codable {
-    var biographicalDisplay: BiographicalDisplaySettings
-    var customFieldDefinitions: [CustomFieldDefinition]
+public struct AppSettingsDTO: Codable {
+    public var biographicalDisplay: BiographicalDisplaySettings
+    public var customFieldDefinitions: [CustomFieldDefinition]
     
-    init(biographicalDisplay: BiographicalDisplaySettings, customFieldDefinitions: [CustomFieldDefinition]) {
+    public init(biographicalDisplay: BiographicalDisplaySettings, customFieldDefinitions: [CustomFieldDefinition]) {
         self.biographicalDisplay = biographicalDisplay
         self.customFieldDefinitions = customFieldDefinitions
     }
     
-    init(model: AppSettings) {
+    public init(model: AppSettings) {
         self.biographicalDisplay = model.biographicalDisplay
         self.customFieldDefinitions = model.customFieldDefinitions
     }
     
-    func toModel() -> AppSettings {
+    public func toModel() -> AppSettings {
         AppSettings(
             biographicalDisplay: biographicalDisplay,
             customFieldDefinitions: customFieldDefinitions

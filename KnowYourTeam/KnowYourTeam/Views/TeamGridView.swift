@@ -2,9 +2,12 @@ import SwiftUI
 import SwiftData
 import KnowYourCore
 import os.log
+import UniformTypeIdentifiers
 
 #if os(iOS)
 import UIKit
+#else
+import AppKit
 #endif
 
 /// Main view displaying the team members in a grid layout
@@ -13,6 +16,16 @@ struct TeamGridView: View {
     
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
+    @EnvironmentObject private var settingsService: SettingsService
+    
+    // Data export service
+    private var dataExportService: DataExportService {
+        DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
+    }
     
     @State private var selectedPerson: Person?
     @State private var showingAddPerson = false
@@ -26,6 +39,8 @@ struct TeamGridView: View {
     @State private var showingDeleteConfirmation = false
 
     @State private var showingTeamManagement = false
+    @State private var showingShareSheet = false
+    @State private var shareContent: ShareContent?
     
     // Dynamic columns that adapt to available width
     private func adaptiveColumns(for geometry: GeometryProxy) -> [GridItem] {
@@ -158,6 +173,15 @@ struct TeamGridView: View {
                 }
             } message: {
                 Text("Are you sure you want to delete \(selectedPeople.count) selected people? This action cannot be undone.")
+            }
+            .sheet(isPresented: $showingShareSheet) {
+                if let shareContent = shareContent {
+                    #if os(iOS)
+                    ShareSheet(activityItems: [shareContent.text, shareContent.fileURL])
+                    #else
+                    MacShareView(shareContent: shareContent)
+                    #endif
+                }
             }
             #if DEBUG
             .task {
@@ -440,6 +464,38 @@ struct TeamGridView: View {
         isSelectionMode = false
     }
     
+    // MARK: - Sharing Actions
+    
+    private func shareAllData() {
+        Task {
+            do {
+                let export = try dataExportService.createFullExport()
+                let content = try dataExportService.createShareContent(export: export)
+                await MainActor.run {
+                    shareContent = content
+                    showingShareSheet = true
+                }
+            } catch {
+                logger.error("Failed to create full export: \(error.localizedDescription)")
+            }
+        }
+    }
+    
+    private func shareTeamData(teamId: UUID) {
+        Task {
+            do {
+                let export = try dataExportService.createTeamExport(teamId: teamId)
+                let content = try dataExportService.createShareContent(export: export)
+                await MainActor.run {
+                    shareContent = content
+                    showingShareSheet = true
+                }
+            } catch {
+                logger.error("Failed to create team export: \(error.localizedDescription)")
+            }
+        }
+    }
+    
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
@@ -513,6 +569,26 @@ struct TeamGridView: View {
                         } label: {
                             Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
                         }
+                        
+                        Divider()
+                        
+                        Menu {
+                            Button {
+                                shareAllData()
+                            } label: {
+                                Label("Share All Data", systemImage: "square.and.arrow.up")
+                            }
+                            
+                            if let selectedTeam = selectedTeam {
+                                Button {
+                                    shareTeamData(teamId: selectedTeam.id)
+                                } label: {
+                                    Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence")
+                                }
+                            }
+                        } label: {
+                            Label("Share Data", systemImage: "square.and.arrow.up")
+                        }
                     } label: {
                         Image(systemName: "ellipsis.circle")
                             .font(.title2)
@@ -571,6 +647,77 @@ struct TeamGridView: View {
         }
     }
 }
+
+// MARK: - Platform-specific Share Views
+
+#if os(iOS)
+struct ShareSheet: UIViewControllerRepresentable {
+    let activityItems: [Any]
+    
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
+    }
+    
+    func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
+}
+#else
+struct MacShareView: View {
+    let shareContent: ShareContent
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        VStack(spacing: 20) {
+            Text("Share Team Data")
+                .font(.title2)
+                .fontWeight(.semibold)
+            
+            Text(shareContent.text)
+                .foregroundColor(.secondary)
+            
+            VStack(spacing: 12) {
+                Button("Save to File") {
+                    saveToFile()
+                }
+                .buttonStyle(.borderedProminent)
+                
+                Button("Copy JSON") {
+                    copyToClipboard()
+                }
+                .buttonStyle(.bordered)
+                
+                Button("Cancel") {
+                    dismiss()
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .padding(24)
+        .frame(minWidth: 300)
+    }
+    
+    private func saveToFile() {
+        let savePanel = NSSavePanel()
+        savePanel.allowedContentTypes = [.json]
+        savePanel.nameFieldStringValue = shareContent.fileURL.lastPathComponent
+        
+        if savePanel.runModal() == .OK, let url = savePanel.url {
+            do {
+                try shareContent.jsonData.write(to: url)
+                dismiss()
+            } catch {
+                // Handle error
+            }
+        }
+    }
+    
+    private func copyToClipboard() {
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        pasteboard.setString(String(data: shareContent.jsonData, encoding: .utf8) ?? "", forType: .string)
+        dismiss()
+    }
+}
+#endif
 
 // MARK: - Preview
 #Preview {

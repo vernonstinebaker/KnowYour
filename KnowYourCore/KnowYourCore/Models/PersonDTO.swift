@@ -9,7 +9,7 @@ public struct PersonDTO: Codable, Identifiable {
     public let onboardDate: Date
     public let onboardTitle: String
     public let profileImageBase64: String?
-    public let customFields: [UUID: String]
+    public let customFields: [String: String]
     public let titleHistory: [TitleHistoryEntryDTO]
     
     public init(
@@ -20,7 +20,7 @@ public struct PersonDTO: Codable, Identifiable {
         onboardDate: Date,
         onboardTitle: String,
         profileImageBase64: String? = nil,
-        customFields: [UUID: String] = [:],
+        customFields: [String: String] = [:],
         titleHistory: [TitleHistoryEntryDTO] = []
     ) {
         self.id = id
@@ -42,7 +42,7 @@ public struct PersonDTO: Codable, Identifiable {
         self.onboardDate = model.onboardDate
         self.onboardTitle = model.onboardTitle
         self.profileImageBase64 = model.profileImageData?.base64EncodedString()
-        self.customFields = model.customFields
+        self.customFields = model.customFields.mapValues { $0.displayValue }
         self.titleHistory = model.titleHistory.map { TitleHistoryEntryDTO(model: $0) }
     }
     
@@ -60,7 +60,7 @@ public struct PersonDTO: Codable, Identifiable {
         
         // Set the ID to match the DTO
         person.id = id
-        person.customFields = customFields
+        person.customFields = customFields.mapValues { CustomFieldValue.text($0) }
         person.titleHistory = titleHistory.map { $0.toModel() }
         
         return person
@@ -89,8 +89,12 @@ public struct TitleHistoryEntryDTO: Codable, Identifiable {
     }
     
     public func toModel() -> TitleHistoryEntry {
-        let entry = TitleHistoryEntry(title: title, startDate: startDate, endDate: endDate)
-        entry.id = id
+        let entry = TitleHistoryEntry(
+            id: id,
+            title: title,
+            startDate: startDate,
+            endDate: endDate ?? Date()
+        )
         return entry
     }
 }

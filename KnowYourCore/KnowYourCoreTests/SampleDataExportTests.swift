@@ -67,4 +67,35 @@ struct SampleDataExportTests {
         #expect(convertedPerson.onboardDate.timeIntervalSince1970 == firstPerson.onboardDate.timeIntervalSince1970)
         #endif
     }
+    
+    @Test("JSON export-import round-trip")
+    func testJSONRoundTrip() async throws {
+        #if DEBUG
+        let originalExport = SampleDataProvider.createSampleDataExport()
+        
+        // Export to JSON
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = .prettyPrinted
+        let jsonData = try encoder.encode(originalExport)
+        
+        // Import from JSON
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        let importedExport = try decoder.decode(TeamDataExport.self, from: jsonData)
+        
+        // Verify round-trip preserved data
+        #expect(importedExport.people.count == originalExport.people.count)
+        #expect(importedExport.teams.count == originalExport.teams.count)
+        #expect(importedExport.version == originalExport.version)
+        
+        // Verify specific person data
+        let originalFirstPerson = originalExport.people.first!
+        let importedFirstPerson = importedExport.people.first(where: { $0.id == originalFirstPerson.id })!
+        #expect(importedFirstPerson.firstName == originalFirstPerson.firstName)
+        #expect(importedFirstPerson.lastName == originalFirstPerson.lastName)
+        #expect(importedFirstPerson.currentTitle == originalFirstPerson.currentTitle)
+        #expect(importedFirstPerson.customFields.count == originalFirstPerson.customFields.count)
+        #endif
+    }
 }

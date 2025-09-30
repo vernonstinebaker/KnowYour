@@ -26,7 +26,7 @@ public struct TeamDTO: Codable, Identifiable {
     public init(model: Team, memberIds: [UUID] = []) {
         self.id = model.id
         self.name = model.name
-        self.teamDescription = model.teamDescription
+        self.teamDescription = model.teamDescription ?? ""
         self.colorName = model.color.rawValue
         self.memberIds = memberIds
     }
