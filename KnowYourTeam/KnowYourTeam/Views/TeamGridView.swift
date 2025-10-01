@@ -131,9 +131,8 @@ struct TeamGridView: View {
                 )
                 .ignoresSafeArea()
                 #else
-                // Simple liquid glass background - following successful + button approach
-                Rectangle()
-                    .fill(.regularMaterial.opacity(0.6))
+                // No background - let system handle window transparency like Photos app
+                Color.clear
                     .ignoresSafeArea()
                 #endif
                 
@@ -143,10 +142,10 @@ struct TeamGridView: View {
                     mainContentView
                         .padding(.top, 60) // Space for floating pill bar
                     
-                // Floating pill bar with proper scroll edge effect
+                // Floating pill bar with true transparency like Photos app
                 VStack(spacing: 0) {
                     teamSelectorView
-                        .background(.regularMaterial, ignoresSafeAreaEdges: .top)
+                        .background(.ultraThinMaterial.opacity(0.05), ignoresSafeAreaEdges: .top)
                     Spacer()
                 }
                 }

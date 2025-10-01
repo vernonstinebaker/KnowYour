@@ -116,7 +116,11 @@ struct TeamPillView: View {
                 .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(hintColor.opacity(0.18))  // Better color hint visibility
+                        #if os(macOS)
+                        .fill(hintColor.opacity(0.35))  // Much stronger hint for macOS visibility
+                        #else
+                        .fill(hintColor.opacity(0.18))  // Keep iOS as is
+                        #endif
                 )
                 .overlay(
                     Capsule()
