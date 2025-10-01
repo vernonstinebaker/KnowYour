@@ -11,36 +11,17 @@ struct AddToTeamSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Platform-specific background (avoid double ultraThin stacking on macOS sheets)
-                #if os(iOS)
-                Color.clear
-                    .background(.ultraThinMaterial)
-                    .ignoresSafeArea()
-                #else
-                Color.clear // macOS sheet already provides appropriate material/vibrancy
-                #endif
+                // Unified liquid glass background for stylistic consistency
+                LiquidGlassSheetBackground()
+                    .transition(.opacity)
                 
                 List {
                     Section {
                         ForEach(teams) { team in
-                            Button {
+                            AssignTeamRowView(team: team) {
                                 onAssignToTeam(team.id)
                                 dismiss()
-                            } label: {
-                                HStack {
-                                    Circle()
-                                        .fill(team.color.color)
-                                        .frame(width: 12, height: 12)
-                                    Text(team.name)
-                                        .foregroundColor(.primary)
-                                    Spacer()
-                                    Text("\(team.memberIds.count) members")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                                .padding(.vertical, 4)
                             }
-                            .buttonStyle(PlainButtonStyle())
                         }
                     } header: {
                         Text("Select Team")
@@ -68,7 +49,7 @@ struct AddToTeamSheet: View {
                 #if os(iOS)
                 .listStyle(.insetGrouped)
                 #else
-                .listStyle(.inset(alternatesRowBackgrounds: true))
+                .listStyle(.sidebar)
                 #endif
                 .scrollContentBackground(.hidden)
             }
@@ -96,6 +77,49 @@ struct AddToTeamSheet: View {
             }
         }
     }
+
+private struct AssignTeamRowView: View {
+    let team: Team
+    let onAssign: () -> Void
+
+    var body: some View {
+        Button(action: onAssign) {
+            HStack(spacing: 12) {
+                Circle()
+                    .fill(team.color.color.gradient)
+                    .frame(width: 24, height: 24)
+                    .overlay(
+                        Text(String(team.name.prefix(1).uppercased()))
+                            .font(.caption2.weight(.semibold))
+                            .foregroundColor(.white)
+                    )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(team.name)
+                        .font(.body)
+                        .foregroundColor(.primary)
+                    if let description = team.teamDescription, !description.isEmpty {
+                        Text(description)
+                            .font(.caption2)
+                            .foregroundColor(.secondary)
+                            .lineLimit(1)
+                    }
+                }
+                Spacer()
+                if team.memberIds.count > 0 {
+                    Text("\(team.memberIds.count)")
+                        .font(.caption2)
+                        .foregroundColor(.secondary)
+                        .accessibilityLabel("\(team.memberIds.count) members")
+                }
+            }
+            .contentShape(Rectangle())
+            .padding(.vertical, 4)
+        }
+        .buttonStyle(PlainButtonStyle())
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Assign to team: \(team.name). \(team.memberIds.count) members.")
+    }
+}
 
 #Preview {
     let sampleTeams = [
