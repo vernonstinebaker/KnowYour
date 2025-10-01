@@ -395,22 +395,22 @@ struct TeamGridView: View {
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
         ToolbarItem(placement: .navigationBarLeading) {
-            if isSelectionMode {
-                Button("Cancel") { isSelectionMode = false; selectedPeople.removeAll() }
-                    .foregroundColor(.accentColor)
-            } else if !filteredPeople.isEmpty {
-                Button("Select") { isSelectionMode = true }
-                    .foregroundColor(.accentColor)
-            }
+            SelectionToggleButton(
+                isSelectionMode: $isSelectionMode,
+                selectedPeople: $selectedPeople,
+                filteredPeople: filteredPeople
+            )
         }
         ToolbarItem(placement: .navigationBarTrailing) {
             HStack(spacing: 16) {
                 if isSelectionMode && !selectedPeople.isEmpty {
                     Button { showAddToTeamSheet() } label: {
                         Image(systemName: "person.3.sequence.fill").font(.title2).foregroundColor(.accentColor)
+                            .accessibilityLabel("Add selected to team")
                     }
                     Button { showDeleteConfirmation() } label: {
                         Image(systemName: "trash").font(.title2).foregroundColor(.red)
+                            .accessibilityLabel("Delete selected people")
                     }
                 } else {
                     Menu {
