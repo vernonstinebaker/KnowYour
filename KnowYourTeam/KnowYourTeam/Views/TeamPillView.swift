@@ -147,36 +147,37 @@ struct TeamPillView: View {
 
 #Preview("Team Pills") {
     let sampleTeam = Team(name: "Engineering", color: .blue)
-    
-    VStack(spacing: 16) {
-        // All Teams - selected
-        TeamPillView(allTeams: true) {
-            print("All Teams selected")
-        }
-        
-        // All Teams - unselected
-        TeamPillView(allTeams: false) {
-            print("All Teams selected")
-        }
-        
-        // Team selected state
-        TeamPillView(team: sampleTeam, isSelected: true) {
-            print("Team tapped")
-        }
-        
-        // Team unselected state
-        TeamPillView(team: sampleTeam, isSelected: false) {
-            print("Team tapped")
-        }
-        
-        // Custom icon example
-        TeamPillView(team: sampleTeam, isSelected: true, icon: "star.fill") {
-            print("Custom icon team tapped")
-        }
-        
-        // No icon example
-        TeamPillView(team: sampleTeam, isSelected: false, icon: nil) {
-            print("No icon team tapped")
+    VStack() {
+        VStack(spacing: 16) {
+            // All Teams - selected
+            TeamPillView(allTeams: true) {
+                print("All Teams selected")
+            }
+            
+            // All Teams - unselected
+            TeamPillView(allTeams: false) {
+                print("All Teams selected")
+            }
+            
+            // Team selected state
+            TeamPillView(team: sampleTeam, isSelected: true) {
+                print("Team tapped")
+            }
+            
+            // Team unselected state
+            TeamPillView(team: sampleTeam, isSelected: false) {
+                print("Team tapped")
+            }
+            
+            // Custom icon example
+            TeamPillView(team: sampleTeam, isSelected: true, icon: "star.fill") {
+                print("Custom icon team tapped")
+            }
+            
+            // No icon example
+            TeamPillView(team: sampleTeam, isSelected: false, icon: nil) {
+                print("No icon team tapped")
+            }
         }
     }
 }

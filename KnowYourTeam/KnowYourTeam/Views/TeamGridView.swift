@@ -4,8 +4,6 @@ import KnowYourCore
 import os.log
 import UniformTypeIdentifiers
 
-
-
 /// Main view displaying the team members in a grid layout
 struct TeamGridView: View {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamGridView")
@@ -54,26 +52,16 @@ struct TeamGridView: View {
         let availableWidth = geometry.size.width - 32 // Account for horizontal padding
         
         #if os(iOS)
-        // Check if this is iPad with larger screen
         let isLargeScreen = availableWidth > 600
-        let minCardWidth: CGFloat = isLargeScreen ? 160 : 120 // Larger cards for iPad
-        let spacing: CGFloat = 12 // Reduced spacing for tighter layout
-        
-        // Calculate optimal column count
+        let minCardWidth: CGFloat = isLargeScreen ? 160 : 120
+        let spacing: CGFloat = 12
         let columnCount = max(2, Int(availableWidth / (minCardWidth + spacing)))
-        
-        // iOS constraints: More columns for larger screens
         let maxColumns = isLargeScreen ? 6 : (availableWidth > 400 ? 3 : 2)
         let finalColumnCount = min(columnCount, maxColumns)
         #else
-        // macOS: Even larger cards with tighter spacing
-        let minCardWidth: CGFloat = 180 // Increased card size for macOS
-        let spacing: CGFloat = 16 // Reduced spacing for better density
-        
-        // Calculate optimal column count for macOS
+        let minCardWidth: CGFloat = 180
+        let spacing: CGFloat = 16
         let columnCount = max(3, Int(availableWidth / (minCardWidth + spacing)))
-        
-        // macOS: Allow more columns for larger screens, increased cap for better use of space
         let finalColumnCount = min(columnCount, 7)
         #endif
         
@@ -83,21 +71,16 @@ struct TeamGridView: View {
     // Filtered people based on selected team and search text
     private var filteredPeople: [Person] {
         var people = personService.people
-        
-        // Filter by selected team
         if let selectedTeam = selectedTeam {
             let teamMemberIds = teamService.getTeamMembers(teamId: selectedTeam.id)
             people = people.filter { teamMemberIds.contains($0.id) }
         }
-        
-        // Filter by search text
         if !searchText.isEmpty {
             people = people.filter { person in
                 person.displayName.localizedCaseInsensitiveContains(searchText) ||
                 person.currentTitle.localizedCaseInsensitiveContains(searchText)
             }
         }
-        
         return people
     }
     
@@ -109,21 +92,21 @@ struct TeamGridView: View {
             Color(.systemGroupedBackground)
         ]
         #else
-        // Modern macOS gradient with rich, attractive colors
         return [
-            Color(red: 0.05, green: 0.05, blue: 0.12), // Deep navy
-            Color(red: 0.08, green: 0.12, blue: 0.20), // Rich dark blue
-            Color(red: 0.12, green: 0.08, blue: 0.25), // Deep purple-blue
-            Color(red: 0.06, green: 0.08, blue: 0.15) // Very dark blue
+            Color(red: 0.05, green: 0.05, blue: 0.12),
+            Color(red: 0.08, green: 0.12, blue: 0.20),
+            Color(red: 0.12, green: 0.08, blue: 0.25),
+            Color(red: 0.06, green: 0.08, blue: 0.15)
         ]
         #endif
     }
     
     var body: some View {
         NavigationStack {
-            ZStack {
+            // Root ZStack to allow content under translucent pill bar
+            ZStack(alignment: .top) {
+                // Background (keep macOS clear for window translucency)
                 #if os(iOS)
-                // iOS Background gradient
                 LinearGradient(
                     gradient: Gradient(colors: backgroundColors),
                     startPoint: .top,
@@ -131,92 +114,54 @@ struct TeamGridView: View {
                 )
                 .ignoresSafeArea()
                 #else
-                // No background - let system handle window transparency like Photos app
-                Color.clear
-                    .ignoresSafeArea()
+                Color.clear.ignoresSafeArea()
                 #endif
                 
-                // Main content with overlay pill bar
-                ZStack(alignment: .top) {
-                    // Full-screen scrolling content
-                    mainContentView
-                        .padding(.top, 60) // Space for floating pill bar
-                    
-                // Floating pill bar with true transparency like Photos app
-                VStack(spacing: 0) {
-                    teamSelectorView
-                        .background(.ultraThinMaterial.opacity(0.05), ignoresSafeAreaEdges: .top)
-                    Spacer()
-                }
-                }
+                // Scroll/grid content now starts at top so blur samples it
+                mainContentView
                 
-                // Floating add button for all platforms
+                // Pill bar overlay with ultra-thin material (debug border retained)
+                teamSelectorView
+                    .background(.ultraThinMaterial.opacity(0.08))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, topOverlayPadding)
+                    .zIndex(10)
+                
+                // Floating add button
                 VStack {
                     Spacer()
                     HStack {
                         Spacer()
-                        Menu {
-                            Button {
-                                showingAddPerson = true
-                            } label: {
-                                Label("Add Person", systemImage: "person.fill.badge.plus")
-                            }
-                            
-                            Button {
-                                showingAddTeam = true
-                            } label: {
-                                Label("Add Team", systemImage: "person.3.sequence.fill")
-                            }
-                        } label: {
-                            Image(systemName: "plus")
-                                .font(.title3.weight(.medium))
-                                .foregroundStyle(.primary)
-                                .frame(width: 40, height: 40)
-                        }
-                        .buttonStyle(GlassAddButtonStyle())
-                        .frame(width: 45, height: 45)
-                        .clipShape(Circle())
-                        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
-                        .padding(16)
+                        addMenuButton
                     }
                 }
-        }
-        .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.large)
-        #endif
-            .searchable(text: $searchText, prompt: "Search names or titles")
-            .toolbar {
-                toolbarContent
             }
+            .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.large)
+            #endif
+            .searchable(text: $searchText, prompt: "Search names or titles")
+            .toolbar { toolbarContent }
             .toolbarColorScheme(.dark, for: .automatic)
             #if os(iOS)
             .toolbarBackground(.ultraThinMaterial.opacity(0.3), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
-            #else  
+            #else
             .toolbarBackground(.ultraThinMaterial.opacity(0.3), for: .windowToolbar)
             .toolbarBackground(.visible, for: .windowToolbar)
             #endif
             .sheet(isPresented: $showingAddPerson) {
                 AddPersonView { person in
-                    Task {
-                        try await personService.savePerson(person)
-                    }
+                    Task { try await personService.savePerson(person) }
                 }
             }
             .sheet(isPresented: $showingAddTeam) {
                 AddTeamView { team in
-                    Task {
-                        try await teamService.saveTeam(team)
-                    }
+                    Task { try await teamService.saveTeam(team) }
                 }
             }
-            .sheet(isPresented: $showingSettings) {
-                SettingsView()
-            }
-            .sheet(isPresented: $showingTeamManagement) {
-                TeamManagementSheet()
-            }
+            .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingTeamManagement) { TeamManagementSheet() }
             .sheet(item: $selectedPerson) { person in
                 PersonDetailView(person: person)
             }
@@ -225,18 +170,14 @@ struct TeamGridView: View {
                     selectedPeople: Array(selectedPeople),
                     teams: teamService.teams,
                     onAssignToTeam: { teamId in
-                        Task {
-                            await assignSelectedPeopleToTeam(teamId)
-                        }
+                        Task { await assignSelectedPeopleToTeam(teamId) }
                     }
                 )
             }
             .alert("Delete Selected People", isPresented: $showingDeleteConfirmation) {
                 Button("Cancel", role: .cancel) { }
                 Button("Delete", role: .destructive) {
-                    Task {
-                        await deleteSelectedPeople()
-                    }
+                    Task { await deleteSelectedPeople() }
                 }
             } message: {
                 Text("Are you sure you want to delete \(selectedPeople.count) selected people? This action cannot be undone.")
@@ -251,14 +192,8 @@ struct TeamGridView: View {
                 }
             }
             .confirmationDialog("Import Data", isPresented: $showingImportConfirmation) {
-                Button("Merge with Existing") {
-                    importStrategy = .merge
-                    showingFilePicker = true
-                }
-                Button("Replace All Data") {
-                    importStrategy = .replace
-                    showingFilePicker = true
-                }
+                Button("Merge with Existing") { importStrategy = .merge; showingFilePicker = true }
+                Button("Replace All Data") { importStrategy = .replace; showingFilePicker = true }
                 Button("Cancel", role: .cancel) { }
             } message: {
                 Text("Choose how to import the data. Merge will add to existing data, Replace will delete all current data.")
@@ -270,15 +205,12 @@ struct TeamGridView: View {
             ) { result in
                 switch result {
                 case .success(let urls):
-                    if let url = urls.first {
-                        importData(from: url)
-                    }
+                    if let url = urls.first { importData(from: url) }
                 case .failure(let error):
                     logger.error("File picker error: \(error.localizedDescription)")
                 }
             }
             .task {
-                // Load initial data when view appears
                 do {
                     _ = try await personService.getAllPeople()
                     logger.info("Loaded \(personService.people.count) people")
@@ -289,23 +221,19 @@ struct TeamGridView: View {
         }
     }
     
-    // MARK: - View Components
+    // MARK: - Layout Constants
+    private var pillBarHeight: CGFloat { 60 } // Approx height of pill bar + vertical padding
+    private var topOverlayPadding: CGFloat { 0 }
+    private var gridSpacing: CGFloat { 14 }
     
-    private var gridSpacing: CGFloat {
-        return 14 // Unified spacing for both platforms
-    }
-    
+    // MARK: - Components
     @ViewBuilder
     private var teamSelectorView: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
-                TeamPillView(allTeams: selectedTeam == nil) {
-                    selectedTeam = nil
-                }
+                TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
                 ForEach(teamService.teams) { team in
-                    TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) {
-                        selectedTeam = team
-                    }
+                    TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) { selectedTeam = team }
                 }
             }
             .padding(.horizontal, 16)
@@ -314,8 +242,6 @@ struct TeamGridView: View {
         .padding(.vertical, 12)
     }
     
-
-
     @ViewBuilder
     private var mainContentView: some View {
         if !filteredPeople.isEmpty {
@@ -326,16 +252,15 @@ struct TeamGridView: View {
                 showingAddTeam: $showingAddTeam,
                 searchText: searchText
             )
+            
         } else {
             NoTeamMembersEmptyState(
-                showingAddPerson: $showingAddPerson, searchText: searchText
+                showingAddPerson: $showingAddPerson,
+                searchText: searchText
             )
+            
         }
     }
-
-
-    
-
     
     @ViewBuilder
     private var teamGridView: some View {
@@ -345,10 +270,14 @@ struct TeamGridView: View {
                     columns: adaptiveColumns(for: geometry),
                     spacing: gridSpacing
                 ) {
+                    // Transparent spacer allows first row readability while still under pill bar
+                    Color.clear.frame(height: pillBarHeight + 8)
                     ForEach(filteredPeople) { person in
-                        PersonCard(person: person, isSelected: selectedPeople.contains(person.id)) {
+                        PersonCard(
+                            person: person,
+                            isSelected: selectedPeople.contains(person.id)
+                        ) {
                             if isSelectionMode {
-                                // Toggle selection
                                 if selectedPeople.contains(person.id) {
                                     selectedPeople.remove(person.id)
                                 } else {
@@ -360,305 +289,174 @@ struct TeamGridView: View {
                         }
                     }
                 }
+                
                 #if os(iOS)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .padding(.bottom, 80) // Extra padding for bottom overlay
+                .padding(.bottom, 80)
                 #else
-                // Enhanced macOS grid padding
                 .padding(.horizontal, 24)
                 .padding(.vertical, 16)
-                .padding(.bottom, 100) // Extra padding for bottom overlay
+                .padding(.bottom, 100)
                 #endif
             }
-
+            
+            #if os(macOS)
+            .scrollContentBackground(.hidden)
+            #endif
         }
+        
+    }
+    
+    private var addMenuButton: some View {
+        Menu {
+            Button { showingAddPerson = true } label: {
+                Label("Add Person", systemImage: "person.fill.badge.plus")
+            }
+            Button { showingAddTeam = true } label: {
+                Label("Add Team", systemImage: "person.3.sequence.fill")
+            }
+        } label: {
+            Image(systemName: "plus")
+                .font(.title3.weight(.medium))
+                .foregroundStyle(.primary)
+                .frame(width: 40, height: 40)
+        }
+        .buttonStyle(GlassAddButtonStyle())
+        .frame(width: 45, height: 45)
+        .clipShape(Circle())
+        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+        .padding(16)
     }
     
     // MARK: - Selection Actions
-    
-    private func showAddToTeamSheet() {
-        showingAddToTeamSheet = true
-    }
-    
-    private func showDeleteConfirmation() {
-        showingDeleteConfirmation = true
-    }
-    
+    private func showAddToTeamSheet() { showingAddToTeamSheet = true }
+    private func showDeleteConfirmation() { showingDeleteConfirmation = true }
     private func assignSelectedPeopleToTeam(_ teamId: UUID) async {
         await selectionManager.assignSelectedPeopleToTeam(selectedPeople, teamId: teamId)
-        
-        // Clear selection and exit selection mode
-        selectedPeople.removeAll()
-        isSelectionMode = false
-        showingAddToTeamSheet = false
+        selectedPeople.removeAll(); isSelectionMode = false; showingAddToTeamSheet = false
     }
-    
     private func deleteSelectedPeople() async {
         await selectionManager.deleteSelectedPeople(selectedPeople)
-        
-        // Clear selection and exit selection mode
-        selectedPeople.removeAll()
-        isSelectionMode = false
+        selectedPeople.removeAll(); isSelectionMode = false
     }
     
     // MARK: - Sharing Actions
-    
     private func shareAllData() {
         Task {
             do {
                 let export = try await dataExportService.createFullExport()
                 let content = try dataExportService.createShareContent(export: export)
-                await MainActor.run {
-                    shareContent = content
-                    showingShareSheet = true
-                }
+                await MainActor.run { shareContent = content; showingShareSheet = true }
             } catch {
                 logger.error("Failed to create full export: \(error.localizedDescription)")
             }
         }
     }
-    
     private func shareTeamData(teamId: UUID) {
         Task {
             do {
                 let export = try dataExportService.createTeamExport(teamId: teamId)
                 let content = try dataExportService.createShareContent(export: export)
-                await MainActor.run {
-                    shareContent = content
-                    showingShareSheet = true
-                }
+                await MainActor.run { shareContent = content; showingShareSheet = true }
             } catch {
                 logger.error("Failed to create team export: \(error.localizedDescription)")
             }
         }
     }
-    
-    private func showImportDialog() {
-        showingImportConfirmation = true
-    }
-    
+    private func showImportDialog() { showingImportConfirmation = true }
     private func importData(from url: URL) {
         Task {
             do {
-                // Start accessing the security-scoped resource
                 guard url.startAccessingSecurityScopedResource() else {
-                    await MainActor.run {
-                        logger.error("Failed to access security-scoped resource")
-                    }
+                    await MainActor.run { logger.error("Failed to access security-scoped resource") }
                     return
                 }
                 defer { url.stopAccessingSecurityScopedResource() }
-                
                 let jsonData = try Data(contentsOf: url)
                 let export = try dataExportService.importFromJSON(jsonData)
                 try await dataExportService.importAndApplyData(export, mergeStrategy: importStrategy)
-                
-                await MainActor.run {
-                    logger.info("Successfully imported data with \(export.people.count) people and \(export.teams.count) teams")
-                }
+                await MainActor.run { logger.info("Successfully imported data with \(export.people.count) people and \(export.teams.count) teams") }
             } catch {
-                await MainActor.run {
-                    logger.error("Failed to import data: \(error.localizedDescription)")
-                }
+                await MainActor.run { logger.error("Failed to import data: \(error.localizedDescription)") }
             }
         }
     }
     
+    // MARK: - Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
-        // Leading toolbar items
         ToolbarItem(placement: .navigationBarLeading) {
             if isSelectionMode {
-                Button("Cancel") {
-                    isSelectionMode = false
-                    selectedPeople.removeAll()
-                }
-                .foregroundColor(.accentColor)
+                Button("Cancel") { isSelectionMode = false; selectedPeople.removeAll() }
+                    .foregroundColor(.accentColor)
             } else if !filteredPeople.isEmpty {
-                Button("Select") {
-                    isSelectionMode = true
-                }
-                .foregroundColor(.accentColor)
+                Button("Select") { isSelectionMode = true }
+                    .foregroundColor(.accentColor)
             }
         }
-        
-        // Trailing toolbar items
         ToolbarItem(placement: .navigationBarTrailing) {
             HStack(spacing: 16) {
                 if isSelectionMode && !selectedPeople.isEmpty {
-                    // Selection actions
-                    Button {
-                        // Add to Team action
-                        showAddToTeamSheet()
-                    } label: {
-                        Image(systemName: "person.3.sequence.fill")
-                            .font(.title2)
-                            .foregroundColor(.accentColor)
+                    Button { showAddToTeamSheet() } label: {
+                        Image(systemName: "person.3.sequence.fill").font(.title2).foregroundColor(.accentColor)
                     }
-                    
-                    Button {
-                        // Delete selected people
-                        showDeleteConfirmation()
-                    } label: {
-                        Image(systemName: "trash")
-                            .font(.title2)
-                            .foregroundColor(.red)
+                    Button { showDeleteConfirmation() } label: {
+                        Image(systemName: "trash").font(.title2).foregroundColor(.red)
                     }
                 } else {
-                    // Settings button styled like mail app
-                    Button {
-                        showingSettings = true
-                    } label: {
-                        Image(systemName: "gearshape.fill")
-                            .font(.title2)
-                            .foregroundColor(.accentColor)
+                    Button { showingSettings = true } label: {
+                        Image(systemName: "gearshape.fill").font(.title2).foregroundColor(.accentColor)
                     }
-                    
-
-
                     Menu {
-                        Button {
-                            showingTeamManagement = true
-                        } label: {
-                            Label("Manage Teams", systemImage: "person.3.sequence")
-                        }
-                        
+                        Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
                         Divider()
-                        
-                        Button {
-                            // Sort options
-                        } label: {
-                            Label("Sort by Name", systemImage: "textformat.abc")
-                        }
-
-                        Button {
-                            // Filter options
-                        } label: {
-                            Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
-                        }
-                        
+                        Button { } label: { Label("Sort by Name", systemImage: "textformat.abc") }
+                        Button { } label: { Label("Filter", systemImage: "line.3.horizontal.decrease.circle") }
                         Divider()
-                        
                         Menu {
-                            Button {
-                                shareAllData()
-                            } label: {
-                                Label("Share All Data", systemImage: "square.and.arrow.up")
-                            }
-                            
+                            Button { shareAllData() } label: { Label("Share All Data", systemImage: "square.and.arrow.up") }
                             if let selectedTeam = selectedTeam {
-                                Button {
-                                    shareTeamData(teamId: selectedTeam.id)
-                                } label: {
-                                    Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence")
-                                }
+                                Button { shareTeamData(teamId: selectedTeam.id) } label: { Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence") }
                             }
-                        } label: {
-                            Label("Share Data", systemImage: "square.and.arrow.up")
-                        }
-                        
-                        Button {
-                            showImportDialog()
-                        } label: {
-                            Label("Import Data", systemImage: "square.and.arrow.down")
-                        }
+                        } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
+                        Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
                     } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .font(.title2)
-                            .foregroundColor(.accentColor)
+                        Image(systemName: "ellipsis.circle").font(.title2).foregroundColor(.accentColor)
                     }
                 }
             }
         }
         #else
-        // Enhanced macOS toolbar with better spacing and hierarchy
         ToolbarItem(placement: .primaryAction) {
             HStack(spacing: 20) {
                 if isSelectionMode && !selectedPeople.isEmpty {
-                    // Selection mode actions with enhanced design
                     HStack(spacing: 16) {
-                        Button {
-                            showAddToTeamSheet()
-                        } label: {
+                        Button { showAddToTeamSheet() } label: {
                             VStack(spacing: 4) {
-                                Image(systemName: "person.3.sequence.fill")
-                                    .font(.system(size: 18, weight: .medium))
-                                    .foregroundColor(.accentColor)
-                                Text("Add to Team")
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                Image(systemName: "person.3.sequence.fill").font(.system(size: 18, weight: .medium)).foregroundColor(.accentColor)
+                                Text("Add to Team").font(.caption2).foregroundColor(.secondary)
                             }
                         }
                         .buttonStyle(PlainButtonStyle())
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(.regularMaterial)
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                Color.white.opacity(0.1),
-                                                Color.clear,
-                                                Color.black.opacity(0.05)
-                                            ]),
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                    )
-                            }
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color.white.opacity(0.25), lineWidth: 0.5)
-                        )
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(regularGlassButtonBackground)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.25), lineWidth: 0.5))
                         .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
-                        
-                        Button {
-                            showDeleteConfirmation()
-                        } label: {
+                        Button { showDeleteConfirmation() } label: {
                             VStack(spacing: 4) {
-                                Image(systemName: "trash")
-                                    .font(.system(size: 18, weight: .medium))
-                                    .foregroundColor(.red)
-                                Text("Delete")
-                                    .font(.caption2)
-                                    .foregroundColor(.secondary)
+                                Image(systemName: "trash").font(.system(size: 18, weight: .medium)).foregroundColor(.red)
+                                Text("Delete").font(.caption2).foregroundColor(.secondary)
                             }
                         }
                         .buttonStyle(PlainButtonStyle())
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 8)
-                        .background(
-                            ZStack {
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(.regularMaterial)
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                Color.white.opacity(0.1),
-                                                Color.clear,
-                                                Color.red.opacity(0.05)
-                                            ]),
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                    )
-                            }
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 8)
-                                .stroke(Color.red.opacity(0.2), lineWidth: 0.5)
-                        )
+                        .padding(.horizontal, 12).padding(.vertical, 8)
+                        .background(deleteGlassButtonBackground)
+                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.red.opacity(0.2), lineWidth: 0.5))
                         .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
                     }
                 } else {
-                    // Unified toolbar component
                     TeamGridToolbar(
                         showingSettings: $showingSettings,
                         showingTeamManagement: $showingTeamManagement,
@@ -676,57 +474,40 @@ struct TeamGridView: View {
         #endif
     }
     
-    @ViewBuilder
-    private var enhancedSettingsButton: some View {
-        Button {
-            showingSettings = true
-        } label: {
-            VStack(spacing: 4) {
-                Image(systemName: "gearshape.fill")
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(.white)
-                Text("Settings")
-                    .font(.caption2)
-                    .foregroundColor(.white.opacity(0.9))
-            }
+    // MARK: - Visual Helpers
+    private var regularGlassButtonBackground: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8).fill(.regularMaterial)
+            RoundedRectangle(cornerRadius: 8).fill(
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.white.opacity(0.1),
+                        Color.clear,
+                        Color.black.opacity(0.05)
+                    ]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
         }
-        .buttonStyle(PlainButtonStyle())
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(
-            ZStack {
-                Capsule()
-                    .fill(.regularMaterial)
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.8))
-                Capsule()
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color.white.opacity(0.2),
-                                Color.clear,
-                                Color.black.opacity(0.08)
-                            ]),
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-            }
-        )
-        .overlay(
-            Capsule()
-                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
-        )
-        .shadow(color: Color.accentColor.opacity(0.2), radius: 4, x: 0, y: 2)
+    }
+    private var deleteGlassButtonBackground: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 8).fill(.regularMaterial)
+            RoundedRectangle(cornerRadius: 8).fill(
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.white.opacity(0.1),
+                        Color.clear,
+                        Color.red.opacity(0.05)
+                    ]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+        }
     }
 }
-
-// MARK: - Platform-specific Share Views
-
-
-// MARK: - Custom Modifiers
-
-
 
 // MARK: - Preview
 #Preview {
