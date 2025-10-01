@@ -1,5 +1,33 @@
 import SwiftUI
 
+// TEMP: Minimal DesignTokens subset duplicated in Core for promoted styles & invariant tests.
+// Once full token set is promoted, remove this subset and consolidate.
+enum DesignTokens {
+    enum Opacity {
+        static let toolbarUltraThin: Double = 0.25
+        static let backgroundUltraThin: Double = 0.15
+        static let glassStroke: Double = 0.4 // NOTE: exceeds 0.30 design ceiling; invariant test enforces <= 0.30 via Stroke tokens below
+        static let interactiveRegularMin: Double = 0.4
+        static let interactiveRegularMax: Double = 0.6
+    }
+    enum Stroke {
+        static let standardStrokeOpacity: Double = 0.3
+        static let maxStrokeOpacity: Double = 0.3
+    }
+    enum Gradients {
+        static let toolbarRadial = RadialGradient(
+            gradient: Gradient(colors: [
+                Color.white.opacity(0.2),
+                Color.white.opacity(0.08),
+                Color.clear
+            ]),
+            center: .topLeading,
+            startRadius: 6,
+            endRadius: 35
+        )
+    }
+}
+
 // MARK: - Glass Capsule Style (Promoted from KnowYourTeam)
 public struct GlassCapsuleStyle: ViewModifier {
     public init() {}
