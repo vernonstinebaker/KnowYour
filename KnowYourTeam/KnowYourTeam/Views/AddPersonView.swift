@@ -147,23 +147,51 @@ struct AddPersonView: View {
             }
 #endif
         }
+        .overlay(alignment: .bottom) {
+            if let saveError = saveError {
+                Text(saveError)
+                    .font(.footnote)
+                    .foregroundColor(.red)
+                    .padding(8)
+                    .background(.thinMaterial, in: Capsule())
+                    .padding()
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
+        }
         #if os(macOS)
         .frame(minWidth: 400, minHeight: 300)
         #endif
     }
     
+    @EnvironmentObject private var personService: PersonService
+    @State private var isSaving = false
+    @State private var saveError: String?
+
     private func savePerson() {
-        let person = Person(
-            firstName: firstName.trimmingCharacters(in: .whitespacesAndNewlines),
-            lastName: lastName.trimmingCharacters(in: .whitespacesAndNewlines),
-            currentTitle: currentTitle.trimmingCharacters(in: .whitespacesAndNewlines),
-            onboardDate: Date(),
-            onboardTitle: currentTitle.trimmingCharacters(in: .whitespacesAndNewlines),
-            profileImageData: profileImageToData(profileImage)
-        )
-        
-        onSave(person)
-        dismiss()
+        guard !isSaving else { return }
+        isSaving = true
+        let imageData = profileImageToData(profileImage)
+        Task {
+            do {
+                let person = try await personService.addPerson(
+                    firstName: firstName,
+                    lastName: lastName,
+                    title: currentTitle,
+                    onboardDate: Date(),
+                    imageData: imageData
+                )
+                onSave(person)
+                await MainActor.run {
+                    isSaving = false
+                    dismiss()
+                }
+            } catch {
+                await MainActor.run {
+                    saveError = error.localizedDescription
+                    isSaving = false
+                }
+            }
+        }
     }
 }
 

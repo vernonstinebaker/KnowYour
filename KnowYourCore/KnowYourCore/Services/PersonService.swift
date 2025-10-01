@@ -123,12 +123,18 @@ public protocol PersonManaging {
         onboardDate: Date,
         imageData: Data? = nil
     ) async throws -> Person {
+        let trimmedFirst = firstName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedLast = lastName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmedTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmedFirst.isEmpty, !trimmedLast.isEmpty, !trimmedTitle.isEmpty else {
+            throw PersonServiceError.invalidData
+        }
         let person = Person(
-            firstName: firstName,
-            lastName: lastName,
-            currentTitle: title,
+            firstName: trimmedFirst,
+            lastName: trimmedLast,
+            currentTitle: trimmedTitle,
             onboardDate: onboardDate,
-            onboardTitle: title,
+            onboardTitle: trimmedTitle,
             profileImageData: imageData
         )
         

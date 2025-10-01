@@ -175,7 +175,22 @@ struct PersonServiceTests {
         
         for person in people {
             try await personService.savePerson(person)
+    @Test func testAddPersonValidationFailure() async throws {
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistenceService)
+
+        // Attempt to add with empty (whitespace) first name which should be invalid once validation is implemented.
+        do {
+            _ = try await personService.addPerson(firstName: "   ", lastName: "Doe", title: "Engineer", onboardDate: Date())
+            // If we get here, validation did not trigger; mark failure expectation.
+            #expect(Bool(false), "Expected validation failure for empty first name")
+        } catch {
+            // Expect a PersonServiceError.invalidData in future implementation; for now just accept any error.
         }
+    }
+}
+
         
         let allPeople = try await personService.getAllPeople()
         #expect(allPeople.count == 3)

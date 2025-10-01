@@ -311,6 +311,7 @@ type(scope): description
 - Persist new sort & layout preferences in `AppSettings`.
 - Stage migrations carefully (BioField) with backward compatibility.
 - Logging: Add structured logs for add-person and share flows for early diagnostics.
+- Person creation in UI must call `PersonService.addPerson` (not instantiate `Person` directly) to ensure persistence, validation, sorting, and error handling.
 
 ### Testing Strategy Additions
 - Introduce targeted test helpers: `PersonFactory`, `ExportVerifier`, `LayoutProbe`.
