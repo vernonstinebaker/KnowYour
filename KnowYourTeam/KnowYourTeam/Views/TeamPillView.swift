@@ -67,14 +67,18 @@ struct TeamPillView: View {
         .onHover { hovering in
             isHovered = hovering
         }
-        .simultaneousGesture(
+        .gesture(
             DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { _ in isPressed = false }
+                .onChanged { _ in 
+                    if !isPressed {
+                        isPressed = true
+                    }
+                }
+                .onEnded { _ in 
+                    isPressed = false
+                    onTap?()  // Call onTap when drag ends
+                }
         )
-        .onTapGesture {
-            onTap?()
-        }
     }
     
     private var textColor: Color {
