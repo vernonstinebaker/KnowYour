@@ -1,21 +1,95 @@
 import SwiftUI
 
-// TEMP: Minimal DesignTokens subset duplicated in Core for promoted styles & invariant tests.
-// Once full token set is promoted, remove this subset and consolidate.
-enum DesignTokens {
-    enum Opacity {
-        static let toolbarUltraThin: Double = 0.25
-        static let backgroundUltraThin: Double = 0.15
-        static let glassStroke: Double = 0.4 // NOTE: exceeds 0.30 design ceiling; invariant test enforces <= 0.30 via Stroke tokens below
-        static let interactiveRegularMin: Double = 0.4
-        static let interactiveRegularMax: Double = 0.6
+/// Centralized design tokens for Liquid Glass implementation.
+/// Phase 2: Promoted to KnowYourCore for cross‑module reuse (Team + future Friends).
+public enum DesignTokens {
+    /// Opacity tokens centralizing translucency values across glass components.
+    public enum Opacity {
+        public static let toolbarUltraThin: Double = 0.25   // HIG: toolbar .ultraThinMaterial.opacity(0.25)
+        public static let backgroundUltraThin: Double = 0.15 // Main background elements
+        public static let interactiveRegularMin: Double = 0.4
+        public static let interactiveRegularMax: Double = 0.6
+        public static let pillUnselectedMaterial: Double = 0.55 // Matches pills and add button coherence
+        public static let pillUnselectedTintIOS: Double = 0.26
+        public static let pillUnselectedTintMac: Double = 0.42
+        public static let pillSelectedBase: Double = 0.92
+        public static let pillSelectedGlassOverlay: Double = 0.85
+        public static let addButtonMaterial: Double = 0.6
+        public static let addButtonGradientHighlight: Double = 0.3
+        public static let addButtonGradientShadow: Double = 0.15
+        public static let glassStroke: Double = 0.4
+        public static let glassShadowBase: Double = 0.1
     }
-    enum Stroke {
-        static let standardStrokeOpacity: Double = 0.3
-        static let maxStrokeOpacity: Double = 0.3
+    /// Layout spacing, sizing, and padding tokens ensuring consistency across devices.
+    public enum Layout {
+        public static let pillBarHeight: CGFloat = 60
+        public static let gridSpacing: CGFloat = 14
+        public static let horizontalPaddingIOS: CGFloat = 16
+        public static let horizontalPaddingMac: CGFloat = 24
+        public static let bottomPaddingIOS: CGFloat = 80
+        public static let bottomPaddingMac: CGFloat = 100
+        public static let pillHorizontalSpacing: CGFloat = 12
+        public static let pillHorizontalPadding: CGFloat = 16
+        public static let pillVerticalPadding: CGFloat = 6 // Adjusted to match current pill sizing
     }
-    enum Gradients {
-        static let toolbarRadial = RadialGradient(
+    /// Stroke opacity tokens (cap at 0.3 per design guidelines for subtle glass edges).
+    public enum Stroke {
+        public static let standardStrokeOpacity: Double = 0.3
+        public static let maxStrokeOpacity: Double = 0.3
+    }
+    /// Shadow colors for elevation; keep subtle to preserve glass effect.
+    public enum Shadows {
+        public static let floatingButton = Color.black.opacity(0.1)
+    }
+    /// Gradient definitions for layered glass lighting effects (highlight → mid → clear → shadow).
+    public enum Gradients {
+        public static let pillBarOverlay = LinearGradient(
+            colors: [
+                Color.white.opacity(0.12),
+                Color.white.opacity(0.04),
+                Color.black.opacity(0.15)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        public static let pillSelectedGlass = LinearGradient(
+            gradient: Gradient(colors: [
+                Color.white.opacity(0.4),
+                Color.white.opacity(0.2),
+                Color.clear,
+                Color.black.opacity(0.1)
+            ]),
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        public static let pillUnselectedStroke = LinearGradient(
+            colors: [
+                Color.white.opacity(0.55),
+                Color.white.opacity(0.15)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        public static let addButtonGlass = LinearGradient(
+            colors: [
+                Color.white.opacity(Opacity.addButtonGradientHighlight),
+                Color.clear,
+                Color.black.opacity(Opacity.addButtonGradientShadow)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        public static let interactiveGlass = LinearGradient(
+            gradient: Gradient(colors: [
+                Color.white.opacity(0.25),
+                Color.white.opacity(0.1),
+                Color.clear,
+                Color.black.opacity(0.08)
+            ]),
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        public static let toolbarRadial = RadialGradient(
             gradient: Gradient(colors: [
                 Color.white.opacity(0.2),
                 Color.white.opacity(0.08),
