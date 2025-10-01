@@ -427,8 +427,8 @@ struct TeamGridView: View {
             }
         }
         #else
-        // macOS: Keep system title; place selection capsule as a separate item after title (navigation placement)
-        ToolbarItem(placement: .navigation) {
+        // macOS: Keep system title; place selection capsule in trailing region before utilities
+        ToolbarItem(placement: .primaryAction) {
             SelectionActionBar(
                 isSelectionMode: $isSelectionMode,
                 selectedPeople: $selectedPeople,
