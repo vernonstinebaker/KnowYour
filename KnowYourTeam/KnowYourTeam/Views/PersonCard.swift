@@ -43,36 +43,7 @@ struct PersonCard: View {
                 } else {
                     // Default placeholder with enhanced macOS design
                     RoundedRectangle(cornerRadius: 12)
-                        #if os(iOS)
-                        .fill(Color(.systemGray5))
-                        #else
-                        .fill(
-                            LinearGradient(
-                                gradient: Gradient(colors: [
-                                    Color(red: 0.15, green: 0.15, blue: 0.25),
-                                    Color(red: 0.12, green: 0.16, blue: 0.28),
-                                    Color(red: 0.08, green: 0.12, blue: 0.22)
-                                ]),
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .overlay(
-                            // Subtle glass effect for placeholders
-                            RoundedRectangle(cornerRadius: 12)
-                                .fill(
-                                    LinearGradient(
-                                        gradient: Gradient(colors: [
-                                            Color.white.opacity(0.1),
-                                            Color.clear,
-                                            Color.black.opacity(0.05)
-                                        ]),
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    )
-                                )
-                        )
-                        #endif
+                        .fill(.regularMaterial.opacity(0.6))
                         .frame(width: cardWidth, height: cardHeight)
                         .overlay(
                             Image(systemName: "person.fill")

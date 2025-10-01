@@ -269,5 +269,5 @@ struct AllTeamsPillView: View {
         }
     }
     .padding()
-    .background(.regularMaterial)
+//    .background(.regularMaterial)
 }

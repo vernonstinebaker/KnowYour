@@ -67,18 +67,7 @@ struct LiquidGlassButton: View {
     
     private var liquidGlassOverlay: some View {
         Capsule()
-            .stroke(
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(0.25),
-                        Color.white.opacity(0.1),
-                        Color.clear
-                    ]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 0.5
-            )
+            .stroke(Color.white.opacity(0.4), lineWidth: 0.5)
     }
 }
 
@@ -157,17 +146,6 @@ struct LiquidGlassMenuButton<Content: View>: View {
     
     private var liquidGlassOverlay: some View {
         Capsule()
-            .stroke(
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(0.25),
-                        Color.white.opacity(0.1),
-                        Color.clear
-                    ]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 0.5
-            )
+            .stroke(Color.white.opacity(0.4), lineWidth: 0.5)
     }
 }

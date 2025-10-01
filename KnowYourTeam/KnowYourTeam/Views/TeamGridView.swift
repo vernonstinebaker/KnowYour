@@ -131,60 +131,10 @@ struct TeamGridView: View {
                 )
                 .ignoresSafeArea()
                 #else
-                // Modern macOS background with sophisticated Liquid Glass design
-                ZStack {
-                    // Rich gradient foundation
-                    LinearGradient(
-                        gradient: Gradient(colors: backgroundColors),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+                // Simple liquid glass background - following successful + button approach
+                Rectangle()
+                    .fill(.regularMaterial.opacity(0.6))
                     .ignoresSafeArea()
-                    
-                    // Multiple depth layers for visual richness
-                    // Top accent light
-                    RadialGradient(
-                        gradient: Gradient(colors: [
-                            Color.cyan.opacity(0.15),
-                            Color.blue.opacity(0.1),
-                            Color.clear
-                        ]),
-                        center: .topLeading,
-                        startRadius: 50,
-                        endRadius: 400
-                    )
-                    .ignoresSafeArea()
-                    
-                    // Bottom accent light
-                    RadialGradient(
-                        gradient: Gradient(colors: [
-                            Color.purple.opacity(0.12),
-                            Color.pink.opacity(0.08),
-                            Color.clear
-                        ]),
-                        center: .bottomTrailing,
-                        startRadius: 80,
-                        endRadius: 500
-                    )
-                    .ignoresSafeArea()
-                    
-                    // Central highlight
-                    RadialGradient(
-                        gradient: Gradient(colors: [
-                            Color.white.opacity(0.08),
-                            Color.clear
-                        ]),
-                        center: .center,
-                        startRadius: 200,
-                        endRadius: 800
-                    )
-                    .ignoresSafeArea()
-                    
-                    // Glass material overlay
-                    Rectangle()
-                        .fill(.ultraThinMaterial.opacity(0.6))
-                        .ignoresSafeArea()
-                }
                 #endif
                 
                 // Main content with overlay pill bar
