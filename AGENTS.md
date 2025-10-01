@@ -225,7 +225,7 @@ type(scope): description
 - Layout: consistent spacing, capsule/pill heights, grid spacing, paddings
 - Gradients: pill bar overlay, pill selected glass, unselected stroke, interactive glass, toolbar radial, add button glass
 - Strokes & Shadows: unified stroke opacity limit (<= 0.30 white overlay) and subtle shadow recipe
-- Core Styles: `GlassCapsuleStyle`, `LiquidGlassSheetBackground`, `TeamAvatarView` (available in KnowYourCore)
+- Core Styles & Tokens: `DesignTokens` (full set), `GlassCapsuleStyle`, `LiquidGlassSheetBackground`, `TeamAvatarView` (all available in KnowYourCore)
 
 ### Usage Guidelines
 - Always reference `DesignTokens` instead of hard‑coding Color/opacity/Material/Gradient values
@@ -243,7 +243,7 @@ type(scope): description
 5. Run a quick search (`rg`) after adding tokens to ensure no duplicate emergent constants
 
 ### Follow-Up Tasks (Planned)
-1. Promote generic tokens to `KnowYourCore` (e.g. interactive glass gradients) for cross-module reuse (IN PROGRESS – partial styles promoted)
+1. Promote generic tokens to `KnowYourCore` (e.g. interactive glass gradients) for cross-module reuse (COMPLETED – full token set & styles promoted)
 2. Abstract repeated glass capsule/button compositions into reusable styles (`GlassCapsuleStyle`, `GlassIconButtonStyle`) (GLASS CAPSULE DONE in Core)
 3. Add snapshot/UI tests for: pill (selected/unselected), toolbar capsule, add button glass layering, `TeamAvatarView`
 4. Add lightweight assertion tests validating token & style invariants (e.g. stroke opacity limit, avatar size accessibility)
