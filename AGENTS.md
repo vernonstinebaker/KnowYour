@@ -262,12 +262,65 @@ type(scope): description
 - Increment design change section in future `DesignTokens.md`
 
 ### Feature Backlog (Active)
-- Add Person (iOS/iPadOS): Investigate failure to persist newly added person; reproduce and add unit/UI tests for creation flow and validation.
-- Add Person (macOS): Implement profile photo selection via Photos picker / file import with graceful fallback; test on Intel/Apple Silicon.
-- Sort By Name: Implement deterministic sort toggle (A→Z / Z→A) in ellipsis menu; persist preference in settings; add test coverage.
-- Filter Action Placeholder: Remove or hide unimplemented Filter menu item until real filtering requirements emerge (avoid dead UI affordances).
-- Share Data Flow: Redesign to use system share sheet (UIActivityViewController / NSSharingServicePicker) with consistent content generation; add tests for export integrity.
-- Test Suite Expansion: Add coverage for sharing (content structure), sorting (order invariants), add-person flows (validation, persistence), macOS photo selection (mock injection), and snapshot tests for glass components.
+1. Add Person (iOS/iPadOS)
+   - Symptom: Person creation appears to fail silently; no new entry persists.
+   - Plan: Reproduce (unit + UI test harness). Log persistence path. Validate validation rules (e.g., empty name handling). Add failing test first.
+   - Deliverables: Fix, unit tests (PersonService/save), UI test (Add workflow), regression checklist.
+2. Add Person (macOS Photo Selection)
+   - Implement NSOpenPanel + Photos picker fallback (if Photos framework integration chosen) with async image loading & thumbnail generation.
+   - Provide abstraction `ProfileImageSelecting` protocol for test injection.
+   - Tests: Mock implementation verifying selection path, persistence of image reference/thumbnail.
+3. Sort By Name (Ellipsis Menu)
+   - Add toggle A→Z / Z→A; persist in settings (AppSettings). Apply to person list pipeline before filtering. Update UI state indicator.
+   - Tests: Ordering invariants (stable when names equal), persistence across launches.
+4. Remove Filter Placeholder
+   - Remove or hide Filter action until real filter requirements exist; ensure accessibility order unaffected.
+   - Tests: None (snapshot or UI test optional to assert absence).
+5. Share Data Flow Redesign
+   - Replace custom share with native UIActivityViewController / NSSharingServicePicker wrapper.
+   - Unify export content assembly; add integrity hash (count + checksum) in test.
+   - Tests: Export structure, share sheet presentation invoked, macOS vs iOS behavior.
+6. Profile View Edit Button (Non-Functional)
+   - Current Issue: Edit button triggers no state change.
+   - Plan: Introduce ViewModel state machine: view vs edit vs saving vs error. Hook button to toggle/edit context.
+   - Add cancel/discard confirmation if dirty.
+   - Tests: State transitions, unsaved change discard, accessibility labels.
+7. Profile Layout (macOS & iPad Optimization)
+   - Wider adaptive layout: two-column form (primary info / supplementary), consistent typographic scale.
+   - Use `GeometryReader` or size classes to switch layout; implement section headers for bio, teams, notes.
+   - Tests: Layout breakpoint logic (unit test with injected size classes or conditional compilation), snapshot later.
+8. Biographical Fields Model (Extensible)
+   - Design: Introduce `BioField` struct (id, kind enum, value, createdAt, updatedAt, ordering).
+   - Migration: Add to persistence (Core Data / SwiftData model) with relationship to Person.
+   - Provide editing operations (add/update/remove, reorder) via service.
+   - Tests: CRUD operations, ordering, persistence.
+9. Add New Biographical Entries UI
+   - UI: Inline Add button + modal/editor for field kind (e.g., Education, Location, Note, Custom).
+   - Validation: Non-empty input, max length constraints.
+   - Tests: Field addition, edit, delete, reorder (once implemented).
+10. Test Suite Expansion (Cross-Cutting)
+   - Areas: sharing content integrity, sorting invariants, add-person flows, photo selection mocks, profile editing state machine, bio field CRUD.
+   - Add snapshot scaffolding for glass components & profile layouts (future optional).
+
+### Execution Ordering Rationale
+1) Stabilize creation (Add Person iOS) → 2) Enhance macOS parity (photo) → 3) Deterministic ordering (Sort) → 4) Remove dead UI (Filter) → 5) Foundation for data portability (Share) → 6) Fix broken affordance (Edit button) → 7) Layout improvements (mac/iPad) → 8) Data model extension (BioField) → 9) UI for new fields → 10) Holistic test expansion & snapshots.
+
+### Implementation Notes & Guardrails
+- Keep token usage mandatory in new profile layouts.
+- Use dependency injection for new services (image picking, sharing, bio field service).
+- Persist new sort & layout preferences in `AppSettings`.
+- Stage migrations carefully (BioField) with backward compatibility.
+- Logging: Add structured logs for add-person and share flows for early diagnostics.
+
+### Testing Strategy Additions
+- Introduce targeted test helpers: `PersonFactory`, `ExportVerifier`, `LayoutProbe`.
+- Consider lightweight snapshot harness (hash rendered view hierarchy textual dump) prior to image-based snapshots.
+- Aim for >80% coverage on new modules; do not regress existing coverage.
+
+### Risks / Mitigations
+- BioField migration complexity: start with in-memory tests before persistence migration.
+- Share sheet platform divergence: abstract behind `SharePresenting` protocol; provide stubs in tests.
+- Photo selection sandbox differences: wrap platform conditionals; ensure graceful no-permission path.
 
 ### Future Expansion Considerations
 - Potential dynamic theming: map tokens to theme profiles (Professional, Personal) without changing call sites
