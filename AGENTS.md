@@ -2,6 +2,11 @@
 
 ## Project Architecture
 
+### Platform & Design Target
+- **Target Platforms**: macOS 26 / iOS 26
+- **Design System**: Liquid Glass Design Language
+- **Development Approach**: Modern SwiftUI with material-based UI
+
 ### Product Strategy
 The KnowYourTeam ecosystem is designed with a modular architecture to support future expansion:
 
@@ -89,14 +94,17 @@ Every development task must meet the following criteria before being considered 
 - [ ] Maintain consistent file and folder structure
 
 ### 8. UI Design Compliance
-- [ ] Follow UI Design Guide specifications (see UI-DESIGN-GUIDE.md)
-- [ ] Use most current UI standards including Liquid Glass design patterns as appropriate
+- [ ] Follow UI Design Guide specifications for macOS 26/iOS 26 (see UI-DESIGN-GUIDE.md)
+- [ ] Implement Liquid Glass design patterns with proper material layering
+- [ ] Use ultra-thin materials (.ultraThinMaterial.opacity(0.05)) for toolbar elements
+- [ ] Apply regular materials with gradient overlays for interactive elements
 - [ ] Implement proper color scheme and accessibility standards
 - [ ] Use consistent typography hierarchy and spacing
 - [ ] Ensure proper component sizing and interaction patterns
 - [ ] Apply modern visual effects: translucent materials, subtle shadows, and depth layering
 - [ ] Test UI across different device sizes and accessibility settings
 - [ ] Verify design consistency between iOS and macOS platforms
+- [ ] Validate Liquid Glass transparency levels match Apple Photos app standards
 
 ## Development Workflow
 
@@ -107,10 +115,13 @@ Every development task must meet the following criteria before being considered 
 
 ### 2. Implementation Phase
 - Start with KnowYourCore implementation (data models, business logic)
-- Follow UI Design Guide for all user interface components
-- Apply Liquid Glass design patterns using SwiftUI materials (.ultraThinMaterial, .regularMaterial, etc.)
+- Follow UI Design Guide for macOS 26/iOS 26 Liquid Glass implementation
+- Apply Liquid Glass design patterns using SwiftUI materials with proper opacity levels
+  - Toolbar elements: `.ultraThinMaterial.opacity(0.05)`
+  - Interactive elements: `.regularMaterial` with gradient overlays
+  - Stroke overlays: `Color.white.opacity(0.3)` maximum
 - Ensure accessibility compliance and cross-platform compatibility
-- Implement proper error handling and loading states
+- Implement proper error handling and loading states with smooth animations
 ### 3. Completion Phase
 - Run full test suite
 - Perform build verification
@@ -192,11 +203,12 @@ type(scope): description
 5. **Future Expansion**: Easy to add new product variants
 
 ### Technology Choices
-- **SwiftUI**: Modern, declarative UI framework
+- **SwiftUI**: Modern, declarative UI framework with material support
 - **Core Data + CloudKit**: Robust local storage with cloud sync
 - **Combine**: Reactive programming for data flow
 - **Swift Concurrency**: Modern async/await patterns
-- **XCTest**: Comprehensive testing framework
+- **Liquid Glass Materials**: `.ultraThinMaterial`, `.regularMaterial` with custom opacity
+- **XCTest**: Comprehensive testing framework for UI and business logic
 
 ---
 

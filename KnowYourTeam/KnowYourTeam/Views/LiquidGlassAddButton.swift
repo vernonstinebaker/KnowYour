@@ -4,21 +4,22 @@ struct GlassAddButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeInOut(duration: 0.15), value: configuration.isPressed)
+            .opacity(configuration.isPressed ? 0.9 : 1.0)
+            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
             .background(
                 ZStack {
-                    // Base glass material
+                    // Enhanced base glass material
                     Circle()
-                        .fill(.regularMaterial)
+                        .fill(.regularMaterial.opacity(0.6))
                     
-                    // Gradient overlay for depth
+                    // Enhanced gradient overlay for depth
                     Circle()
                         .fill(
                             LinearGradient(
                                 gradient: Gradient(colors: [
-                                    Color.white.opacity(0.2),
+                                    Color.white.opacity(0.3),
                                     Color.clear,
-                                    Color.black.opacity(0.1)
+                                    Color.black.opacity(0.15)
                                 ]),
                                 startPoint: .top,
                                 endPoint: .bottom
@@ -28,7 +29,7 @@ struct GlassAddButtonStyle: ButtonStyle {
             )
             .overlay(
                 Circle()
-                    .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+                    .stroke(Color.white.opacity(0.4), lineWidth: 0.5)
             )
     }
 }

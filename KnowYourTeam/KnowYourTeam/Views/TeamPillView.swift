@@ -12,23 +12,10 @@ import KnowYourCore
 struct TeamPillView: View {
     let team: Team
     let isSelected: Bool
-    let showRemoveButton: Bool
     let onTap: (() -> Void)?
     let onRemove: (() -> Void)?
-    
-    init(
-        team: Team, 
-        isSelected: Bool = false,
-        showRemoveButton: Bool = false,
-        onTap: (() -> Void)? = nil,
-        onRemove: (() -> Void)? = nil
-    ) {
-        self.team = team
-        self.isSelected = isSelected
-        self.showRemoveButton = showRemoveButton
-        self.onTap = onTap
-        self.onRemove = onRemove
-    }
+    @State private var isPressed = false
+    @State private var isHovered = false
     
     var body: some View {
         HStack(spacing: 8) {
@@ -44,21 +31,33 @@ struct TeamPillView: View {
                 .lineLimit(1)
             
             // Remove button (if enabled)
-            if showRemoveButton {
-                Button(action: {
-                    onRemove?()
-                }) {
+            if let onRemove = onRemove {
+                Button(action: onRemove) {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.semibold))
                         .foregroundColor(.white.opacity(0.8))
                 }
                 .buttonStyle(.plain)
+                .scaleEffect(isPressed ? 0.9 : 1.0)
+                .animation(.spring(response: 0.2, dampingFraction: 0.8), value: isPressed)
             }
         }
         .contentShape(Rectangle())
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .background(backgroundView)
+        .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
+        .opacity(isPressed ? 0.9 : 1.0)
+        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in isPressed = true }
+                .onEnded { _ in isPressed = false }
+        )
         .onTapGesture {
             onTap?()
         }
@@ -92,48 +91,30 @@ struct TeamPillView: View {
                 )
                 .shadow(color: team.color.color.opacity(0.3), radius: 6, x: 0, y: 2)
         } else {
-            // Unselected state with subtle material
-            #if os(iOS)
+            // Let system handle Liquid Glass with minimal customization
             Capsule()
                 .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(Color.secondary.opacity(0.1))
+                        .fill(team.color.color.opacity(0.1))
                 )
                 .overlay(
                     Capsule()
-                        .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
+                        .stroke(.separator.opacity(0.3), lineWidth: 0.5)
                 )
-            #else
-            // Enhanced macOS styling with better visibility
-            Capsule()
-                .fill(.regularMaterial)
-                .overlay(
-                    Capsule()
-                        .fill(team.color.color.opacity(0.25))
-                )
-                .overlay(
-                    Capsule()
-                        .fill(glassGradient.opacity(0.8))
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(0.25), lineWidth: 0.5)
-                )
-                .shadow(color: team.color.color.opacity(0.15), radius: 3, x: 0, y: 1.5)
-            #endif
         }
     }
     
     private var glassGradient: LinearGradient {
         LinearGradient(
             gradient: Gradient(colors: [
-                Color.white.opacity(0.25),
+                Color.white.opacity(0.35),
+                Color.white.opacity(0.15),
                 Color.clear,
-                Color.black.opacity(0.08)
+                Color.black.opacity(0.06)
             ]),
-            startPoint: .top,
-            endPoint: .bottom
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
         )
     }
 }
@@ -152,7 +133,7 @@ struct TeamMembershipPillView: View {
         TeamPillView(
             team: team, 
             isSelected: true,
-            showRemoveButton: onRemove != nil,
+            onTap: nil,
             onRemove: onRemove
         )
     }
@@ -168,7 +149,8 @@ struct TeamSelectorPillView: View {
         TeamPillView(
             team: team,
             isSelected: isSelected,
-            onTap: onTap
+            onTap: onTap,
+            onRemove: nil
         )
     }
 }
@@ -228,48 +210,30 @@ struct AllTeamsPillView: View {
                 )
                 .shadow(color: Color.accentColor.opacity(0.3), radius: 6, x: 0, y: 2)
         } else {
-            // Unselected state with subtle material
-            #if os(iOS)
+            // Let system handle Liquid Glass with minimal customization
             Capsule()
                 .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(Color.secondary.opacity(0.1))
+                        .fill(Color.accentColor.opacity(0.1))
                 )
                 .overlay(
                     Capsule()
-                        .stroke(Color.primary.opacity(0.1), lineWidth: 0.5)
+                        .stroke(.separator.opacity(0.3), lineWidth: 0.5)
                 )
-            #else
-            // Enhanced macOS styling with better visibility for All Teams
-            Capsule()
-                .fill(.regularMaterial)
-                .overlay(
-                    Capsule()
-                        .fill(Color.accentColor.opacity(0.25))
-                )
-                .overlay(
-                    Capsule()
-                        .fill(glassGradient.opacity(0.8))
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(0.25), lineWidth: 0.5)
-                )
-                .shadow(color: Color.accentColor.opacity(0.15), radius: 3, x: 0, y: 1.5)
-            #endif
         }
     }
     
     private var glassGradient: LinearGradient {
         LinearGradient(
             gradient: Gradient(colors: [
-                Color.white.opacity(0.25),
+                Color.white.opacity(0.35),
+                Color.white.opacity(0.15),
                 Color.clear,
-                Color.black.opacity(0.08)
+                Color.black.opacity(0.06)
             ]),
-            startPoint: .top,
-            endPoint: .bottom
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
         )
     }
 }
@@ -289,10 +253,10 @@ struct AllTeamsPillView: View {
         }
         
         // Selected state
-        TeamPillView(team: sampleTeam, isSelected: true)
+        TeamPillView(team: sampleTeam, isSelected: true, onTap: nil, onRemove: nil)
         
         // Unselected state
-        TeamPillView(team: sampleTeam, isSelected: false)
+        TeamPillView(team: sampleTeam, isSelected: false, onTap: nil, onRemove: nil)
         
         // With remove button
         TeamMembershipPillView(team: sampleTeam) {

@@ -27,24 +27,38 @@ struct TeamManagementSheet: View {
     }
     
     private var liquidGlassBackground: some View {
-        let backgroundColor: Color = {
-            #if os(iOS)
-            return Color(uiColor: UIColor.systemBackground).opacity(0.8)
-            #else
-            return Color(nsColor: NSColor.controlBackgroundColor).opacity(0.8)
-            #endif
-        }()
-        
-        return LinearGradient(
-            colors: [
-                Color.clear,
-                backgroundColor,
-                Color.clear
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-        .ignoresSafeArea()
+        ZStack {
+            // Rich gradient foundation
+            LinearGradient(
+                gradient: Gradient(colors: [
+                    Color(red: 0.05, green: 0.05, blue: 0.12),
+                    Color(red: 0.08, green: 0.12, blue: 0.20),
+                    Color(red: 0.12, green: 0.08, blue: 0.25),
+                    Color(red: 0.06, green: 0.08, blue: 0.15)
+                ]),
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+            .ignoresSafeArea()
+            
+            // Accent light overlay
+            RadialGradient(
+                gradient: Gradient(colors: [
+                    Color.blue.opacity(0.08),
+                    Color.cyan.opacity(0.06),
+                    Color.clear
+                ]),
+                center: .topTrailing,
+                startRadius: 100,
+                endRadius: 400
+            )
+            .ignoresSafeArea()
+            
+            // Glass material overlay
+            Rectangle()
+                .fill(.ultraThinMaterial.opacity(0.3))
+                .ignoresSafeArea()
+        }
     }
     
     var body: some View {

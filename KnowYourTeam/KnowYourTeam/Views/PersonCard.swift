@@ -15,12 +15,14 @@ struct PersonCard: View {
     
     #if os(iOS)
     // Adaptive sizing based on device - larger for iPad
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    
     private var cardWidth: CGFloat {
-        // Detect iPad-sized screens
-        return UIScreen.main.bounds.width > 600 ? 160 : 120
+        // Use size class to detect iPad-sized screens
+        return horizontalSizeClass == .regular ? 160 : 120
     }
     private var cardHeight: CGFloat {
-        return UIScreen.main.bounds.width > 600 ? 200 : 150
+        return horizontalSizeClass == .regular ? 200 : 150
     }
     #else
     // Even larger cards for macOS with better proportions
@@ -135,47 +137,71 @@ struct PersonCard: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: 12))
             #if os(iOS)
-            .shadow(color: .black.opacity(0.15), radius: 8, x: 0, y: 4)
-            .overlay(
-                RoundedRectangle(cornerRadius: 12)
-                    .stroke(.white.opacity(0.2), lineWidth: 0.5)
-            )
-            #else
-            // Premium macOS shadow and border with sophisticated hover effects
+            // Apple Photos-level iOS shadows
             .shadow(
-                color: .cyan.opacity(isHovered ? 0.2 : 0.05),
-                radius: isHovered ? 20 : 8,
+                color: .black.opacity(0.12),
+                radius: 6,
                 x: 0,
-                y: isHovered ? 12 : 4
+                y: 3
             )
             .shadow(
-                color: .black.opacity(isHovered ? 0.3 : 0.2),
-                radius: isHovered ? 16 : 12,
+                color: .black.opacity(0.08),
+                radius: 12,
                 x: 0,
-                y: isHovered ? 8 : 6
-            )
-            .shadow(
-                color: .black.opacity(0.1),
-                radius: 4,
-                x: 0,
-                y: 2
+                y: 6
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 12)
                     .stroke(
                         LinearGradient(
                             gradient: Gradient(colors: [
-                                Color.white.opacity(isHovered ? 0.6 : 0.3),
-                                Color.cyan.opacity(isHovered ? 0.3 : 0.1)
+                                Color.white.opacity(0.25),
+                                Color.white.opacity(0.1),
+                                Color.clear
                             ]),
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         ),
-                        lineWidth: isHovered ? 1.5 : 1
+                        lineWidth: 0.5
                     )
             )
-            .scaleEffect(isHovered ? 1.03 : 1.0)
-            .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+            #else
+            // Apple Photos-level macOS shadows and borders
+            .shadow(
+                color: .cyan.opacity(isHovered ? 0.15 : 0.03),
+                radius: isHovered ? 16 : 6,
+                x: 0,
+                y: isHovered ? 8 : 2
+            )
+            .shadow(
+                color: .black.opacity(isHovered ? 0.25 : 0.15),
+                radius: isHovered ? 12 : 8,
+                x: 0,
+                y: isHovered ? 6 : 4
+            )
+            .shadow(
+                color: .black.opacity(0.08),
+                radius: 3,
+                x: 0,
+                y: 1
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .stroke(
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                Color.white.opacity(isHovered ? 0.5 : 0.25),
+                                Color.cyan.opacity(isHovered ? 0.25 : 0.08),
+                                Color.clear
+                            ]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: isHovered ? 1.2 : 0.8
+                    )
+            )
+            .scaleEffect(isHovered ? 1.02 : 1.0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isHovered)
             .onHover { hovering in
                 isHovered = hovering
             }

@@ -187,10 +187,18 @@ struct TeamGridView: View {
                 }
                 #endif
                 
-                // Main content
+                // Main content with overlay pill bar
+                ZStack(alignment: .top) {
+                    // Full-screen scrolling content
+                    mainContentView
+                        .padding(.top, 60) // Space for floating pill bar
+                    
+                // Floating pill bar with proper scroll edge effect
                 VStack(spacing: 0) {
                     teamSelectorView
-                    mainContentView
+                        .background(.regularMaterial, ignoresSafeAreaEdges: .top)
+                    Spacer()
+                }
                 }
                 
                 // Floating add button for all platforms
@@ -232,6 +240,14 @@ struct TeamGridView: View {
             .toolbar {
                 toolbarContent
             }
+            .toolbarColorScheme(.dark, for: .automatic)
+            #if os(iOS)
+            .toolbarBackground(.ultraThinMaterial.opacity(0.3), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            #else  
+            .toolbarBackground(.ultraThinMaterial.opacity(0.3), for: .windowToolbar)
+            .toolbarBackground(.visible, for: .windowToolbar)
+            #endif
             .sheet(isPresented: $showingAddPerson) {
                 AddPersonView { person in
                     Task {
@@ -345,6 +361,7 @@ struct TeamGridView: View {
             }
             .padding(.horizontal, 16)
         }
+        .scrollContentBackground(.hidden)
         .padding(.vertical, 12)
     }
     
@@ -405,6 +422,7 @@ struct TeamGridView: View {
                 .padding(.bottom, 100) // Extra padding for bottom overlay
                 #endif
             }
+
         }
     }
     

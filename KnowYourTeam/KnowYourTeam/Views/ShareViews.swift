@@ -58,10 +58,43 @@ struct IOSShareView: View {
                         .foregroundColor(.primary)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 16)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .background(
+                            ZStack {
+                                // Base material with refined opacity
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(.thinMaterial.opacity(0.12))
+                                
+                                // Sophisticated gradient overlay
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(
+                                        LinearGradient(
+                                            gradient: Gradient(colors: [
+                                                Color.white.opacity(0.15),
+                                                Color.white.opacity(0.08),
+                                                Color.clear,
+                                                Color.black.opacity(0.04)
+                                            ]),
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                
+                                // Subtle accent color tint
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.accentColor.opacity(0.03))
+                            }
+                        )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
+                            ZStack {
+                                // Primary stroke with refined opacity
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
+                                
+                                // Inner highlight for depth
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
+                                    .padding(0.5)
+                            }
                         )
                     }
                     
@@ -82,10 +115,43 @@ struct IOSShareView: View {
                         .foregroundColor(.primary)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 16)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .background(
+                            ZStack {
+                                // Base material with refined opacity
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(.thinMaterial.opacity(0.12))
+                                
+                                // Sophisticated gradient overlay
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(
+                                        LinearGradient(
+                                            gradient: Gradient(colors: [
+                                                Color.white.opacity(0.15),
+                                                Color.white.opacity(0.08),
+                                                Color.clear,
+                                                Color.black.opacity(0.04)
+                                            ]),
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                
+                                // Subtle accent color tint
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.accentColor.opacity(0.03))
+                            }
+                        )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
+                            ZStack {
+                                // Primary stroke with refined opacity
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
+                                
+                                // Inner highlight for depth
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
+                                    .padding(0.5)
+                            }
                         )
                     }
                     
@@ -106,10 +172,43 @@ struct IOSShareView: View {
                         .foregroundColor(.primary)
                         .padding(.horizontal, 20)
                         .padding(.vertical, 16)
-                        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
+                        .background(
+                            ZStack {
+                                // Base material with refined opacity
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(.thinMaterial.opacity(0.12))
+                                
+                                // Sophisticated gradient overlay
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(
+                                        LinearGradient(
+                                            gradient: Gradient(colors: [
+                                                Color.white.opacity(0.15),
+                                                Color.white.opacity(0.08),
+                                                Color.clear,
+                                                Color.black.opacity(0.04)
+                                            ]),
+                                            startPoint: .topLeading,
+                                            endPoint: .bottomTrailing
+                                        )
+                                    )
+                                
+                                // Subtle accent color tint
+                                RoundedRectangle(cornerRadius: 12)
+                                    .fill(Color.accentColor.opacity(0.03))
+                            }
+                        )
                         .overlay(
-                            RoundedRectangle(cornerRadius: 12)
-                                .stroke(.white.opacity(0.2), lineWidth: 0.5)
+                            ZStack {
+                                // Primary stroke with refined opacity
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
+                                
+                                // Inner highlight for depth
+                                RoundedRectangle(cornerRadius: 12)
+                                    .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
+                                    .padding(0.5)
+                            }
                         )
                     }
                 }
@@ -188,17 +287,17 @@ struct MacShareView: View {
                 Button("Save to File") {
                     saveToFile()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(ShareButtonStyle(prominent: true))
                 
                 Button("Copy JSON") {
                     copyToClipboard()
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(ShareButtonStyle(prominent: false))
                 
                 Button("Cancel") {
                     dismiss()
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(ShareButtonStyle(prominent: false))
             }
         }
         .padding(24)
@@ -248,5 +347,89 @@ struct JSONDocument: FileDocument {
     
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
+    }
+}
+
+struct ShareButtonStyle: ButtonStyle {
+    let prominent: Bool
+    
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.medium))
+            .foregroundColor(prominent ? .white : .primary)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 8)
+            .background(backgroundView(isPressed: configuration.isPressed))
+            .overlay(overlayView)
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .opacity(configuration.isPressed ? 0.9 : 1.0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.75), value: configuration.isPressed)
+    }
+    
+    @ViewBuilder
+    private func backgroundView(isPressed: Bool) -> some View {
+        if prominent {
+            ZStack {
+                // Base material with Apple Photos-level opacity
+                Capsule()
+                    .fill(.thinMaterial.opacity(0.15))
+                
+                // Accent color overlay
+                Capsule()
+                    .fill(Color.accentColor.opacity(0.8))
+                
+                // Sophisticated gradient for depth
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                Color.white.opacity(0.15),
+                                Color.white.opacity(0.05),
+                                Color.clear,
+                                Color.black.opacity(0.06)
+                            ]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            }
+        } else {
+            ZStack {
+                // Base material with Apple Photos-level opacity
+                Capsule()
+                    .fill(.thinMaterial.opacity(0.12))
+                
+                // Sophisticated gradient overlay
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            gradient: Gradient(colors: [
+                                Color.white.opacity(0.15),
+                                Color.white.opacity(0.08),
+                                Color.clear,
+                                Color.black.opacity(0.04)
+                            ]),
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+            }
+        }
+    }
+    
+    private var overlayView: some View {
+        Capsule()
+            .stroke(
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.white.opacity(0.25),
+                        Color.white.opacity(0.1),
+                        Color.clear
+                    ]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                ),
+                lineWidth: 0.5
+            )
     }
 }

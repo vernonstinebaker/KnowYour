@@ -39,67 +39,99 @@ struct SelectionActionButtons: View {
     
     var body: some View {
         HStack(spacing: 16) {
-            Button {
-                showingAddToTeamSheet = true
-            } label: {
-                VStack(spacing: 4) {
-                    Image(systemName: "person.3.sequence.fill")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundColor(.accentColor)
-                    Text("Add to Team")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                }
-            }
-            .buttonStyle(PlainButtonStyle())
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .background(selectionButtonBackground)
-            .overlay(selectionButtonOverlay(color: .white))
-            .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+            SelectionActionButton(
+                title: "Add to Team",
+                systemImage: "person.3.sequence.fill",
+                color: .accentColor,
+                action: { showingAddToTeamSheet = true }
+            )
             
-            Button {
-                showingDeleteConfirmation = true
-            } label: {
-                VStack(spacing: 4) {
-                    Image(systemName: "trash")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundColor(.red)
-                    Text("Delete")
-                        .font(.caption2)
-                        .foregroundColor(.secondary)
-                }
-            }
-            .buttonStyle(PlainButtonStyle())
-            .padding(.horizontal, 12)  
-            .padding(.vertical, 8)
-            .background(selectionButtonBackground)
-            .overlay(selectionButtonOverlay(color: .red))
-            .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+            SelectionActionButton(
+                title: "Delete",
+                systemImage: "trash",
+                color: .red,
+                action: { showingDeleteConfirmation = true }
+            )
         }
+    }
+}
+
+struct SelectionActionButton: View {
+    let title: String
+    let systemImage: String
+    let color: Color
+    let action: () -> Void
+    @State private var isPressed = false
+    @State private var isHovered = false
+    
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 4) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundColor(color)
+                Text(title)
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
+            }
+        }
+        .buttonStyle(PlainButtonStyle())
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(selectionButtonBackground)
+        .overlay(selectionButtonOverlay(color: color))
+        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+        .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
+        .opacity(isPressed ? 0.9 : 1.0)
+        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 0)
+                .onChanged { _ in isPressed = true }
+                .onEnded { _ in isPressed = false }
+        )
     }
     
     private var selectionButtonBackground: some View {
         ZStack {
+            // Base material with Apple Photos-level opacity
             RoundedRectangle(cornerRadius: 8)
-                .fill(.regularMaterial)
+                .fill(.thinMaterial.opacity(0.12))
+            
+            // Sophisticated gradient overlay with 4-color stops
             RoundedRectangle(cornerRadius: 8)
                 .fill(
                     LinearGradient(
                         gradient: Gradient(colors: [
-                            Color.white.opacity(0.1),
+                            Color.white.opacity(0.15),
+                            Color.white.opacity(0.08),
                             Color.clear,
-                            Color.black.opacity(0.05)
+                            Color.black.opacity(0.04)
                         ]),
-                        startPoint: .top,
-                        endPoint: .bottom
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
                     )
                 )
+            
+            // Subtle color tint based on button type
+            RoundedRectangle(cornerRadius: 8)
+                .fill(color.opacity(0.03))
         }
     }
     
     private func selectionButtonOverlay(color: Color) -> some View {
-        RoundedRectangle(cornerRadius: 8)
-            .stroke(color.opacity(0.25), lineWidth: 0.5)
+        ZStack {
+            // Primary stroke with refined opacity
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(color.opacity(0.18), lineWidth: 0.5)
+            
+            // Inner highlight for depth
+            RoundedRectangle(cornerRadius: 8)
+                .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
+                .padding(0.5)
+        }
     }
 }

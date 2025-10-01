@@ -14,37 +14,51 @@ struct SettingsView: View {
                 Color(.systemGroupedBackground)
                     .ignoresSafeArea()
                 #else
-                // Premium macOS background with Liquid Glass design
+                // Premium macOS background with Apple Photos-level Liquid Glass design
                 ZStack {
-                    // Rich gradient foundation
+                    // Rich gradient foundation with enhanced color depth
                     LinearGradient(
                         gradient: Gradient(colors: [
-                            Color(red: 0.05, green: 0.05, blue: 0.12),
-                            Color(red: 0.08, green: 0.12, blue: 0.20),
-                            Color(red: 0.12, green: 0.08, blue: 0.25),
-                            Color(red: 0.06, green: 0.08, blue: 0.15)
+                            Color(red: 0.04, green: 0.04, blue: 0.10),
+                            Color(red: 0.07, green: 0.10, blue: 0.18),
+                            Color(red: 0.10, green: 0.06, blue: 0.22),
+                            Color(red: 0.05, green: 0.06, blue: 0.12)
                         ]),
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
                     .ignoresSafeArea()
                     
-                    // Accent light overlay
+                    // Enhanced accent light overlay with multiple light sources
                     RadialGradient(
                         gradient: Gradient(colors: [
-                            Color.blue.opacity(0.08),
-                            Color.cyan.opacity(0.06),
+                            Color.blue.opacity(0.12),
+                            Color.cyan.opacity(0.08),
+                            Color.purple.opacity(0.06),
                             Color.clear
                         ]),
                         center: .topTrailing,
-                        startRadius: 100,
-                        endRadius: 400
+                        startRadius: 80,
+                        endRadius: 350
                     )
                     .ignoresSafeArea()
                     
-                    // Glass material overlay
+                    // Secondary light source from bottom left
+                    RadialGradient(
+                        gradient: Gradient(colors: [
+                            Color.purple.opacity(0.06),
+                            Color.indigo.opacity(0.04),
+                            Color.clear
+                        ]),
+                        center: .bottomLeading,
+                        startRadius: 50,
+                        endRadius: 200
+                    )
+                    .ignoresSafeArea()
+                    
+                    // Apple Photos-level glass material overlay
                     Rectangle()
-                        .fill(.ultraThinMaterial.opacity(0.3))
+                        .fill(.ultraThinMaterial.opacity(0.25))
                         .ignoresSafeArea()
                 }
                 #endif
