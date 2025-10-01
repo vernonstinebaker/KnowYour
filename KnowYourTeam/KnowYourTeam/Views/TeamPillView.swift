@@ -99,32 +99,53 @@ struct TeamPillView: View {
             // Selected state with team color and glass effect
             let selectedColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(selectedColor.opacity(0.98))  // Maximum visibility while maintaining glass effect
+                .fill(selectedColor.opacity(0.92))  // Slightly lowered to let gradient & material interplay
                 .overlay(
                     Capsule()
                         .fill(glassGradient)
+                        .opacity(0.85)
                 )
                 .overlay(
                     Capsule()
-                        .stroke(Color.white.opacity(0.4), lineWidth: 0.7)  // Stronger stroke for better definition
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.75),
+                                    Color.white.opacity(0.25)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.8
+                        )
                 )
-                .shadow(color: selectedColor.opacity(0.25), radius: 4, x: 0, y: 1)  // Softer shadow
+                .shadow(color: selectedColor.opacity(0.30), radius: 5, x: 0, y: 2)
         } else {
             // Unselected state with subtle team color hint
             let hintColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(.regularMaterial)
+                .fill(.regularMaterial.opacity(0.55))
                 .overlay(
                     Capsule()
                         #if os(macOS)
-                        .fill(hintColor.opacity(0.35))  // Much stronger hint for macOS visibility
+                        .fill(hintColor.opacity(0.42))  // Stronger tint for macOS readability
                         #else
-                        .fill(hintColor.opacity(0.18))  // Keep iOS as is
+                        .fill(hintColor.opacity(0.26))  // Slightly stronger iOS tint
                         #endif
                 )
                 .overlay(
                     Capsule()
-                        .stroke(.separator.opacity(0.4), lineWidth: 0.6)  // Stronger unselected stroke
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.55),
+                                    Color.white.opacity(0.15)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ).opacity(0.55),
+                            lineWidth: 0.7
+                        )
                 )
         }
     }

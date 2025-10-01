@@ -122,7 +122,28 @@ struct TeamGridView: View {
                 
                 // Pill bar overlay with ultra-thin material (debug border retained)
                 teamSelectorView
-                    .background(.ultraThinMaterial.opacity(0.08))
+                    .background(
+                        ZStack {
+                            // Tuned material opacity for improved pill readability
+                            #if os(macOS)
+                            Color.clear.background(.ultraThinMaterial.opacity(0.22))
+                            #else
+                            Color.clear.background(.ultraThinMaterial.opacity(0.18))
+                            #endif
+                            // Subtle vertical gradient to add depth and separation from content
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.12),
+                                    Color.white.opacity(0.04),
+                                    Color.black.opacity(0.15)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                            .blendMode(.plusLighter)
+                            .opacity(0.55)
+                        }
+                    )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, topOverlayPadding)
                     .zIndex(10)
