@@ -73,8 +73,7 @@ struct SelectionActionBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .background(glassBackground)
-        .overlay(glassStroke)
+        .glassCapsule()
         .onChange(of: canShowActions) { _, newValue in
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                 revealProgress = newValue ? 1 : 0
@@ -87,27 +86,5 @@ struct SelectionActionBar: View {
         }
     }
 
-    private var glassBackground: some View {
-        ZStack {
-            Capsule().fill(.thinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
-            Capsule().fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
-            Capsule().fill(DesignTokens.Gradients.toolbarRadial)
-        }
-    }
 
-    private var glassStroke: some View {
-        Capsule()
-            .stroke(
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(DesignTokens.Opacity.glassStroke),
-                        Color.white.opacity(0.1),
-                        Color.clear
-                    ]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 0.5
-            )
-    }
 }

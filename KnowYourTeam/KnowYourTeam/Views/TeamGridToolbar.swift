@@ -63,32 +63,9 @@ struct TeamGridToolbar: View {
             }
             .padding(.trailing, 4)
         }
-        .background(glassBackground)
-        .overlay(glassStroke)
+        .glassCapsule()
 
     }
     
-    private var glassBackground: some View {
-        ZStack {
-            Capsule().fill(.thinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
-            Capsule().fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
-            Capsule().fill(DesignTokens.Gradients.toolbarRadial)
-        }
-    }
-    
-    private var glassStroke: some View {
-        Capsule()
-            .stroke(
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(DesignTokens.Opacity.glassStroke),
-                        Color.white.opacity(0.1),
-                        Color.clear
-                    ]),
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                ),
-                lineWidth: 0.5
-            )
-    }
+
 }

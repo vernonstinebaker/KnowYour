@@ -96,7 +96,6 @@ struct AddToTeamSheet: View {
             }
         }
     }
-}
 
 #Preview {
     let sampleTeams = [
