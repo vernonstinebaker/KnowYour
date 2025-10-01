@@ -427,9 +427,6 @@ struct TeamGridView: View {
                         Image(systemName: "trash").font(.title2).foregroundColor(.red)
                     }
                 } else {
-                    Button { showingSettings = true } label: {
-                        Image(systemName: "gearshape.fill").font(.title2).foregroundColor(.accentColor)
-                    }
                     Menu {
                         Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
                         Divider()
@@ -445,6 +442,9 @@ struct TeamGridView: View {
                         Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
                     } label: {
                         Image(systemName: "ellipsis.circle").font(.title2).foregroundColor(.accentColor)
+                    }
+                    Button { showingSettings = true } label: {
+                        Image(systemName: "gearshape.fill").font(.title2).foregroundColor(.accentColor)
                     }
                 }
             }
