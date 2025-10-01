@@ -143,9 +143,12 @@ struct TeamGridView: View {
                     }
                 }
             }
-            .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
             #if os(iOS)
+            .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
             .navigationBarTitleDisplayMode(.large)
+            #else
+            // macOS: Title suppressed; selection capsule centered in principal toolbar item
+            .navigationTitle("")
             #endif
             .searchable(text: $searchText, prompt: "Search names or titles")
             .toolbar { toolbarContent }
@@ -427,8 +430,8 @@ struct TeamGridView: View {
             }
         }
         #else
-        // macOS: Keep system title; place selection capsule in trailing region before utilities
-        ToolbarItem(placement: .primaryAction) {
+        // macOS: Center selection capsule (principal) without a title; utilities remain trailing
+        ToolbarItem(placement: .principal) {
             SelectionActionBar(
                 isSelectionMode: $isSelectionMode,
                 selectedPeople: $selectedPeople,
