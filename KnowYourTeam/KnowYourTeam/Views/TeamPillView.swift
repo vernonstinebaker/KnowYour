@@ -57,8 +57,8 @@ struct TeamPillView: View {
                 .lineLimit(1)
         }
         .contentShape(Rectangle())
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
+        .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding - 4) // adjusted for compact fit
+        .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
         .background(backgroundView)
         .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
         .opacity(isPressed ? 0.9 : 1.0)
@@ -99,19 +99,19 @@ struct TeamPillView: View {
             // Selected state with team color and glass effect
             let selectedColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(selectedColor.opacity(0.92))  // Slightly lowered to let gradient & material interplay
+                .fill(selectedColor.opacity(DesignTokens.Opacity.pillSelectedBase))
                 .overlay(
                     Capsule()
-                        .fill(glassGradient)
-                        .opacity(0.85)
+                        .fill(DesignTokens.Gradients.pillSelectedGlass)
+                        .opacity(DesignTokens.Opacity.pillSelectedGlassOverlay)
                 )
                 .overlay(
                     Capsule()
                         .stroke(
                             LinearGradient(
                                 colors: [
-                                    Color.white.opacity(0.75),
-                                    Color.white.opacity(0.25)
+                                    Color.white.opacity(DesignTokens.Stroke.standardStrokeOpacity),
+                                    Color.white.opacity(0.15)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
@@ -124,26 +124,19 @@ struct TeamPillView: View {
             // Unselected state with subtle team color hint
             let hintColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(.regularMaterial.opacity(0.55))
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.pillUnselectedMaterial))
                 .overlay(
                     Capsule()
                         #if os(macOS)
-                        .fill(hintColor.opacity(0.42))  // Stronger tint for macOS readability
+                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintMac))  // Stronger tint for macOS readability
                         #else
-                        .fill(hintColor.opacity(0.26))  // Slightly stronger iOS tint
+                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintIOS))  // Slightly stronger iOS tint
                         #endif
                 )
                 .overlay(
                     Capsule()
                         .stroke(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.55),
-                                    Color.white.opacity(0.15)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ).opacity(0.55),
+                            DesignTokens.Gradients.pillUnselectedStroke.opacity(DesignTokens.Opacity.pillUnselectedMaterial),
                             lineWidth: 0.7
                         )
                 )

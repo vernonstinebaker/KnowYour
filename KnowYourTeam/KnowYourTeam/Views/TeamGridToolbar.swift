@@ -112,26 +112,15 @@ struct TeamGridToolbar: View {
             ZStack {
                 // Enhanced base blur with visible material
                 Capsule()
-                    .fill(.thinMaterial.opacity(0.25))
+                    .fill(.thinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
                 
                 // Enhanced vibrancy effect for depth
                 Capsule()
-                    .fill(.ultraThinMaterial.opacity(0.12))
+                    .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
                 
                 // Enhanced gradient for visible glass effect
                 Capsule()
-                    .fill(
-                        RadialGradient(
-                            gradient: Gradient(colors: [
-                                Color.white.opacity(0.2),
-                                Color.white.opacity(0.08),
-                                Color.clear
-                            ]),
-                            center: .topLeading,
-                            startRadius: 6,
-                            endRadius: 35
-                        )
-                    )
+                    .fill(DesignTokens.Gradients.toolbarRadial)
             }
         )
         .overlay(
@@ -139,7 +128,7 @@ struct TeamGridToolbar: View {
                 .stroke(
                     LinearGradient(
                         gradient: Gradient(colors: [
-                            Color.white.opacity(0.3),
+                            Color.white.opacity(DesignTokens.Opacity.glassStroke),
                             Color.white.opacity(0.1),
                             Color.clear
                         ]),

@@ -124,24 +124,10 @@ struct TeamGridView: View {
                 teamSelectorView
                     .background(
                         ZStack {
-                            // Tuned material opacity for improved pill readability
-                            #if os(macOS)
-                            Color.clear.background(.ultraThinMaterial.opacity(0.22))
-                            #else
-                            Color.clear.background(.ultraThinMaterial.opacity(0.18))
-                            #endif
-                            // Subtle vertical gradient to add depth and separation from content
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.12),
-                                    Color.white.opacity(0.04),
-                                    Color.black.opacity(0.15)
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                            .blendMode(.plusLighter)
-                            .opacity(0.55)
+                            Color.clear.background(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
+                            DesignTokens.Gradients.pillBarOverlay
+                                .blendMode(.plusLighter)
+                                .opacity(0.55)
                         }
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,9 +229,9 @@ struct TeamGridView: View {
     }
     
     // MARK: - Layout Constants
-    private var pillBarHeight: CGFloat { 60 } // Approx height of pill bar + vertical padding
+    private var pillBarHeight: CGFloat { DesignTokens.Layout.pillBarHeight }
     private var topOverlayPadding: CGFloat { 0 }
-    private var gridSpacing: CGFloat { 14 }
+    private var gridSpacing: CGFloat { DesignTokens.Layout.gridSpacing }
     
     // MARK: - Components
     @ViewBuilder
@@ -260,7 +246,7 @@ struct TeamGridView: View {
             .padding(.horizontal, 16)
         }
         .scrollContentBackground(.hidden)
-        .padding(.vertical, 12)
+        .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
     }
     
     @ViewBuilder
@@ -312,13 +298,13 @@ struct TeamGridView: View {
                 }
                 
                 #if os(iOS)
-                .padding(.horizontal, 16)
+.padding(.horizontal, DesignTokens.Layout.horizontalPaddingIOS)
                 .padding(.vertical, 8)
-                .padding(.bottom, 80)
+                .padding(.bottom, DesignTokens.Layout.bottomPaddingIOS)
                 #else
-                .padding(.horizontal, 24)
+                .padding(.horizontal, DesignTokens.Layout.horizontalPaddingMac)
                 .padding(.vertical, 16)
-                .padding(.bottom, 100)
+                .padding(.bottom, DesignTokens.Layout.bottomPaddingMac)
                 #endif
             }
             

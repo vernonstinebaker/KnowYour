@@ -42,32 +42,21 @@ struct LiquidGlassButton: View {
         ZStack {
             // Enhanced base material with visible opacity
             Capsule()
-                .fill(.regularMaterial.opacity(0.4))
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
             
             // Enhanced accent color overlay
             Capsule()
-                .fill(Color.accentColor.opacity(0.8))
+                .fill(Color.accentColor.opacity(DesignTokens.Opacity.pillSelectedBase))
             
             // Enhanced gradient for visible depth
             Capsule()
-                .fill(
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color.white.opacity(0.25),
-                            Color.white.opacity(0.1),
-                            Color.clear,
-                            Color.black.opacity(0.08)
-                        ]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .fill(DesignTokens.Gradients.interactiveGlass)
         }
     }
     
     private var liquidGlassOverlay: some View {
         Capsule()
-            .stroke(Color.white.opacity(0.4), lineWidth: 0.5)
+            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
     }
 }
 
@@ -121,31 +110,20 @@ struct LiquidGlassMenuButton<Content: View>: View {
         ZStack {
             // Enhanced base material with visible opacity
             Capsule()
-                .fill(.regularMaterial.opacity(0.4))
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
             
             // Enhanced accent color overlay
             Capsule()
-                .fill(Color.accentColor.opacity(0.8))
+                .fill(Color.accentColor.opacity(DesignTokens.Opacity.pillSelectedBase))
             
             // Enhanced gradient for visible depth
             Capsule()
-                .fill(
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color.white.opacity(0.25),
-                            Color.white.opacity(0.1),
-                            Color.clear,
-                            Color.black.opacity(0.08)
-                        ]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
+                .fill(DesignTokens.Gradients.interactiveGlass)
         }
     }
     
     private var liquidGlassOverlay: some View {
         Capsule()
-            .stroke(Color.white.opacity(0.4), lineWidth: 0.5)
+            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
     }
 }

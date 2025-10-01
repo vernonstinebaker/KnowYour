@@ -10,26 +10,16 @@ struct GlassAddButtonStyle: ButtonStyle {
                 ZStack {
                     // Enhanced base glass material
                     Circle()
-                        .fill(.regularMaterial.opacity(0.6))
+                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.addButtonMaterial))
                     
                     // Enhanced gradient overlay for depth
                     Circle()
-                        .fill(
-                            LinearGradient(
-                                gradient: Gradient(colors: [
-                                    Color.white.opacity(0.3),
-                                    Color.clear,
-                                    Color.black.opacity(0.15)
-                                ]),
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+                        .fill(DesignTokens.Gradients.addButtonGlass)
                 }
             )
             .overlay(
                 Circle()
-                    .stroke(Color.white.opacity(0.4), lineWidth: 0.5)
+                    .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
             )
     }
 }
