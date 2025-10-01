@@ -143,12 +143,7 @@ struct TeamGridView: View {
                     }
                 }
             }
-            #if os(iOS)
             .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
-#else
-            // Title rendered via principal toolbar item to avoid duplication
-            .navigationTitle("")
-#endif
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             #endif
@@ -432,19 +427,15 @@ struct TeamGridView: View {
             }
         }
         #else
-        // macOS: Place title + selection capsule centrally (principal) and keep trailing utilities separate
-        ToolbarItem(placement: .principal) {
-            HStack(spacing: 12) {
-                Text(isSelectionMode ? "Select People" : "KnowYourTeam")
-                    .font(.headline)
-                SelectionActionBar(
-                    isSelectionMode: $isSelectionMode,
-                    selectedPeople: $selectedPeople,
-                    filteredPeople: filteredPeople,
-                    showAddToTeamSheet: { showAddToTeamSheet() },
-                    showDeleteConfirmation: { showDeleteConfirmation() }
-                )
-            }
+        // macOS: Keep system title; place selection capsule as a separate item after title (navigation placement)
+        ToolbarItem(placement: .navigation) {
+            SelectionActionBar(
+                isSelectionMode: $isSelectionMode,
+                selectedPeople: $selectedPeople,
+                filteredPeople: filteredPeople,
+                showAddToTeamSheet: { showAddToTeamSheet() },
+                showDeleteConfirmation: { showDeleteConfirmation() }
+            )
         }
         ToolbarItem(placement: .primaryAction) {
             TeamGridToolbar(
