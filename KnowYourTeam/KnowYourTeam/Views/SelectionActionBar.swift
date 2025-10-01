@@ -14,6 +14,7 @@ struct SelectionActionBar: View {
     private var canShowActions: Bool { isSelectionMode && !selectedPeople.isEmpty }
 
     private var actionsWidth: CGFloat { 54 } // 24 + 6 + 24 reserved space for two action icons
+    @State private var revealProgress: CGFloat = 0 // 0 -> 1 controls mask width
 
     var body: some View {
         HStack(spacing: 6) {
@@ -38,13 +39,15 @@ struct SelectionActionBar: View {
                 .frame(width: 24, height: 24, alignment: .center) // Fixed toggle footprint (prevents shift)
             }
 
-            // Reserve constant width for the action buttons to prevent trailing toolbar shift
+            // Mask-based reveal: container width constant; internal mask animates
             HStack(spacing: 6) {
                 Button { showAddToTeamSheet() } label: {
                     Image(systemName: "person.3.sequence.fill")
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.accentColor)
                         .accessibilityLabel("Add selected to team")
+                        .opacity(revealProgress)
+                        .offset(x: (1 - revealProgress) * -4)
                 }
                 .buttonStyle(PlainButtonStyle())
 
@@ -53,20 +56,35 @@ struct SelectionActionBar: View {
                         .font(.system(size: 15, weight: .medium))
                         .foregroundColor(.red)
                         .accessibilityLabel("Delete selected people")
+                        .opacity(revealProgress)
+                        .offset(x: (1 - revealProgress) * 4)
                 }
                 .buttonStyle(PlainButtonStyle())
             }
-            .frame(width: actionsWidth)
-            .opacity(canShowActions ? 1 : 0)
-            .allowsHitTesting(canShowActions)
-            .accessibilityHidden(!canShowActions)
+            .frame(width: actionsWidth, alignment: .leading)
+            .mask(
+                Rectangle()
+                    .frame(width: actionsWidth * revealProgress)
+                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: revealProgress)
+            )
+            .opacity(revealProgress > 0 ? 1 : 0)
+            .allowsHitTesting(revealProgress > 0)
+            .accessibilityHidden(revealProgress == 0)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .background(glassBackground)
         .overlay(glassStroke)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: canShowActions)
-        .animation(.easeInOut(duration: 0.15), value: isSelectionMode)
+        .onChange(of: canShowActions) { _, newValue in
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                revealProgress = newValue ? 1 : 0
+            }
+        }
+        .onChange(of: isSelectionMode) { _, _ in
+            if !canShowActions {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { revealProgress = 0 }
+            }
+        }
     }
 
     private var glassBackground: some View {
