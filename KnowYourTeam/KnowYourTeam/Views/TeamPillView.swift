@@ -95,14 +95,14 @@ struct TeamPillView: View {
             // Selected state with team color and glass effect
             let selectedColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(selectedColor.opacity(0.88))  // Increased for better visibility
+                .fill(selectedColor.opacity(0.98))  // Maximum visibility while maintaining glass effect
                 .overlay(
                     Capsule()
                         .fill(glassGradient)
                 )
                 .overlay(
                     Capsule()
-                        .stroke(Color.white.opacity(0.35), lineWidth: 0.5)  // Increased for better visibility
+                        .stroke(Color.white.opacity(0.4), lineWidth: 0.7)  // Stronger stroke for better definition
                 )
                 .shadow(color: selectedColor.opacity(0.25), radius: 4, x: 0, y: 1)  // Softer shadow
         } else {
@@ -112,11 +112,11 @@ struct TeamPillView: View {
                 .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(hintColor.opacity(0.15))  // Increased for better visibility
+                        .fill(hintColor.opacity(0.18))  // Better color hint visibility
                 )
                 .overlay(
                     Capsule()
-                        .stroke(.separator.opacity(0.35), lineWidth: 0.5)  // Increased for better visibility
+                        .stroke(.separator.opacity(0.4), lineWidth: 0.6)  // Stronger unselected stroke
                 )
         }
     }
@@ -124,10 +124,10 @@ struct TeamPillView: View {
     private var glassGradient: LinearGradient {
         LinearGradient(
             gradient: Gradient(colors: [
-                Color.white.opacity(0.35),  // Increased for better visibility
-                Color.white.opacity(0.15),
+                Color.white.opacity(0.4),  // Maximum glass highlight
+                Color.white.opacity(0.2),
                 Color.clear,
-                Color.black.opacity(0.08)
+                Color.black.opacity(0.1)
             ]),
             startPoint: .topLeading,
             endPoint: .bottomTrailing
