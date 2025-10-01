@@ -13,6 +13,8 @@ struct SelectionActionBar: View {
 
     private var canShowActions: Bool { isSelectionMode && !selectedPeople.isEmpty }
 
+    private var actionsWidth: CGFloat { 54 } // 24 + 6 + 24 reserved space for two action icons
+
     var body: some View {
         HStack(spacing: 6) {
             if !filteredPeople.isEmpty {
@@ -36,7 +38,8 @@ struct SelectionActionBar: View {
                 .frame(width: 24, height: 24, alignment: .center) // Fixed toggle footprint (prevents shift)
             }
 
-            if canShowActions {
+            // Reserve constant width for the action buttons to prevent trailing toolbar shift
+            HStack(spacing: 6) {
                 Button { showAddToTeamSheet() } label: {
                     Image(systemName: "person.3.sequence.fill")
                         .font(.system(size: 15, weight: .medium))
@@ -53,6 +56,10 @@ struct SelectionActionBar: View {
                 }
                 .buttonStyle(PlainButtonStyle())
             }
+            .frame(width: actionsWidth)
+            .opacity(canShowActions ? 1 : 0)
+            .allowsHitTesting(canShowActions)
+            .accessibilityHidden(!canShowActions)
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)

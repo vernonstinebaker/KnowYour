@@ -143,12 +143,9 @@ struct TeamGridView: View {
                     }
                 }
             }
-            #if os(iOS)
             .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
-            #else
-            // macOS: Use custom leading title via toolbar; suppress system title
-            .navigationTitle("")
             #endif
             .searchable(text: $searchText, prompt: "Search names or titles")
             .toolbar { toolbarContent }
@@ -366,7 +363,7 @@ struct TeamGridView: View {
     private func shareTeamData(teamId: UUID) {
         Task {
             do {
-                let export = try dataExportService.createTeamExport(teamId: teamId)
+                let export = try  dataExportService.createTeamExport(teamId: teamId)
                 let content = try dataExportService.createShareContent(export: export)
                 await MainActor.run { shareContent = content; showingShareSheet = true }
             } catch {
@@ -430,11 +427,6 @@ struct TeamGridView: View {
             }
         }
         #else
-        // macOS: Leading title (navigation), centered selection capsule (principal), trailing utilities (primaryAction)
-        ToolbarItem(placement: .navigation) {
-            Text(isSelectionMode ? "Select People" : "KnowYourTeam")
-                .font(.headline)
-        }
         ToolbarItem(placement: .principal) {
             SelectionActionBar(
                 isSelectionMode: $isSelectionMode,
@@ -444,7 +436,7 @@ struct TeamGridView: View {
                 showDeleteConfirmation: { showDeleteConfirmation() }
             )
         }
-        ToolbarItem(placement: .primaryAction) {
+        ToolbarItem(placement: .automatic) {
             TeamGridToolbar(
                 showingSettings: $showingSettings,
                 showingTeamManagement: $showingTeamManagement,
