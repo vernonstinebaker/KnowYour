@@ -74,7 +74,15 @@ struct KnowYourTeamApp: App {
                 .environmentObject(personService)
                 .environmentObject(teamService)
                 .environmentObject(settingsService)
-
         }
+#if os(macOS)
+        MenuBarExtra("KnowYour", systemImage: "person.3.sequence") {
+            MenuBarContent()
+                .environmentObject(personService)
+                .environmentObject(teamService)
+                .environmentObject(settingsService)
+        }
+        .menuBarExtraStyle(.window)
+#endif
     }
 }

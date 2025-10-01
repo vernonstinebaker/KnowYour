@@ -111,3 +111,4 @@ The KnowYourTeam app now features an exceptional Apple Photos-level Liquid Glass
 2. **Advanced Interactions**: Dynamic blur adjustments and context-aware materials
 3. **User Experience Testing**: Gather feedback on the enhanced visual design
 4. **Performance Monitoring**: Ensure optimal performance across all device types
+5. **Reusable Glass Styles**: Implement `GlassCapsuleStyle` & `GlassIconButtonStyle` to eliminate duplicated material/gradient/stroke stacks and enforce token usage
