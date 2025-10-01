@@ -277,8 +277,7 @@ struct TeamGridView: View {
                     columns: adaptiveColumns(for: geometry),
                     spacing: gridSpacing
                 ) {
-                    // Transparent spacer allows first row readability while still under pill bar
-                    Color.clear.frame(height: pillBarHeight + 8)
+
                     ForEach(filteredPeople) { person in
                         PersonCard(
                             person: person,
