@@ -212,4 +212,56 @@ type(scope): description
 
 ---
 
+## Liquid Glass Tokenization
+
+### Goals
+- Centralize visual constants to prevent drift and duplication
+- Enable rapid theming and future product variants (Friends module)
+- Provide explicit guardrails (opacity caps, stroke limits) for consistent aesthetic
+- Simplify refactors by decoupling views from raw material / gradient values
+
+### Token Groups (Current)
+- Opacity: toolbar, interactive surfaces, pill selected/unselected, strokes, gradients
+- Layout: consistent spacing, capsule/pill heights, grid spacing, paddings
+- Gradients: pill bar overlay, pill selected glass, unselected stroke, interactive glass, toolbar radial, add button glass
+- Strokes & Shadows: unified stroke opacity limit (<= 0.30 white overlay) and subtle shadow recipe
+
+### Usage Guidelines
+- Always reference `DesignTokens` instead of hard‑coding Color/opacity/Material/Gradient values
+- Keep per-component overrides minimal; if multiple overrides appear, promote them to tokens
+- Tokens must express semantic intent (e.g. `pill.selected.overlayGradient`) not raw style intent (`blueAccentGradient`)
+- Do not store view-specific state in tokens; tokens are static style primitives
+- Respect opacity ceilings: strokes ≤ 0.30, ultraThinMaterial overlays ≤ 0.06 unless justified in docs
+- Prefer composition (Material + gradient + stroke) via shared styles (planned) rather than reimplemented stacks
+
+### Migration Rules
+1. New UI components MUST use tokens from first commit
+2. When touching legacy code, opportunistically replace hard-coded values with tokens (boy scout rule)
+3. If a needed value is near-semantically identical to an existing token (within small numeric variance), reuse instead of creating a new token—avoid proliferation
+4. If a new token is required, group it logically and document rationale inline above declaration
+5. Run a quick search (`rg`) after adding tokens to ensure no duplicate emergent constants
+
+### Follow-Up Tasks (Planned)
+1. Promote generic tokens to `KnowYourCore` (e.g. interactive glass gradients) for cross-module reuse
+2. Abstract repeated glass capsule/button compositions into reusable styles (`GlassCapsuleStyle`, `GlassIconButtonStyle`)
+3. Add snapshot/UI tests for: pill (selected/unselected), toolbar capsule, add button glass layering
+4. Add lightweight assertion tests validating token invariants (e.g. stroke opacity limit)
+5. Accessibility audit: contrast & vibrancy in Light/Dark + High Contrast modes
+6. Performance profiling: material/gradient layer count & overdraw on lower-end devices
+7. Author `DesignTokens.md` (optional) with rationale + change log guardrails
+8. Prepare naming neutrality for Friends module (avoid “team” in generic token paths)
+
+### Change Control Checklist (When Modifying Tokens)
+- Justification documented (design change, accessibility, performance, consolidation)
+- Search for downstream usages; ensure no semantic mismatch after change
+- Run full UI test/snapshot suite (once implemented)
+- Visually verify on macOS + iOS (Light & Dark)
+- Update any related docs / diagrams
+- Increment design change section in future `DesignTokens.md`
+
+### Future Expansion Considerations
+- Potential dynamic theming: map tokens to theme profiles (Professional, Personal) without changing call sites
+- Remote configuration possibility: serialize token sets (careful—runtime theming requires defensive layout testing)
+- Multi-platform nuance: allow platform-specific overrides while keeping semantic layer unified
+
 *This document should be updated as the project evolves and new patterns or requirements emerge.*
