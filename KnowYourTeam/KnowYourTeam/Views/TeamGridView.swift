@@ -405,57 +405,46 @@ struct TeamGridView: View {
         }
         ToolbarItem(placement: .navigationBarTrailing) {
             HStack(spacing: 16) {
-                if isSelectionMode && !selectedPeople.isEmpty {
-                    Button { showAddToTeamSheet() } label: {
-                        Image(systemName: "person.3.sequence.fill").font(.title2).foregroundColor(.accentColor)
-                            .accessibilityLabel("Add selected to team")
-                    }
-                    Button { showDeleteConfirmation() } label: {
-                        Image(systemName: "trash").font(.title2).foregroundColor(.red)
-                            .accessibilityLabel("Delete selected people")
-                    }
-                } else {
+                Menu {
+                    Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
+                    Divider()
+                    Button { } label: { Label("Sort by Name", systemImage: "textformat.abc") }
+                    Button { } label: { Label("Filter", systemImage: "line.3.horizontal.decrease.circle") }
+                    Divider()
                     Menu {
-                        Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
-                        Divider()
-                        Button { } label: { Label("Sort by Name", systemImage: "textformat.abc") }
-                        Button { } label: { Label("Filter", systemImage: "line.3.horizontal.decrease.circle") }
-                        Divider()
-                        Menu {
-                            Button { shareAllData() } label: { Label("Share All Data", systemImage: "square.and.arrow.up") }
-                            if let selectedTeam = selectedTeam {
-                                Button { shareTeamData(teamId: selectedTeam.id) } label: { Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence") }
-                            }
-                        } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
-                        Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
-                    } label: {
-                        Image(systemName: "ellipsis.circle").font(.title2).foregroundColor(.accentColor)
-                    }
-                    Button { showingSettings = true } label: {
-                        Image(systemName: "gearshape.fill").font(.title2).foregroundColor(.accentColor)
-                    }
+                        Button { shareAllData() } label: { Label("Share All Data", systemImage: "square.and.arrow.up") }
+                        if let selectedTeam = selectedTeam {
+                            Button { shareTeamData(teamId: selectedTeam.id) } label: { Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence") }
+                        }
+                    } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
+                    Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
+                } label: {
+                    Image(systemName: "ellipsis.circle").font(.title2).foregroundColor(.accentColor)
+                }
+                Button { showingSettings = true } label: {
+                    Image(systemName: "gearshape.fill").font(.title2).foregroundColor(.accentColor)
                 }
             }
         }
         #else
+        ToolbarItem(placement: .navigation) {
+            SelectionActionBar(
+                isSelectionMode: $isSelectionMode,
+                selectedPeople: $selectedPeople,
+                filteredPeople: filteredPeople,
+                showAddToTeamSheet: { showAddToTeamSheet() },
+                showDeleteConfirmation: { showDeleteConfirmation() }
+            )
+        }
         ToolbarItem(placement: .primaryAction) {
-            HStack(spacing: 12) {
-                SelectionActionBar(
-                    isSelectionMode: $isSelectionMode,
-                    selectedPeople: $selectedPeople,
-                    filteredPeople: filteredPeople,
-                    showAddToTeamSheet: { showAddToTeamSheet() },
-                    showDeleteConfirmation: { showDeleteConfirmation() }
-                )
-                TeamGridToolbar(
-                    showingSettings: $showingSettings,
-                    showingTeamManagement: $showingTeamManagement,
-                    selectedTeam: selectedTeam,
-                    shareAllData: shareAllData,
-                    shareTeamData: shareTeamData,
-                    showImportDialog: showImportDialog
-                )
-            }
+            TeamGridToolbar(
+                showingSettings: $showingSettings,
+                showingTeamManagement: $showingTeamManagement,
+                selectedTeam: selectedTeam,
+                shareAllData: shareAllData,
+                shareTeamData: shareTeamData,
+                showImportDialog: showImportDialog
+            )
         }
         #endif
     }
