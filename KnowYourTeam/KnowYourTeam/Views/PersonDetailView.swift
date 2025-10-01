@@ -556,9 +556,10 @@ struct TeamMembershipsView: View {
             } else {
                 LazyVStack(alignment: .leading, spacing: 8) {
                     ForEach(memberTeams, id: \.id) { team in
-                        TeamPillView(team: team, isSelected: true, onRemove: {
+                        TeamPillView(team: team, isSelected: true) {
+                            // Show confirmation alert or directly remove
                             teamService.removePersonFromTeam(personId: personId, teamId: team.id)
-                        })
+                        }
                         .swipeActions(edge: .trailing, allowsFullSwipe: true) {
                             Button("Remove", role: .destructive) {
                                 teamService.removePersonFromTeam(personId: personId, teamId: team.id)

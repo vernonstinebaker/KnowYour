@@ -13,16 +13,16 @@ struct TeamPillView: View {
     let team: Team?  // nil for "All Teams"
     let isSelected: Bool
     let onTap: (() -> Void)?
-    let onRemove: (() -> Void)?
+    let icon: String?  // Optional icon override
     @State private var isPressed = false
     @State private var isHovered = false
     
     /// Initialize for a specific team
-    init(team: Team, isSelected: Bool = false, onTap: (() -> Void)? = nil, onRemove: (() -> Void)? = nil) {
+    init(team: Team, isSelected: Bool = false, onTap: (() -> Void)? = nil) {
         self.team = team
         self.isSelected = isSelected
         self.onTap = onTap
-        self.onRemove = onRemove
+        self.icon = nil
     }
     
     /// Initialize for "All Teams" option
@@ -30,20 +30,22 @@ struct TeamPillView: View {
         self.team = nil
         self.isSelected = isSelected
         self.onTap = onTap
-        self.onRemove = nil
+        self.icon = "person.3.fill"
+    }
+    
+    /// Initialize with custom icon
+    init(team: Team?, isSelected: Bool = false, icon: String?, onTap: (() -> Void)? = nil) {
+        self.team = team
+        self.isSelected = isSelected
+        self.onTap = onTap
+        self.icon = icon
     }
     
     var body: some View {
         HStack(spacing: 8) {
-            // Icon/indicator
-            if let team = team {
-                // Team color indicator
-                Circle()
-                    .fill(team.color.color)
-                    .frame(width: 8, height: 8)
-            } else {
-                // All teams icon
-                Image(systemName: "person.3.fill")
+            // Optional icon
+            if let iconName = icon {
+                Image(systemName: iconName)
                     .font(.caption.weight(.medium))
                     .foregroundColor(textColor)
             }
@@ -53,18 +55,6 @@ struct TeamPillView: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundColor(textColor)
                 .lineLimit(1)
-            
-            // Remove button (if enabled)
-            if let onRemove = onRemove {
-                Button(action: onRemove) {
-                    Image(systemName: "xmark")
-                        .font(.caption2.weight(.semibold))
-                        .foregroundColor(.white.opacity(0.8))
-                }
-                .buttonStyle(.plain)
-                .scaleEffect(isPressed ? 0.9 : 1.0)
-                .animation(.spring(response: 0.2, dampingFraction: 0.8), value: isPressed)
-            }
         }
         .contentShape(Rectangle())
         .padding(.horizontal, 12)
@@ -102,31 +92,31 @@ struct TeamPillView: View {
     @ViewBuilder
     private var backgroundView: some View {
         if isSelected {
-            // Selected state with appropriate color and glass effect
+            // Selected state with team color and glass effect
             let selectedColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(selectedColor.opacity(0.85))
+                .fill(selectedColor.opacity(0.75))  // Reduced opacity for better readability
                 .overlay(
                     Capsule()
                         .fill(glassGradient)
                 )
                 .overlay(
                     Capsule()
-                        .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+                        .stroke(Color.white.opacity(0.2), lineWidth: 0.5)  // Reduced stroke opacity
                 )
-                .shadow(color: selectedColor.opacity(0.3), radius: 6, x: 0, y: 2)
+                .shadow(color: selectedColor.opacity(0.25), radius: 4, x: 0, y: 1)  // Softer shadow
         } else {
-            // Let system handle Liquid Glass with minimal customization
+            // Unselected state with subtle team color hint
             let hintColor = team?.color.color ?? Color.accentColor
             Capsule()
                 .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(hintColor.opacity(0.1))
+                        .fill(hintColor.opacity(0.08))  // Reduced hint opacity
                 )
                 .overlay(
                     Capsule()
-                        .stroke(.separator.opacity(0.3), lineWidth: 0.5)
+                        .stroke(.separator.opacity(0.2), lineWidth: 0.5)  // Reduced stroke opacity
                 )
         }
     }
@@ -134,10 +124,10 @@ struct TeamPillView: View {
     private var glassGradient: LinearGradient {
         LinearGradient(
             gradient: Gradient(colors: [
-                Color.white.opacity(0.35),
-                Color.white.opacity(0.15),
+                Color.white.opacity(0.25),  // Reduced for better text readability
+                Color.white.opacity(0.10),
                 Color.clear,
-                Color.black.opacity(0.06)
+                Color.black.opacity(0.04)
             ]),
             startPoint: .topLeading,
             endPoint: .bottomTrailing
@@ -162,19 +152,23 @@ struct TeamPillView: View {
         }
         
         // Team selected state
-        TeamPillView(team: sampleTeam, isSelected: true)
+        TeamPillView(team: sampleTeam, isSelected: true) {
+            print("Team tapped")
+        }
         
         // Team unselected state
-        TeamPillView(team: sampleTeam, isSelected: false)
-        
-        // Team with remove button (membership style)
-        TeamPillView(team: sampleTeam, isSelected: true, onRemove: {
-            print("Remove tapped")
-        })
-        
-        // Team selector style
         TeamPillView(team: sampleTeam, isSelected: false) {
-            print("Selected")
+            print("Team tapped")
+        }
+        
+        // Custom icon example
+        TeamPillView(team: sampleTeam, isSelected: true, icon: "star.fill") {
+            print("Custom icon team tapped")
+        }
+        
+        // No icon example
+        TeamPillView(team: sampleTeam, isSelected: false, icon: nil) {
+            print("No icon team tapped")
         }
     }
 }
