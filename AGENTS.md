@@ -261,6 +261,14 @@ type(scope): description
 - Update any related docs / diagrams
 - Increment design change section in future `DesignTokens.md`
 
+### Feature Backlog (Active)
+- Add Person (iOS/iPadOS): Investigate failure to persist newly added person; reproduce and add unit/UI tests for creation flow and validation.
+- Add Person (macOS): Implement profile photo selection via Photos picker / file import with graceful fallback; test on Intel/Apple Silicon.
+- Sort By Name: Implement deterministic sort toggle (A→Z / Z→A) in ellipsis menu; persist preference in settings; add test coverage.
+- Filter Action Placeholder: Remove or hide unimplemented Filter menu item until real filtering requirements emerge (avoid dead UI affordances).
+- Share Data Flow: Redesign to use system share sheet (UIActivityViewController / NSSharingServicePicker) with consistent content generation; add tests for export integrity.
+- Test Suite Expansion: Add coverage for sharing (content structure), sorting (order invariants), add-person flows (validation, persistence), macOS photo selection (mock injection), and snapshot tests for glass components.
+
 ### Future Expansion Considerations
 - Potential dynamic theming: map tokens to theme profiles (Professional, Personal) without changing call sites
 - Remote configuration possibility: serialize token sets (careful—runtime theming requires defensive layout testing)
