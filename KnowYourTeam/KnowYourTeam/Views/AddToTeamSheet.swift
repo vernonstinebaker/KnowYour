@@ -85,14 +85,7 @@ private struct AssignTeamRowView: View {
     var body: some View {
         Button(action: onAssign) {
             HStack(spacing: 12) {
-                Circle()
-                    .fill(team.color.color.gradient)
-                    .frame(width: 24, height: 24)
-                    .overlay(
-                        Text(String(team.name.prefix(1).uppercased()))
-                            .font(.caption2.weight(.semibold))
-                            .foregroundColor(.white)
-                    )
+                TeamAvatarView(team: team, size: 24, font: .caption2.weight(.semibold))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(team.name)
                         .font(.body)

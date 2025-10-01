@@ -321,14 +321,7 @@ private struct TeamRowView: View {
     var body: some View {
         HStack(spacing: 12) {
             // Team color indicator - simplified for list context
-            Circle()
-                .fill(team.color.color.gradient)
-                .frame(width: 28, height: 28)
-                .overlay {
-                    Text(String(team.name.prefix(1).uppercased()))
-                        .font(.system(.caption2, design: .rounded, weight: .semibold))
-                        .foregroundColor(.white)
-                }
+            TeamAvatarView(team: team, size: 28, font: .caption2.weight(.semibold))
                 .accessibilityLabel("Team color: \(team.color.rawValue)")
             
             // Team info - standard list row layout

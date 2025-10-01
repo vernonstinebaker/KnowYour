@@ -220,11 +220,12 @@ type(scope): description
 - Provide explicit guardrails (opacity caps, stroke limits) for consistent aesthetic
 - Simplify refactors by decoupling views from raw material / gradient values
 
-### Token Groups (Current)
+### Token & Shared Style Groups (Current)
 - Opacity: toolbar, interactive surfaces, pill selected/unselected, strokes, gradients
 - Layout: consistent spacing, capsule/pill heights, grid spacing, paddings
 - Gradients: pill bar overlay, pill selected glass, unselected stroke, interactive glass, toolbar radial, add button glass
 - Strokes & Shadows: unified stroke opacity limit (<= 0.30 white overlay) and subtle shadow recipe
+- Core Styles: `GlassCapsuleStyle`, `LiquidGlassSheetBackground`, `TeamAvatarView` (available in KnowYourCore)
 
 ### Usage Guidelines
 - Always reference `DesignTokens` instead of hard‑coding Color/opacity/Material/Gradient values
@@ -242,14 +243,15 @@ type(scope): description
 5. Run a quick search (`rg`) after adding tokens to ensure no duplicate emergent constants
 
 ### Follow-Up Tasks (Planned)
-1. Promote generic tokens to `KnowYourCore` (e.g. interactive glass gradients) for cross-module reuse
-2. Abstract repeated glass capsule/button compositions into reusable styles (`GlassCapsuleStyle`, `GlassIconButtonStyle`)
-3. Add snapshot/UI tests for: pill (selected/unselected), toolbar capsule, add button glass layering
-4. Add lightweight assertion tests validating token invariants (e.g. stroke opacity limit)
+1. Promote generic tokens to `KnowYourCore` (e.g. interactive glass gradients) for cross-module reuse (IN PROGRESS – partial styles promoted)
+2. Abstract repeated glass capsule/button compositions into reusable styles (`GlassCapsuleStyle`, `GlassIconButtonStyle`) (GLASS CAPSULE DONE in Core)
+3. Add snapshot/UI tests for: pill (selected/unselected), toolbar capsule, add button glass layering, `TeamAvatarView`
+4. Add lightweight assertion tests validating token & style invariants (e.g. stroke opacity limit, avatar size accessibility)
 5. Accessibility audit: contrast & vibrancy in Light/Dark + High Contrast modes
 6. Performance profiling: material/gradient layer count & overdraw on lower-end devices
 7. Author `DesignTokens.md` (optional) with rationale + change log guardrails
 8. Prepare naming neutrality for Friends module (avoid “team” in generic token paths)
+9. Extract glass icon button style (pending)
 
 ### Change Control Checklist (When Modifying Tokens)
 - Justification documented (design change, accessibility, performance, consolidation)
