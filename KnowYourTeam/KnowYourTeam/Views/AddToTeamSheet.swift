@@ -11,66 +11,71 @@ struct AddToTeamSheet: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                // Liquid glass background
+                // Platform-specific background (avoid double ultraThin stacking on macOS sheets)
+                #if os(iOS)
                 Color.clear
                     .background(.ultraThinMaterial)
                     .ignoresSafeArea()
+                #else
+                Color.clear // macOS sheet already provides appropriate material/vibrancy
+                #endif
                 
                 List {
-                Section {
-                    ForEach(teams) { team in
-                        Button {
-                            onAssignToTeam(team.id)
-                            dismiss()
-                        } label: {
-                            HStack {
-                                Circle()
-                                    .fill(team.color.color)
-                                    .frame(width: 12, height: 12)
-                                
-                                Text(team.name)
-                                    .foregroundColor(.primary)
-                                
-                                Spacer()
-                                
-                                Text("\(team.memberIds.count) members")
-                                    .font(.caption)
-                                    .foregroundColor(.secondary)
-                            }
-                            .padding(.vertical, 4)
-                        }
-                    }
-                } header: {
-                    Text("Select Team")
-                } footer: {
-                    Text("Assign \(selectedPeople.count) selected people to a team.")
-                }
-                
-                if teams.isEmpty {
                     Section {
-                        VStack(spacing: 12) {
-                            Image(systemName: "person.3.sequence.fill")
-                                .font(.title2)
-                                .foregroundColor(.secondary)
-                            
-                            Text("No Teams Available")
-                                .font(.headline)
-                            
-                            Text("Create a team first to assign people to it.")
-                                .font(.body)
-                                .foregroundColor(.secondary)
-                                .multilineTextAlignment(.center)
+                        ForEach(teams) { team in
+                            Button {
+                                onAssignToTeam(team.id)
+                                dismiss()
+                            } label: {
+                                HStack {
+                                    Circle()
+                                        .fill(team.color.color)
+                                        .frame(width: 12, height: 12)
+                                    Text(team.name)
+                                        .foregroundColor(.primary)
+                                    Spacer()
+                                    Text("\(team.memberIds.count) members")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                                .padding(.vertical, 4)
+                            }
+                            .buttonStyle(PlainButtonStyle())
                         }
-                        .padding()
+                    } header: {
+                        Text("Select Team")
+                    } footer: {
+                        Text("Assign \(selectedPeople.count) selected people to a team.")
+                    }
+                    
+                    if teams.isEmpty {
+                        Section {
+                            VStack(spacing: 12) {
+                                Image(systemName: "person.3.sequence.fill")
+                                    .font(.title2)
+                                    .foregroundColor(.secondary)
+                                Text("No Teams Available")
+                                    .font(.headline)
+                                Text("Create a team first to assign people to it.")
+                                    .font(.body)
+                                    .foregroundColor(.secondary)
+                                    .multilineTextAlignment(.center)
+                            }
+                            .padding()
+                        }
                     }
                 }
+                #if os(iOS)
+                .listStyle(.insetGrouped)
+                #else
+                .listStyle(.inset(alternatesRowBackgrounds: true))
+                #endif
+                .scrollContentBackground(.hidden)
             }
-            #if os(iOS)
-            .listStyle(.insetGrouped)
-            #else
-            .listStyle(.bordered)
+            #if os(macOS)
+            // Provide a predictable, scroll-friendly size on macOS
+            .frame(minWidth: 420, idealWidth: 480, maxWidth: 520, minHeight: 380, idealHeight: 480, maxHeight: 640)
             #endif
-            .scrollContentBackground(.hidden)
             }
             .navigationTitle("Add to Team")
             #if os(iOS)
