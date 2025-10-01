@@ -438,31 +438,7 @@ struct TeamGridView: View {
         #else
         ToolbarItem(placement: .primaryAction) {
             HStack(spacing: 20) {
-                if isSelectionMode && !selectedPeople.isEmpty {
-                    HStack(spacing: 16) {
-                        Button { showAddToTeamSheet() } label: {
-                            VStack(spacing: 4) {
-                                Image(systemName: "person.3.sequence.fill").font(.system(size: 18, weight: .medium)).foregroundColor(.accentColor)
-                                Text("Add to Team").font(.caption2).foregroundColor(.secondary)
-                            }
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(regularGlassButtonBackground)
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.white.opacity(0.25), lineWidth: 0.5))
-                        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
-                        Button { showDeleteConfirmation() } label: {
-                            VStack(spacing: 4) {
-                                Image(systemName: "trash").font(.system(size: 18, weight: .medium)).foregroundColor(.red)
-                                Text("Delete").font(.caption2).foregroundColor(.secondary)
-                            }
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(deleteGlassButtonBackground)
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.red.opacity(0.2), lineWidth: 0.5))
-                        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
-                    }
+                if false { // macOS selection actions now integrated inside TeamGridToolbar capsule
                 } else {
                     TeamGridToolbar(
                         showingSettings: $showingSettings,
@@ -473,7 +449,9 @@ struct TeamGridView: View {
                         selectedTeam: selectedTeam,
                         shareAllData: shareAllData,
                         shareTeamData: shareTeamData,
-                        showImportDialog: showImportDialog
+                        showImportDialog: showImportDialog,
+                        showAddToTeamSheet: { showAddToTeamSheet() },
+                        showDeleteConfirmation: { showDeleteConfirmation() }
                     )
                 }
             }
