@@ -427,14 +427,19 @@ struct TeamGridView: View {
             }
         }
         #else
-        ToolbarItem(placement: .navigation) {
-            SelectionActionBar(
-                isSelectionMode: $isSelectionMode,
-                selectedPeople: $selectedPeople,
-                filteredPeople: filteredPeople,
-                showAddToTeamSheet: { showAddToTeamSheet() },
-                showDeleteConfirmation: { showDeleteConfirmation() }
-            )
+        // macOS: Place title + selection capsule centrally (principal) and keep trailing utilities separate
+        ToolbarItem(placement: .principal) {
+            HStack(spacing: 12) {
+                Text(isSelectionMode ? "Select People" : "KnowYourTeam")
+                    .font(.headline)
+                SelectionActionBar(
+                    isSelectionMode: $isSelectionMode,
+                    selectedPeople: $selectedPeople,
+                    filteredPeople: filteredPeople,
+                    showAddToTeamSheet: { showAddToTeamSheet() },
+                    showDeleteConfirmation: { showDeleteConfirmation() }
+                )
+            }
         }
         ToolbarItem(placement: .primaryAction) {
             TeamGridToolbar(
