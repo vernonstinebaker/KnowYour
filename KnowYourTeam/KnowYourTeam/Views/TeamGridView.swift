@@ -395,10 +395,12 @@ struct TeamGridView: View {
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
         ToolbarItem(placement: .navigationBarLeading) {
-            SelectionToggleButton(
+            SelectionActionBar(
                 isSelectionMode: $isSelectionMode,
                 selectedPeople: $selectedPeople,
-                filteredPeople: filteredPeople
+                filteredPeople: filteredPeople,
+                showAddToTeamSheet: { showAddToTeamSheet() },
+                showDeleteConfirmation: { showDeleteConfirmation() }
             )
         }
         ToolbarItem(placement: .navigationBarTrailing) {
@@ -437,23 +439,22 @@ struct TeamGridView: View {
         }
         #else
         ToolbarItem(placement: .primaryAction) {
-            HStack(spacing: 20) {
-                if false { // macOS selection actions now integrated inside TeamGridToolbar capsule
-                } else {
-                    TeamGridToolbar(
-                        showingSettings: $showingSettings,
-                        showingTeamManagement: $showingTeamManagement,
-                        isSelectionMode: $isSelectionMode,
-                        selectedPeople: $selectedPeople,
-                        filteredPeople: filteredPeople,
-                        selectedTeam: selectedTeam,
-                        shareAllData: shareAllData,
-                        shareTeamData: shareTeamData,
-                        showImportDialog: showImportDialog,
-                        showAddToTeamSheet: { showAddToTeamSheet() },
-                        showDeleteConfirmation: { showDeleteConfirmation() }
-                    )
-                }
+            HStack(spacing: 12) {
+                SelectionActionBar(
+                    isSelectionMode: $isSelectionMode,
+                    selectedPeople: $selectedPeople,
+                    filteredPeople: filteredPeople,
+                    showAddToTeamSheet: { showAddToTeamSheet() },
+                    showDeleteConfirmation: { showDeleteConfirmation() }
+                )
+                TeamGridToolbar(
+                    showingSettings: $showingSettings,
+                    showingTeamManagement: $showingTeamManagement,
+                    selectedTeam: selectedTeam,
+                    shareAllData: shareAllData,
+                    shareTeamData: shareTeamData,
+                    showImportDialog: showImportDialog
+                )
             }
         }
         #endif

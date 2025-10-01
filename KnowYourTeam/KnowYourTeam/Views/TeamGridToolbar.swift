@@ -1,78 +1,17 @@
 import SwiftUI
 import KnowYourCore
 
-// MARK: - Shared Selection Button Component
-struct SelectionToggleButton: View {
-    @Binding var isSelectionMode: Bool
-    @Binding var selectedPeople: Set<UUID>
-    let filteredPeople: [Person]
-    
-    var body: some View {
-        Button {
-            if isSelectionMode {
-                isSelectionMode = false
-                selectedPeople.removeAll()
-            } else {
-                isSelectionMode = true
-            }
-        } label: {
-            Image(systemName: isSelectionMode ? "xmark.circle" : "checkmark.circle")
-                .font(.system(size: 16, weight: .medium))
-                .symbolRenderingMode(.hierarchical)
-                .foregroundColor(filteredPeople.isEmpty ? .secondary : (isSelectionMode ? .red : .accentColor))
-                .accessibilityLabel(isSelectionMode ? "Exit selection mode" : "Enter selection mode")
-        }
-        .buttonStyle(PlainButtonStyle())
-        .disabled(filteredPeople.isEmpty)
-        .help(filteredPeople.isEmpty ? "No people to select" : (isSelectionMode ? "Exit selection mode" : "Enter selection mode"))
-    }
-}
-
 struct TeamGridToolbar: View {
     @Binding var showingSettings: Bool
     @Binding var showingTeamManagement: Bool
-    @Binding var isSelectionMode: Bool
-    @Binding var selectedPeople: Set<UUID>
-    
-    let filteredPeople: [Person]
     let selectedTeam: Team?
     let shareAllData: () -> Void
     let shareTeamData: (UUID) -> Void
     let showImportDialog: () -> Void
-    let showAddToTeamSheet: () -> Void
-    let showDeleteConfirmation: () -> Void
-    
-    private var canPerformSelectionActions: Bool { isSelectionMode && !selectedPeople.isEmpty }
     
     var body: some View {
-        HStack(spacing: 8) {
-            // Leading actions (selection toggle + optional selection operations)
-            HStack(spacing: 6) {
-                if !filteredPeople.isEmpty {
-                    SelectionToggleButton(isSelectionMode: $isSelectionMode, selectedPeople: $selectedPeople, filteredPeople: filteredPeople)
-                }
-                if canPerformSelectionActions {
-                    Button { showAddToTeamSheet() } label: {
-                        Image(systemName: "person.3.sequence.fill")
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundColor(.accentColor)
-                            .accessibilityLabel("Add selected to team")
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                    
-                    Button { showDeleteConfirmation() } label: {
-                        Image(systemName: "trash")
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundColor(.red)
-                            .accessibilityLabel("Delete selected people")
-                    }
-                    .buttonStyle(PlainButtonStyle())
-                }
-            }
-            .padding(.leading, 6)
-            
+         HStack(spacing: 8) {
             Spacer(minLength: 4)
-            
             // Trailing actions remain anchored (ellipsis + settings) to avoid positional shift
             HStack(spacing: 4) {
                 Menu {
@@ -126,8 +65,7 @@ struct TeamGridToolbar: View {
         }
         .background(glassBackground)
         .overlay(glassStroke)
-        .animation(.spring(response: 0.3, dampingFraction: 0.85), value: canPerformSelectionActions)
-        .animation(.easeInOut(duration: 0.15), value: isSelectionMode)
+
     }
     
     private var glassBackground: some View {
