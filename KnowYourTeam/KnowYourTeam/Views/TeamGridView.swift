@@ -143,7 +143,12 @@ struct TeamGridView: View {
                     }
                 }
             }
+            #if os(iOS)
             .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
+#else
+            // Title rendered via principal toolbar item to avoid duplication
+            .navigationTitle("")
+#endif
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
             #endif
