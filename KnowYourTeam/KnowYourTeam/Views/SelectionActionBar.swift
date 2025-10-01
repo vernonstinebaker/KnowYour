@@ -13,8 +13,10 @@ struct SelectionActionBar: View {
 
     private var canShowActions: Bool { isSelectionMode && !selectedPeople.isEmpty }
 
+    #if os(macOS)
     private var actionsWidth: CGFloat { 54 } // 24 + 6 + 24 reserved space for two action icons
     @State private var revealProgress: CGFloat = 0 // 0 -> 1 controls mask width
+    #endif
 
     var body: some View {
         HStack(spacing: 6) {
@@ -39,7 +41,8 @@ struct SelectionActionBar: View {
                 .frame(width: 24, height: 24, alignment: .center) // Fixed toggle footprint (prevents shift)
             }
 
-            // Mask-based reveal: container width constant; internal mask animates
+            #if os(macOS)
+            // macOS: mask-based reveal keeps overall width stable (prevents toolbar shift)
             HStack(spacing: 6) {
                 Button { showAddToTeamSheet() } label: {
                     Image(systemName: "person.3.sequence.fill")
@@ -70,10 +73,37 @@ struct SelectionActionBar: View {
             .opacity(revealProgress > 0 ? 1 : 0)
             .allowsHitTesting(revealProgress > 0)
             .accessibilityHidden(revealProgress == 0)
+            #else
+            // iOS / iPadOS: natural dynamic expand/shrink (preferred previous behavior)
+            if canShowActions {
+                HStack(spacing: 6) {
+                    Button { showAddToTeamSheet() } label: {
+                        Image(systemName: "person.3.sequence.fill")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(.accentColor)
+                            .accessibilityLabel("Add selected to team")
+                    }
+                    .buttonStyle(PlainButtonStyle())
+
+                    Button { showDeleteConfirmation() } label: {
+                        Image(systemName: "trash")
+                            .font(.system(size: 15, weight: .medium))
+                            .foregroundColor(.red)
+                            .accessibilityLabel("Delete selected people")
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                }
+                .transition(.asymmetric(
+                    insertion: .scale(scale: 0.85).combined(with: .opacity).animation(.spring(response: 0.4, dampingFraction: 0.85)),
+                    removal: .opacity.animation(.easeOut(duration: 0.15))
+                ))
+            }
+            #endif
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .glassCapsule()
+        #if os(macOS)
         .onChange(of: canShowActions) { _, newValue in
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                 revealProgress = newValue ? 1 : 0
@@ -84,6 +114,7 @@ struct SelectionActionBar: View {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { revealProgress = 0 }
             }
         }
+        #endif
     }
 
 
