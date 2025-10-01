@@ -300,11 +300,11 @@ struct TeamGridView: View {
     private var teamSelectorView: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
-                AllTeamsPillView(isSelected: selectedTeam == nil) {
+                TeamPillView(allTeams: selectedTeam == nil) {
                     selectedTeam = nil
                 }
                 ForEach(teamService.teams) { team in
-                    TeamSelectorPillView(team: team, isSelected: selectedTeam?.id == team.id) {
+                    TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) {
                         selectedTeam = team
                     }
                 }

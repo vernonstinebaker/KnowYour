@@ -10,22 +10,46 @@ import KnowYourCore
 
 /// Reusable team pill component with consistent Liquid Glass styling
 struct TeamPillView: View {
-    let team: Team
+    let team: Team?  // nil for "All Teams"
     let isSelected: Bool
     let onTap: (() -> Void)?
     let onRemove: (() -> Void)?
     @State private var isPressed = false
     @State private var isHovered = false
     
+    /// Initialize for a specific team
+    init(team: Team, isSelected: Bool = false, onTap: (() -> Void)? = nil, onRemove: (() -> Void)? = nil) {
+        self.team = team
+        self.isSelected = isSelected
+        self.onTap = onTap
+        self.onRemove = onRemove
+    }
+    
+    /// Initialize for "All Teams" option
+    init(allTeams isSelected: Bool = false, onTap: (() -> Void)? = nil) {
+        self.team = nil
+        self.isSelected = isSelected
+        self.onTap = onTap
+        self.onRemove = nil
+    }
+    
     var body: some View {
         HStack(spacing: 8) {
-            // Team color indicator
-            Circle()
-                .fill(team.color.color)
-                .frame(width: 8, height: 8)
+            // Icon/indicator
+            if let team = team {
+                // Team color indicator
+                Circle()
+                    .fill(team.color.color)
+                    .frame(width: 8, height: 8)
+            } else {
+                // All teams icon
+                Image(systemName: "person.3.fill")
+                    .font(.caption.weight(.medium))
+                    .foregroundColor(textColor)
+            }
             
-            // Team name
-            Text(team.name)
+            // Display name
+            Text(team?.name ?? "All Teams")
                 .font(.subheadline.weight(.medium))
                 .foregroundColor(textColor)
                 .lineLimit(1)
@@ -78,9 +102,10 @@ struct TeamPillView: View {
     @ViewBuilder
     private var backgroundView: some View {
         if isSelected {
-            // Selected state with team color and glass effect
+            // Selected state with appropriate color and glass effect
+            let selectedColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(team.color.color.opacity(0.85))
+                .fill(selectedColor.opacity(0.85))
                 .overlay(
                     Capsule()
                         .fill(glassGradient)
@@ -89,14 +114,15 @@ struct TeamPillView: View {
                     Capsule()
                         .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
                 )
-                .shadow(color: team.color.color.opacity(0.3), radius: 6, x: 0, y: 2)
+                .shadow(color: selectedColor.opacity(0.3), radius: 6, x: 0, y: 2)
         } else {
             // Let system handle Liquid Glass with minimal customization
+            let hintColor = team?.color.color ?? Color.accentColor
             Capsule()
                 .fill(.regularMaterial)
                 .overlay(
                     Capsule()
-                        .fill(team.color.color.opacity(0.1))
+                        .fill(hintColor.opacity(0.1))
                 )
                 .overlay(
                     Capsule()
@@ -119,155 +145,36 @@ struct TeamPillView: View {
     }
 }
 
-/// Simplified variant for team membership display
-struct TeamMembershipPillView: View {
-    let team: Team
-    let onRemove: (() -> Void)?
-    
-    init(team: Team, onRemove: (() -> Void)? = nil) {
-        self.team = team
-        self.onRemove = onRemove
-    }
-    
-    var body: some View {
-        TeamPillView(
-            team: team, 
-            isSelected: true,
-            onTap: nil,
-            onRemove: onRemove
-        )
-    }
-}
 
-/// Simplified variant for team selection
-struct TeamSelectorPillView: View {
-    let team: Team
-    let isSelected: Bool
-    let onTap: () -> Void
-    
-    var body: some View {
-        TeamPillView(
-            team: team,
-            isSelected: isSelected,
-            onTap: onTap,
-            onRemove: nil
-        )
-    }
-}
-
-/// "All Teams" pill component
-struct AllTeamsPillView: View {
-    let isSelected: Bool
-    let onTap: () -> Void
-    
-    var body: some View {
-        Button(action: onTap) {
-            HStack(spacing: 8) {
-                // All teams icon
-                Image(systemName: "person.3.fill")
-                    .font(.caption.weight(.medium))
-                    .foregroundColor(textColor)
-                
-                // "All Teams" text
-                Text("All Teams")
-                    .font(.subheadline.weight(.medium))
-                    .foregroundColor(textColor)
-                    .lineLimit(1)
-            }
-            .contentShape(Rectangle())
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .background(backgroundView)
-        }
-        .buttonStyle(.plain)
-    }
-    
-    private var textColor: Color {
-        if isSelected {
-            return .white
-        } else {
-            #if os(iOS)
-            return .primary
-            #else
-            return .white.opacity(0.9)
-            #endif
-        }
-    }
-    
-    @ViewBuilder
-    private var backgroundView: some View {
-        if isSelected {
-            // Selected state with accent color and glass effect
-            Capsule()
-                .fill(Color.accentColor.opacity(0.85))
-                .overlay(
-                    Capsule()
-                        .fill(glassGradient)
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
-                )
-                .shadow(color: Color.accentColor.opacity(0.3), radius: 6, x: 0, y: 2)
-        } else {
-            // Let system handle Liquid Glass with minimal customization
-            Capsule()
-                .fill(.regularMaterial)
-                .overlay(
-                    Capsule()
-                        .fill(Color.accentColor.opacity(0.1))
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(.separator.opacity(0.3), lineWidth: 0.5)
-                )
-        }
-    }
-    
-    private var glassGradient: LinearGradient {
-        LinearGradient(
-            gradient: Gradient(colors: [
-                Color.white.opacity(0.35),
-                Color.white.opacity(0.15),
-                Color.clear,
-                Color.black.opacity(0.06)
-            ]),
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
-}
 
 #Preview("Team Pills") {
     let sampleTeam = Team(name: "Engineering", color: .blue)
     
     VStack(spacing: 16) {
         // All Teams - selected
-        AllTeamsPillView(isSelected: true) {
+        TeamPillView(allTeams: true) {
             print("All Teams selected")
         }
         
         // All Teams - unselected
-        AllTeamsPillView(isSelected: false) {
+        TeamPillView(allTeams: false) {
             print("All Teams selected")
         }
         
-        // Selected state
-        TeamPillView(team: sampleTeam, isSelected: true, onTap: nil, onRemove: nil)
+        // Team selected state
+        TeamPillView(team: sampleTeam, isSelected: true)
         
-        // Unselected state
-        TeamPillView(team: sampleTeam, isSelected: false, onTap: nil, onRemove: nil)
+        // Team unselected state
+        TeamPillView(team: sampleTeam, isSelected: false)
         
-        // With remove button
-        TeamMembershipPillView(team: sampleTeam) {
+        // Team with remove button (membership style)
+        TeamPillView(team: sampleTeam, isSelected: true, onRemove: {
             print("Remove tapped")
-        }
+        })
         
-        // Selector variant
-        TeamSelectorPillView(team: sampleTeam, isSelected: false) {
+        // Team selector style
+        TeamPillView(team: sampleTeam, isSelected: false) {
             print("Selected")
         }
     }
-    .padding()
-//    .background(.regularMaterial)
 }
