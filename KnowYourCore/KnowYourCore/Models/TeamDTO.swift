@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import CryptoKit
 
 /// Codable data transfer object for Team to enable import/export functionality
 public struct TeamDTO: Codable, Identifiable {
@@ -50,6 +51,11 @@ public struct TeamDataExport: Codable {
     public let teams: [TeamDTO]
     public let settings: AppSettingsDTO?
     
+    // Integrity metadata (optional for backward compatibility)
+    public let peopleCount: Int?
+    public let teamsCount: Int?
+    public let checksum: String?
+    
     public init(
         exportDate: Date = Date(),
         version: String = "1.0",
@@ -62,5 +68,42 @@ public struct TeamDataExport: Codable {
         self.people = people
         self.teams = teams
         self.settings = settings
+        
+        // Compute integrity fields
+        self.peopleCount = people.count
+        self.teamsCount = teams.count
+        self.checksum = Self.computeChecksum(people: people, teams: teams)
+    }
+    
+    /// Compute SHA256 checksum from sorted IDs for integrity verification
+    private static func computeChecksum(people: [PersonDTO], teams: [TeamDTO]) -> String {
+        let sortedPeopleIds = people.map { $0.id.uuidString }.sorted()
+        let sortedTeamIds = teams.map { $0.id.uuidString }.sorted()
+        let combined = (sortedPeopleIds + sortedTeamIds).joined(separator: ",")
+        
+        guard let data = combined.data(using: .utf8) else { return "" }
+        return data.sha256Hash
+    }
+    
+    /// Validate export integrity (returns true if metadata missing for backward compat)
+    public func validateIntegrity() -> Bool {
+        guard let peopleCount = peopleCount,
+              let teamsCount = teamsCount,
+              let checksum = checksum else {
+            // No integrity metadata present (old format)
+            return true
+        }
+        
+        return peopleCount == people.count &&
+               teamsCount == teams.count &&
+               checksum == Self.computeChecksum(people: people, teams: teams)
+    }
+}
+
+// MARK: - SHA256 Helper
+private extension Data {
+    var sha256Hash: String {
+        let hashed = SHA256.hash(data: self)
+        return hashed.compactMap { String(format: "%02x", $0) }.joined()
     }
 }

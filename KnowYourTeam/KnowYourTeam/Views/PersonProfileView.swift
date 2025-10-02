@@ -240,7 +240,7 @@ struct PersonProfileView: View {
                 endRadius: 400
             )
             .ignoresSafeArea()
-            Rectangle().fill(.ultraThinMaterial.opacity(0.4)).ignoresSafeArea()
+            Rectangle().fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin)).ignoresSafeArea()
         }
     }
     
