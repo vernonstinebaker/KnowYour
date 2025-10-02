@@ -137,7 +137,7 @@ public enum BiographicalField: String, CaseIterable, Sendable {
     public var displayName: String { rawValue }
     
     /// Default order for displaying biographical fields
-    public nonisolated(unsafe) static let defaultOrder: [BiographicalField] = [
+    public static let defaultOrder: [BiographicalField] = [
         .birthday,
         .age,
         .onboardDate,

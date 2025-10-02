@@ -73,7 +73,7 @@ struct PersonProfileView: View {
         }
         .overlay(alignment: .topTrailing) { toolbarButtonCluster }
         #if os(macOS)
-        .frame(minWidth: PersonEditLayout.detailMinWidth, minHeight: PersonEditLayout.detailMinHeight)
+        .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
         #endif
     }
     
@@ -88,10 +88,12 @@ struct PersonProfileView: View {
     
     // MARK: - Two Column Layout (macOS & iPad)
     private func twoColumnLayout(availableWidth: CGFloat) -> some View {
-        HStack(spacing: 0) {
+        let sidebarWidth = max(PersonEditLayout.sidebarMinWidth, min(400, availableWidth * 0.35))
+        
+        return HStack(spacing: 0) {
             // Sidebar Column
             sidebarColumn
-                .frame(width: min(400, availableWidth * 0.35))
+                .frame(width: sidebarWidth)
                 .background(
                     Rectangle()
                         .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
@@ -102,7 +104,7 @@ struct PersonProfileView: View {
                 )
             
             // Main Content Column
-            mainContentColumn(availableWidth: availableWidth)
+            mainContentColumn(availableWidth: max(0, availableWidth - sidebarWidth))
         }
     }
     
@@ -145,8 +147,9 @@ struct PersonProfileView: View {
                 
                 // Quick Stats
                 HStack(spacing: 32) {
-                    if let teams = person.teams, !teams.isEmpty {
-                        statItem(count: teams.count, label: "Teams")
+                    let teamCount = teamService.teamCount(for: person.id)
+                    if teamCount > 0 {
+                        statItem(count: teamCount, label: teamCount == 1 ? "Team" : "Teams")
                     }
                     
                     let tenure = Calendar.current.dateComponents([.year, .month], from: person.onboardDate, to: Date())
