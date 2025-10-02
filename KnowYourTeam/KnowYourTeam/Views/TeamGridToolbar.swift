@@ -4,6 +4,8 @@ import KnowYourCore
 struct TeamGridToolbar: View {
     @Binding var showingSettings: Bool
     @Binding var showingTeamManagement: Bool
+    @Binding var sortField: SortField
+    @Binding var sortAscending: Bool
     let selectedTeam: Team?
     let shareAllData: () -> Void
     let shareTeamData: (UUID) -> Void
@@ -19,8 +21,18 @@ struct TeamGridToolbar: View {
                         Label("Manage Teams", systemImage: "person.3.sequence")
                     }
                      Divider()
-                    Button { } label: {
-                        Label("Sort by Name", systemImage: "textformat.abc")
+                    Button { sortAscending.toggle() } label: {
+                        Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "textformat.abc")
+                    }
+                    Menu {
+                        Button { sortField = .firstName } label: {
+                            Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
+                        }
+                        Button { sortField = .lastName } label: {
+                            Label("Sort by Last Name", systemImage: sortField == .lastName ? "checkmark" : "")
+                        }
+                    } label: {
+                        Label("Sort By", systemImage: "arrow.up.arrow.down")
                     }
                     
                     Divider()

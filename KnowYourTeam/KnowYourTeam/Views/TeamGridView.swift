@@ -470,6 +470,8 @@ struct TeamGridView: View {
             TeamGridToolbar(
                 showingSettings: $showingSettings,
                 showingTeamManagement: $showingTeamManagement,
+                sortField: $sortField,
+                sortAscending: $sortAscending,
                 selectedTeam: selectedTeam,
                 shareAllData: shareAllData,
                 shareTeamData: shareTeamData,
