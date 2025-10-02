@@ -175,27 +175,62 @@ struct PersonServiceTests {
         
         for person in people {
             try await personService.savePerson(person)
+        }
+        let allPeople = try await personService.getAllPeople()
+        #expect(allPeople.count == 3)
+        let firstNames = allPeople.map { $0.firstName }.sorted()
+        #expect(firstNames == ["Person1", "Person2", "Person3"])
+    }
+    
     @Test func testAddPersonValidationFailure() async throws {
         let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
 
-        // Attempt to add with empty (whitespace) first name which should be invalid once validation is implemented.
-        do {
+        // Empty first name
+        await #expect(throws: PersonServiceError.invalidData) {
             _ = try await personService.addPerson(firstName: "   ", lastName: "Doe", title: "Engineer", onboardDate: Date())
-            // If we get here, validation did not trigger; mark failure expectation.
-            #expect(Bool(false), "Expected validation failure for empty first name")
-        } catch {
-            // Expect a PersonServiceError.invalidData in future implementation; for now just accept any error.
         }
     }
-}
-
-        
-        let allPeople = try await personService.getAllPeople()
-        #expect(allPeople.count == 3)
-        
-        let firstNames = allPeople.map { $0.firstName }.sorted()
-        #expect(firstNames == ["Person1", "Person2", "Person3"])
+    
+    @Test func testAddPersonValidationEmptyLastName() async throws {
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistenceService)
+        await #expect(throws: PersonServiceError.invalidData) {
+            _ = try await personService.addPerson(firstName: "Jane", lastName: "   ", title: "Engineer", onboardDate: Date())
+        }
     }
+    
+    @Test func testAddPersonValidationEmptyTitle() async throws {
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistenceService)
+        await #expect(throws: PersonServiceError.invalidData) {
+            _ = try await personService.addPerson(firstName: "Jane", lastName: "Doe", title: "  \n  ", onboardDate: Date())
+        }
+    }
+    
+    @Test func testAddPersonTrimming() async throws {
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistenceService)
+        let person = try await personService.addPerson(firstName: "  Alice  ", lastName: "  Smith\t", title: "  Designer  ", onboardDate: Date())
+        #expect(person.firstName == "Alice")
+        #expect(person.lastName == "Smith")
+        #expect(person.currentTitle == "Designer")
+    }
+    
+    @Test func testAddPersonOrderingAfterAddition() async throws {
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistenceService)
+        _ = try await personService.addPerson(firstName: "Charlie", lastName: "Zeta", title: "Engineer", onboardDate: Date())
+        _ = try await personService.addPerson(firstName: "Alice", lastName: "Alpha", title: "Engineer", onboardDate: Date())
+        _ = try await personService.addPerson(firstName: "Bob", lastName: "Beta", title: "Engineer", onboardDate: Date())
+        let people = personService.people.map { $0.displayName }
+        #expect(people == ["Alice", "Bob", "Charlie"], "People should be sorted by displayName after each add")
+    }
+    
+    // End of extended validation & ordering tests
 }
