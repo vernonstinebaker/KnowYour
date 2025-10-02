@@ -67,24 +67,6 @@ import SwiftData
         }
     }
     
-    /// Show confirmation dialog for team deletion
-    public func confirmDeleteTeam(id: UUID) async throws {
-        guard let teamToDelete = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
-        
-        // Here you would typically present a confirmation dialog
-        // For now, we'll just proceed with deletion
-        context.delete(teamToDelete)
-        saveChanges()
-        
-        // Refresh the teams array
-        loadTeams()
-        
-        // If we deleted the selected team, select the first available team
-        if selectedTeamId == id {
-            selectedTeamId = teams.first?.id
-        }
-    }
-    
     /// Get team by ID
     public func team(for id: UUID) -> Team? {
         teams.first { $0.id == id }
@@ -163,16 +145,5 @@ import SwiftData
 
 // MARK: - Sample Data
 public extension TeamService {
-    static let shared = TeamService(container: try! ModelContainer(for: Team.self))
-    
-    /// Create sample teams for previews and testing
-    static func createSampleTeams() -> [Team] {
-        [
-            Team(name: "Engineering", teamDescription: "Software development and technical innovation", color: .blue),
-            Team(name: "Product", teamDescription: "Product strategy and user experience", color: .green),
-            Team(name: "Design", teamDescription: "Creative design and brand experience", color: .purple),
-            Team(name: "Marketing", teamDescription: "Growth, marketing, and customer acquisition", color: .orange),
-            Team(name: "Operations", teamDescription: "Business operations and support", color: .red)
-        ]
-    }
+    // Sample data helpers removed: use SampleDataProvider.createSampleTeams() instead when needed for previews/tests.
 }

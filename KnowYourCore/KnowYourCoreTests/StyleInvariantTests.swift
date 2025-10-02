@@ -9,7 +9,12 @@ struct StyleInvariantTests {
         #expect(DesignTokens.Stroke.maxStrokeOpacity <= maxAllowed, "Stroke max opacity exceeds design ceiling")
         #expect(DesignTokens.Stroke.standardStrokeOpacity <= DesignTokens.Stroke.maxStrokeOpacity, "Standard stroke opacity must not exceed declared max")
     }
-
+ 
+    @Test func testGlassStrokeOpacityWithinLimit() async throws {
+        let maxAllowed: Double = 0.30
+        #expect(DesignTokens.Opacity.glassStroke <= maxAllowed, "Glass stroke opacity exceeds design ceiling")
+    }
+ 
     @Test func testToolbarMaterialOpacitiesAreOrdered() async throws {
         // Ensure layering translucency ordering remains consistent
         #expect(DesignTokens.Opacity.backgroundUltraThin < DesignTokens.Opacity.toolbarUltraThin, "Background ultra thin should be less opaque than toolbar layer for depth differentiation")

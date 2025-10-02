@@ -20,19 +20,16 @@ struct TeamGridToolbar: View {
                     Button { showingTeamManagement = true } label: {
                         Label("Manage Teams", systemImage: "person.3.sequence")
                     }
-                     Divider()
-                    Button { sortAscending.toggle() } label: {
-                        Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "textformat.abc")
+                    
+                    Divider()
+                    Button { sortField = .firstName } label: {
+                        Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
                     }
-                    Menu {
-                        Button { sortField = .firstName } label: {
-                            Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
-                        }
-                        Button { sortField = .lastName } label: {
-                            Label("Sort by Last Name", systemImage: sortField == .lastName ? "checkmark" : "")
-                        }
-                    } label: {
-                        Label("Sort By", systemImage: "arrow.up.arrow.down")
+                    Button { sortField = .lastName } label: {
+                        Label("Sort by Last Name", systemImage: sortField == .lastName ? "checkmark" : "")
+                    }
+                    Button { sortAscending.toggle() } label: {
+                        Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "arrow.up.arrow.down")
                     }
                     
                     Divider()

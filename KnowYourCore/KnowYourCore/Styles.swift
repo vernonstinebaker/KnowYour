@@ -17,7 +17,8 @@ public enum DesignTokens {
         public static let addButtonMaterial: Double = 0.6
         public static let addButtonGradientHighlight: Double = 0.3
         public static let addButtonGradientShadow: Double = 0.15
-        public static let glassStroke: Double = 0.4
+        // Aligned to design guideline cap (<= 0.30) per AGENTS.md
+        public static let glassStroke: Double = 0.3
         public static let glassShadowBase: Double = 0.1
     }
     /// Layout spacing, sizing, and padding tokens ensuring consistency across devices.

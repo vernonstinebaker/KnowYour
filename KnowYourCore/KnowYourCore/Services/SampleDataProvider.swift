@@ -149,33 +149,7 @@ public class SampleDataProvider {
         try jsonData.write(to: URL(fileURLWithPath: filePath))
     }
     
-    /// Populates services with sample data if they are empty
-    public static func loadSampleDataIfNeeded(personService: PersonService, teamService: TeamService) async {
-        // Add sample people if none exist
-        if personService.people.isEmpty {
-            let samplePeople = createSamplePeople()
-            
-            for person in samplePeople {
-                try? await personService.savePerson(person)
-            }
-            
-            // Create sample teams if needed
-            if teamService.teams.count <= 1 {
-                let teams = createSampleTeams()
-                
-                // Add teams to service
-                for team in teams {
-                    teamService.addTeam(team)
-                }
-                
-                // Distribute people across teams (6 people per team)
-                for (index, person) in samplePeople.enumerated() {
-                    let teamIndex = index % teams.count
-                    teamService.addPersonToTeam(personId: person.id, teamId: teams[teamIndex].id)
-                }
-            }
-        }
-    }
+
     
     #if os(iOS)
     /// Creates a gray square placeholder image with head icon for a person

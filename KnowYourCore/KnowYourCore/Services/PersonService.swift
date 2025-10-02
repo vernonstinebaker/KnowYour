@@ -157,7 +157,6 @@ public protocol PersonManaging {
 public enum PersonServiceError: LocalizedError {
     case personNotFound
     case invalidData
-    case saveFailed
     
     public var errorDescription: String? {
         switch self {
@@ -165,8 +164,6 @@ public enum PersonServiceError: LocalizedError {
             return "Person not found"
         case .invalidData:
             return "Invalid person data"
-        case .saveFailed:
-            return "Failed to save person"
         }
     }
 }

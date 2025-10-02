@@ -283,7 +283,7 @@ Status Legend: [x] completed, [ ] pending
 - [x] Abstract glass capsule style (`GlassCapsuleStyle`)
 - [ ] Extract glass icon button style
 - [ ] Snapshot/UI tests for glass components (`TeamAvatarView`, pills, add button layering)
-- [ ] Token/style invariant tests (stroke opacity ≤ 0.30, avatar size accessibility)
+- [x] Token/style invariant tests (stroke opacity ≤ 0.30 added; avatar size accessibility pending)
 - [ ] Performance profiling (material layer count, overdraw) with documented metrics
 
 #### Testing & Quality
@@ -314,6 +314,7 @@ Status Legend: [x] completed, [ ] pending
 1) Stabilize creation (Add Person iOS) → 2) Enhance macOS parity (photo) → 3) Deterministic ordering (Sort) → 4) Remove dead UI (Filter) → 5) Foundation for data portability (Share) → 6) Fix broken affordance (Edit button) → 7) Layout improvements (mac/iPad) → 8) Data model extension (BioField) → 9) UI for new fields → 10) Holistic test expansion & snapshots.
 
 ### Implementation Notes & Guardrails
+- 2025-10-02: Removed unused TeamService.shared, TeamService.createSampleTeams(), confirmDeleteTeam(); removed PersonServiceError.saveFailed; removed SampleDataProvider.loadSampleDataIfNeeded; aligned DesignTokens.Opacity.glassStroke from 0.4 to 0.3 per guideline; added StyleInvariantTests for glass stroke opacity.
 - Keep token usage mandatory in new profile layouts.
 - Use dependency injection for new services (image picking, sharing, bio field service).
 - Persist new sort & layout preferences in `AppSettings`.
