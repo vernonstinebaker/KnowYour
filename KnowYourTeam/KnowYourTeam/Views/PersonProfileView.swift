@@ -2,8 +2,8 @@ import SwiftUI
 import KnowYourCore
 import SwiftData
 
-/// Unified profile view combining read-only and edit modes.
-/// Replaces previous PersonDetailView + modal EditPersonView sheet.
+/// Enhanced profile view with improved visual hierarchy and additional functionality.
+/// Features dynamic hero section, tabbed navigation, and enhanced visual design.
 struct PersonProfileView: View {
     let person: Person
     
@@ -19,6 +19,9 @@ struct PersonProfileView: View {
     @State private var showSaveErrorAlert = false
     @State private var isSaving = false
     
+    // Tab Navigation
+    @State private var selectedTab: ProfileTab = .overview
+    
     // Focus / scrolling
     @FocusState private var focusedField: Field?
     @Namespace private var scrollSpace
@@ -26,6 +29,13 @@ struct PersonProfileView: View {
     private enum Field: Hashable {
         case firstName, middleName, lastName, preferredName, currentTitle
         case onboardDate, birthday
+    }
+    
+    private enum ProfileTab: String, CaseIterable {
+        case overview = "Overview"
+        case teams = "Teams"
+        case notes = "Notes"
+        case activity = "Activity"
     }
     
     // MARK: - Body
@@ -37,7 +47,12 @@ struct PersonProfileView: View {
                 #else
                 macOSBackground
                 #endif
-                mainAdaptiveLayout(size: geometry.size)
+                
+                if shouldUseTwoColumnLayout(size: geometry.size) {
+                    twoColumnLayout(availableWidth: geometry.size.width)
+                } else {
+                    singleColumnLayout(availableWidth: geometry.size.width)
+                }
             }
         }
         .alert("Discard Changes?", isPresented: $showDiscardConfirm) {
@@ -62,54 +77,142 @@ struct PersonProfileView: View {
         #endif
     }
     
-    // MARK: - New Unified Adaptive Layout
-    @ViewBuilder
-    private func mainAdaptiveLayout(size: CGSize) -> some View {
-        if isCompactPhone(size: size) {
-            phoneLayout(totalSize: size)
-        } else {
-            // New layout: top 1/4 hero (image + read-only summary + editable basics to the right), scrollable demographics below
-            let targetWidth = size.width * 0.9
-            let containerWidth = min(targetWidth, size.width - 40)
-            VStack(spacing: 0) {
-                topHeroSection(size: CGSize(width: containerWidth, height: max(size.height * 0.25, 240)))
-                    .frame(width: containerWidth)
-                    .frame(height: max(size.height * 0.25, 240))
-                Divider().opacity(0.15)
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 32) {
-                            // Basic info now in hero; exclude here
-                            datesSection
-                            relationshipsSection
-                            Spacer(minLength: 80)
-                        }
-                        .padding(.horizontal, 32)
-                        .padding(.top, 32)
-                        .padding(.bottom, 48)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .onChange(of: focusedField) { old, new in
-                            guard let target = new else { return }
-                            withAnimation(.easeInOut) { proxy.scrollTo(target, anchor: .center) }
-                        }
-                    }
-                    .frame(width: containerWidth)
-                }
-                .background(mainPanelBackground)
-            }
-            .frame(maxWidth: containerWidth)
-            .frame(maxWidth: .infinity)
-            .frame(height: size.height, alignment: .top)
-            .padding(.top, 0)
+    // MARK: - Layout Detection
+    private func shouldUseTwoColumnLayout(size: CGSize) -> Bool {
+        #if os(macOS)
+        return size.width > 1000
+        #else
+        return UIDevice.current.userInterfaceIdiom == .pad && size.width > 800
+        #endif
+    }
+    
+    // MARK: - Two Column Layout (macOS & iPad)
+    private func twoColumnLayout(availableWidth: CGFloat) -> some View {
+        HStack(spacing: 0) {
+            // Sidebar Column
+            sidebarColumn
+                .frame(width: min(400, availableWidth * 0.35))
+                .background(
+                    Rectangle()
+                        .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                        .overlay(
+                            Rectangle()
+                                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                        )
+                )
+            
+            // Main Content Column
+            mainContentColumn(availableWidth: availableWidth)
         }
     }
-
-    private func isCompactPhone(size: CGSize) -> Bool {
-        #if os(iOS)
-        return UIDevice.current.userInterfaceIdiom == .phone && size.width < 700
-        #else
-        return false
-        #endif
+    
+    // MARK: - Single Column Layout (iPhone)
+    private func singleColumnLayout(availableWidth: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            // Enhanced Hero Section
+            enhancedHeroSection(availableWidth: availableWidth)
+            
+            // Tab Navigation
+            tabNavigationBar
+            
+            // Tab Content
+            tabContentView(availableWidth: availableWidth)
+        }
+    }
+    
+    // MARK: - Sidebar Column
+    private var sidebarColumn: some View {
+        VStack(spacing: 0) {
+            // Profile Header
+            VStack(spacing: 24) {
+                profileImageView(size: 120)
+                    .accessibilityIdentifier("profile.image.display")
+                    .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 6)
+                
+                VStack(spacing: 8) {
+                    Text(person.fullName)
+                        .font(.title2.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .multilineTextAlignment(.center)
+                    
+                    if !person.currentTitle.isEmpty {
+                        Text(person.currentTitle)
+                            .font(.body)
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                
+                // Quick Stats
+                HStack(spacing: 32) {
+                    if let teams = person.teams, !teams.isEmpty {
+                        statItem(count: teams.count, label: "Teams")
+                    }
+                    
+                    let tenure = Calendar.current.dateComponents([.year, .month], from: person.onboardDate, to: Date())
+                    if let years = tenure.year, years > 0 {
+                        statItem(count: years, label: years == 1 ? "Year" : "Years")
+                    }
+                }
+                .padding(.top, 8)
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 40)
+            .padding(.bottom, 32)
+            
+            Divider()
+            
+            // Quick Actions
+            VStack(spacing: 16) {
+                quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: { /* Share action */ })
+                quickActionRow(icon: "message", title: "Send Message", action: { /* Message action */ })
+                quickActionRow(icon: "calendar", title: "Schedule Meeting", action: { /* Schedule action */ })
+            }
+            .padding(.horizontal, 24)
+            .padding(.vertical, 24)
+            
+            Spacer()
+        }
+    }
+    
+    // MARK: - Main Content Column
+    private func mainContentColumn(availableWidth: CGFloat) -> some View {
+        VStack(spacing: 0) {
+            // Tab Navigation
+            tabNavigationBar
+            
+            // Tab Content
+            tabContentView(availableWidth: availableWidth)
+        }
+    }
+    
+    // MARK: - Quick Action Row
+    private func quickActionRow(icon: String, title: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: 12) {
+                Image(systemName: icon)
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundColor(.primary)
+                    .frame(width: 24)
+                
+                Text(title)
+                    .font(.body)
+                    .foregroundColor(.primary)
+                
+                Spacer()
+            }
+            .padding(.vertical, 12)
+            .padding(.horizontal, 16)
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
     }
     
     // MARK: - macOS Background
@@ -146,155 +249,463 @@ struct PersonProfileView: View {
 
     private func phoneLayout(totalSize: CGSize) -> some View {
         ScrollView {
-            VStack(spacing: 24) {
-                topHeroSection(size: CGSize(width: totalSize.width, height: max(totalSize.height * 0.32, 300)))
-                    .frame(height: max(totalSize.height * 0.32, 300))
-                basicInfoFormSection
-                datesSection
-                relationshipsSection
+            VStack(spacing: 0) {
+                enhancedHeroSection(availableWidth: totalSize.width)
+                
+                contentSections(availableWidth: totalSize.width)
+                    .padding(.top, 24)
+                
                 Spacer(minLength: 60)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 24)
+        }
+    }
+    
+    // MARK: - Enhanced Hero Section
+    private func enhancedHeroSection(availableWidth: CGFloat) -> some View {
+        let imageSize: CGFloat = {
+            #if os(iOS)
+            return 120
+            #else
+            return 160
+            #endif
+        }()
+        
+        return VStack(spacing: 0) {
+            ZStack(alignment: .top) {
+                // Dynamic background with gradient overlay
+                Rectangle()
+                    .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                    .overlay(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.12),
+                                Color.white.opacity(0.04),
+                                Color.black.opacity(0.08)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                
+                VStack(spacing: 20) {
+                    HStack(alignment: .top, spacing: 24) {
+                        // Profile Image
+                        profileImageView(size: imageSize)
+                            .accessibilityIdentifier("profile.image.display")
+                            .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 6)
+                        
+                        // Name & Info
+                        VStack(alignment: .leading, spacing: 8) {
+                            Text(person.fullName)
+                                .font(.system(.title2, design: .default, weight: .semibold))
+                                .foregroundColor(.primary)
+                            
+                            if !person.currentTitle.isEmpty {
+                                Text(person.currentTitle)
+                                    .font(.body)
+                                    .foregroundColor(.secondary)
+                            }
+                            
+                            // Quick Stats
+                            HStack(spacing: 20) {
+                                let teamCount = teamService.teams.filter { $0.memberIds.contains(person.id) }.count
+                                if teamCount > 0 {
+                                    statItem(count: teamCount, label: teamCount == 1 ? "Team" : "Teams")
+                                }
+                                
+                                let tenure = Calendar.current.dateComponents([.year, .month], from: person.onboardDate, to: Date())
+                                if let years = tenure.year, years > 0 {
+                                    statItem(count: years, label: years == 1 ? "Year" : "Years")
+                                }
+                            }
+                            .padding(.top, 8)
+                        }
+                        
+                        Spacer()
+                    }
+                    .padding(.horizontal, 32)
+                    .padding(.top, 32)
+                    .padding(.bottom, 24)
+                }
+            }
+            .frame(height: max(200, imageSize + 120))
+        }
+    }
+    
+    private func statItem(count: Int, label: String) -> some View {
+        VStack(spacing: 4) {
+            Text("\(count)")
+                .font(.system(.title3, design: .default, weight: .semibold))
+                .foregroundColor(.primary)
+            Text(label)
+                .font(.caption)
+                .foregroundColor(.secondary)
+        }
+    }
+    
+    // MARK: - Tab Navigation Bar
+    private var tabNavigationBar: some View {
+        HStack(spacing: 0) {
+            ForEach(ProfileTab.allCases, id: \.self) { tab in
+                Button(action: { selectedTab = tab }) {
+                    VStack(spacing: 8) {
+                        Text(tab.rawValue)
+                            .font(.subheadline.weight(.medium))
+                            .foregroundColor(selectedTab == tab ? .primary : .secondary)
+                        
+                        Rectangle()
+                            .fill(selectedTab == tab ? Color.primary : Color.clear)
+                            .frame(height: 2)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .padding(.vertical, 12)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 32)
+        .background(
+            Rectangle()
+                .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
+                .overlay(
+                    Rectangle()
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                )
+        )
+    }
+    
+    // MARK: - Tab Content
+    private func tabContentView(availableWidth: CGFloat) -> some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                switch selectedTab {
+                case .overview:
+                    overviewTabContent(availableWidth: availableWidth)
+                case .teams:
+                    teamsTabContent(availableWidth: availableWidth)
+                case .notes:
+                    notesTabContent(availableWidth: availableWidth)
+                case .activity:
+                    activityTabContent(availableWidth: availableWidth)
+                }
+                
+                Spacer(minLength: 100)
+            }
+            .padding(.horizontal, 32)
+            .padding(.top, 32)
             .padding(.bottom, 48)
         }
     }
-    // MARK: - Sidebar (Profile) Content
-    private var profileSidebar: some View { EmptyView() } // Deprecated by new layout
-
-    private func topHeroSection(size: CGSize) -> some View {
-        GeometryReader { geo in
-            let available = geo.size
-            let squareSide = min(available.height, available.width) * 0.25
-            HStack(alignment: .top, spacing: 40) {
-                VStack(alignment: .leading, spacing: 12) {
-                    profileImageView(size: squareSide)
-                        .accessibilityIdentifier("profile.image.display")
-                    if !isEditing { // read-only summary under image when not editing
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(person.fullName).font(.title2.weight(.semibold))
-                            if !person.currentTitle.isEmpty {
-                                Text(person.currentTitle)
-                                    .font(.callout)
-                                    .foregroundColor(.secondary)
-                            }
+    
+    // MARK: - Overview Tab
+    private func overviewTabContent(availableWidth: CGFloat) -> some View {
+        VStack(spacing: 32) {
+            basicInfoSection(availableWidth: availableWidth)
+            datesSection(availableWidth: availableWidth)
+            relationshipsSection
+        }
+    }
+    
+    // MARK: - Teams Tab
+    private func teamsTabContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            sectionHeader("Team Memberships")
+            
+            let personTeams = teamService.teams.filter { $0.memberIds.contains(person.id) }
+            if !personTeams.isEmpty {
+                let columns = adaptiveGridColumns(availableWidth: availableWidth)
+                LazyVGrid(columns: columns, spacing: 16) {
+                    ForEach(personTeams, id: \.id) { team in
+                        teamCard(team: team)
+                    }
+                }
+            } else {
+                emptyStateView(
+                    icon: "person.2",
+                    title: "No Team Memberships",
+                    message: "This person is not currently assigned to any teams."
+                )
+            }
+        }
+    }
+    
+    // MARK: - Adaptive Grid Columns
+    private func adaptiveGridColumns(availableWidth: CGFloat) -> [GridItem] {
+        let minCardWidth: CGFloat = 280
+        let maxColumns = max(1, Int(availableWidth / minCardWidth))
+        
+        return Array(repeating: GridItem(.flexible()), count: min(maxColumns, 3))
+    }
+    
+    // MARK: - Notes Tab
+    private func notesTabContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            sectionHeader("Notes & Observations")
+            
+            emptyStateView(
+                icon: "note.text",
+                title: "No Notes Yet",
+                message: "Add notes about this person to track observations and interactions."
+            )
+        }
+    }
+    
+    // MARK: - Activity Tab
+    private func activityTabContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 24) {
+            sectionHeader("Recent Activity")
+            
+            emptyStateView(
+                icon: "clock",
+                title: "No Recent Activity",
+                message: "Activity will appear here as you interact with this person."
+            )
+        }
+    }
+    
+    // MARK: - Content Sections
+    private func contentSections(availableWidth: CGFloat) -> some View {
+        VStack(spacing: 40) {
+            basicInfoSection(availableWidth: availableWidth)
+            datesSection(availableWidth: availableWidth)
+            relationshipsSection
+            
+            Spacer(minLength: 100)
+        }
+        .padding(.horizontal, 32)
+        .padding(.bottom, 48)
+    }
+    
+    // MARK: - Basic Info Section
+    private func basicInfoSection(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            sectionHeader("Basic Information")
+            
+            if isEditing {
+                // Edit mode: Show editable fields in grid
+                VStack(spacing: 16) {
+                    HStack(spacing: 16) {
+                        editableTextField(
+                            label: "First Name",
+                            value: Binding(get: { session?.firstName ?? person.firstName }, set: { session?.firstName = $0 }),
+                            id: "firstName"
+                        )
+                        .focused($focusedField, equals: .firstName)
+                        .id(Field.firstName)
+                        
+                        editableTextField(
+                            label: "Middle Name",
+                            value: Binding(get: { session?.middleName ?? (person.middleName ?? "") }, set: { session?.middleName = $0 }),
+                            id: "middleName"
+                        )
+                        .focused($focusedField, equals: .middleName)
+                        .id(Field.middleName)
+                    }
+                    
+                    HStack(spacing: 16) {
+                        lastNameField
+                            .focused($focusedField, equals: .lastName)
+                            .id(Field.lastName)
+                        
+                        editableTextField(
+                            label: "Preferred Name",
+                            value: Binding(get: { session?.preferredName ?? (person.preferredName ?? "") }, set: { session?.preferredName = $0 }),
+                            id: "preferredName"
+                        )
+                        .focused($focusedField, equals: .preferredName)
+                        .id(Field.preferredName)
+                    }
+                    
+                    editableTextField(
+                        label: "Job Title",
+                        value: Binding(get: { session?.currentTitle ?? person.currentTitle }, set: { session?.currentTitle = $0 }),
+                        id: "currentTitle"
+                    )
+                    .focused($focusedField, equals: .currentTitle)
+                    .id(Field.currentTitle)
+                }
+            } else {
+                // Read mode: Clean display
+                infoCard {
+                    VStack(spacing: 16) {
+                        HStack {
+                            infoRow(label: "First Name", value: person.firstName)
+                            Divider().frame(height: 40)
+                            infoRow(label: "Middle Name", value: person.middleName ?? "—")
+                        }
+                        
+                        Divider()
+                        
+                        HStack {
+                            infoRow(label: "Last Name", value: person.lastName)
+                            Divider().frame(height: 40)
+                            infoRow(label: "Preferred", value: person.preferredName ?? "—")
+                        }
+                        
+                        if !person.currentTitle.isEmpty {
+                            Divider()
+                            infoRow(label: "Job Title", value: person.currentTitle)
                         }
                     }
                 }
-                .frame(width: squareSide, alignment: .topLeading)
-                VStack(alignment: .leading, spacing: 20) {
-                    // Basic demographic info to the right of image (editable)
-                    HStack(spacing: 24) {
-                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "First Name", value: Binding(get: { session?.firstName ?? person.firstName }, set: { session?.firstName = $0 }), id: "firstName") }
-                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "Middle Name", value: Binding(get: { session?.middleName ?? (person.middleName ?? "") }, set: { session?.middleName = $0 }), id: "middleName") }
-                        VStack(alignment: .leading, spacing: 8) { lastNameField }
-                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "Preferred", value: Binding(get: { session?.preferredName ?? (person.preferredName ?? "") }, set: { session?.preferredName = $0 }), id: "preferredName") }
-                    }
-                    HStack(spacing: 24) {
-                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "Job Title", value: Binding(get: { session?.currentTitle ?? person.currentTitle }, set: { session?.currentTitle = $0 }), id: "currentTitle") }
-                        Spacer()
-                    }
-                }
-                .disabled(!isEditing)
-                .opacity(isEditing ? 1 : 0.9)
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, 32)
-            .padding(.top, 28)
-            .frame(width: available.width, height: available.height, alignment: .topLeading)
-            .background(sidebarBackground)
-        }
-    }
-    
-    private var nameTitleBlock: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text(person.fullName)
-                .font(.title.weight(.semibold))
-            if !person.currentTitle.isEmpty {
-                Text(person.currentTitle)
-                    .font(.body)
-                    .foregroundColor(.secondary)
-            }
-        }
-    }
-    
-    // MARK: - Basic Info Edit Fields (large layout)
-    private var basicInfoEditFields: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            editableTextField(label: "First Name", value: Binding(get: { session?.firstName ?? person.firstName }, set: { session?.firstName = $0 }), id: "firstName")
-                .focused($focusedField, equals: .firstName)
-                .id(Field.firstName)
-            editableTextField(label: "Middle Name", value: Binding(get: { session?.middleName ?? (person.middleName ?? "") }, set: { session?.middleName = $0 }), id: "middleName")
-                .focused($focusedField, equals: .middleName)
-                .id(Field.middleName)
-            lastNameField
-                .focused($focusedField, equals: .lastName)
-                .id(Field.lastName)
-            editableTextField(label: "Preferred", value: Binding(get: { session?.preferredName ?? (person.preferredName ?? "") }, set: { session?.preferredName = $0 }), id: "preferredName")
-                .focused($focusedField, equals: .preferredName)
-                .id(Field.preferredName)
-            editableTextField(label: "Job Title", value: Binding(get: { session?.currentTitle ?? person.currentTitle }, set: { session?.currentTitle = $0 }), id: "currentTitle")
-                .focused($focusedField, equals: .currentTitle)
-                .id(Field.currentTitle)
-        }
-        .font(.subheadline)
-    }
-
-    private var basicInfoFormSection: some View {
-        Group {
-            sectionHeader("Basic Info")
-            basicInfoEditFields
-                .disabled(!isEditing)
-                .opacity(isEditing ? 1 : 0.85)
-        }
-    }
-
-    private var lastNameField: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("LAST NAME").font(.caption.weight(.semibold)).foregroundColor(.secondary)
-            let binding = Binding(get: { session?.lastName ?? person.lastName }, set: { session?.lastName = $0 })
-            ZStack {
-                if isEditing && (session?.lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true) {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color.red.opacity(0.08))
-                        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.red.opacity(0.25), lineWidth: 1))
-                }
-                TextField("Last Name", text: binding)
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("profile.field.lastName")
             }
         }
     }
     
     // MARK: - Dates Section
-    private var datesSection: some View {
-        Group {
-            sectionHeader("Dates")
-            VStack(alignment: .leading, spacing: 8) {
-                if isEditing {
-                    DatePicker("Onboard Date", selection: Binding(get: { session?.onboardDate ?? person.onboardDate }, set: { session?.onboardDate = $0 }), displayedComponents: .date)
-                        .accessibilityIdentifier("profile.field.onboardDate")
-                        .focused($focusedField, equals: .onboardDate)
-                        .id(Field.onboardDate)
-                    HStack(spacing: 16) {
-                        DatePicker("Birthday", selection: Binding(get: { session?.birthday ?? Date() }, set: { session?.birthday = $0 }), displayedComponents: .date)
-                            .labelsHidden()
+    private func datesSection(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 20) {
+            sectionHeader("Important Dates")
+            
+            if isEditing {
+                VStack(spacing: 16) {
+                    DatePicker(
+                        "Onboard Date",
+                        selection: Binding(get: { session?.onboardDate ?? person.onboardDate }, set: { session?.onboardDate = $0 }),
+                        displayedComponents: .date
+                    )
+                    .accessibilityIdentifier("profile.field.onboardDate")
+                    .focused($focusedField, equals: .onboardDate)
+                    .id(Field.onboardDate)
+                    
+                    HStack {
+                        if let birthday = session?.birthday {
+                            DatePicker(
+                                "Birthday",
+                                selection: Binding(get: { birthday }, set: { session?.birthday = $0 }),
+                                displayedComponents: .date
+                            )
                             .accessibilityIdentifier("profile.field.birthday")
                             .focused($focusedField, equals: .birthday)
                             .id(Field.birthday)
-                        Button(session?.birthday == nil ? "Set" : "Clear") {
-                            if session?.birthday == nil { session?.birthday = Date() } else { session?.birthday = nil }
+                        } else {
+                            Text("Birthday")
+                                .foregroundColor(.secondary)
+                            Spacer()
+                            Text("Not Set")
+                                .foregroundColor(Color.secondary.opacity(0.7))
                         }
-                        .buttonStyle(.borderless)
+                        
+                        Button(session?.birthday == nil ? "Set" : "Clear") {
+                            if session?.birthday == nil {
+                                session?.birthday = Date()
+                            } else {
+                                session?.birthday = nil
+                            }
+                        }
+                        .buttonStyle(.bordered)
                         .accessibilityIdentifier("profile.field.birthday.toggle")
                     }
-                } else {
-                     fieldRow(title: "Onboard Date", value: DateFormatter.localizedString(from: person.onboardDate, dateStyle: .medium, timeStyle: .none))
-                    if let birthday = person.birthday { fieldRow(title: "Birthday", value: DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)) }
+                }
+                .padding(20)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                )
+            } else {
+                infoCard {
+                    VStack(spacing: 16) {
+                        infoRow(
+                            label: "Onboard Date",
+                            value: DateFormatter.localizedString(from: person.onboardDate, dateStyle: .medium, timeStyle: .none)
+                        )
+                        
+                        if let birthday = person.birthday {
+                            Divider()
+                            infoRow(
+                                label: "Birthday",
+                                value: DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
+                            )
+                        }
+                    }
                 }
             }
-            .padding(.bottom, 8)
         }
+    }
+
+
+    private var lastNameField: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("LAST NAME")
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.secondary)
+            
+            let binding = Binding(
+                get: { session?.lastName ?? person.lastName },
+                set: { session?.lastName = $0 }
+            )
+            
+            let hasError = isEditing && (session?.lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            
+            TextField("Last Name", text: binding)
+                .textFieldStyle(.roundedBorder)
+                .accessibilityIdentifier("profile.field.lastName")
+                .overlay(
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .stroke(hasError ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1.5)
+                )
+        }
+    }
+    
+    // MARK: - Future Sections (Placeholder - TODO: Implement when model extended)
+    // Contact info, skills removed until model supports these fields
+    
+    // MARK: - Team Card
+    private func teamCard(team: Team) -> some View {
+        HStack(spacing: 12) {
+            TeamAvatarView(team: team, size: 40, stroke: true)
+            
+            VStack(alignment: .leading, spacing: 4) {
+                Text(team.name)
+                    .font(.body.weight(.medium))
+                    .foregroundColor(.primary)
+                
+                Text("\(team.memberCount) member\(team.memberCount == 1 ? "" : "s")")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
+            
+            Spacer()
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                )
+        )
+    }
+    
+    // MARK: - Empty State View
+    private func emptyStateView(icon: String, title: String, message: String) -> some View {
+        VStack(spacing: 16) {
+            Image(systemName: icon)
+                .font(.system(size: 48))
+                .foregroundColor(.secondary.opacity(0.6))
+            
+            VStack(spacing: 8) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundColor(.primary)
+                
+                Text(message)
+                    .font(.body)
+                    .foregroundColor(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(40)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                )
+        )
     }
     
     // MARK: - Relationships Section (placeholder)
@@ -306,27 +717,65 @@ struct PersonProfileView: View {
     
     // MARK: - Helpers
     private func editableTextField(label: String, value: Binding<String>, id: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label.uppercased()).font(.caption.weight(.semibold)).foregroundColor(.secondary)
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label.uppercased())
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.secondary)
             TextField(label, text: value)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("profile.field.\(id)")
         }
     }
     
-    private func fieldRow(title: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.headline)
-            Text(value).font(.body)
+    private func sectionHeader(_ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title.uppercased())
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.primary)
+                .kerning(0.5)
+            
+            Rectangle()
+                .fill(Color.primary.opacity(0.1))
+                .frame(height: 1)
         }
-        .padding(.vertical, 4)
     }
     
-    private func sectionHeader(_ title: String) -> some View {
-        Text(title.uppercased())
-            .font(.caption.weight(.semibold))
-            .foregroundColor(.secondary)
-            .padding(.leading, 4)
+    private func infoCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(24)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(DesignTokens.Opacity.glassStroke),
+                                        Color.white.opacity(0.1),
+                                        Color.clear
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 0.5
+                            )
+                    )
+            )
+            .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 8, x: 0, y: 4)
+    }
+    
+    private func infoRow(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label.uppercased())
+                .font(.caption.weight(.medium))
+                .foregroundColor(.secondary)
+            Text(value)
+                .font(.body)
+                .foregroundColor(.primary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
     
     private func profileImageView(size: CGFloat) -> some View {
@@ -336,59 +785,49 @@ struct PersonProfileView: View {
                     .resizable()
                     .aspectRatio(contentMode: .fill)
                     .frame(width: size, height: size)
-                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Color.white.opacity(0.25), lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        Color.white.opacity(0.4),
+                                        Color.white.opacity(0.2),
+                                        Color.clear
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 2
+                            )
+                    )
             } else {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(Color.gray.opacity(0.15))
+                    RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMax))
                         .frame(width: size, height: size)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .stroke(
+                                    LinearGradient(
+                                        colors: [
+                                            Color.white.opacity(0.3),
+                                            Color.white.opacity(0.1),
+                                            Color.clear
+                                        ],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ),
+                                    lineWidth: 1
+                                )
+                        )
+                    
                     Image(systemName: "person.fill")
-                        .font(.system(size: size * 0.45))
+                        .font(.system(size: size * 0.4))
                         .foregroundColor(.secondary)
                 }
             }
         }
-    }
-    
-    private var sidebarBackground: some View {
-        #if os(macOS)
-        ZStack {
-            Rectangle().fill(.regularMaterial)
-            LinearGradient(
-                gradient: Gradient(colors: [
-                    Color.white.opacity(0.05),
-                    Color.clear,
-                    Color.black.opacity(0.1)
-                ]),
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            HStack { Rectangle().fill(Color.white.opacity(0.15)).frame(width: 0.5); Spacer() }
-        }
-        #else
-        Color(.systemBackground)
-        #endif
-    }
-    
-    private var mainPanelBackground: some View {
-        #if os(macOS)
-        ZStack {
-            Rectangle().fill(.regularMaterial)
-            LinearGradient(
-                gradient: Gradient(colors: [
-                    Color.white.opacity(0.05),
-                    Color.clear,
-                    Color.black.opacity(0.1)
-                ]),
-                startPoint: .top,
-                endPoint: .bottom
-            )
-            HStack { Rectangle().fill(Color.white.opacity(0.15)).frame(width: 0.5); Spacer() }
-        }
-        #else
-        Color(.secondarySystemBackground)
-        #endif
     }
     
     // MARK: - Toolbar
@@ -401,7 +840,7 @@ struct PersonProfileView: View {
         }
     }
 
-    // Manual overlay cluster since NavigationStack removed
+    // Enhanced toolbar with quick actions
     @ViewBuilder private var toolbarButtonCluster: some View {
         HStack(spacing: 12) {
             if isEditing {
@@ -418,6 +857,24 @@ struct PersonProfileView: View {
         .clipShape(Capsule())
         .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
         .padding(16)
+    }
+    
+    private func quickActionButton(icon: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: icon)
+                .font(.system(size: 16, weight: .medium))
+                .foregroundColor(.primary)
+                .frame(width: 36, height: 36)
+                .background(
+                    Circle()
+                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                        .overlay(
+                            Circle()
+                                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                        )
+                )
+        }
+        .buttonStyle(.plain)
     }
     
     private var doneButton: some View { Button("Done") { dismiss() } }

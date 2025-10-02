@@ -1,6 +1,20 @@
 import Foundation
 import SwiftData
 
+/// Helper for encoding/decoding biographical settings independent of actor isolation
+enum BiographicalDisplayCodec {
+    nonisolated static func encode(_ settings: BiographicalDisplaySettings) -> Data {
+        (try? JSONEncoder().encode(settings)) ?? Data()
+    }
+    
+    nonisolated static func decode(_ data: Data) -> BiographicalDisplaySettings {
+        if let decoded = try? JSONDecoder().decode(BiographicalDisplaySettings.self, from: data) {
+            return decoded
+        }
+        return BiographicalDisplaySettings()
+    }
+}
+
 /// Application settings
 @Model
 public final class AppSettings {
@@ -17,25 +31,22 @@ public final class AppSettings {
         customFieldDefinitions: [CustomFieldDefinition] = []
     ) {
         self.id = id
-        self.biographicalDisplayData = (try? JSONEncoder().encode(biographicalDisplay)) ?? Data()
+        self.biographicalDisplayData = BiographicalDisplayCodec.encode(biographicalDisplay)
         self.customFieldDefinitions = customFieldDefinitions
     }
     
     public var biographicalDisplay: BiographicalDisplaySettings {
         get {
-            if let decoded = try? JSONDecoder().decode(BiographicalDisplaySettings.self, from: biographicalDisplayData) {
-                return decoded
-            }
-            return BiographicalDisplaySettings()
+            BiographicalDisplayCodec.decode(biographicalDisplayData)
         }
         set {
-            biographicalDisplayData = (try? JSONEncoder().encode(newValue)) ?? Data()
+            biographicalDisplayData = BiographicalDisplayCodec.encode(newValue)
         }
     }
 }
 
 /// Settings for configuring biographical information display  
-public struct BiographicalDisplaySettings {
+public struct BiographicalDisplaySettings: Sendable {
     public var showBirthday: Bool
     public var showAge: Bool
     public var showOnboardDate: Bool
@@ -46,7 +57,7 @@ public struct BiographicalDisplaySettings {
     public var visibleCustomFields: Set<String>
     public var fieldDisplayOrder: [BiographicalField]
     
-    public init(
+    public nonisolated init(
         showBirthday: Bool = true,
         showAge: Bool = true,
         showOnboardDate: Bool = true,
@@ -71,7 +82,7 @@ public struct BiographicalDisplaySettings {
 
 // MARK: - Manual Codable Conformance
 extension BiographicalDisplaySettings: Codable {
-    public init(from decoder: Decoder) throws {
+    public nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         // Use tolerant decoding with defaults when keys are missing
         // Defaults mirror the memberwise init defaults above
@@ -92,7 +103,7 @@ extension BiographicalDisplaySettings: Codable {
         }
     }
     
-    public func encode(to encoder: Encoder) throws {
+    public nonisolated func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(showBirthday, forKey: .showBirthday)
         try container.encode(showAge, forKey: .showAge)
@@ -126,7 +137,7 @@ public enum BiographicalField: String, CaseIterable, Sendable {
     public var displayName: String { rawValue }
     
     /// Default order for displaying biographical fields
-    public static let defaultOrder: [BiographicalField] = [
+    public nonisolated(unsafe) static let defaultOrder: [BiographicalField] = [
         .birthday,
         .age,
         .onboardDate,
@@ -137,7 +148,7 @@ public enum BiographicalField: String, CaseIterable, Sendable {
     ]
     
     /// Tolerant mapping from various serialized forms (lowercase, camelCase, rawValue, etc.)
-    static func fromAnyString(_ string: String) -> BiographicalField? {
+    nonisolated static func fromAnyString(_ string: String) -> BiographicalField? {
         let normalized = string.trimmingCharacters(in: .whitespacesAndNewlines)
             .replacingOccurrences(of: " ", with: "")
             .lowercased()

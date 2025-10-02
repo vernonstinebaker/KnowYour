@@ -109,7 +109,7 @@ private struct AddPersonShortcutSheet: View {
         guard !isSaving else { return }
         isSaving = true
         do {
-            try await personService.addPerson(firstName: firstName, lastName: lastName, title: title, onboardDate: Date())
+            _ = try await personService.addPerson(firstName: firstName, lastName: lastName, title: title, onboardDate: Date())
             isPresented = false
         } catch {
             errorMessage = error.localizedDescription
