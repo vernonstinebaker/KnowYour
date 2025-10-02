@@ -7,7 +7,7 @@ import SwiftData
 struct TeamServiceTests {
     
     @Test func testInitialization() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         // No default teams should exist on initialization
@@ -15,7 +15,7 @@ struct TeamServiceTests {
     }
     
     @Test func testAddTeam() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let initialCount = service.teams.count
@@ -28,7 +28,7 @@ struct TeamServiceTests {
     }
     
     @Test func testUpdateTeam() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let team: Team
@@ -48,7 +48,7 @@ struct TeamServiceTests {
     }
     
     @Test func testDeleteTeam() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
 
         let newTeam = Team(name: "To Delete")
@@ -63,7 +63,7 @@ struct TeamServiceTests {
     }
 
     @Test func testSelectedTeamFallbackAfterDeletion() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
 
         let teamA = Team(name: "Team A")
@@ -83,7 +83,7 @@ struct TeamServiceTests {
     }
     
     @Test func testAddPersonToTeam() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let team: Team
@@ -101,7 +101,7 @@ struct TeamServiceTests {
     }
     
     @Test func testRemovePersonFromTeam() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let team: Team
@@ -121,7 +121,7 @@ struct TeamServiceTests {
     }
     
     @Test func testTeamsContainingPerson() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let newTeam = Team(name: "Design")
@@ -136,7 +136,7 @@ struct TeamServiceTests {
     }
     
     @Test func testEditTeamNameUpdate() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let originalTeam = Team(name: "Original Name", teamDescription: "Original Description", color: .blue)
@@ -159,7 +159,7 @@ struct TeamServiceTests {
     }
     
     @Test func testEditTeamDescriptionClearance() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let teamWithDescription = Team(name: "Test Team", teamDescription: "Original Description", color: .blue)
@@ -174,7 +174,7 @@ struct TeamServiceTests {
     }
     
     @Test func testEditTeamColorChange() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let team = Team(name: "Color Test Team", color: .blue)
@@ -193,7 +193,7 @@ struct TeamServiceTests {
     }
     
     @Test func testEditTeamNameValidation() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let team = Team(name: "Valid Name", color: .blue)
@@ -210,7 +210,7 @@ struct TeamServiceTests {
     }
     
     @Test func testEditTeamPersistenceAfterReload() async throws {
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
         
         let team = Team(name: "Persistence Test", teamDescription: "Original", color: .blue)

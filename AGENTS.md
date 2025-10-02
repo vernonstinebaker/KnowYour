@@ -266,6 +266,7 @@ type(scope): description
 Status Legend: [x] completed, [ ] pending
 
 #### Core & UI Features
+- [ ] Profile Enhancement Step 2 (session drafts) – extend PersonEditSession with relationship/interest/employment drafts & dirty detection (pending)
 - [x] Add Person (iOS/iPadOS) – persistence validation, UI workflow, regression tests
 - [x] Add Person (macOS photo selection) – `NSOpenPanel` / Photos picker abstraction (`ProfileImageSelecting`), thumbnail persistence & tests
 - [x] Sort By Name toggle (A→Z / Z→A) – persist in `AppSettings`, stable ordering invariants
@@ -305,6 +306,7 @@ Status Legend: [x] completed, [ ] pending
 - [x] Profile editing state machine tests (validation, dirty detection, trimming)
 - [x] Export integrity validation tests (checksum computation & detection)
 - [ ] Remaining test suite expansion (sorting invariants, photo selection mocks, bio field CRUD)
+- [x] Unified test/previews ModelContainer schema via factory (Implementation Note P)
 - [ ] Lightweight snapshot harness (textual hash) prior to image snapshots
 - [x] Add `PersonFactory`, `ExportVerifier` helpers
 - [ ] Add `LayoutProbe` helper
@@ -347,6 +349,8 @@ Status Legend: [x] completed, [ ] pending
 - 2025-10-02 (L): Removed deprecated shim wrappers (`PersonDetailView`, `EditPersonView`) after confirming no remaining references. Next: add tests covering unified profile editing interactions (enter/exit edit, validation display, discard confirmation) and snapshot harness.
 - 2025-10-02 (M): **Stabilization & Integrity Enhancements**: Resolved all compile/runtime errors from unified profile view (removed unsupported Person properties: teams/email/phone/location; derived team membership via new `TeamService.teams(for:)` accessor). Fixed Swift 6 concurrency isolation errors via `BiographicalDisplayCodec` nonisolated helper + Sendable conformance. Applied design tokens to remaining raw material opacities. Added `PersonEditSessionInteractionTests` (validation, dirty detection, trimming). Introduced export integrity metadata (peopleCount, teamsCount, SHA256 checksum) with backward-compatible optional fields + `ExportIntegrityTests`. All 144 KnowYourCore tests passing. Profile view now stable on iOS/macOS with consistent token usage. Next: snapshot harness, concurrency Phase 1 metrics + planning, share flow redesign with integrity validation.
 - 2025-10-02 (N): **Photo Selection Integration Complete**: Implemented `ProfileImageSelecting` protocol with platform-specific `IOSProfileImageSelector` and `MacOSProfileImageSelector` implementations. Fixed conditional compilation issues in `AddPersonView` (Image modifiers, Color compatibility). Environment-based dependency injection via `ProfileImageSelectorFactory`. Cross-platform builds verified. Ready for production use. Next: address KnowYourTeam build dependency resolution and choose next roadmap priority.
+- 2025-10-02 (O): **Profile Enhancement Step 1**: Added foundational profile models (`Interest`, `EmploymentCompany`, `EmploymentRole`), extended `Relationship` with `customLabel` + `displayLabel` computation, and augmented `Person` with `employmentHistory` & `interests`. Added corresponding unit tests (initialization, encoding/decoding, relationship custom label behavior). Backward compatibility: decoding absent arrays defaults to empty. No service/session integration yet (planned Step 2).
+- 2025-10-03 (P): **Unified SwiftData Schema Adoption**: Standardized all test containers to use `TestModelContainerFactory.make()` providing the full schema (`Person`, `Team`, `Relationship`, `Interest`, `EmploymentCompany`, `EmploymentRole`, `AppSettings`) to prevent partial-model masking of relationship or export/import issues. Updated remaining previews (`TeamManagementSheet`, `TeamManagementSection`) to full schema. Mandate: future tests & previews must not construct ad‑hoc partial `ModelContainer` unless explicitly testing migration/absence scenarios; use factory for consistency. Rationale: ensures new profile-related entities (interests, employment history, relationships) are always materialized, avoiding silent persistence omissions and enabling early detection of schema evolution regressions. Next Steps: extend `PersonEditSession` (Step 2) to manage drafts for relationships, interests, employment entries; update export/import DTOs to include new entities with backward-compatible optional fields.
 - Keep token usage mandatory in new profile layouts.
 - Use dependency injection for new services (image picking, sharing, bio field service).
 - Persist new sort & layout preferences in `AppSettings`.

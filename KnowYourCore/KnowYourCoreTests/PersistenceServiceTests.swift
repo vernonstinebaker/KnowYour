@@ -7,7 +7,7 @@ import SwiftData
 struct SwiftDataPersistenceServiceTests {
     
     @Test func testSaveAndFetchPeople() async throws {
-        let container = try ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
         
         let person1 = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior Engineer")
@@ -23,7 +23,7 @@ struct SwiftDataPersistenceServiceTests {
     }
     
     @Test func testSaveAndLoadSettings() async throws {
-        let container = try ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
         
         let customDisplay = BiographicalDisplaySettings(showBirthday: false, showAge: true)
@@ -40,7 +40,7 @@ struct SwiftDataPersistenceServiceTests {
     }
     
     @Test func testFetchEmptyPeople() async throws {
-        let container = try ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
         
         let people = try await service.fetchAllPeople()
@@ -48,7 +48,7 @@ struct SwiftDataPersistenceServiceTests {
     }
     
     @Test func testLoadDefaultSettings() async throws {
-        let container = try ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
         
         let settings = try await service.loadSettings()
@@ -58,7 +58,7 @@ struct SwiftDataPersistenceServiceTests {
     }
     
     @Test func testUpdatePerson() async throws {
-        let container = try ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
         
         let person = Person(firstName: "Alice", lastName: "Johnson", currentTitle: "Developer", onboardDate: Date(), onboardTitle: "Junior")
@@ -77,7 +77,7 @@ struct SwiftDataPersistenceServiceTests {
     }
     
     @Test func testUpdateSettings() async throws {
-        let container = try ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
         
         let initialSettings = AppSettings(biographicalDisplay: BiographicalDisplaySettings(showBirthday: false))

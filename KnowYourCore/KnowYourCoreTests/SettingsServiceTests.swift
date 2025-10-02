@@ -7,7 +7,7 @@ import SwiftData
 struct SettingsServiceTests {
     
     @Test func testSettingsServiceInitialization() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -17,7 +17,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testLoadSettings() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -36,7 +36,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testUpdateBiographicalSettings() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -62,7 +62,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testAddCustomFieldDefinition() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -82,7 +82,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testRemoveCustomFieldDefinition() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -101,7 +101,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testUpdateCustomFieldDefinition() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -130,7 +130,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testVisibleBiographicalFields() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -158,7 +158,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testPersistenceIntegration() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService1 = SettingsService(persistenceService: persistenceService)
         
@@ -183,7 +183,7 @@ struct SettingsServiceTests {
     // MARK: - Export/Import Tests
     
     @Test func testExportSettingsBasic() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -197,7 +197,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testExportSettingsPrettyPrinted() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -217,7 +217,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testImportSettingsBasic() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -256,7 +256,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testImportSettingsWithCustomFields() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -318,7 +318,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testRoundTripExportImport() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -371,7 +371,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testImportInvalidJson() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
@@ -388,7 +388,7 @@ struct SettingsServiceTests {
     }
     
     @Test func testImportIncompleteJson() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         

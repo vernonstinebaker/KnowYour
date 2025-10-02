@@ -8,7 +8,7 @@ struct TeamEditingUITests {
     
     @Test @MainActor func testEditTeamSheetPresentationFix() async throws {
         // Test the specific bug fix for blank edit sheets
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
@@ -73,7 +73,7 @@ struct TeamEditingUITests {
     
     @Test @MainActor func testTeamEditingServiceIntegration() async throws {
         // Test the complete integration between UI and service layer
-        let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         
         let originalTeam = Team(name: "Integration Test", teamDescription: "Original", color: .blue)
