@@ -7,22 +7,60 @@ import AppKit
 #endif
 import KnowYourCore
 
+#if os(iOS)
+/// Simple camera view for iOS
+struct CameraView: UIViewControllerRepresentable {
+    let onCapture: (UIImage?) -> Void
+    
+    func makeUIViewController(context: Context) -> UIImagePickerController {
+        let picker = UIImagePickerController()
+        picker.delegate = context.coordinator
+        picker.sourceType = .camera
+        picker.allowsEditing = true
+        return picker
+    }
+    
+    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+    
+    func makeCoordinator() -> Coordinator {
+        Coordinator(onCapture: onCapture)
+    }
+    
+    class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
+        let onCapture: (UIImage?) -> Void
+        
+        init(onCapture: @escaping (UIImage?) -> Void) {
+            self.onCapture = onCapture
+        }
+        
+        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
+            let image = (info[.editedImage] as? UIImage) ?? (info[.originalImage] as? UIImage)
+            onCapture(image)
+        }
+        
+        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
+            onCapture(nil)
+        }
+    }
+}
+#endif
+
 /// View for adding a new team member
 struct AddPersonView: View {
     let onSave: (Person) -> Void
     
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.profileImageSelector) private var imageSelector
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var currentTitle = ""
+    @State private var profileImageData: Data?
+    @State private var isSelectingImage = false
+    
+    // Platform-specific UI state  
 #if os(iOS)
-    @State private var profileImage: UIImage?
-#else
-    @State private var profileImage: NSImage?
-#endif
-#if os(iOS)
-    @State private var showingCamera = false
     @State private var selectedPhotoItem: PhotosPickerItem?
+    @State private var showingCamera = false
 #endif
     
     var isFormValid: Bool {
@@ -31,36 +69,55 @@ struct AddPersonView: View {
         !currentTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
     
+    @ViewBuilder
+    private var profileImagePreview: some View {
+        if let imageData = profileImageData,
+           let platformImage = ImageProcessing.imageFromData(imageData) {
+#if os(iOS)
+            Image(uiImage: platformImage)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 80, height: 80)
+                .clipShape(Circle())
+#else
+            Image(nsImage: platformImage)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: 80, height: 80)
+                .clipShape(Circle())
+#endif
+        } else {
+            ZStack {
+                Circle()
+                    .fill(Color.gray.opacity(0.2))
+                    .frame(width: 80, height: 80)
+                
+                Image(systemName: "person.fill")
+                    .font(.system(size: 30))
+                    .foregroundColor(.secondary)
+            }
+        }
+    }
+    
     var body: some View {
         NavigationStack {
             Form {
-#if os(iOS)
                 Section("Photo") {
                     HStack {
                         // Profile image preview
-                        if let profileImage = profileImage {
-                            Image(uiImage: profileImage)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: 80, height: 80)
-                                .clipShape(Circle())
-                        } else {
-                            ZStack {
-                                Circle()
-                                    .fill(Color(.systemGray5))
-                                    .frame(width: 80, height: 80)
-                                
-                                Image(systemName: "person.fill")
-                                    .font(.system(size: 30))
-                                    .foregroundColor(.secondary)
-                            }
-                        }
+                        profileImagePreview
                         
+                        // Photo selection buttons
                         VStack(alignment: .leading, spacing: 8) {
-                            Button("Take Photo") {
-                                showingCamera = true
+#if os(iOS)
+                            if imageSelector.supportsCameraCapture {
+                                Button("Take Photo") {
+                                    Task {
+                                        await capturePhoto()
+                                    }
+                                }
+                                .buttonStyle(.bordered)
                             }
-                            .buttonStyle(.bordered)
                             
                             PhotosPicker(
                                 selection: $selectedPhotoItem,
@@ -70,10 +127,23 @@ struct AddPersonView: View {
                                 Text("Choose from Library")
                             }
                             .buttonStyle(.bordered)
+                            .onChange(of: selectedPhotoItem) { _, newItem in
+                                Task {
+                                    await handlePhotoSelection(newItem)
+                                }
+                            }
+#else
+                            Button("Choose Image...") {
+                                Task {
+                                    await selectPhoto()
+                                }
+                            }
+                            .buttonStyle(.bordered)
+#endif
                             
-                            if profileImage != nil {
+                            if profileImageData != nil {
                                 Button("Remove Photo") {
-                                    profileImage = nil
+                                    profileImageData = nil
                                 }
                                 .foregroundColor(.red)
                                 .font(.caption)
@@ -81,8 +151,8 @@ struct AddPersonView: View {
                         }
                     }
                     .padding(.vertical, 8)
+                    .disabled(isSelectingImage)
                 }
-#endif
                 
                 Section("Basic Information") {
                     TextField("First Name", text: $firstName)
@@ -131,18 +201,7 @@ struct AddPersonView: View {
 #if os(iOS)
             .sheet(isPresented: $showingCamera) {
                 CameraView { image in
-                    profileImage = image
-                }
-            }
-            .onChange(of: selectedPhotoItem) { _, newItem in
-                Task {
-                    if let newItem = newItem {
-                        if let data = try? await newItem.loadTransferable(type: Data.self) {
-                            if let image = UIImage(data: data) {
-                                profileImage = image
-                            }
-                        }
-                    }
+                    handleCameraCapture(image)
                 }
             }
 #endif
@@ -170,7 +229,6 @@ struct AddPersonView: View {
     private func savePerson() {
         guard !isSaving else { return }
         isSaving = true
-        let imageData = profileImageToData(profileImage)
         Task {
             do {
                 let person = try await personService.addPerson(
@@ -178,7 +236,7 @@ struct AddPersonView: View {
                     lastName: lastName,
                     title: currentTitle,
                     onboardDate: Date(),
-                    imageData: imageData
+                    imageData: profileImageData
                 )
                 onSave(person)
                 await MainActor.run {
@@ -193,62 +251,74 @@ struct AddPersonView: View {
             }
         }
     }
-}
-
-private func profileImageToData(_ image: Any?) -> Data? {
-    #if os(iOS)
-    guard let uiImage = image as? UIImage else { return nil }
-    return uiImage.jpegData(compressionQuality: 1.0)
-    #else
-    guard let nsImage = image as? NSImage else { return nil }
-    guard let tiffData = nsImage.tiffRepresentation,
-          let bitmap = NSBitmapImageRep(data: tiffData) else { return nil }
-    return bitmap.representation(using: .jpeg, properties: [.compressionFactor: 1.0])
-    #endif
-}
-
+    
+    private func selectPhoto() async {
+        isSelectingImage = true
+        defer { isSelectingImage = false }
+        
+        do {
+            profileImageData = try await imageSelector.selectImage()
+        } catch {
+            saveError = error.localizedDescription
+        }
+    }
+    
+    private func capturePhoto() async {
 #if os(iOS)
-// MARK: - Camera View
-struct CameraView: UIViewControllerRepresentable {
-    let onImageCaptured: (UIImage) -> Void
-    @Environment(\.dismiss) private var dismiss
-    
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.delegate = context.coordinator
-        picker.sourceType = .camera
-        picker.allowsEditing = true
-        return picker
-    }
-    
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-    
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
-    
-    class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let parent: CameraView
+        showingCamera = true
+#else
+        isSelectingImage = true
+        defer { isSelectingImage = false }
         
-        init(_ parent: CameraView) {
-            self.parent = parent
+        do {
+            profileImageData = try await imageSelector.captureImage()
+        } catch {
+            saveError = error.localizedDescription
         }
-        
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
-            if let editedImage = info[.editedImage] as? UIImage {
-                parent.onImageCaptured(editedImage)
-            } else if let originalImage = info[.originalImage] as? UIImage {
-                parent.onImageCaptured(originalImage)
-            }
-            parent.dismiss()
-        }
-        
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            parent.dismiss()
-        }
-    }
-}
 #endif
+    }
+    
+#if os(iOS)
+    private func handlePhotoSelection(_ item: PhotosPickerItem?) async {
+        guard let item = item else { return }
+        
+        isSelectingImage = true
+        defer { isSelectingImage = false }
+        
+        do {
+            guard let data = try await item.loadTransferable(type: Data.self) else {
+                saveError = "Failed to load image data"
+                return
+            }
+            
+            // Validate it's actually image data
+            guard ImageProcessing.imageFromData(data) != nil else {
+                saveError = "Invalid image data"
+                return
+            }
+            
+            profileImageData = data
+        } catch {
+            saveError = error.localizedDescription
+        }
+    }
+    
+    private func handleCameraCapture(_ image: UIImage?) {
+        showingCamera = false
+        
+        guard let image = image else { return }
+        
+        guard let data = ImageProcessing.imageToJPEGData(image, compressionQuality: 0.8) else {
+            saveError = "Failed to process image"
+            return
+        }
+        
+        profileImageData = data
+    }
+#endif
+}
+
+
 
 // MARK: - Preview
 #Preview {

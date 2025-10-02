@@ -44,6 +44,7 @@ struct KnowYourTeamApp: App {
     private let personService: PersonService
     private let teamService: TeamService
     private let settingsService: SettingsService
+    private let profileImageSelector: ProfileImageSelecting
     
     init() {
         Self.logger.info("🚀 KnowYourTeamApp.init() starting")
@@ -64,6 +65,16 @@ struct KnowYourTeamApp: App {
         settingsService = SettingsService(persistenceService: persistenceService)
         Self.logger.info("✅ SettingsService created")
         
+        Self.logger.info("📸 Creating ProfileImageSelector")
+        #if os(iOS)
+        profileImageSelector = IOSProfileImageSelector()
+        #elseif os(macOS)
+        profileImageSelector = MacOSProfileImageSelector()
+        #else
+        profileImageSelector = MockProfileImageSelector()
+        #endif
+        Self.logger.info("✅ ProfileImageSelector created")
+        
         Self.logger.info("🎉 KnowYourTeamApp.init() completed successfully")
     }
     
@@ -74,6 +85,7 @@ struct KnowYourTeamApp: App {
                 .environmentObject(personService)
                 .environmentObject(teamService)
                 .environmentObject(settingsService)
+                .environment(\.profileImageSelector, profileImageSelector)
         }
 #if os(macOS)
         MenuBarExtra("KnowYour", systemImage: "person.3.sequence") {
@@ -81,6 +93,7 @@ struct KnowYourTeamApp: App {
                 .environmentObject(personService)
                 .environmentObject(teamService)
                 .environmentObject(settingsService)
+                .environment(\.profileImageSelector, profileImageSelector)
         }
         .menuBarExtraStyle(.window)
 #endif
