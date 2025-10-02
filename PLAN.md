@@ -2,7 +2,7 @@
 Version: 1.0  
 Owner: UI/Platform  
 Created: 2025-10-01  
-Status: Draft (Pending Execution Start)
+Status: Deprecated (Merged into AGENTS.md Backlog)
 
 ---
 

@@ -81,18 +81,15 @@ Your relationship data is personal and important. KnowYourTeam is designed with 
 
 ## Development Roadmap
 
-### Recently Completed (v0.0.2)
-- ✅ Fixed team editing bug (blank sheet issue)
-- ✅ Improved team management UI following Apple HIG
-- ✅ Removed redundant delete buttons from main view
+The authoritative, maintained feature & accessibility backlog now lives in `AGENTS.md` under "Feature Backlog (Canonical)". This README provides only a high‑level snapshot.
 
-### Upcoming Enhancements
-1. **🎯 Selection UX** - Fix select button to only be active when team members are displayed
-2. **📱 Responsive Design** - Dynamic headshot grid that adapts to device/window size
-3. **📊 Data Portability** - Convert test data to importable/exportable structure
-4. **📤 Sharing Features** - Add proximity sharing, AirDrop, messaging, and file export
-5. **🔄 Data Consistency** - Ensure sharing format consistency across all export methods
+### Snapshot (See AGENTS.md for full detail)
+- Core Active: macOS photo selection, share data flow redesign, profile edit mode
+- UI Active: responsive headshot grid, selection UX refinement, adaptive profile layout
+- Data Model: upcoming `BioField` extensible biographical entries
+- Accessibility: identifiers, VoiceOver audit, transparency & motion fallbacks
 
+Refer to `AGENTS.md` for task status, sequencing rationale, and testing strategy.
 ## Support
 
 For questions, feedback, or support, please contact us at [support email].
