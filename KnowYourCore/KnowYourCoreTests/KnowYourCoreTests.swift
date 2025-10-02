@@ -1,5 +1,6 @@
 import Testing
-@testable import KnowYourCore\nimport SwiftData
+@testable import KnowYourCore
+import SwiftData
 
 struct KnowYourCoreTests {
     
@@ -35,7 +36,8 @@ struct KnowYourCoreTests {
         #expect(settings.customFieldDefinitions.isEmpty)
         
         // Test services can be instantiated
-        let container = try! ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try! ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
         

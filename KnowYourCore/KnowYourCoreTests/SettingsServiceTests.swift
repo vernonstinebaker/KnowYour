@@ -1,11 +1,13 @@
 import Testing
-import Foundation\nimport SwiftData
+import Foundation
+import SwiftData
 @testable import KnowYourCore
 
 struct SettingsServiceTests {
     
     @Test func testSettingsServiceInitialization() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
         #expect(settingsService.settings.customFieldDefinitions.isEmpty)
@@ -14,7 +16,8 @@ struct SettingsServiceTests {
     }
     
     @Test func testLoadSettings() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
         // Create custom settings
@@ -32,7 +35,8 @@ struct SettingsServiceTests {
     }
     
     @Test func testUpdateBiographicalSettings() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
         let newDisplaySettings = BiographicalDisplaySettings(
@@ -57,7 +61,8 @@ struct SettingsServiceTests {
     }
     
     @Test func testAddCustomFieldDefinition() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
         let definition = CustomFieldDefinition(
@@ -76,7 +81,8 @@ struct SettingsServiceTests {
     }
     
     @Test func testRemoveCustomFieldDefinition() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
         let definition1 = CustomFieldDefinition(name: "Department", type: .text)
@@ -94,7 +100,8 @@ struct SettingsServiceTests {
     }
     
     @Test func testUpdateCustomFieldDefinition() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
         let originalDefinition = CustomFieldDefinition(
@@ -122,7 +129,8 @@ struct SettingsServiceTests {
     }
     
     @Test func testVisibleBiographicalFields() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
         let customDisplaySettings = BiographicalDisplaySettings(
@@ -149,7 +157,8 @@ struct SettingsServiceTests {
     }
     
     @Test func testPersistenceIntegration() async throws {
-        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService1 = SettingsService(persistenceService: persistenceService)
         
         // Add a custom field definition

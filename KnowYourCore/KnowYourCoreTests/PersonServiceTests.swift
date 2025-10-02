@@ -1,11 +1,13 @@
 import Testing
-import Foundation\nimport SwiftData
+import Foundation
+import SwiftData
 @testable import KnowYourCore
 
 struct PersonServiceTests {
     
     @Test func testPersonServiceInitialization() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         #expect(personService.people.isEmpty)
@@ -14,7 +16,8 @@ struct PersonServiceTests {
     }
     
     @Test func testSaveAndRetrievePerson() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         let person = Person(
@@ -35,7 +38,8 @@ struct PersonServiceTests {
     }
     
     @Test func testGetPersonById() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         let person = Person(
@@ -56,7 +60,8 @@ struct PersonServiceTests {
     }
     
     @Test func testGetNonExistentPerson() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         let nonExistentId = UUID()
@@ -66,7 +71,8 @@ struct PersonServiceTests {
     }
     
     @Test func testDeletePerson() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         let person = Person(
@@ -87,7 +93,8 @@ struct PersonServiceTests {
     }
     
     @Test func testSearchPeople() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         let person1 = Person(
@@ -140,7 +147,8 @@ struct PersonServiceTests {
     }
     
     @Test func testUpdatePerson() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         var person = Person(
@@ -164,7 +172,8 @@ struct PersonServiceTests {
     }
     
     @Test func testMultiplePeople() async throws {
-        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))\n        let persistenceService = SwiftDataPersistenceService(container: container)
+        let container = try ModelContainer(for: Person.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         
         let people = [
