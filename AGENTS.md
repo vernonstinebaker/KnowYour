@@ -287,9 +287,11 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Performance profiling (material layer count, overdraw) with documented metrics
 
 #### Testing & Quality
-- [ ] Test suite expansion (sorting invariants, sharing integrity, photo selection mocks, profile editing state machine, bio field CRUD)
+- [x] Initial test expansion (export/import, membership, image, settings invariants)
+- [ ] Remaining test suite expansion (sorting invariants, sharing integrity hash, photo selection mocks, profile editing state machine, bio field CRUD)
 - [ ] Lightweight snapshot harness (textual hash) prior to image snapshots
-- [ ] Add `PersonFactory`, `ExportVerifier`, `LayoutProbe` helpers
+- [x] Add `PersonFactory`, `ExportVerifier` helpers
+- [ ] Add `LayoutProbe` helper
 
 #### Accessibility
 - [ ] Stable accessibility identifiers (Add Person button, person cards, edit button, selection actions)
@@ -314,7 +316,8 @@ Status Legend: [x] completed, [ ] pending
 1) Stabilize creation (Add Person iOS) → 2) Enhance macOS parity (photo) → 3) Deterministic ordering (Sort) → 4) Remove dead UI (Filter) → 5) Foundation for data portability (Share) → 6) Fix broken affordance (Edit button) → 7) Layout improvements (mac/iPad) → 8) Data model extension (BioField) → 9) UI for new fields → 10) Holistic test expansion & snapshots.
 
 ### Implementation Notes & Guardrails
-- 2025-10-02: Removed unused TeamService.shared, TeamService.createSampleTeams(), confirmDeleteTeam(); removed PersonServiceError.saveFailed; removed SampleDataProvider.loadSampleDataIfNeeded; aligned DesignTokens.Opacity.glassStroke from 0.4 to 0.3 per guideline; added StyleInvariantTests for glass stroke opacity.
+- 2025-10-02 (A): Removed unused TeamService.shared, TeamService.createSampleTeams(), confirmDeleteTeam(); removed PersonServiceError.saveFailed; removed SampleDataProvider.loadSampleDataIfNeeded; aligned DesignTokens.Opacity.glassStroke from 0.4 to 0.3 per guideline; added StyleInvariantTests for glass stroke opacity.
+- 2025-10-02 (B): Added export/import, membership, image persistence, settings invariants, and extended style invariant test coverage; introduced PersonFactory & ExportVerifier helpers; normalized newline escape sequences in tests.
 - Keep token usage mandatory in new profile layouts.
 - Use dependency injection for new services (image picking, sharing, bio field service).
 - Persist new sort & layout preferences in `AppSettings`.
@@ -323,7 +326,7 @@ Status Legend: [x] completed, [ ] pending
 - Person creation in UI must call `PersonService.addPerson` (not instantiate `Person` directly) to ensure persistence, validation, sorting, and error handling.
 
 ### Testing Strategy Additions
-- Introduce targeted test helpers: `PersonFactory`, `ExportVerifier`, `LayoutProbe`.
+- Introduce targeted test helpers: `PersonFactory` (DONE), `ExportVerifier` (DONE), `LayoutProbe` (PENDING).
 - Consider lightweight snapshot harness (hash rendered view hierarchy textual dump) prior to image-based snapshots.
 - Aim for >80% coverage on new modules; do not regress existing coverage.
 
