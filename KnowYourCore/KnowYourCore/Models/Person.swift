@@ -24,6 +24,10 @@ public final class Person: Identifiable, Codable, Hashable {
     @Attribute public var birthday: Date?
     @Attribute public var profileImageData: Data?
     
+    // Contact information
+    @Attribute public var email: String?
+    @Attribute public var phone: String?
+    
     // Relationships
     @Attribute public var relationships: [Relationship]
     
@@ -47,6 +51,8 @@ public final class Person: Identifiable, Codable, Hashable {
         teamId: UUID? = nil,
         birthday: Date? = nil,
         profileImageData: Data? = nil,
+        email: String? = nil,
+        phone: String? = nil,
         relationships: [Relationship] = [],
         customFields: [String: CustomFieldValue] = [:],
         createdDate: Date = Date(),
@@ -64,6 +70,8 @@ public final class Person: Identifiable, Codable, Hashable {
         self.teamId = teamId
         self.birthday = birthday
         self.profileImageData = profileImageData
+        self.email = email
+        self.phone = phone
         self.relationships = relationships
         self.customFields = customFields
         self.createdDate = createdDate
@@ -85,6 +93,8 @@ public final class Person: Identifiable, Codable, Hashable {
         case teamId
         case birthday
         case profileImageData
+        case email
+        case phone
         case relationships
         case customFields
         case createdDate
@@ -105,6 +115,8 @@ public final class Person: Identifiable, Codable, Hashable {
         self.teamId = try container.decodeIfPresent(UUID.self, forKey: .teamId)
         self.birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
         self.profileImageData = try container.decodeIfPresent(Data.self, forKey: .profileImageData)
+        self.email = try container.decodeIfPresent(String.self, forKey: .email)
+        self.phone = try container.decodeIfPresent(String.self, forKey: .phone)
         self.relationships = try container.decode([Relationship].self, forKey: .relationships)
         self.customFields = try container.decode([String: CustomFieldValue].self, forKey: .customFields)
         self.createdDate = try container.decode(Date.self, forKey: .createdDate)
@@ -125,6 +137,8 @@ public final class Person: Identifiable, Codable, Hashable {
         try container.encodeIfPresent(teamId, forKey: .teamId)
         try container.encodeIfPresent(birthday, forKey: .birthday)
         try container.encodeIfPresent(profileImageData, forKey: .profileImageData)
+        try container.encodeIfPresent(email, forKey: .email)
+        try container.encodeIfPresent(phone, forKey: .phone)
         try container.encode(relationships, forKey: .relationships)
         try container.encode(customFields, forKey: .customFields)
         try container.encode(createdDate, forKey: .createdDate)

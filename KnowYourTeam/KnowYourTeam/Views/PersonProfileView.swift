@@ -167,9 +167,10 @@ struct PersonProfileView: View {
             
             // Quick Actions
             VStack(spacing: 16) {
-                quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: { /* Share action */ })
-                quickActionRow(icon: "message", title: "Send Message", action: { /* Message action */ })
-                quickActionRow(icon: "calendar", title: "Schedule Meeting", action: { /* Schedule action */ })
+                quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile)
+                quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
+                quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
+                quickActionRow(icon: "phone", title: "Start Call", action: startCall)
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 24)
@@ -649,7 +650,7 @@ struct PersonProfileView: View {
                 )
         }
     }
-    
+
     // MARK: - Future Sections (Placeholder - TODO: Implement when model extended)
     // Contact info, skills removed until model supports these fields
     
@@ -922,6 +923,66 @@ struct PersonProfileView: View {
         }
         showDiscardConfirm = true
     }
+    // MARK: - Quick Actions
+    private func shareProfile() {
+        #if os(macOS)
+        let pasteboard = NSPasteboard.general
+        pasteboard.clearContents()
+        let shareText = "\(person.fullName)\n\(person.currentTitle)"
+        pasteboard.setString(shareText, forType: .string)
+        #else
+        let shareText = "\(person.fullName)\n\(person.currentTitle)"
+        let activityVC = UIActivityViewController(activityItems: [shareText], applicationActivities: nil)
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let rootViewController = windowScene.windows.first?.rootViewController {
+            rootViewController.present(activityVC, animated: true)
+        }
+        #endif
+    }
+    
+    private func composeEmail() {
+        // Open default email app with person's name in subject
+        let subject = "Re: \(person.fullName)"
+        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
+        let mailtoURL = "mailto:?subject=\(encodedSubject)"
+        
+        #if os(macOS)
+        if let url = URL(string: mailtoURL) {
+            NSWorkspace.shared.open(url)
+        }
+        #else
+        if let url = URL(string: mailtoURL) {
+            UIApplication.shared.open(url)
+        }
+        #endif
+    }
+    
+    private func scheduleMeeting() {
+        // Open calendar app
+        #if os(macOS)
+        if let url = URL(string: "/System/Applications/Calendar.app") {
+            NSWorkspace.shared.open(url)
+        }
+        #else
+        if let url = URL(string: "calshow://") {
+            UIApplication.shared.open(url)
+        }
+        #endif
+    }
+    
+    private func startCall() {
+        // Show placeholder alert since we don't have phone numbers yet
+        #if os(macOS)
+        let alert = NSAlert()
+        alert.messageText = "Phone Number Required"
+        alert.informativeText = "Add a phone number to \(person.firstName)'s profile to enable calling."
+        alert.alertStyle = .informational
+        alert.runModal()
+        #else
+        // On iOS, we'd show a proper alert through a coordinator
+        #endif
+    }
+    
     private func performSave() {
         guard let session else { return }
         let issues = session.validate()

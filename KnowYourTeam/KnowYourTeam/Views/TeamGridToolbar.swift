@@ -6,6 +6,7 @@ struct TeamGridToolbar: View {
     @Binding var showingTeamManagement: Bool
     @Binding var sortField: SortField
     @Binding var sortAscending: Bool
+    @EnvironmentObject private var settingsService: SettingsService
     let selectedTeam: Team?
     let shareAllData: () -> Void
     let shareTeamData: (UUID) -> Void

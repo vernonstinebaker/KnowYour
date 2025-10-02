@@ -149,6 +149,8 @@ public class PersonService: PersonManaging, ObservableObject {
         person.onboardDate = trimmed.onboardDate
         person.onboardTitle = trimmed.onboardTitle
         person.birthday = trimmed.birthday
+        person.email = trimmed.email.isEmpty ? nil : trimmed.email
+        person.phone = trimmed.phone.isEmpty ? nil : trimmed.phone
         person.profileImageData = trimmed.profileImageData
         try await savePerson(person)
     }

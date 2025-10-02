@@ -111,6 +111,8 @@ public class SettingsService: ObservableObject {
         settings.biographicalDisplay = display
         try await saveSettings()
     }
+    
+
 }
 
 // MARK: - Computed Properties & Export/Import

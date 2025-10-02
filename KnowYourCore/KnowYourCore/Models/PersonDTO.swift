@@ -9,8 +9,34 @@ public struct PersonDTO: Codable, Identifiable {
     public let onboardDate: Date
     public let onboardTitle: String
     public let profileImageBase64: String?
+    public let email: String?
+    public let phone: String?
     public let customFields: [String: String]
     public let titleHistory: [TitleHistoryEntryDTO]
+    
+    private enum CodingKeys: String, CodingKey {
+        case id, firstName, lastName, currentTitle, onboardDate, onboardTitle
+        case profileImageBase64, email, phone, customFields, titleHistory
+    }
+    
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        
+        id = try container.decode(UUID.self, forKey: .id)
+        firstName = try container.decode(String.self, forKey: .firstName)
+        lastName = try container.decode(String.self, forKey: .lastName)
+        currentTitle = try container.decode(String.self, forKey: .currentTitle)
+        onboardDate = try container.decode(Date.self, forKey: .onboardDate)
+        onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
+        profileImageBase64 = try container.decodeIfPresent(String.self, forKey: .profileImageBase64)
+        
+        // Backward compatibility: these fields may not exist in older exports
+        email = try container.decodeIfPresent(String.self, forKey: .email)
+        phone = try container.decodeIfPresent(String.self, forKey: .phone)
+        
+        customFields = try container.decode([String: String].self, forKey: .customFields)
+        titleHistory = try container.decode([TitleHistoryEntryDTO].self, forKey: .titleHistory)
+    }
     
     public init(
         id: UUID = UUID(),
@@ -20,6 +46,8 @@ public struct PersonDTO: Codable, Identifiable {
         onboardDate: Date,
         onboardTitle: String,
         profileImageBase64: String? = nil,
+        email: String? = nil,
+        phone: String? = nil,
         customFields: [String: String] = [:],
         titleHistory: [TitleHistoryEntryDTO] = []
     ) {
@@ -30,6 +58,8 @@ public struct PersonDTO: Codable, Identifiable {
         self.onboardDate = onboardDate
         self.onboardTitle = onboardTitle
         self.profileImageBase64 = profileImageBase64
+        self.email = email
+        self.phone = phone
         self.customFields = customFields
         self.titleHistory = titleHistory
     }
@@ -42,6 +72,8 @@ public struct PersonDTO: Codable, Identifiable {
         self.onboardDate = model.onboardDate
         self.onboardTitle = model.onboardTitle
         self.profileImageBase64 = model.profileImageData?.base64EncodedString()
+        self.email = model.email
+        self.phone = model.phone
         self.customFields = model.customFields.mapValues { $0.displayValue }
         self.titleHistory = model.titleHistory.map { TitleHistoryEntryDTO(model: $0) }
     }
@@ -55,7 +87,9 @@ public struct PersonDTO: Codable, Identifiable {
             currentTitle: currentTitle,
             onboardDate: onboardDate,
             onboardTitle: onboardTitle,
-            profileImageData: profileImageData
+            profileImageData: profileImageData,
+            email: email,
+            phone: phone
         )
         
         // Set the ID to match the DTO

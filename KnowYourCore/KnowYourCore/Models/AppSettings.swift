@@ -15,6 +15,8 @@ enum BiographicalDisplayCodec {
     }
 }
 
+
+
 /// Application settings
 @Model
 public final class AppSettings {

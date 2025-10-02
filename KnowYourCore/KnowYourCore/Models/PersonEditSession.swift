@@ -11,6 +11,8 @@ public struct PersonEditSession: Hashable, Sendable {
     public var onboardDate: Date
     public var onboardTitle: String
     public var birthday: Date?
+    public var email: String
+    public var phone: String
     public var profileImageData: Data?
     // Future: relationships, custom fields, etc.
 
@@ -24,6 +26,8 @@ public struct PersonEditSession: Hashable, Sendable {
         self.onboardDate = person.onboardDate
         self.onboardTitle = person.onboardTitle
         self.birthday = person.birthday
+        self.email = person.email ?? ""
+        self.phone = person.phone ?? ""
         self.profileImageData = person.profileImageData
     }
 
@@ -36,6 +40,8 @@ public struct PersonEditSession: Hashable, Sendable {
         copy.preferredName = copy.preferredName.trimmingCharacters(in: .whitespacesAndNewlines)
         copy.currentTitle = copy.currentTitle.trimmingCharacters(in: .whitespacesAndNewlines)
         copy.onboardTitle = copy.onboardTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.email = copy.email.trimmingCharacters(in: .whitespacesAndNewlines)
+        copy.phone = copy.phone.trimmingCharacters(in: .whitespacesAndNewlines)
         return copy
     }
 
@@ -61,6 +67,8 @@ public struct PersonEditSession: Hashable, Sendable {
         person.onboardDate != onboardDate ||
         person.onboardTitle != onboardTitle ||
         person.birthday != birthday ||
+        (person.email ?? "") != email ||
+        (person.phone ?? "") != phone ||
         person.profileImageData != profileImageData
     }
 }
