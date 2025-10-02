@@ -40,18 +40,14 @@ public struct PersonEditSession: Hashable, Sendable {
     }
 
     public enum ValidationError: Error, Equatable {
-        case emptyFirstName
         case emptyLastName
-        case emptyCurrentTitle
     }
 
     /// Validate required fields; returns array so UI can show multiple issues simultaneously.
     public func validate() -> [ValidationError] {
         let t = trimmed()
         var issues: [ValidationError] = []
-        if t.firstName.isEmpty { issues.append(.emptyFirstName) }
         if t.lastName.isEmpty { issues.append(.emptyLastName) }
-        if t.currentTitle.isEmpty { issues.append(.emptyCurrentTitle) }
         return issues
     }
 

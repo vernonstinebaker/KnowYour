@@ -52,10 +52,7 @@ struct KnowYourTeamTests {
             onboardTitle: "Designer"
         )
         
-        var tapped = false
-        let personCard = PersonCard(person: person, isSelected: false) {
-            tapped = true
-        }
+        let personCard = PersonCard(person: person, isSelected: false) { /* tap */ }
         
         // Test that the view can be created without crashing
         _ = personCard
@@ -71,7 +68,7 @@ struct KnowYourTeamTests {
         _ = teamGridView
     }
     
-    @Test func testPersonDetailViewCreation() async throws {
+    @Test func testPersonProfileViewCreation() async throws {
         let person = Person(
             firstName: "Bob",
             lastName: "Wilson",
@@ -80,10 +77,10 @@ struct KnowYourTeamTests {
             onboardTitle: "Developer"
         )
         
-        let detailView = PersonDetailView(person: person)
+        let profileView = PersonProfileView(person: person)
         
-        // Test that the view can be created without crashing
-        _ = detailView
+        // Test that the unified profile view can be created without crashing
+        _ = profileView
     }
     
     @Test func testAddPersonViewCreation() async throws {
@@ -107,7 +104,7 @@ struct KnowYourTeamTests {
         _ = settingsView
     }
     
-    @Test @MainActor func testEditPersonViewCreation() async throws {
+    @Test @MainActor func testPersonProfileEditModeInitialization() async throws {
         let person = Person(
             firstName: "Charlie",
             lastName: "Davis",
@@ -116,10 +113,9 @@ struct KnowYourTeamTests {
             onboardTitle: "Analyst"
         )
         
-        let editView = EditPersonView(person: person)
-        
-        // Test that the view can be created without crashing
-        _ = editView
+        // The profile view should support edit mode via internal state
+        let view = PersonProfileView(person: person)
+        _ = view
     }
     
     @Test @MainActor func testContentViewCreation() async throws {

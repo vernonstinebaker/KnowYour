@@ -189,7 +189,7 @@ struct TeamGridView: View {
             .sheet(isPresented: $showingSettings) { SettingsView() }
             .sheet(isPresented: $showingTeamManagement) { TeamManagementSheet() }
             .sheet(item: $selectedPerson) { person in
-                PersonDetailView(person: person)
+                PersonProfileView(person: person)
             }
             .sheet(isPresented: $showingAddToTeamSheet) {
                 AddToTeamSheet(

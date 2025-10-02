@@ -12,17 +12,16 @@ import Foundation
         #expect(session.onboardTitle == person.onboardTitle)
     }
 
-    @Test func testValidationEmptyFields() async throws {
+    @Test func testValidationOnlyLastNameRequired() async throws {
         var person = Person(firstName: "A", lastName: "B", currentTitle: "C", onboardDate: Date(), onboardTitle: "C")
         var session = PersonEditSession(person: person)
-        session.firstName = "  \n "
-        session.lastName = "\t"
-        session.currentTitle = ""
+        session.firstName = "  \n " // now allowed
+        session.lastName = "\t" // invalid
+        session.currentTitle = "" // now allowed
         let issues = session.validate()
-        #expect(issues.contains(.emptyFirstName))
-        #expect(issues.contains(.emptyLastName))
-        #expect(issues.contains(.emptyCurrentTitle))
+        #expect(issues == [.emptyLastName])
     }
+
 
     @Test func testDirtyDetection() async throws {
         let person = Person(firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
