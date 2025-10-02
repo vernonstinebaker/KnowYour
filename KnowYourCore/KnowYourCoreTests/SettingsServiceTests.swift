@@ -336,8 +336,8 @@ struct SettingsServiceTests {
             showTitleHistory: true,
             showRelationships: false,
             showCustomFields: true,
-            fieldDisplayOrder: [.age, .yearsWithCompany, .customFields],
-            visibleCustomFields: Set(["Department"])
+            visibleCustomFields: Set(["Department"]),
+            fieldDisplayOrder: [.age, .yearsWithCompany, .customFields]
         )
         
         try await settingsService.updateBiographicalSettings(customDisplay)

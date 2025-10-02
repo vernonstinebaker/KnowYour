@@ -10,34 +10,20 @@ struct TeamTests {
         let team = Team(name: "Engineering")
         
         #expect(team.name == "Engineering")
-        #expect(team.members.isEmpty)
-        #expect(team.createdDate != nil)
-        #expect(team.updatedDate == team.createdDate)
+        #expect(team.memberIds.isEmpty)
+        #expect(team.createdDate <= Date())
+        #expect(team.modifiedDate == team.createdDate)
     }
     
     @Test func testTeamWithMembers() async throws {
-        let person1 = Person(
-            firstName: "John",
-            lastName: "Doe",
-            currentTitle: "Engineer",
-            onboardDate: Date(),
-            onboardTitle: "Junior Engineer"
-        )
-        
-        let person2 = Person(
-            firstName: "Jane",
-            lastName: "Smith",
-            currentTitle: "Senior Engineer", 
-            onboardDate: Date(),
-            onboardTitle: "Engineer"
-        )
-        
-        let team = Team(name: "Engineering", members: [person1, person2])
+        let person1 = PersonFactory.make(first: "John", last: "Doe", title: "Engineer")
+        let person2 = PersonFactory.make(first: "Jane", last: "Smith", title: "Senior Engineer")
+        let team = Team(name: "Engineering", memberIds: [person1.id, person2.id])
         
         #expect(team.name == "Engineering")
-        #expect(team.members.count == 2)
-        #expect(team.members.contains(where: { $0.firstName == "John" }))
-        #expect(team.members.contains(where: { $0.firstName == "Jane" }))
+        #expect(team.memberIds.count == 2)
+        #expect(team.memberIds.contains(person1.id))
+        #expect(team.memberIds.contains(person2.id))
     }
     
     @Test func testTeamEquality() async throws {
@@ -60,66 +46,37 @@ struct TeamTests {
         #expect(set.count == 1)
     }
     
-    @Test func testTeamCodable() async throws {
-        let person = Person(
-            firstName: "John",
-            lastName: "Doe", 
-            currentTitle: "Engineer",
-            onboardDate: Date(),
-            onboardTitle: "Junior Engineer"
-        )
-        
-        let originalTeam = Team(name: "Engineering", members: [person])
-        
-        // Encode
+    @Test func testTeamDTORoundTrip() async throws {
+        let person = PersonFactory.make(first: "John", last: "Doe", title: "Engineer")
+        let originalTeam = Team(name: "Engineering", memberIds: [person.id])
+        let dto = TeamDTO(model: originalTeam, memberIds: Array(originalTeam.memberIds))
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
-        let data = try encoder.encode(originalTeam)
-        
-        // Decode
+        let data = try encoder.encode(dto)
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
-        let decodedTeam = try decoder.decode(Team.self, from: data)
-        
-        #expect(decodedTeam.name == originalTeam.name)
-        #expect(decodedTeam.members.count == originalTeam.members.count)
-        #expect(decodedTeam.members.first?.firstName == "John")
-        #expect(decodedTeam.createdDate == originalTeam.createdDate)
-        #expect(decodedTeam.updatedDate == originalTeam.updatedDate)
-        
-        // Note: ID should not be encoded/decoded per the CodingKeys exclusion
-        #expect(decodedTeam.id != originalTeam.id)
+        let decoded = try decoder.decode(TeamDTO.self, from: data)
+        #expect(decoded.name == originalTeam.name)
+        #expect(decoded.memberIds.count == 1)
+        #expect(decoded.memberIds.first == person.id)
+        let rebuilt = decoded.toModel()
+        #expect(rebuilt.name == originalTeam.name)
     }
     
     @Test func testTeamDisplayName() async throws {
         let team = Team(name: "Engineering Team")
-        #expect(team.displayName == "Engineering Team")
-        
+        #expect(team.name == "Engineering Team")
         let emptyNameTeam = Team(name: "")
-        #expect(emptyNameTeam.displayName == "")
+        #expect(emptyNameTeam.name == "")
     }
     
     @Test func testTeamMemberCount() async throws {
         let emptyTeam = Team(name: "Empty Team")
         #expect(emptyTeam.memberCount == 0)
         
-        let person1 = Person(
-            firstName: "John",
-            lastName: "Doe",
-            currentTitle: "Engineer",
-            onboardDate: Date(),
-            onboardTitle: "Junior Engineer"
-        )
-        
-        let person2 = Person(
-            firstName: "Jane", 
-            lastName: "Smith",
-            currentTitle: "Senior Engineer",
-            onboardDate: Date(),
-            onboardTitle: "Engineer"
-        )
-        
-        let teamWithMembers = Team(name: "Engineering", members: [person1, person2])
+        let person1 = PersonFactory.make(first: "John", last: "Doe", title: "Engineer")
+        let person2 = PersonFactory.make(first: "Jane", last: "Smith", title: "Senior Engineer")
+        let teamWithMembers = Team(name: "Engineering", memberIds: [person1.id, person2.id])
         #expect(teamWithMembers.memberCount == 2)
     }
     
@@ -141,12 +98,9 @@ struct TeamTests {
     @Test func testTeamDateUpdates() async throws {
         let team = Team(name: "Engineering")
         let originalCreatedDate = team.createdDate
-        let originalUpdatedDate = team.updatedDate
+        let originalModifiedDate = team.modifiedDate
         
-        #expect(originalCreatedDate == originalUpdatedDate)
-        
-        // In a real scenario, updatedDate would be modified when team is updated
-        // This tests that the dates are properly initialized
-        #expect(abs(originalCreatedDate.timeIntervalSinceNow) < 1.0) // Created within last second
+        #expect(originalCreatedDate == originalModifiedDate)
+        #expect(abs(originalCreatedDate.timeIntervalSinceNow) < 1.0)
     }
 }

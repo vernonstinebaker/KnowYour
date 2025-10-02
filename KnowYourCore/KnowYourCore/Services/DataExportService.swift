@@ -140,6 +140,16 @@ public class DataExportService {
     }
     
     private func replaceAllData(with export: TeamDataExport) async throws {
+        // Clear existing data first (people, teams) to ensure true replacement
+        // Delete people
+        for existing in personService.people { // personService.people reflects last loaded state
+            try? await personService.deletePerson(withId: existing.id)
+        }
+        // Delete teams
+        for existingTeam in teamService.teams {
+            teamService.deleteTeam(id: existingTeam.id)
+        }
+        
         // Convert DTOs back to models and save
         let people = export.people.map { $0.toModel() }
         let teams = export.teams.map { $0.toModel() }
@@ -237,7 +247,7 @@ public enum ImportStrategy {
 }
 
 /// Errors that can occur during data export
-public enum DataExportError: LocalizedError {
+nonisolated(unsafe) public enum DataExportError: LocalizedError, Equatable {
     case teamNotFound
     case exportFailed(String)
     case importFailed(String)
@@ -267,6 +277,19 @@ public enum DataExportError: LocalizedError {
             return "Use the 'Copy JSON' option to copy the data to your clipboard, or try the 'Share via System' option."
         default:
             return nil
+        }
+    }
+    
+    public static func ==(lhs: DataExportError, rhs: DataExportError) -> Bool {
+        switch (lhs, rhs) {
+        case (.teamNotFound, .teamNotFound), (.fileAccessDenied, .fileAccessDenied), (.temporaryFileCreationFailed, .temporaryFileCreationFailed):
+            return true
+        case (.exportFailed(let lm), .exportFailed(let rm)):
+            return lm == rm
+        case (.importFailed(let lm), .importFailed(let rm)):
+            return lm == rm
+        default:
+            return false
         }
     }
 }

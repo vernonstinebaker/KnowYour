@@ -4,7 +4,8 @@ import Testing
 
 struct SettingsServiceAdditionalTests {
     @Test func testSettingsPersistenceRoundTrip() async throws {
-        let service = SettingsService()
+        let persistence = InMemoryPersistenceService()
+        let service = SettingsService(persistenceService: persistence)
         let initial = service.settings
         try await service.saveSettings()
         // Re-import via export/import pipeline

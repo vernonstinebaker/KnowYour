@@ -9,7 +9,7 @@ struct DataImportStrategyTests {
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = SettingsService()
+        let settingsService = SettingsService(persistenceService: persistence)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         return (personService, teamService, settingsService, exportService)
     }

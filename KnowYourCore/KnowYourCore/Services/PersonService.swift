@@ -11,7 +11,7 @@ public protocol PersonManaging {
 }
 
 /// Service for managing person data
-@MainActor public class PersonService: PersonManaging, ObservableObject {
+public class PersonService: PersonManaging, ObservableObject { // Not @MainActor; uses MainActor.run for state mutations
     @Published public private(set) var people: [Person] = []
     @Published public private(set) var isLoading = false
     @Published public private(set) var error: Error?

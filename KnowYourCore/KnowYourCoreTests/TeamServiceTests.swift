@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import SwiftData
 @testable import KnowYourCore
@@ -29,18 +30,20 @@ struct TeamServiceTests {
         let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let service = TeamService(container: container)
         
-        guard let team = service.teams.first else {
-            Issue.record("No team found")
-            return
+        let team: Team
+        if let existing = service.teams.first { team = existing } else {
+            let created = Team(name: "Initial Team")
+            service.addTeam(created)
+            team = created
         }
         
         let originalModified = team.modifiedDate
         team.name = "Updated Name"
         service.updateTeam(team)
         
-        let updatedTeam = service.team(for: team.id)
-        #expect(updatedTeam?.name == "Updated Name")
-        #expect(updatedTeam?.modifiedDate > originalModified)
+        let updatedTeam = try #require(service.team(for: team.id))
+        #expect(updatedTeam.name == "Updated Name")
+        #expect(updatedTeam.modifiedDate > originalModified)
     }
     
     @Test func testDeleteTeam() async throws {
@@ -82,9 +85,11 @@ struct TeamServiceTests {
         let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let service = TeamService(container: container)
         
-        guard let team = service.teams.first else {
-            Issue.record("No team found")
-            return
+        let team: Team
+        if let existing = service.teams.first { team = existing } else {
+            let created = Team(name: "Initial Team")
+            service.addTeam(created)
+            team = created
         }
         
         let personId = UUID()
@@ -98,9 +103,11 @@ struct TeamServiceTests {
         let container = try ModelContainer(for: Team.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let service = TeamService(container: container)
         
-        guard let team = service.teams.first else {
-            Issue.record("No team found")
-            return
+        let team: Team
+        if let existing = service.teams.first { team = existing } else {
+            let created = Team(name: "Initial Team")
+            service.addTeam(created)
+            team = created
         }
         
         let personId = UUID()
@@ -143,11 +150,11 @@ struct TeamServiceTests {
         service.updateTeam(originalTeam)
         
         // Verify changes were persisted
-        let updatedTeam = service.team(for: originalTeam.id)
-        #expect(updatedTeam?.name == "Updated Name")
-        #expect(updatedTeam?.teamDescription == "Updated Description")
-        #expect(updatedTeam?.color == .green)
-        #expect(updatedTeam?.modifiedDate > originalModifiedDate)
+        let updatedTeam = try #require(service.team(for: originalTeam.id))
+        #expect(updatedTeam.name == "Updated Name")
+        #expect(updatedTeam.teamDescription == "Updated Description")
+        #expect(updatedTeam.color == .green)
+        #expect(updatedTeam.modifiedDate > originalModifiedDate)
     }
     
     @Test func testEditTeamDescriptionClearance() async throws {

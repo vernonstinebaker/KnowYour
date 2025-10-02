@@ -24,8 +24,9 @@ public final class Team: Identifiable, Hashable {
         self.name = name
         self.teamDescription = teamDescription
         self.color = color
-        self.createdDate = Date()
-        self.modifiedDate = Date()
+        let now = Date()
+        self.createdDate = now
+        self.modifiedDate = now
         self.memberIds = memberIds
     }
     

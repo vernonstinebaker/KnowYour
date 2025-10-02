@@ -7,38 +7,37 @@ public protocol PersistenceManaging: Sendable {
     /// Fetches all people from the persistence store
     /// - Returns: Array of all Person objects
     /// - Throws: PersistenceError if the operation fails
-    @MainActor func fetchAllPeople() async throws -> [Person]
+    func fetchAllPeople() async throws -> [Person]
     
     /// Fetches a specific person by their unique identifier
     /// - Parameter id: The unique identifier of the person
     /// - Returns: The Person object if found, nil otherwise
     /// - Throws: PersistenceError if the operation fails
-    @MainActor func fetchPerson(withId id: UUID) async throws -> Person?
+    func fetchPerson(withId id: UUID) async throws -> Person?
     
     /// Saves a person to the persistence store
     /// - Parameter person: The Person object to save
     /// - Throws: PersistenceError if the save operation fails
-    @MainActor func savePerson(_ person: Person) async throws
+    func savePerson(_ person: Person) async throws
     
     /// Deletes a person from the persistence store
     /// - Parameter id: The unique identifier of the person to delete
     /// - Throws: PersistenceError if the delete operation fails
-    @MainActor func deletePerson(withId id: UUID) async throws
+    func deletePerson(withId id: UUID) async throws
     
     /// Saves application settings to the persistence store
     /// - Parameter settings: The AppSettings object to save
     /// - Throws: PersistenceError if the save operation fails
-    @MainActor func saveSettings(_ settings: AppSettings) async throws
+    func saveSettings(_ settings: AppSettings) async throws
     
     /// Loads application settings from the persistence store
     /// - Returns: The AppSettings object, or default settings if none exist
     /// - Throws: PersistenceError if the load operation fails
-    @MainActor func loadSettings() async throws -> AppSettings
+    func loadSettings() async throws -> AppSettings
 }
 
 // MARK: - SwiftData Implementation
-@MainActor
-public class SwiftDataPersistenceService: PersistenceManaging {
+public class SwiftDataPersistenceService: PersistenceManaging { // Not @MainActor; context is mainContext but caller controls threading
     private let container: ModelContainer
     
     public init(container: ModelContainer) {
@@ -72,8 +71,15 @@ public class SwiftDataPersistenceService: PersistenceManaging {
     
     public func saveSettings(_ settings: AppSettings) async throws {
         let context = container.mainContext
-        context.insert(settings)
-        try context.save()
+        // Ensure only a single settings object exists: fetch existing, update or insert
+        if let existing = try context.fetch(FetchDescriptor<AppSettings>()).first {
+            existing.biographicalDisplay = settings.biographicalDisplay
+            existing.customFieldDefinitions = settings.customFieldDefinitions
+            try context.save()
+        } else {
+            context.insert(settings)
+            try context.save()
+        }
     }
     
     public func loadSettings() async throws -> AppSettings {
@@ -83,7 +89,7 @@ public class SwiftDataPersistenceService: PersistenceManaging {
 }
 
 /// In-memory implementation for testing and development
-@MainActor public class InMemoryPersistenceService: PersistenceManaging {
+public class InMemoryPersistenceService: PersistenceManaging { // Thread-safe only for single-threaded test usage
     private var people: [UUID: Person] = [:]
     private var settings: AppSettings = AppSettings()
     
@@ -115,7 +121,7 @@ public class SwiftDataPersistenceService: PersistenceManaging {
 }
 
 /// UserDefaults-based persistence service for simple data storage
-@MainActor public class UserDefaultsPersistenceService: PersistenceManaging {
+public class UserDefaultsPersistenceService: PersistenceManaging { // Not @MainActor; JSON encode/decode is thread-safe for our usage
     private let userDefaults: UserDefaults
     private let peopleKey = "com.knowyourteam.people"
     private let settingsKey = "com.knowyourteam.settings"

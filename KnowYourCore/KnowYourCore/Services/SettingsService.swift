@@ -2,8 +2,7 @@ import Foundation
 import Combine
 
 /// Service for managing application settings
-@MainActor
-public class SettingsService: ObservableObject {
+public class SettingsService: ObservableObject { // Not @MainActor; UI state mutations remain on main
     @Published public private(set) var settings: AppSettings
     @Published public private(set) var isLoading = false
     @Published public private(set) var error: Error?

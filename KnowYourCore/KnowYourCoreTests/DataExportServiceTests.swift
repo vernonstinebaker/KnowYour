@@ -11,7 +11,7 @@ struct DataExportServiceTests {
         let personService = PersonService(persistenceService: persistence)
         // TeamService uses its own container (for Team) already provided in make(); reuse the same container for simplicity
         let teamService = TeamService(container: container)
-        let settingsService = SettingsService()
+        let settingsService = SettingsService(persistenceService: persistence)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         return (personService, teamService, settingsService, exportService)
     }

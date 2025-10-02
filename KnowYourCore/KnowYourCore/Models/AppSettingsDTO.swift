@@ -10,12 +10,12 @@ public struct AppSettingsDTO: Codable {
         self.customFieldDefinitions = customFieldDefinitions
     }
     
-    @MainActor public init(model: AppSettings) {
+    public init(model: AppSettings) {
         self.biographicalDisplay = model.biographicalDisplay
         self.customFieldDefinitions = model.customFieldDefinitions
     }
     
-    @MainActor public func toModel() -> AppSettings {
+    public func toModel() -> AppSettings {
         AppSettings(
             biographicalDisplay: biographicalDisplay,
             customFieldDefinitions: customFieldDefinitions
