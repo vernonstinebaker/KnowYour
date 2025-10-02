@@ -22,9 +22,7 @@ struct TeamGridToolbar: View {
                     Button { /* Sort options */ } label: {
                         Label("Sort by Name", systemImage: "textformat.abc")
                     }
-                    Button { /* Filter options */ } label: {
-                        Label("Filter", systemImage: "line.3.horizontal.decrease.circle")
-                    }
+                    
                     Divider()
                     Menu {
                         Button { shareAllData() } label: {

@@ -408,7 +408,7 @@ struct TeamGridView: View {
                     Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
                     Divider()
                     Button { } label: { Label("Sort by Name", systemImage: "textformat.abc") }
-                    Button { } label: { Label("Filter", systemImage: "line.3.horizontal.decrease.circle") }
+                    
                     Divider()
                     Menu {
                         Button { shareAllData() } label: { Label("Share All Data", systemImage: "square.and.arrow.up") }
