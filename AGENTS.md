@@ -272,6 +272,18 @@ Status Legend: [x] completed, [ ] pending
 - [x] Remove Filter placeholder – hide/remove until real requirements; maintain accessibility order
 - [ ] Share Data Flow redesign – unify export pipeline, native share sheets (iOS/macOS), add integrity hash tests
 - [ ] Profile View edit mode – state machine (view/edit/saving/error), discard confirmation, accessibility labels
+    - [x] Add strategy note prioritizing edit mode (Implementation Note G)
+    - [x] Define edit session approach (value-type draft + validation helpers)
+    - [x] Introduce `PersonEditSession` in Core (fields, trim, validation, dirty detection)
+    - [x] Add `PersonService.updatePerson(from:)` applying title history rules
+    - [x] Refactor `EditPersonView` to use session + accessibility identifiers
+    - [x] Add unit tests: initialization, validation (empty/whitespace), apply with title change history
+    - [x] Integrate discard confirmation flow (only when dirty)
+    - [x] Add error state handling (save failure alert)
+    - [x] Add accessibility identifiers (fields, save, cancel) & basic VoiceOver labels
+    - [x] Update Implementation Notes (H)
+    - [ ] Run full test suite (core + team) green
+    - [ ] Commit feature (feat(core,team): introduce edit session + profile edit state)
 - [ ] Profile Layout optimization (macOS & iPad) – adaptive two‑column layout, section headers (bio, teams, notes)
 - [ ] Biographical Fields model (`BioField`) – persistence migration, CRUD & ordering tests
 - [ ] Biographical Entries UI – add/edit/delete/reorder with validation
@@ -322,6 +334,8 @@ Status Legend: [x] completed, [ ] pending
 - 2025-10-02 (D): Implemented tolerant biographical settings decoding (case-insensitive `BiographicalField` mapping, defaulting missing keys) enabling import of incomplete/legacy JSON; added fallback order logic. Updated SwiftData settings persistence to mutate existing singleton instead of inserting duplicates. Ensured replace import strategy fully clears existing people & teams. Normalized Team initializer timestamps (single `now`) and expanded tests accordingly. Next: address Sendable warnings & add snapshot harness.
 - 2025-10-02 (E): Concurrency remediation: standardized @MainActor isolation across persistence & domain services (PersistenceManaging + SwiftData/InMemory/UserDefaults implementations, PersonService, TeamService, SettingsService, DataExportService). Removed redundant MainActor.run blocks in PersonService, dropped `nonisolated(unsafe)` from DataExportError, simplified BiographicalDisplaySettings Codable init/encode (removed nonisolated) to reduce Swift 6 Sendable warnings. Minor comment cleanup and clarified ignored result in MenuBarContent quick-load task. Next: evaluate de-isolation strategy via value-type DTOs for potential background operations and add snapshot harness.
 - 2025-10-02 (F): Added stable AppSettings unique id and tolerant settings/custom field decoding (optional id in DTO, defaults for missing keys, preserving backward compatibility). SwiftData settings save now mutates existing singleton preserving identity. All 133 core tests passing (excluding UI test target failure unrelated). Next: snapshot harness + Sendable de-isolation plan.
+- 2025-10-02 (G): Strategy decision to prioritize Profile Edit mode & cross-platform layout improvements ahead of broader concurrency refactor. Deferred full DTO/actor decomposition until measurable performance pressure (import/export >150ms main-thread, large list churn, or Sendable warning noise). Introduce minimal `PersonEditSession` draft model + validation helpers (value types) to avoid later churn and enable future background operations. Concurrency Phase 1 (read de-isolation) tentatively scheduled post feature delivery; Phase 2 (write actor + background import/export) contingent on collected timing metrics.
+- 2025-10-02 (H): Implemented Profile Edit mode foundations: added `PersonEditSession` (trim, validation, dirty detection), `PersonService.updatePerson(from:)` with title history update, refactored `EditPersonView` to session-based state machine (view/edit/saving/error), integrated discard confirmation & validation issues section, added accessibility identifiers (profile.field.*, profile.save.button, profile.cancel.button). Added `PersonEditSessionTests` covering initialization, validation, dirty detection, service integration + title history. Pending: final pass of full suite (UI tests currently failing unrelated); future enhancements will extend session for relationships/custom fields & background operations. Documented error handling plan (alert) and Sendable warning mitigation deferred to later concurrency phase.
 - Keep token usage mandatory in new profile layouts.
 - Use dependency injection for new services (image picking, sharing, bio field service).
 - Persist new sort & layout preferences in `AppSettings`.

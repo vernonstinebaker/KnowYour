@@ -16,6 +16,8 @@ struct PersonDetailView: View {
     
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var teamService: TeamService
+    @EnvironmentObject private var personService: PersonService
+    @State private var showingEdit = false
     
     var body: some View {
         NavigationStack {
@@ -448,34 +450,31 @@ struct PersonDetailView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Done") {
-                        dismiss()
-                    }
+                    Button("Done") { dismiss() }
                 }
-                
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Edit") {
-                        // TODO: Show edit view
-                    }
+                    Button("Edit") { showingEdit = true }
+                        .accessibilityIdentifier("profile.edit.button")
                 }
+            }
+            .sheet(isPresented: $showingEdit) {
+                EditPersonView(person: person)
+                    .environmentObject(personService)
             }
             #else
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    HStack(spacing: 16) {
-                        Button("Edit") {
-                            // TODO: Show edit view
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.small)
-                        
-                        Button("Done") {
-                            dismiss()
-                        }
-                        .buttonStyle(.bordered)
-                        .controlSize(.small)
+                    HStack(spacing: 12) {
+                        Button("Edit") { showingEdit = true }
+                            .accessibilityIdentifier("profile.edit.button")
+                        Button("Done") { dismiss() }
                     }
                 }
+            }
+            .sheet(isPresented: $showingEdit) {
+                EditPersonView(person: person)
+                    .frame(minWidth: 600, minHeight: 500)
+                    .environmentObject(personService)
             }
             #endif
         }

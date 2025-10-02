@@ -126,6 +126,32 @@ public class PersonService: PersonManaging, ObservableObject {
         person.profileImageData = imageData
         try await savePerson(person)
     }
+    
+    /// Apply edits from a `PersonEditSession` to the underlying model and persist.
+    public func updatePerson(from session: PersonEditSession) async throws {
+        guard let person = try await getPerson(withId: session.id) else {
+            throw PersonServiceError.personNotFound
+        }
+        let trimmed = session.trimmed()
+        // Validate
+        let issues = trimmed.validate()
+        if !issues.isEmpty {
+            throw PersonServiceError.invalidData
+        }
+        // Title change -> update history (only if current title differs)
+        if person.currentTitle != trimmed.currentTitle {
+            person.updateTitle(trimmed.currentTitle)
+        }
+        person.firstName = trimmed.firstName
+        person.middleName = trimmed.middleName.isEmpty ? nil : trimmed.middleName
+        person.lastName = trimmed.lastName
+        person.preferredName = trimmed.preferredName.isEmpty ? nil : trimmed.preferredName
+        person.onboardDate = trimmed.onboardDate
+        person.onboardTitle = trimmed.onboardTitle
+        person.birthday = trimmed.birthday
+        person.profileImageData = trimmed.profileImageData
+        try await savePerson(person)
+    }
 }
 
 // MARK: - Errors
