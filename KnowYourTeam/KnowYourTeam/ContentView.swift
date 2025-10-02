@@ -16,7 +16,7 @@ struct ContentView: View {
 
 #Preview {
     // Create preview container
-    let schema = Schema([Person.self, Team.self, AppSettings.self] as! [any PersistentModel.Type])
+    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
     

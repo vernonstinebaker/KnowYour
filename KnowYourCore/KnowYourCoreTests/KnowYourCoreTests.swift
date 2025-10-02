@@ -38,7 +38,7 @@ struct KnowYourCoreTests {
         #expect(settings.customFieldDefinitions.isEmpty)
         
         // Test services can be instantiated
-        let container = try! ModelContainer(for: Person.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)

@@ -470,7 +470,7 @@ private struct EditTeamView: View {
 
 // MARK: - Preview
 #Preview("Team Management Sheet") {
-    let schema = Schema([Team.self, Person.self] as! [any PersistentModel.Type])
+    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
     let teamService = TeamService(container: container)
@@ -492,7 +492,7 @@ private struct EditTeamView: View {
 }
 
 #Preview("Empty State") {
-    let schema = Schema([Team.self, Person.self] as! [any PersistentModel.Type])
+    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
     let teamService = TeamService(container: container)
