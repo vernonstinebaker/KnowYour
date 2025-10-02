@@ -39,6 +39,8 @@ struct TeamGridView: View {
     @State private var selectedPeople: Set<UUID> = []
     @State private var showingAddToTeamSheet = false
     @State private var showingDeleteConfirmation = false
+    @State private var sortField: SortField = .firstName
+    @State private var sortAscending = true
 
     @State private var showingTeamManagement = false
     @State private var showingShareSheet = false
@@ -81,6 +83,23 @@ struct TeamGridView: View {
                 person.currentTitle.localizedCaseInsensitiveContains(searchText)
             }
         }
+        
+        people.sort {
+            let value1: String
+            let value2: String
+            
+            switch sortField {
+            case .firstName:
+                value1 = $0.firstName
+                value2 = $1.firstName
+            case .lastName:
+                value1 = $0.lastName
+                value2 = $1.lastName
+            }
+            
+            return sortAscending ? value1 < value2 : value1 > value2
+        }
+        
         return people
     }
     
@@ -407,7 +426,19 @@ struct TeamGridView: View {
                 Menu {
                     Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
                     Divider()
-                    Button { } label: { Label("Sort by Name", systemImage: "textformat.abc") }
+                    Button { sortAscending.toggle() } label: {
+                        Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "textformat.abc")
+                    }
+                    Menu {
+                        Button { sortField = .firstName } label: {
+                            Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
+                        }
+                        Button { sortField = .lastName } label: {
+                            Label("Sort by Last Name", systemImage: sortField == .lastName ? "checkmark" : "")
+                        }
+                    } label: {
+                        Label("Sort By", systemImage: "arrow.up.arrow.down")
+                    }
                     
                     Divider()
                     Menu {

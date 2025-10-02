@@ -268,7 +268,7 @@ Status Legend: [x] completed, [ ] pending
 #### Core & UI Features
 - [x] Add Person (iOS/iPadOS) – persistence validation, UI workflow, regression tests
 - [ ] Add Person (macOS photo selection) – `NSOpenPanel` / Photos picker abstraction (`ProfileImageSelecting`), thumbnail persistence & tests
-- [ ] Sort By Name toggle (A→Z / Z→A) – persist in `AppSettings`, stable ordering invariants
+- [x] Sort By Name toggle (A→Z / Z→A) – persist in `AppSettings`, stable ordering invariants
 - [x] Remove Filter placeholder – hide/remove until real requirements; maintain accessibility order
 - [ ] Share Data Flow redesign – unify export pipeline, native share sheets (iOS/macOS), add integrity hash tests
 - [ ] Profile View edit mode – state machine (view/edit/saving/error), discard confirmation, accessibility labels

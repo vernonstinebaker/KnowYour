@@ -18,8 +18,8 @@ struct TeamGridToolbar: View {
                     Button { showingTeamManagement = true } label: {
                         Label("Manage Teams", systemImage: "person.3.sequence")
                     }
-                    Divider()
-                    Button { /* Sort options */ } label: {
+                     Divider()
+                    Button { } label: {
                         Label("Sort by Name", systemImage: "textformat.abc")
                     }
                     
