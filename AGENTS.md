@@ -282,8 +282,8 @@ Status Legend: [x] completed, [ ] pending
     - [x] Add error state handling (save failure alert)
     - [x] Add accessibility identifiers (fields, save, cancel) & basic VoiceOver labels
     - [x] Update Implementation Notes (H)
-    - [ ] Run full test suite (core + team) green
-    - [ ] Commit feature (feat(core,team): introduce edit session + profile edit state)
+    - [x] Run full test suite (core + team) green
+    - [x] Commit feature (feat(core,team): introduce edit session + profile edit state)
 - [ ] Profile Layout optimization (macOS & iPad) – adaptive two‑column layout, section headers (bio, teams, notes)
 - [ ] Biographical Fields model (`BioField`) – persistence migration, CRUD & ordering tests
 - [ ] Biographical Entries UI – add/edit/delete/reorder with validation
