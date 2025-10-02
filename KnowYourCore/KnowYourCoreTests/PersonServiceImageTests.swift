@@ -3,6 +3,7 @@ import Testing
 import SwiftData
 @testable import KnowYourCore
 
+@MainActor
 struct PersonServiceImageTests {
     private func makeService() throws -> PersonService {
         let container = try TestModelContainerFactory.make()

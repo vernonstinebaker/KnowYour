@@ -95,10 +95,35 @@ public struct CustomFieldDefinition: Identifiable, Codable, Hashable, Sendable {
         self.displayOrder = displayOrder
         self.isVisibleInBiography = isVisibleInBiography
     }
+    
+    private enum CodingKeys: String, CodingKey {
+        case id, name, type, isRequired, displayOrder, isVisibleInBiography
+    }
+    
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        self.name = try container.decode(String.self, forKey: .name)
+        self.type = try container.decode(CustomFieldType.self, forKey: .type)
+        self.isRequired = try container.decodeIfPresent(Bool.self, forKey: .isRequired) ?? false
+        self.displayOrder = try container.decodeIfPresent(Int.self, forKey: .displayOrder) ?? 0
+        // Default visibility to true if missing to maintain backward compatibility
+        self.isVisibleInBiography = try container.decodeIfPresent(Bool.self, forKey: .isVisibleInBiography) ?? true
+    }
+    
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(id, forKey: .id)
+        try container.encode(name, forKey: .name)
+        try container.encode(type, forKey: .type)
+        try container.encode(isRequired, forKey: .isRequired)
+        try container.encode(displayOrder, forKey: .displayOrder)
+        try container.encode(isVisibleInBiography, forKey: .isVisibleInBiography)
+    }
 }
 
 /// Types of custom fields supported in the application
-public enum CustomFieldType: String, CaseIterable, Codable, Sendable {
+public enum CustomFieldType: String, CaseIterable, Sendable { // Custom Codable below for tolerant decoding
     /// Free-form text input field
     case text = "Text"
     /// Numeric input field for integers and decimals
@@ -130,6 +155,36 @@ public enum CustomFieldType: String, CaseIterable, Codable, Sendable {
         case .url:
             return .url(URL(string: "https://")!)
         }
+    }
+    
+    // Tolerant mapping from loose serialized forms
+    public static func fromAnyString(_ raw: String) -> CustomFieldType? {
+        let normalized = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        switch normalized {
+        case "text": return .text
+        case "number": return .number
+        case "date": return .date
+        case "yes/no", "boolean", "bool": return .boolean
+        case "url": return .url
+        default: return nil
+        }
+    }
+}
+
+extension CustomFieldType: Codable {
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let raw = try container.decode(String.self)
+        if let value = CustomFieldType.fromAnyString(raw) {
+            self = value
+        } else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Cannot initialize CustomFieldType from invalid String value \(raw)")
+        }
+    }
+    
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(self.rawValue)
     }
 }
 

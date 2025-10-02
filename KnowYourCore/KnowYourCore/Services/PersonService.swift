@@ -11,7 +11,8 @@ public protocol PersonManaging {
 }
 
 /// Service for managing person data
-public class PersonService: PersonManaging, ObservableObject { // Not @MainActor; uses MainActor.run for state mutations
+@MainActor
+public class PersonService: PersonManaging, ObservableObject {
     @Published public private(set) var people: [Person] = []
     @Published public private(set) var isLoading = false
     @Published public private(set) var error: Error?
@@ -23,23 +24,16 @@ public class PersonService: PersonManaging, ObservableObject { // Not @MainActor
     }
     
     public func getAllPeople() async throws -> [Person] {
-        await MainActor.run {
-            isLoading = true
-            error = nil
-        }
-        
+        isLoading = true
+        error = nil
         do {
             let fetchedPeople = try await persistenceService.fetchAllPeople()
-            await MainActor.run {
-                people = fetchedPeople.sorted { $0.displayName < $1.displayName }
-                isLoading = false
-            }
+            people = fetchedPeople.sorted { $0.displayName < $1.displayName }
+            isLoading = false
             return people
         } catch {
-            await MainActor.run {
-                self.error = error
-                isLoading = false
-            }
+            self.error = error
+            isLoading = false
             throw error
         }
     }
@@ -49,54 +43,35 @@ public class PersonService: PersonManaging, ObservableObject { // Not @MainActor
     }
     
     public func savePerson(_ person: Person) async throws {
-        await MainActor.run {
-            isLoading = true
-            error = nil
-        }
-        
+        isLoading = true
+        error = nil
         do {
             person.updateLastModified()
-            
             try await persistenceService.savePerson(person)
-            
-            await MainActor.run {
-                // Update local array
-                if let index = people.firstIndex(where: { $0.id == person.id }) {
-                    people[index] = person
-                } else {
-                    people.append(person)
-                }
-                
-                // Re-sort the array
-                people.sort { $0.displayName < $1.displayName }
-                isLoading = false
+            if let index = people.firstIndex(where: { $0.id == person.id }) {
+                people[index] = person
+            } else {
+                people.append(person)
             }
+            people.sort { $0.displayName < $1.displayName }
+            isLoading = false
         } catch {
-            await MainActor.run {
-                self.error = error
-                isLoading = false
-            }
+            self.error = error
+            isLoading = false
             throw error
         }
     }
     
     public func deletePerson(withId id: UUID) async throws {
-        await MainActor.run {
-            isLoading = true
-            error = nil
-        }
-        
+        isLoading = true
+        error = nil
         do {
             try await persistenceService.deletePerson(withId: id)
-            await MainActor.run {
-                people.removeAll { $0.id == id }
-                isLoading = false
-            }
+            people.removeAll { $0.id == id }
+            isLoading = false
         } catch {
-            await MainActor.run {
-                self.error = error
-                isLoading = false
-            }
+            self.error = error
+            isLoading = false
             throw error
         }
     }

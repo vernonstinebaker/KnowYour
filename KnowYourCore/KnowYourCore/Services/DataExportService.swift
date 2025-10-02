@@ -2,6 +2,7 @@ import Foundation
 import SwiftUI
 
 /// Service for exporting and sharing team data
+@MainActor
 public class DataExportService {
     private let personService: PersonService
     private let teamService: TeamService
@@ -247,7 +248,7 @@ public enum ImportStrategy {
 }
 
 /// Errors that can occur during data export
-nonisolated(unsafe) public enum DataExportError: LocalizedError, Equatable {
+public enum DataExportError: LocalizedError, Equatable {
     case teamNotFound
     case exportFailed(String)
     case importFailed(String)

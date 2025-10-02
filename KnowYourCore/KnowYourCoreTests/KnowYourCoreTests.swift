@@ -3,6 +3,7 @@ import Foundation
 @testable import KnowYourCore
 import SwiftData
 
+@MainActor
 struct KnowYourCoreTests {
     
     @Test func testModuleImport() async throws {

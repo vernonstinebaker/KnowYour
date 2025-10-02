@@ -3,6 +3,7 @@ import SwiftUI
 import SwiftData
 
 /// Protocol defining the interface for data persistence across different storage backends
+@MainActor
 public protocol PersistenceManaging: Sendable {
     /// Fetches all people from the persistence store
     /// - Returns: Array of all Person objects
@@ -37,7 +38,8 @@ public protocol PersistenceManaging: Sendable {
 }
 
 // MARK: - SwiftData Implementation
-public class SwiftDataPersistenceService: PersistenceManaging { // Not @MainActor; context is mainContext but caller controls threading
+@MainActor
+public class SwiftDataPersistenceService: PersistenceManaging {
     private let container: ModelContainer
     
     public init(container: ModelContainer) {
@@ -73,6 +75,7 @@ public class SwiftDataPersistenceService: PersistenceManaging { // Not @MainActo
         let context = container.mainContext
         // Ensure only a single settings object exists: fetch existing, update or insert
         if let existing = try context.fetch(FetchDescriptor<AppSettings>()).first {
+            // Preserve existing identity; copy over mutable properties only
             existing.biographicalDisplay = settings.biographicalDisplay
             existing.customFieldDefinitions = settings.customFieldDefinitions
             try context.save()
@@ -89,7 +92,8 @@ public class SwiftDataPersistenceService: PersistenceManaging { // Not @MainActo
 }
 
 /// In-memory implementation for testing and development
-public class InMemoryPersistenceService: PersistenceManaging { // Thread-safe only for single-threaded test usage
+@MainActor
+public class InMemoryPersistenceService: PersistenceManaging {
     private var people: [UUID: Person] = [:]
     private var settings: AppSettings = AppSettings()
     
@@ -121,7 +125,8 @@ public class InMemoryPersistenceService: PersistenceManaging { // Thread-safe on
 }
 
 /// UserDefaults-based persistence service for simple data storage
-public class UserDefaultsPersistenceService: PersistenceManaging { // Not @MainActor; JSON encode/decode is thread-safe for our usage
+@MainActor
+public class UserDefaultsPersistenceService: PersistenceManaging {
     private let userDefaults: UserDefaults
     private let peopleKey = "com.knowyourteam.people"
     private let settingsKey = "com.knowyourteam.settings"

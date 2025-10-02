@@ -3,7 +3,8 @@ import Combine
 import SwiftData
 
 /// Service for managing teams and their members using SwiftData
-public class TeamService: ObservableObject { // Not @MainActor; explicit main-actor confinement for @Published mutations
+@MainActor
+public class TeamService: ObservableObject {
     @Published public var teams: [Team] = []
     @Published public var selectedTeamId: UUID?
     

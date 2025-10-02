@@ -3,6 +3,7 @@ import Testing
 import SwiftData
 @testable import KnowYourCore
 
+@MainActor
 struct DataExportServiceTests {
     // Helper to build service graph with empty state
     private func makeServices() throws -> (PersonService, TeamService, SettingsService, DataExportService) {

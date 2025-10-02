@@ -3,6 +3,7 @@ import Testing
 import SwiftData
 @testable import KnowYourCore
 
+@MainActor
 struct DataImportStrategyTests {
     private func makeServices() throws -> (PersonService, TeamService, SettingsService, DataExportService) {
         let container = try TestModelContainerFactory.make()

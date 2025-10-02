@@ -4,18 +4,34 @@ import SwiftData
 /// Application settings
 @Model
 public final class AppSettings {
-    public var biographicalDisplay: BiographicalDisplaySettings
+    /// Stable identity for settings object (export/import & tests depend on this)
+    @Attribute(.unique) public var id: UUID
+    // Store biographical display settings as encoded Data to avoid SwiftData transformable ambiguity
+    // This keeps BiographicalDisplaySettings as a plain struct and isolates persistence concerns.
+    private var biographicalDisplayData: Data
     public var customFieldDefinitions: [CustomFieldDefinition]
     
     public init(
+        id: UUID = UUID(),
         biographicalDisplay: BiographicalDisplaySettings = BiographicalDisplaySettings(),
         customFieldDefinitions: [CustomFieldDefinition] = []
     ) {
-        self.biographicalDisplay = biographicalDisplay
+        self.id = id
+        self.biographicalDisplayData = (try? JSONEncoder().encode(biographicalDisplay)) ?? Data()
         self.customFieldDefinitions = customFieldDefinitions
     }
     
-
+    public var biographicalDisplay: BiographicalDisplaySettings {
+        get {
+            if let decoded = try? JSONDecoder().decode(BiographicalDisplaySettings.self, from: biographicalDisplayData) {
+                return decoded
+            }
+            return BiographicalDisplaySettings()
+        }
+        set {
+            biographicalDisplayData = (try? JSONEncoder().encode(newValue)) ?? Data()
+        }
+    }
 }
 
 /// Settings for configuring biographical information display  
@@ -55,7 +71,7 @@ public struct BiographicalDisplaySettings {
 
 // MARK: - Manual Codable Conformance
 extension BiographicalDisplaySettings: Codable {
-    nonisolated public init(from decoder: Decoder) throws {
+    public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         // Use tolerant decoding with defaults when keys are missing
         // Defaults mirror the memberwise init defaults above
@@ -76,7 +92,7 @@ extension BiographicalDisplaySettings: Codable {
         }
     }
     
-    nonisolated public func encode(to encoder: Encoder) throws {
+    public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(showBirthday, forKey: .showBirthday)
         try container.encode(showAge, forKey: .showAge)

@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import KnowYourCore
 
+@MainActor
 struct SettingsServiceAdditionalTests {
     @Test func testSettingsPersistenceRoundTrip() async throws {
         let persistence = InMemoryPersistenceService()

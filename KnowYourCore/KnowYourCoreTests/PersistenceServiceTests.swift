@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 @testable import KnowYourCore
 
+@MainActor
 struct SwiftDataPersistenceServiceTests {
     
     @Test func testSaveAndFetchPeople() async throws {

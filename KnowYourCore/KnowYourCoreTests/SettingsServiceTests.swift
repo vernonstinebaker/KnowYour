@@ -3,6 +3,7 @@ import Foundation
 import SwiftData
 @testable import KnowYourCore
 
+@MainActor
 struct SettingsServiceTests {
     
     @Test func testSettingsServiceInitialization() async throws {

@@ -2,7 +2,8 @@ import Foundation
 import Combine
 
 /// Service for managing application settings
-public class SettingsService: ObservableObject { // Not @MainActor; UI state mutations remain on main
+@MainActor
+public class SettingsService: ObservableObject {
     @Published public private(set) var settings: AppSettings
     @Published public private(set) var isLoading = false
     @Published public private(set) var error: Error?
@@ -70,40 +71,44 @@ public class SettingsService: ObservableObject { // Not @MainActor; UI state mut
     
     /// Toggle visibility of a biographical field
     public func toggleBiographicalField(_ field: BiographicalField, isVisible: Bool) async throws {
+        var display = settings.biographicalDisplay
         switch field {
         case .birthday:
-            settings.biographicalDisplay.showBirthday = isVisible
+            display.showBirthday = isVisible
         case .age:
-            settings.biographicalDisplay.showAge = isVisible
+            display.showAge = isVisible
         case .onboardDate:
-            settings.biographicalDisplay.showOnboardDate = isVisible
+            display.showOnboardDate = isVisible
         case .yearsWithCompany:
-            settings.biographicalDisplay.showYearsWithCompany = isVisible
+            display.showYearsWithCompany = isVisible
         case .titleHistory:
-            settings.biographicalDisplay.showTitleHistory = isVisible
+            display.showTitleHistory = isVisible
         case .relationships:
-            settings.biographicalDisplay.showRelationships = isVisible
+            display.showRelationships = isVisible
         case .customFields:
-            settings.biographicalDisplay.showCustomFields = isVisible
+            display.showCustomFields = isVisible
         }
-        
+        settings.biographicalDisplay = display
         try await saveSettings()
     }
     
     /// Update the display order of biographical fields
     public func updateFieldDisplayOrder(_ newOrder: [BiographicalField]) async throws {
-        settings.biographicalDisplay.fieldDisplayOrder = newOrder
+        var display = settings.biographicalDisplay
+        display.fieldDisplayOrder = newOrder
+        settings.biographicalDisplay = display
         try await saveSettings()
     }
     
     /// Toggle visibility of a custom field
     public func toggleCustomFieldVisibility(_ fieldName: String, isVisible: Bool) async throws {
+        var display = settings.biographicalDisplay
         if isVisible {
-            settings.biographicalDisplay.visibleCustomFields.insert(fieldName)
+            display.visibleCustomFields.insert(fieldName)
         } else {
-            settings.biographicalDisplay.visibleCustomFields.remove(fieldName)
+            display.visibleCustomFields.remove(fieldName)
         }
-        
+        settings.biographicalDisplay = display
         try await saveSettings()
     }
 }

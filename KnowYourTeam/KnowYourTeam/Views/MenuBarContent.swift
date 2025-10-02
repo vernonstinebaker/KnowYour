@@ -59,7 +59,7 @@ struct MenuBarContent: View {
 
     private func loadPeopleIfNeeded() async {
         if personService.people.isEmpty {
-            do { _ = try await personService.getAllPeople() } catch { logger.error("Failed to load people: \(error.localizedDescription)") }
+            do { _ = try await personService.getAllPeople() } catch { logger.error("Failed to load people: \(error.localizedDescription)") } // explicitly ignoring result
         }
     }
 
