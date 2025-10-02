@@ -67,6 +67,7 @@ Every development task must meet the following criteria before being considered 
 
 ### 4. Version Control
 - [ ] Build successful and all tests passing
+- [ ] AGENTS.md unified work tracker updated for this change
 - [ ] Code committed with meaningful, descriptive commit message
 - [ ] Code pushed directly to main branch (mainline development)
 - [ ] Follow conventional commit format: `type(scope): description`
@@ -94,7 +95,7 @@ Every development task must meet the following criteria before being considered 
 - [ ] Maintain consistent file and folder structure
 
 ### 8. UI Design Compliance
-- [ ] Follow UI Design Guide specifications for macOS 26/iOS 26 (see UI-DESIGN-GUIDE.md)
+- [ ] Follow Liquid Glass design constraints (see 'Liquid Glass Tokenization' section)
 - [ ] Implement Liquid Glass design patterns with proper material layering
 - [ ] Use ultra-thin materials (.ultraThinMaterial.opacity(0.05)) for toolbar elements
 - [ ] Apply regular materials with gradient overlays for interactive elements
@@ -166,9 +167,8 @@ KnowYourTeam/
 ## Documentation Requirements
 
 ### Required Documentation Files
-- **AGENTS.md**: Development guidelines and workflow (this file)
-- **UI-DESIGN-GUIDE.md**: Comprehensive UI design specifications and standards
-- **README.md**: Project overview, setup instructions, and basic usage
+- **AGENTS.md**: Development guidelines, unified work tracker (single source of truth)
+- **README.md**: Project overview, setup instructions, high-level snapshot (points to AGENTS.md)
 - Code documentation using Swift DocC format for public APIs
 
 ## Commit Message Format
@@ -261,29 +261,37 @@ type(scope): description
 - Update any related docs / diagrams
 - Increment design change section in future `DesignTokens.md`
 
-### Feature Backlog (Canonical)
+### Unified Work Tracker (Single Source of Truth)
 
 Status Legend: [x] completed, [ ] pending
 
-#### Completed
+#### Core & UI Features
 - [x] Add Person (iOS/iPadOS) – persistence validation, UI workflow, regression tests
-- [x] Promote generic design tokens to `KnowYourCore`
-- [x] Abstract glass capsule style (`GlassCapsuleStyle`)
-
-#### Active / Upcoming
 - [ ] Add Person (macOS photo selection) – `NSOpenPanel` / Photos picker abstraction (`ProfileImageSelecting`), thumbnail persistence & tests
 - [ ] Sort By Name toggle (A→Z / Z→A) – persist in `AppSettings`, stable ordering invariants
 - [ ] Remove Filter placeholder – hide/remove until real requirements; maintain accessibility order
-- [ ] Share Data Flow redesign – unify export pipeline, native share sheets (iOS/macOS), add integrity hash tests (Data Portability & Consistency)
+- [ ] Share Data Flow redesign – unify export pipeline, native share sheets (iOS/macOS), add integrity hash tests
 - [ ] Profile View edit mode – state machine (view/edit/saving/error), discard confirmation, accessibility labels
 - [ ] Profile Layout optimization (macOS & iPad) – adaptive two‑column layout, section headers (bio, teams, notes)
 - [ ] Biographical Fields model (`BioField`) – persistence migration, CRUD & ordering tests
 - [ ] Biographical Entries UI – add/edit/delete/reorder with validation
-- [ ] Test Suite expansion – snapshot scaffolding (glass components, profile layouts), invariants (sorting, sharing, bio field CRUD)
 - [ ] Selection UX – enable select button only when applicable
 - [ ] Responsive headshot grid – adaptive sizing based on device/window
 
-### Accessibility Backlog
+#### Design System & Visual Layer
+- [x] Promote generic design tokens to `KnowYourCore`
+- [x] Abstract glass capsule style (`GlassCapsuleStyle`)
+- [ ] Extract glass icon button style
+- [ ] Snapshot/UI tests for glass components (`TeamAvatarView`, pills, add button layering)
+- [ ] Token/style invariant tests (stroke opacity ≤ 0.30, avatar size accessibility)
+- [ ] Performance profiling (material layer count, overdraw) with documented metrics
+
+#### Testing & Quality
+- [ ] Test suite expansion (sorting invariants, sharing integrity, photo selection mocks, profile editing state machine, bio field CRUD)
+- [ ] Lightweight snapshot harness (textual hash) prior to image snapshots
+- [ ] Add `PersonFactory`, `ExportVerifier`, `LayoutProbe` helpers
+
+#### Accessibility
 - [ ] Stable accessibility identifiers (Add Person button, person cards, edit button, selection actions)
 - [ ] VoiceOver labels & traits audit (names, roles, hints)
 - [ ] Reduce Transparency fallback verification (glass surfaces degrade to solids)
@@ -291,7 +299,16 @@ Status Legend: [x] completed, [ ] pending
 - [ ] High Contrast / differentiateWithoutColor adjustments (non-color state indicators)
 - [ ] Motion reduction gating for animations (tapMicro, selection transitions)
 
-(Note: This backlog is the single source of truth; README and other docs must only reference it.)
+#### Data & Persistence
+- [ ] Share export integrity hash (count + checksum) validation tests
+- [ ] BioField migration backward compatibility tests
+
+#### Future / Exploratory
+- [ ] Dynamic theming profile strategy (Professional vs Personal)
+- [ ] Remote token serialization feasibility assessment
+- [ ] Platform-specific token override audit
+
+(Note: Update this tracker with every commit touching features, design system, or tests. Do not maintain parallel roadmaps elsewhere.)
 
 ### Execution Ordering Rationale
 1) Stabilize creation (Add Person iOS) → 2) Enhance macOS parity (photo) → 3) Deterministic ordering (Sort) → 4) Remove dead UI (Filter) → 5) Foundation for data portability (Share) → 6) Fix broken affordance (Edit button) → 7) Layout improvements (mac/iPad) → 8) Data model extension (BioField) → 9) UI for new fields → 10) Holistic test expansion & snapshots.
