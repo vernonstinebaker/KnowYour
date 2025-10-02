@@ -67,115 +67,66 @@ struct PersonDetailView: View {
                     #if os(macOS)
                     // macOS: Always use sidebar layout
                     HStack(spacing: 0) {
-                        // Left side - Photo and basic info (40% width)
-                        VStack(spacing: 16) {
-                            Spacer()
-                            
-                            // Profile image with enhanced design
-                            if let profileImage = person.profileImage {
-                                profileImage
-                                    .resizable()
-                                    .aspectRatio(contentMode: .fill)
-                                    .frame(width: 180, height: 180)
-                                    .clipShape(Circle())
-                                    .overlay(
-                                        Circle()
-                                            .stroke(
+                        let sidebarWidth = max(220, geometry.size.width * 0.25)
+                        // Left side - Photo and basic info (25% width, top-aligned)
+                        VStack(alignment: .leading, spacing: 20) {
+                            // Profile image (square, 150px) top-left
+                            Group {
+                                if let profileImage = person.profileImage {
+                                    profileImage
+                                        .resizable()
+                                        .aspectRatio(contentMode: .fill)
+                                        .frame(width: 150, height: 150)
+                                        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                .stroke(Color.white.opacity(0.25), lineWidth: 1)
+                                        )
+                                } else {
+                                    ZStack {
+                                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                            .fill(
                                                 LinearGradient(
                                                     gradient: Gradient(colors: [
-                                                        Color.white.opacity(0.3),
-                                                        Color.cyan.opacity(0.2)
+                                                        Color(red: 0.16, green: 0.17, blue: 0.22),
+                                                        Color(red: 0.12, green: 0.14, blue: 0.20)
                                                     ]),
                                                     startPoint: .topLeading,
                                                     endPoint: .bottomTrailing
-                                                ),
-                                                lineWidth: 3
-                                            )
-                                    )
-                                    .shadow(color: .cyan.opacity(0.2), radius: 20, x: 0, y: 8)
-                                    .shadow(color: .black.opacity(0.3), radius: 16, x: 0, y: 4)
-                            } else {
-                                ZStack {
-                                    Circle()
-                                        .fill(
-                                            LinearGradient(
-                                                gradient: Gradient(colors: [
-                                                    Color(red: 0.15, green: 0.15, blue: 0.25),
-                                                    Color(red: 0.12, green: 0.16, blue: 0.28),
-                                                    Color(red: 0.08, green: 0.12, blue: 0.22)
-                                                ]),
-                                                startPoint: .topLeading,
-                                                endPoint: .bottomTrailing
-                                            )
-                                        )
-                                        .overlay(
-                                            Circle()
-                                                .fill(
-                                                    LinearGradient(
-                                                        gradient: Gradient(colors: [
-                                                            Color.white.opacity(0.1),
-                                                            Color.clear,
-                                                            Color.black.opacity(0.05)
-                                                        ]),
-                                                        startPoint: .topLeading,
-                                                        endPoint: .bottomTrailing
-                                                    )
                                                 )
-                                        )
-                                        .overlay(
-                                            Circle()
-                                                .stroke(
-                                                    LinearGradient(
-                                                        gradient: Gradient(colors: [
-                                                            Color.white.opacity(0.3),
-                                                            Color.cyan.opacity(0.2)
-                                                        ]),
-                                                        startPoint: .topLeading,
-                                                        endPoint: .bottomTrailing
-                                                    ),
-                                                    lineWidth: 2
-                                                )
-                                        )
-                                        .shadow(color: .cyan.opacity(0.15), radius: 20, x: 0, y: 8)
-                                        .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 4)
-                                        .frame(width: 180, height: 180)
-                                    
-                                    Image(systemName: "person.fill")
-                                        .font(.system(size: 90))
+                                            )
+                                            .overlay(
+                                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                    .stroke(Color.white.opacity(0.15), lineWidth: 1)
+                                            )
+                                            .frame(width: 150, height: 150)
+                                        Image(systemName: "person.fill")
+                                            .font(.system(size: 72))
+                                            .foregroundColor(.secondary)
+                                    }
+                                }
+                            }
+                            .accessibilityIdentifier("profile.image.display")
+                            
+                            // Name and title left-aligned
+                            VStack(alignment: .leading, spacing: 6) {
+                                Text(person.fullName)
+                                    .font(.title.weight(.semibold))
+                                if !person.currentTitle.isEmpty {
+                                    Text(person.currentTitle)
+                                        .font(.body)
                                         .foregroundColor(.secondary)
                                 }
                             }
-                            
-                            // Name and title with enhanced typography
-                            VStack(spacing: 8) {
-                                Text(person.fullName)
-                                    .font(.largeTitle)
-                                    .fontWeight(.bold)
-                                    .multilineTextAlignment(.center)
-                                    .foregroundStyle(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                Color.white,
-                                                Color.white.opacity(0.9)
-                                            ]),
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        )
-                                    )
-                                
-                                Text(person.currentTitle)
-                                    .font(.title3)
-                                    .foregroundColor(.secondary)
-                                    .multilineTextAlignment(.center)
-                            }
-                            
                             Spacer()
                         }
-                        .frame(width: geometry.size.width * 0.4)
-                        .frame(maxHeight: .infinity)
+                        .padding(.top, 24)
+                        .padding(.horizontal, 20)
+                        .frame(width: sidebarWidth, alignment: .topLeading)
+                        .frame(maxHeight: .infinity, alignment: .topLeading)
                         .background(.clear)
                         
-                        // Right side - Biographical information (60% width)
+                        // Right side - Biographical information (remaining width)
                         ScrollView {
                             VStack(alignment: .leading, spacing: 16) {
                                 BiographicalFieldView(
@@ -217,17 +168,15 @@ struct PersonDetailView: View {
                                 // Team memberships section
                                 TeamMembershipsView(personId: person.id)
                             }
-                            .padding()
+                            .padding(.top, 32)
+                            .padding(.horizontal, 32)
+                            .padding(.bottom, 48)
                         }
-                        .frame(width: geometry.size.width * 0.6)
+                        .frame(width: geometry.size.width - sidebarWidth)
                         .frame(maxHeight: .infinity)
                         .background(
                             ZStack {
-                                // Base material layer
-                                Rectangle()
-                                    .fill(.regularMaterial)
-                                
-                                // Subtle gradient overlay
+                                Rectangle().fill(.regularMaterial)
                                 LinearGradient(
                                     gradient: Gradient(colors: [
                                         Color.white.opacity(0.05),
@@ -237,11 +186,9 @@ struct PersonDetailView: View {
                                     startPoint: .top,
                                     endPoint: .bottom
                                 )
-                                
-                                // Left border highlight
                                 HStack {
                                     Rectangle()
-                                        .fill(Color.white.opacity(0.2))
+                                        .fill(Color.white.opacity(0.15))
                                         .frame(width: 0.5)
                                     Spacer()
                                 }
@@ -254,53 +201,51 @@ struct PersonDetailView: View {
                         if UIDevice.current.userInterfaceIdiom == .pad || geometry.size.width > 768 {
                             // iPad landscape: Use sidebar layout
                             HStack(spacing: 0) {
-                                // Left side - Photo and basic info (40% width)
-                                VStack(spacing: 16) {
-                                    Spacer()
+                                let sidebarWidth = max(220, geometry.size.width * 0.25)
+                                // Left side - Photo and basic info (25% width, top-aligned)
+                                VStack(alignment: .leading, spacing: 20) {
+                                    Group {
+                                        if let profileImage = person.profileImage {
+                                            profileImage
+                                                .resizable()
+                                                .aspectRatio(contentMode: .fill)
+                                                .frame(width: 150, height: 150)
+                                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                                                .overlay(
+                                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                        .stroke(Color.primary.opacity(0.1), lineWidth: 1)
+                                                )
+                                        } else {
+                                            ZStack {
+                                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                                    .fill(Color(.systemGray5))
+                                                    .frame(width: 150, height: 150)
+                                                Image(systemName: "person.fill")
+                                                    .font(.system(size: 72))
+                                                    .foregroundColor(.secondary)
+                                            }
+                                        }
+                                    }
+                                    .accessibilityIdentifier("profile.image.display")
                                     
-                                    // Profile image with enhanced design
-                                    if let profileImage = person.profileImage {
-                                        profileImage
-                                            .resizable()
-                                            .aspectRatio(contentMode: .fill)
-                                            .frame(width: 160, height: 160)
-                                            .clipShape(Circle())
-                                            .overlay(
-                                                Circle()
-                                                    .stroke(Color(.systemGray4), lineWidth: 2)
-                                            )
-                                    } else {
-                                        ZStack {
-                                            Circle()
-                                                .fill(Color(.systemGray5))
-                                                .frame(width: 160, height: 160)
-                                            
-                                            Image(systemName: "person.fill")
-                                                .font(.system(size: 80))
+                                    VStack(alignment: .leading, spacing: 6) {
+                                        Text(person.fullName)
+                                            .font(.title.weight(.semibold))
+                                        if !person.currentTitle.isEmpty {
+                                            Text(person.currentTitle)
+                                                .font(.body)
                                                 .foregroundColor(.secondary)
                                         }
                                     }
-                                    
-                                    // Name and title
-                                    VStack(spacing: 8) {
-                                        Text(person.fullName)
-                                            .font(.largeTitle)
-                                            .fontWeight(.bold)
-                                            .multilineTextAlignment(.center)
-                                        
-                                        Text(person.currentTitle)
-                                            .font(.title3)
-                                            .foregroundColor(.secondary)
-                                            .multilineTextAlignment(.center)
-                                    }
-                                    
                                     Spacer()
                                 }
-                                .frame(width: geometry.size.width * 0.4)
-                                .frame(maxHeight: .infinity)
+                                .padding(.top, 24)
+                                .padding(.horizontal, 20)
+                                .frame(width: sidebarWidth, alignment: .topLeading)
+                                .frame(maxHeight: .infinity, alignment: .topLeading)
                                 .background(Color(.systemBackground))
                                 
-                                // Right side - Biographical information (60% width)
+                                // Right side - Biographical information (remaining width)
                                 ScrollView {
                                     VStack(alignment: .leading, spacing: 16) {
                                         BiographicalFieldView(
@@ -342,9 +287,11 @@ struct PersonDetailView: View {
                                         // Team memberships section
                                         TeamMembershipsView(personId: person.id)
                                     }
-                                    .padding()
+                                    .padding(.top, 32)
+                                    .padding(.horizontal, 32)
+                                    .padding(.bottom, 48)
                                 }
-                                .frame(width: geometry.size.width * 0.6)
+                                .frame(width: geometry.size.width - sidebarWidth)
                                 .frame(maxHeight: .infinity)
                                 .background(Color(.secondarySystemBackground))
                             }
@@ -463,12 +410,13 @@ struct PersonDetailView: View {
             }
             #else
             .toolbar {
+                // Use separate toolbar items for macOS to avoid layout compression hiding Edit button
+                ToolbarItem(placement: .navigation) {
+                    Button("Done") { dismiss() }
+                }
                 ToolbarItem(placement: .primaryAction) {
-                    HStack(spacing: 12) {
-                        Button("Edit") { showingEdit = true }
-                            .accessibilityIdentifier("profile.edit.button")
-                        Button("Done") { dismiss() }
-                    }
+                    Button("Edit") { showingEdit = true }
+                        .accessibilityIdentifier("profile.edit.button")
                 }
             }
             .sheet(isPresented: $showingEdit) {

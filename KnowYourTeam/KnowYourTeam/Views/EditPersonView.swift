@@ -120,13 +120,14 @@ struct EditPersonView: View {
     private var largeLayout: some View {
         GeometryReader { proxy in
             HStack(spacing: 0) {
+                let sidebarWidth = max(220, proxy.size.width * 0.25)
                 profileSidebar
-                    .frame(width: max(240, min(300, proxy.size.width * 0.28)))
+                    .frame(width: sidebarWidth)
                     .frame(maxHeight: .infinity)
                     .background(sidebarBackground)
                 Divider()
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 20) {
                         fieldsGroup(title: "Basic Information") {
 #if os(iOS)
                             labeledTextField(label: "First Name", text: $session.firstName, id: "firstName", contentType: .givenName)
@@ -149,8 +150,8 @@ struct EditPersonView: View {
                         if !currentIssues.isEmpty { validationIssuesBox }
                         Spacer(minLength: 12)
                     }
-                    .padding(.vertical, 32)
-                    .padding(.horizontal, 40)
+                    .padding(.vertical, 20)
+                    .padding(.horizontal, 32)
                 }
             }
         }
@@ -218,8 +219,8 @@ struct EditPersonView: View {
             }
             Spacer()
         }
-        .padding(.vertical, 32)
-        .padding(.horizontal, 24)
+        .padding(.vertical, 20)
+        .padding(.horizontal, 20)
     }
     
     private var sidebarBackground: some View {
