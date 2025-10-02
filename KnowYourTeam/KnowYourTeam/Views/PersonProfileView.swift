@@ -308,7 +308,7 @@ struct PersonProfileView: View {
                             
                             // Quick Stats
                             HStack(spacing: 20) {
-                                let teamCount = teamService.teams.filter { $0.memberIds.contains(person.id) }.count
+                                let teamCount = teamService.teamCount(for: person.id)
                                 if teamCount > 0 {
                                     statItem(count: teamCount, label: teamCount == 1 ? "Team" : "Teams")
                                 }
@@ -411,7 +411,7 @@ struct PersonProfileView: View {
         VStack(alignment: .leading, spacing: 24) {
             sectionHeader("Team Memberships")
             
-            let personTeams = teamService.teams.filter { $0.memberIds.contains(person.id) }
+            let personTeams = teamService.teams(for: person.id)
             if !personTeams.isEmpty {
                 let columns = adaptiveGridColumns(availableWidth: availableWidth)
                 LazyVGrid(columns: columns, spacing: 16) {

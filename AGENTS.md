@@ -302,13 +302,15 @@ Status Legend: [x] completed, [ ] pending
 
 #### Testing & Quality
 - [x] Initial test expansion (export/import, membership, image, settings invariants)
-- [ ] Remaining test suite expansion (sorting invariants, sharing integrity hash, photo selection mocks, profile editing state machine, bio field CRUD)
+- [x] Profile editing state machine tests (validation, dirty detection, trimming)
+- [x] Export integrity validation tests (checksum computation & detection)
+- [ ] Remaining test suite expansion (sorting invariants, photo selection mocks, bio field CRUD)
 - [ ] Lightweight snapshot harness (textual hash) prior to image snapshots
 - [x] Add `PersonFactory`, `ExportVerifier` helpers
 - [ ] Add `LayoutProbe` helper
 
 #### Accessibility
-- [ ] Stable accessibility identifiers (Add Person button, person cards, edit button, selection actions)
+- [x] Stable accessibility identifiers (profile.field.*, profile.edit.*, profile.save.button, profile.cancel.button, profile.image.display)
 - [ ] VoiceOver labels & traits audit (names, roles, hints)
 - [ ] Reduce Transparency fallback verification (glass surfaces degrade to solids)
 - [ ] Dynamic Type / content size handling tests
@@ -316,7 +318,8 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Motion reduction gating for animations (tapMicro, selection transitions)
 
 #### Data & Persistence
-- [ ] Share export integrity hash (count + checksum) validation tests
+- [x] Share export integrity hash (count + checksum) validation tests
+- [x] Team membership accessor (`TeamService.teams(for:)` & `.teamCount(for:)`)
 - [ ] BioField migration backward compatibility tests
 
 #### Future / Exploratory
@@ -342,6 +345,7 @@ Status Legend: [x] completed, [ ] pending
 - 2025-10-02 (J): Unified edit & detail layout sizing across macOS/iPad via `PersonEditLayout` constants (sidebarMinWidth 280, sidebarWidthFraction 0.30, sheetMin 900x620, headshotMaxWidth 280). Refactored `EditPersonView` & `PersonDetailView` to remove divergent hard-coded values (previous drift: 25%/220 vs 30%/280 and 820x640). Centralization prevents silent divergence; future changes must update constants + note.
 - 2025-10-02 (K): Replaced `PersonDetailView` + modal `EditPersonView` pair with unified `PersonProfileView` supporting inline read/edit state machine (view/edit/saving/error). Eliminated sheet presentation to reduce mental/context switches, fix Edit button visibility constraints, and prevent layout drift between detail & edit variants. Deprecated shim stubs left temporarily (both forwarding to `PersonProfileView`) to avoid breakage during transition; scheduled for removal after confirming no remaining references & updating tests. Accessibility identifiers preserved (`profile.edit.*`, `profile.field.*`, `profile.validation.*`). Future extensions (relationships, custom fields, bio sections) will be additive inside unified view; ensure updates modify `PersonEditLayout` constants rather than embedding raw numbers. Rationale: lowers maintenance (single codepath), simplifies future concurrency off‑main editing (value session), enables consistent token application. Rollback path: restore previous files from git history if significant regression discovered within 24h; otherwise remove shims in subsequent commit.
 - 2025-10-02 (L): Removed deprecated shim wrappers (`PersonDetailView`, `EditPersonView`) after confirming no remaining references. Next: add tests covering unified profile editing interactions (enter/exit edit, validation display, discard confirmation) and snapshot harness.
+- 2025-10-02 (M): **Stabilization & Integrity Enhancements**: Resolved all compile/runtime errors from unified profile view (removed unsupported Person properties: teams/email/phone/location; derived team membership via new `TeamService.teams(for:)` accessor). Fixed Swift 6 concurrency isolation errors via `BiographicalDisplayCodec` nonisolated helper + Sendable conformance. Applied design tokens to remaining raw material opacities. Added `PersonEditSessionInteractionTests` (validation, dirty detection, trimming). Introduced export integrity metadata (peopleCount, teamsCount, SHA256 checksum) with backward-compatible optional fields + `ExportIntegrityTests`. All 144 KnowYourCore tests passing. Profile view now stable on iOS/macOS with consistent token usage. Next: snapshot harness, concurrency Phase 1 metrics + planning, share flow redesign with integrity validation.
 - Keep token usage mandatory in new profile layouts.
 - Use dependency injection for new services (image picking, sharing, bio field service).
 - Persist new sort & layout preferences in `AppSettings`.

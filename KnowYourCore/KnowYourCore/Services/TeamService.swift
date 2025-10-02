@@ -111,6 +111,16 @@ public class TeamService: ObservableObject {
         return Array(team.memberIds)
     }
     
+    /// Get all teams containing a specific person
+    public func teams(for personId: UUID) -> [Team] {
+        teams.filter { $0.memberIds.contains(personId) }
+    }
+    
+    /// Count of teams a person belongs to
+    public func teamCount(for personId: UUID) -> Int {
+        teams(for: personId).count
+    }
+    
     /// Assign multiple people to a team
     public func assignMembersToTeam(personIds: [UUID], teamId: UUID) {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
