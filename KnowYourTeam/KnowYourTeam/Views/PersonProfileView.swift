@@ -69,14 +69,17 @@ struct PersonProfileView: View {
             phoneLayout(totalSize: size)
         } else {
             // New layout: top 1/4 hero (image + read-only summary + editable basics to the right), scrollable demographics below
+            let targetWidth = size.width * 0.9
+            let containerWidth = min(targetWidth, size.width - 40)
             VStack(spacing: 0) {
-                topHeroSection(size: size)
+                topHeroSection(size: CGSize(width: containerWidth, height: max(size.height * 0.25, 240)))
+                    .frame(width: containerWidth)
                     .frame(height: max(size.height * 0.25, 240))
                 Divider().opacity(0.15)
                 ScrollViewReader { proxy in
                     ScrollView {
                         VStack(alignment: .leading, spacing: 32) {
-                            basicInfoFormSection
+                            // Basic info now in hero; exclude here
                             datesSection
                             relationshipsSection
                             Spacer(minLength: 80)
@@ -84,16 +87,20 @@ struct PersonProfileView: View {
                         .padding(.horizontal, 32)
                         .padding(.top, 32)
                         .padding(.bottom, 48)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .onChange(of: focusedField) { old, new in
                             guard let target = new else { return }
-                            withAnimation(.easeInOut) {
-                                proxy.scrollTo(target, anchor: .center)
-                            }
+                            withAnimation(.easeInOut) { proxy.scrollTo(target, anchor: .center) }
                         }
                     }
+                    .frame(width: containerWidth)
                 }
                 .background(mainPanelBackground)
             }
+            .frame(maxWidth: containerWidth)
+            .frame(maxWidth: .infinity)
+            .frame(height: size.height, alignment: .top)
+            .padding(.top, 0)
         }
     }
 
@@ -158,25 +165,39 @@ struct PersonProfileView: View {
     private func topHeroSection(size: CGSize) -> some View {
         GeometryReader { geo in
             let available = geo.size
-            HStack(alignment: .top, spacing: 32) {
-                VStack(alignment: .leading, spacing: 16) {
-                    profileImageView(size: min(PersonEditLayout.headshotMaxWidth, available.height * 0.85))
+            let squareSide = min(available.height, available.width) * 0.25
+            HStack(alignment: .top, spacing: 40) {
+                VStack(alignment: .leading, spacing: 12) {
+                    profileImageView(size: squareSide)
                         .accessibilityIdentifier("profile.image.display")
-                    VStack(alignment: .leading, spacing: 6) {
-                        Text(person.fullName)
-                            .font(.title.weight(.semibold))
-                        if !person.currentTitle.isEmpty {
-                            Text(person.currentTitle)
-                                .font(.body)
-                                .foregroundColor(.secondary)
+                    if !isEditing { // read-only summary under image when not editing
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(person.fullName).font(.title2.weight(.semibold))
+                            if !person.currentTitle.isEmpty {
+                                Text(person.currentTitle)
+                                    .font(.callout)
+                                    .foregroundColor(.secondary)
+                            }
                         }
                     }
                 }
-                .frame(width: min(PersonEditLayout.headshotMaxWidth, max(240, available.width * 0.25)), alignment: .topLeading)
-
-                // Summary block only (no inline editors to avoid duplication)
-                Spacer()
-                    .frame(maxWidth: .infinity)
+                .frame(width: squareSide, alignment: .topLeading)
+                VStack(alignment: .leading, spacing: 20) {
+                    // Basic demographic info to the right of image (editable)
+                    HStack(spacing: 24) {
+                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "First Name", value: Binding(get: { session?.firstName ?? person.firstName }, set: { session?.firstName = $0 }), id: "firstName") }
+                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "Middle Name", value: Binding(get: { session?.middleName ?? (person.middleName ?? "") }, set: { session?.middleName = $0 }), id: "middleName") }
+                        VStack(alignment: .leading, spacing: 8) { lastNameField }
+                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "Preferred", value: Binding(get: { session?.preferredName ?? (person.preferredName ?? "") }, set: { session?.preferredName = $0 }), id: "preferredName") }
+                    }
+                    HStack(spacing: 24) {
+                        VStack(alignment: .leading, spacing: 8) { editableTextField(label: "Job Title", value: Binding(get: { session?.currentTitle ?? person.currentTitle }, set: { session?.currentTitle = $0 }), id: "currentTitle") }
+                        Spacer()
+                    }
+                }
+                .disabled(!isEditing)
+                .opacity(isEditing ? 1 : 0.9)
+                Spacer(minLength: 0)
             }
             .padding(.horizontal, 32)
             .padding(.top, 28)
