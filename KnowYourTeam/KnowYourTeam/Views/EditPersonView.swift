@@ -120,7 +120,7 @@ struct EditPersonView: View {
     private var largeLayout: some View {
         GeometryReader { proxy in
             HStack(spacing: 0) {
-                let sidebarWidth = max(220, proxy.size.width * 0.25)
+                let sidebarWidth = max(260, proxy.size.width * 0.28)
                 profileSidebar
                     .frame(width: sidebarWidth)
                     .frame(maxHeight: .infinity)

@@ -117,6 +117,17 @@ struct PersonDetailView: View {
                                         .font(.body)
                                         .foregroundColor(.secondary)
                                 }
+#if os(macOS)
+                                Button {
+                                    showingEdit = true
+                                } label: {
+                                    Text("Edit")
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.small)
+                                .accessibilityIdentifier("profile.edit.inline.button")
+                                .padding(.top, 4)
+#endif
                             }
                             Spacer()
                         }
@@ -421,7 +432,7 @@ struct PersonDetailView: View {
             }
             .sheet(isPresented: $showingEdit) {
                 EditPersonView(person: person)
-                    .frame(minWidth: 600, minHeight: 500)
+                    .frame(minWidth: 820, minHeight: 640)
                     .environmentObject(personService)
             }
             #endif
