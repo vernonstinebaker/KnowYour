@@ -1,3 +1,4 @@
+// NOTE 2025-10-03 (W): Employment tab & UI integration complete (see AGENTS.md Implementation Note W).
 import SwiftUI
 import KnowYourCore
 import SwiftData
@@ -34,6 +35,7 @@ struct PersonProfileView: View {
     private enum ProfileTab: String, CaseIterable {
         case overview = "Overview"
         case relationships = "Relationships"
+        case employment = "Employment"
         case teams = "Teams"
         case notes = "Notes"
         case activity = "Activity"
@@ -373,6 +375,8 @@ struct PersonProfileView: View {
                     overviewTabContent(availableWidth: availableWidth)
                 case .relationships:
                     relationshipsTabContent(availableWidth: availableWidth)
+                case .employment:
+                    employmentTabContent(availableWidth: availableWidth)
                 case .teams:
                     teamsTabContent(availableWidth: availableWidth)
                 case .notes:
@@ -409,6 +413,19 @@ struct PersonProfileView: View {
             }
         }
         .accessibilityIdentifier("profile.section.relationships")
+    }
+    
+    // MARK: - Employment Tab
+    private func employmentTabContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 32) {
+            sectionHeader("Employment History")
+            if isEditing {
+                employmentDraftsEditor
+            } else {
+                employmentReadView
+            }
+        }
+        .accessibilityIdentifier("profile.section.employment")
     }
     
     // MARK: - Teams Tab
@@ -863,6 +880,237 @@ struct PersonProfileView: View {
     }
     
     // MARK: - Interest Editing Row
+    private func employmentCompanyEditRow(draft: Binding<PersonEditSession.EmploymentCompanyDraft>, index: Int) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    TextField("Company Name", text: draft.companyName)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("profile.employment.company.name.\(draft.wrappedValue.id.uuidString)")
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .stroke(draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
+                        )
+                    HStack(spacing: 12) {
+                        DatePicker(
+                            "Start",
+                            selection: draft.startDate,
+                            displayedComponents: .date
+                        )
+                        .labelsHidden()
+                        .accessibilityIdentifier("profile.employment.company.start.\(draft.wrappedValue.id.uuidString)")
+                        if let end = draft.endDate.wrappedValue {
+                            DatePicker(
+                                "End",
+                                selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
+                                displayedComponents: .date
+                            )
+                            .labelsHidden()
+                            .accessibilityIdentifier("profile.employment.company.end.\(draft.wrappedValue.id.uuidString)")
+                            Button("Clear") { draft.endDate.wrappedValue = nil }
+                                .buttonStyle(.bordered)
+                                .accessibilityIdentifier("profile.employment.company.end.clear.\(draft.wrappedValue.id.uuidString)")
+                        } else {
+                            Button("Set End") { draft.endDate.wrappedValue = Date() }
+                                .buttonStyle(.bordered)
+                                .accessibilityIdentifier("profile.employment.company.end.set.\(draft.wrappedValue.id.uuidString)")
+                        }
+                        Toggle("Current", isOn: draft.isCurrent)
+                            .toggleStyle(.switch)
+                            .accessibilityIdentifier("profile.employment.company.current.\(draft.wrappedValue.id.uuidString)")
+                            .onChange(of: draft.isCurrent.wrappedValue) { _ in
+                                // Ensure only one current company at a time
+                                guard draft.isCurrent.wrappedValue, var s = session else { return }
+                                for i in s.employmentDrafts.indices where s.employmentDrafts[i].id != draft.wrappedValue.id {
+                                    s.employmentDrafts[i].isCurrent = false
+                                }
+                                session = s
+                            }
+                    }
+                }
+                Button(role: .destructive) { draft.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("profile.employment.company.delete.\(draft.wrappedValue.id.uuidString)")
+            }
+            // Roles
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Roles").font(.caption.weight(.semibold)).foregroundColor(.secondary)
+                if draft.roles.wrappedValue.filter({ !$0.isDeleted }).isEmpty {
+                    Text("No roles added")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                        .accessibilityIdentifier("profile.employment.company.roles.empty.\(draft.wrappedValue.id.uuidString)")
+                } else {
+                     ForEach(Array(draft.roles.wrappedValue.enumerated()), id: \.element.id) { rIndex, role in
+                        if !role.isDeleted, let roleBinding = bindingForEmploymentRoleDraft(companyIndex: index, roleIndex: rIndex) {
+                            employmentRoleEditRow(role: roleBinding, companyId: draft.wrappedValue.id)
+                        }
+                    }
+                }
+                Button(action: { addEmploymentRoleDraft(companyIndex: index) }) {
+                    Label("Add Role", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("profile.employment.role.add.\(draft.wrappedValue.id.uuidString)")
+            }
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        )
+        .accessibilityIdentifier("profile.employment.company.container.\(draft.wrappedValue.id.uuidString)")
+    }
+    
+    private func employmentRoleEditRow(role: Binding<PersonEditSession.EmploymentRoleDraft>, companyId: UUID) -> some View {
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("Role Title", text: role.title)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("profile.employment.role.title.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .stroke(role.wrappedValue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
+                    )
+                HStack(spacing: 12) {
+                    DatePicker("Start", selection: role.startDate, displayedComponents: .date)
+                        .labelsHidden()
+                        .accessibilityIdentifier("profile.employment.role.start.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                    if let end = role.endDate.wrappedValue {
+                        DatePicker(
+                            "End",
+                            selection: Binding(get: { end }, set: { role.endDate.wrappedValue = $0 }),
+                            displayedComponents: .date
+                        )
+                        .labelsHidden()
+                        .accessibilityIdentifier("profile.employment.role.end.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                        Button("Clear") { role.endDate.wrappedValue = nil }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("profile.employment.role.end.clear.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                    } else {
+                        Button("Set End") { role.endDate.wrappedValue = Date() }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("profile.employment.role.end.set.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                    }
+                }
+            }
+            Button(role: .destructive) { role.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        )
+        .accessibilityIdentifier("profile.employment.role.container.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+    }
+    
+    private func employmentCompanyReadRow(_ company: EmploymentCompany) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(company.companyName)
+                    .font(.body.weight(.semibold))
+                if company.isCurrent {
+                    Text("CURRENT")
+                        .font(.caption2.weight(.bold))
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(
+                            Capsule(style: .continuous)
+                                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                        )
+                        .overlay(
+                            Capsule(style: .continuous)
+                                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                        )
+                }
+                Spacer()
+            }
+            Text(dateRangeString(start: company.startDate, end: company.endDate))
+                .font(.caption)
+                .foregroundColor(.secondary)
+            if !company.roles.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(company.roles.sorted { $0.startDate < $1.startDate }) { role in
+                        HStack(spacing: 6) {
+                            Circle().fill(Color.white.opacity(0.15)).frame(width: 4, height: 4)
+                            Text(role.title)
+                                .font(.caption)
+                            Text("(") + Text(dateRangeString(start: role.startDate, end: role.endDate)).font(.caption).foregroundColor(.secondary) + Text(")")
+                        }
+                        .accessibilityIdentifier("profile.employment.role.display.\(company.id.uuidString).\(role.id.uuidString)")
+                    }
+                }
+                .padding(.top, 4)
+            }
+        }
+        .accessibilityIdentifier("profile.employment.company.display.\(company.id.uuidString)")
+    }
+    
+    private func dateRangeString(start: Date, end: Date?) -> String {
+        let formatter = DateFormatter()
+        formatter.dateStyle = .medium
+        let startString = formatter.string(from: start)
+        if let end = end { return "\(startString) – \(formatter.string(from: end))" }
+        return "\(startString) – Present"
+    }
+    
+    private var employmentReadView: some View {
+        Group {
+            if person.employmentHistory.isEmpty {
+                emptyStateView(
+                    icon: "building.2",
+                    title: "No Employment History",
+                    message: "Add past and current companies with roles to build a full timeline."
+                )
+                .accessibilityIdentifier("profile.employment.empty")
+            } else {
+                infoCard {
+                    VStack(alignment: .leading, spacing: 16) {
+                        ForEach(person.employmentHistory.sorted { $0.startDate < $1.startDate }) { company in
+                            employmentCompanyReadRow(company)
+                            if company != person.employmentHistory.last { Divider() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    private var employmentDraftsEditor: some View {
+        VStack(spacing: 16) {
+            if let drafts = session?.employmentDrafts {
+                 ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, element in
+                    if let binding = bindingForEmploymentCompanyDraft(at: idx), !binding.wrappedValue.isDeleted {
+                        employmentCompanyEditRow(draft: binding, index: idx)
+                    }
+                }
+                Button(action: addEmploymentCompanyDraft) {
+                    Label("Add Company", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("profile.employment.company.add")
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+        )
+        .accessibilityIdentifier("profile.employment.editor")
+    }
+    
     private func interestEditRow(draft: Binding<PersonEditSession.InterestDraft>) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
@@ -902,6 +1150,21 @@ struct PersonProfileView: View {
         session = s
     }
     
+    private func addEmploymentCompanyDraft() {
+        guard var s = session else { return }
+        let newCompany = PersonEditSession.EmploymentCompanyDraft(companyName: "", startDate: Date(), isCurrent: s.employmentDrafts.contains { $0.isCurrent } ? false : true, isNew: true)
+        s.employmentDrafts.append(newCompany)
+        session = s
+    }
+    
+    private func addEmploymentRoleDraft(companyIndex: Int) {
+        guard var s = session else { return }
+        guard s.employmentDrafts.indices.contains(companyIndex) else { return }
+        let newRole = PersonEditSession.EmploymentRoleDraft(title: "", startDate: Date(), isNew: true)
+        s.employmentDrafts[companyIndex].roles.append(newRole)
+        session = s
+    }
+    
     private func addRelationshipDraft() {
         guard var s = session else { return }
         s.relationshipDrafts.append(.init(type: .spouse, name: "", isNew: true))
@@ -915,6 +1178,32 @@ struct PersonProfileView: View {
             set: { newValue in
                 guard var current = session else { return }
                 current.interestDrafts[index] = newValue
+                session = current
+            }
+        )
+    }
+    
+    private func bindingForEmploymentCompanyDraft(at index: Int) -> Binding<PersonEditSession.EmploymentCompanyDraft>? {
+        guard let current = session, current.employmentDrafts.indices.contains(index) else { return nil }
+        return Binding<PersonEditSession.EmploymentCompanyDraft>(
+            get: { session!.employmentDrafts[index] },
+            set: { newValue in
+                guard var current = session else { return }
+                current.employmentDrafts[index] = newValue
+                session = current
+            }
+        )
+    }
+    
+    private func bindingForEmploymentRoleDraft(companyIndex: Int, roleIndex: Int) -> Binding<PersonEditSession.EmploymentRoleDraft>? {
+        guard let current = session,
+              current.employmentDrafts.indices.contains(companyIndex),
+              current.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else { return nil }
+        return Binding<PersonEditSession.EmploymentRoleDraft>(
+            get: { session!.employmentDrafts[companyIndex].roles[roleIndex] },
+            set: { newValue in
+                guard var current = session else { return }
+                current.employmentDrafts[companyIndex].roles[roleIndex] = newValue
                 session = current
             }
         )
