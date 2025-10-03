@@ -36,8 +36,6 @@ struct PersonProfileView: View {
         case overview = "Overview"
         case relationships = "Relationships"
         case employment = "Employment"
-        case teams = "Teams"
-        case notes = "Notes"
         case activity = "Activity"
     }
     
@@ -148,19 +146,26 @@ struct PersonProfileView: View {
                     }
                 }
                 
-                // Quick Stats
-                HStack(spacing: 32) {
-                    let teamCount = teamService.teamCount(for: person.id)
-                    if teamCount > 0 {
-                        statItem(count: teamCount, label: teamCount == 1 ? "Team" : "Teams")
+                    // Inline Team List + Quick Stats (tenure)
+                    VStack(spacing: 8) {
+                        if !teamService.teams(for: person.id).isEmpty {
+                            let teams = teamService.teams(for: person.id)
+                            let teamNames = teams.map { $0.name }.sorted { $0.lowercased() < $1.lowercased() }
+                            Text(teamNames.joined(separator: ", "))
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                                .lineLimit(2)
+                                .accessibilityIdentifier("profile.header.teams")
+                        }
+                        HStack(spacing: 32) {
+                            let tenure = Calendar.current.dateComponents([.year, .month], from: person.onboardDate, to: Date())
+                            if let years = tenure.year, years > 0 {
+                                statItem(count: years, label: years == 1 ? "Year" : "Years")
+                            }
+                        }
                     }
-                    
-                    let tenure = Calendar.current.dateComponents([.year, .month], from: person.onboardDate, to: Date())
-                    if let years = tenure.year, years > 0 {
-                        statItem(count: years, label: years == 1 ? "Year" : "Years")
-                    }
-                }
-                .padding(.top, 8)
+                    .padding(.top, 8)
             }
             .padding(.horizontal, 24)
             .padding(.top, 40)
@@ -377,10 +382,6 @@ struct PersonProfileView: View {
                     relationshipsTabContent(availableWidth: availableWidth)
                 case .employment:
                     employmentTabContent(availableWidth: availableWidth)
-                case .teams:
-                    teamsTabContent(availableWidth: availableWidth)
-                case .notes:
-                    notesTabContent(availableWidth: availableWidth)
                 case .activity:
                     activityTabContent(availableWidth: availableWidth)
                 }
@@ -426,50 +427,6 @@ struct PersonProfileView: View {
             }
         }
         .accessibilityIdentifier("profile.section.employment")
-    }
-    
-    // MARK: - Teams Tab
-    private func teamsTabContent(availableWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
-            sectionHeader("Team Memberships")
-            
-            let personTeams = teamService.teams(for: person.id)
-            if !personTeams.isEmpty {
-                let columns = adaptiveGridColumns(availableWidth: availableWidth)
-                LazyVGrid(columns: columns, spacing: 16) {
-                    ForEach(personTeams, id: \.id) { team in
-                        teamCard(team: team)
-                    }
-                }
-            } else {
-                emptyStateView(
-                    icon: "person.2",
-                    title: "No Team Memberships",
-                    message: "This person is not currently assigned to any teams."
-                )
-            }
-        }
-    }
-    
-    // MARK: - Adaptive Grid Columns
-    private func adaptiveGridColumns(availableWidth: CGFloat) -> [GridItem] {
-        let minCardWidth: CGFloat = 280
-        let maxColumns = max(1, Int(availableWidth / minCardWidth))
-        
-        return Array(repeating: GridItem(.flexible()), count: min(maxColumns, 3))
-    }
-    
-    // MARK: - Notes Tab
-    private func notesTabContent(availableWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
-            sectionHeader("Notes & Observations")
-            
-            emptyStateView(
-                icon: "note.text",
-                title: "No Notes Yet",
-                message: "Add notes about this person to track observations and interactions."
-            )
-        }
     }
     
     // MARK: - Activity Tab
@@ -1540,49 +1497,7 @@ struct PersonProfileView: View {
         .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 6, x: 0, y: 3)
     }
 
-    private func teamCard(team: Team) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(spacing: 10) {
-                Circle()
-                    .fill(team.color.color)
-                    .frame(width: 28, height: 28)
-                    .overlay(Circle().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(team.name)
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.primary)
-                        .lineLimit(1)
-                    if let description = team.teamDescription, !description.isEmpty {
-                        Text(description)
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                            .lineLimit(2)
-                    }
-                }
-                Spacer()
-            }
-            // Membership count display removed pending Team -> Person relationship API
-            // Future: inject TeamService and compute member count via service accessor
-            // let memberCount = teamService.memberCount(for: team.id)
-            // if memberCount > 0 {
-            //     Text("\(memberCount) member\(memberCount == 1 ? "" : "s")")
-            //         .font(.caption2)
-            //         .foregroundColor(.secondary)
-            // }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                )
-        )
-        .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 4, x: 0, y: 2)
-        .accessibilityIdentifier("profile.team.display.\(team.id.uuidString)")
-    }
+
 }
 
 

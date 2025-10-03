@@ -1,6 +1,6 @@
 # Profile Enhancement Plan
 
-Status: IN PROGRESS (Steps 1-2-3-4-5-6-7 Completed; Step 8 tabs integrated early pending snapshot/hash tests)
+Status: IN PROGRESS (Steps 1-2-3-4-5-6-7 Completed; Step 8 initial tabs integrated early; 2025-10-03 consolidation: removed Teams & Notes tabs, inlined team memberships in header; snapshot/hash tests still pending)
 Last Updated: 2025-10-03 (post Employment Tab integration)
 Owner: Inline mainline development (no branches)
 
@@ -90,7 +90,12 @@ Introduce optional segmented control (SwiftUI `Picker` / `SegmentedControl`) whe
 - Relationships count ≥ 6 OR
 - Interests count ≥ 10
 
-Segments (ordered): Overview | Relationships | Interests | Career
+2025-10-03 Consolidation Update:
+- Removed dedicated Teams and Notes tabs to reduce cognitive load and vertical/horizontal navigation overhead at current feature depth.
+- Team memberships now appear inline beneath the name/title header (comma‑separated list, capped visually by multi-line wrapping) with accessibility identifier `profile.header.teams`.
+- Notes deferred until richer note-taking model exists (avoids premature empty state noise).
+
+Active Segments (ordered): Overview | Relationships | Employment | Activity (Activity remains placeholder; future expansion may repurpose or rename).
 - Overview: existing identity + preview (top N of each additional section)
 - Other tabs: focused list/editor for that domain
 
@@ -210,7 +215,7 @@ Overall Status Legend: [ ] pending, [x] completed, [~] in progress, [!] blocked
 - [x] Step 5: RelationshipsSectionView UI (integrated as Relationships tab inside PersonProfileView) + interaction tests [PENDING]
 - [x] Step 6: InterestsSectionView UI + tests (integrated directly into PersonProfileView rather than separate section view, draft binding helper added)
 - [x] Step 7: EmploymentHistorySectionView UI (integrated into PersonProfileView) + validation already covered by session tests; interaction tests deferred
-- [~] Step 8: Tabs segmentation (implemented early incl. employment) + snapshot/hash tests [PENDING]
+- [~] Step 8: Tabs segmentation (initial implementation w/ consolidation: Teams & Notes removed, team list inline) + snapshot/hash tests [PENDING]
 - [ ] Step 9: Validation banners + discard summary
 - [~] Step 10: Accessibility identifiers (tabs + relationships + employment identifiers added) & a11y tests [PENDING]
 - [ ] Step 11: Token additions + invariant tests update
