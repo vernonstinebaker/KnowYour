@@ -455,11 +455,12 @@ struct PersonProfileView: View {
              } else {
                  infoCard {
                      VStack(alignment: .leading, spacing: 16) {
-                         ForEach(person.activities.sorted { $0.startDate > $1.startDate }) { act in
-                             activityDisplayRow(act)
-                             if act != person.activities.sorted { $0.startDate > $1.startDate }.last { Divider() }
-                         }
-                     }
+                        let activities = person.activities.sorted { $0.startDate > $1.startDate }
+                        ForEach(activities) { act in
+                            activityDisplayRow(act)
+                            if act != activities.last { Divider() }
+                        }
+                    }
                  }
              }
          }
@@ -1034,14 +1035,14 @@ struct PersonProfileView: View {
                         Toggle("Current", isOn: draft.isCurrent)
                             .toggleStyle(.switch)
                             .accessibilityIdentifier("profile.employment.company.current.\(draft.wrappedValue.id.uuidString)")
-                            .onChange(of: draft.isCurrent.wrappedValue) { _ in
+.onChange(of: draft.isCurrent.wrappedValue) { newValue in
                                 // Ensure only one current company at a time
-                                guard draft.isCurrent.wrappedValue, var s = session else { return }
+                                guard newValue, var s = session else { return }
                                 for i in s.employmentDrafts.indices where s.employmentDrafts[i].id != draft.wrappedValue.id {
                                     s.employmentDrafts[i].isCurrent = false
                                 }
                                 session = s
-                            }
+                             }
                     }
                 }
                 Button(role: .destructive) { draft.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
@@ -1162,7 +1163,7 @@ struct PersonProfileView: View {
                             Circle().fill(Color.white.opacity(0.15)).frame(width: 4, height: 4)
                             Text(role.title)
                                 .font(.caption)
-                            Text("(") + Text(dateRangeString(start: role.startDate, end: role.endDate)).font(.caption).foregroundColor(.secondary) + Text(")")
+                            Text("(\(dateRangeString(start: role.startDate, end: role.endDate)))").font(.caption).foregroundColor(.secondary)
                         }
                         .accessibilityIdentifier("profile.employment.role.display.\(company.id.uuidString).\(role.id.uuidString)")
                     }

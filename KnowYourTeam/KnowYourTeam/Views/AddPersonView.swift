@@ -127,7 +127,7 @@ struct AddPersonView: View {
                                 Text("Choose from Library")
                             }
                             .buttonStyle(.bordered)
-                            .onChange(of: selectedPhotoItem) { _, newItem in
+                            .onChange(of: selectedPhotoItem) { newItem in
                                 Task {
                                     await handlePhotoSelection(newItem)
                                 }
