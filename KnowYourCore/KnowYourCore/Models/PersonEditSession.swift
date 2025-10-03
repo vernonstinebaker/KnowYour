@@ -101,6 +101,21 @@ public struct PersonEditSession: Hashable, Sendable {
         public var notes: String
         public var isNew: Bool
         public var isDeleted: Bool
+        
+        /// Derived flag indicating whether any non-midnight time components are present
+        /// on either the start or end date. Time inclusion is inferred (not persisted)
+        /// so toggling time off normalizes dates to midnight to avoid phantom dirty state.
+        public var includesTime: Bool {
+            let cal = Calendar.current
+            func hasTime(_ date: Date) -> Bool {
+                let comps = cal.dateComponents([.hour, .minute, .second], from: date)
+                return (comps.hour ?? 0) != 0 || (comps.minute ?? 0) != 0 || (comps.second ?? 0) != 0
+            }
+            if hasTime(startDate) { return true }
+            if let endDate, hasTime(endDate) { return true }
+            return false
+        }
+        
         public init(id: UUID = UUID(), startDate: Date, endDate: Date? = nil, notes: String = "", isNew: Bool = false, isDeleted: Bool = false) {
             self.id = id
             self.startDate = startDate
@@ -108,6 +123,29 @@ public struct PersonEditSession: Hashable, Sendable {
             self.notes = notes
             self.isNew = isNew
             self.isDeleted = isDeleted
+        }
+        
+        /// Removes time components (sets to start of day) for both start and end dates (if present).
+        /// Safe to call repeatedly; idempotent.
+        public mutating func disableTimeComponents(calendar: Calendar = .current) {
+            startDate = calendar.startOfDay(for: startDate)
+            if let end = endDate {
+                endDate = calendar.startOfDay(for: end)
+            }
+        }
+        
+        /// Enables time components by applying hour/minute/second from a reference date
+        /// only if the draft currently has no time components. Avoids clobbering existing
+        /// explicit times when toggling repeatedly.
+        public mutating func enableTimeComponents(reference: Date = Date(), calendar: Calendar = .current) {
+            guard !includesTime else { return }
+            let ref = calendar.dateComponents([.hour, .minute, .second], from: reference)
+            func apply(_ date: Date) -> Date {
+                let base = calendar.startOfDay(for: date)
+                return calendar.date(bySettingHour: ref.hour ?? 0, minute: ref.minute ?? 0, second: ref.second ?? 0, of: base) ?? date
+            }
+            startDate = apply(startDate)
+            if let end = endDate { endDate = apply(end) }
         }
     }
     public var activityDrafts: [ActivityDraft] = []
@@ -266,16 +304,41 @@ public struct PersonEditSession: Hashable, Sendable {
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { employmentKey(companyId: $0.id, name: $0.companyName, start: $0.startDate, end: $0.endDate, current: $0.isCurrent, roles: $0.roles) }
         if modelEmploymentSet != draftEmploymentSet { return true }
-        func activityKey(id: UUID, start: Date, end: Date?, notes: String) -> String {
-            "a:\(id.uuidString)|s:\(start.timeIntervalSince1970)|e:\(end?.timeIntervalSince1970 ?? -1)|n:\(notes)"
+        let cal = Calendar.current
+        func hasTime(_ date: Date) -> Bool {
+            let comps = cal.dateComponents([.hour, .minute, .second], from: date)
+            return (comps.hour ?? 0) != 0 || (comps.minute ?? 0) != 0 || (comps.second ?? 0) != 0
+        }
+        func stripTime(_ date: Date) -> Date { cal.startOfDay(for: date) }
+        // Build lookup of original activity time presence (either start or end has non-midnight components)
+        var originalActivityTime: [UUID: Bool] = [:]
+        for a in person.activities { originalActivityTime[a.id] = hasTime(a.startDate) || (a.endDate.map(hasTime) ?? false) }
+        func activityKey(id: UUID, start: Date, end: Date?, notes: String, originalHadTime: Bool) -> String {
+            if originalHadTime {
+                // Original had explicit time; removing time should NOT mark dirty (compare on date only)
+                let s = stripTime(start).timeIntervalSince1970
+                let e = end.map { stripTime($0).timeIntervalSince1970 } ?? -1
+                return "a:\(id.uuidString)|mode:dateOnly|s:\(s)|e:\(e)|n:\(notes)"
+            } else {
+                // Original lacked time; adding time should mark dirty (compare full timestamp)
+                let s = start.timeIntervalSince1970
+                let e = end?.timeIntervalSince1970 ?? -1
+                return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
+            }
         }
         let modelActivitySet = person.activities
             .sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { activityKey(id: $0.id, start: $0.startDate, end: $0.endDate, notes: $0.notes ?? "") }
+            .map { act in
+                let hadTime = originalActivityTime[act.id] ?? false
+                return activityKey(id: act.id, start: act.startDate, end: act.endDate, notes: act.notes ?? "", originalHadTime: hadTime)
+            }
         let draftActivitySet = activityDrafts
             .filter { !$0.isDeleted }
             .sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { activityKey(id: $0.id, start: $0.startDate, end: $0.endDate, notes: $0.notes) }
+            .map { draft in
+                let hadTime = originalActivityTime[draft.id] ?? false
+                return activityKey(id: draft.id, start: draft.startDate, end: draft.endDate, notes: draft.notes, originalHadTime: hadTime)
+            }
         if modelActivitySet != draftActivitySet { return true }
         return false
     }

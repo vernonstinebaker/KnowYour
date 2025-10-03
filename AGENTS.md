@@ -265,53 +265,24 @@ type(scope): description
 
 Status Legend: [x] completed, [ ] pending
 
-#### Core & UI Features
-- [x] Profile Enhancement Step 2 (session drafts) – extend PersonEditSession with relationship/interest/employment drafts, dirty detection, validation & apply logic (complete)
-- [x] Add Person (iOS/iPadOS) – persistence validation, UI workflow, regression tests
-- [x] Add Person (macOS photo selection) – `NSOpenPanel` / Photos picker abstraction (`ProfileImageSelecting`), thumbnail persistence & tests
-- [x] Sort By Name toggle (A→Z / Z→A) – persist in `AppSettings`, stable ordering invariants
-- [x] Remove Filter placeholder – hide/remove until real requirements; maintain accessibility order
-- [ ] Share Data Flow redesign – unify export pipeline, native share sheets (iOS/macOS), add integrity hash tests
-- [ ] Profile View edit mode – state machine (view/edit/saving/error), discard confirmation, accessibility labels (unified inline)
-    - [x] Unified inline `PersonProfileView` replacing detail+sheet pair (Implementation Note K)
-    - [x] Remove deprecated shim wrappers (`PersonDetailView`, `EditPersonView`) after test additions
-    - [x] Add strategy note prioritizing edit mode (Implementation Note G)
-    - [x] Define edit session approach (value-type draft + validation helpers)
-    - [x] Introduce `PersonEditSession` in Core (fields, trim, validation, dirty detection)
-    - [x] Add `PersonService.updatePerson(from:)` applying title history rules
-    - [x] Refactor `EditPersonView` to use session + accessibility identifiers
-    - [x] Add unit tests: initialization, validation (empty/whitespace), apply with title change history
-    - [x] Integrate discard confirmation flow (only when dirty)
-    - [x] Add error state handling (save failure alert)
-    - [x] Add accessibility identifiers (fields, save, cancel) & basic VoiceOver labels
-    - [x] Update Implementation Notes (H)
-    - [x] Run full test suite (core + team) green
-    - [x] Commit feature (feat(core,team): introduce edit session + profile edit state)
-- [x] Employment Tab & UI – companies/roles editing, validation, single current company, identifiers (Implementation Note W, AC)
-- [x] Tab consolidation (teams, notes removed; inline team list) – simplifies early navigation (Implementation Note X)
-- [x] Activity Tab & UI – timeline drafts (add/edit/delete), validation (date inversion), identifiers (Implementation Note Y)
-- [x] Relationship semantic ordering – deterministic prioritized grouping (Implementation Note AH)
-- [ ] Profile Layout optimization (macOS & iPad) – adaptive two‑column layout, section headers (bio, notes)
-- [ ] Biographical Fields model (`BioField`) – persistence migration, CRUD & ordering tests
-- [ ] Biographical Entries UI – add/edit/delete/reorder with validation
-- [ ] Selection UX – enable select button only when applicable
-- [ ] Responsive headshot grid – adaptive sizing based on device/window
+#### Priority 1: Immediate (Next 1-2 Weeks)
+- [ ] Snapshot/Hash Harness – textual view hierarchy hashing, baseline snapshots, CI integration
+- [ ] Share Data Flow Redesign – unified export pipeline, native share sheets, integrity hash UI
+- [ ] Validation Banners & Discard Summary – section-level error display, delta summary dialog
 
-#### Design System & Visual Layer
-- [x] Promote generic design tokens to `KnowYourCore`
-- [x] Abstract glass capsule style (`GlassCapsuleStyle`)
-- [ ] Extract glass icon button style
-- [ ] Snapshot/UI tests for glass components (`TeamAvatarView`, pills, add button layering)
-- [x] Token/style invariant tests (stroke opacity ≤ 0.30 added; avatar size accessibility pending)
-- [ ] Performance profiling (material layer count, overdraw) with documented metrics
+#### Priority 2: Short Term (2-4 Weeks)  
+- [ ] Biographical Fields (BioField) – extensible field model, migration strategy, CRUD operations
+- [ ] Accessibility Audit – VoiceOver labels, high contrast, Dynamic Type, motion reduction
+- [ ] Layout Optimization – responsive grid, enhanced two-column, keyboard avoidance
 
-#### Testing & Quality
-- [x] Initial test expansion (export/import, membership, image, settings invariants)
-- [x] Profile editing state machine tests (validation, dirty detection, trimming)
-- [x] Export integrity validation tests (checksum computation & detection)
-- [ ] Remaining test suite expansion (sorting invariants, photo selection mocks, bio field CRUD)
-- [x] Unified test/previews ModelContainer schema via factory (Implementation Note P)
-- [ ] Lightweight snapshot harness (textual hash) prior to image snapshots
+#### Priority 3: Medium Term (1-2 Months)
+- [ ] Concurrency Phase 1 – read de-isolation, background operations, performance baselines
+- [ ] Enhanced Testing – LayoutProbe helper, photo mocks, bio field coverage, benchmarks
+- [ ] Design System Maturation – glass icon style, semantic tokens, performance profiling
+
+#### Priority 4: Future/Exploratory (2+ Months)
+- [ ] Dynamic Theming – Professional/Personal themes, runtime switching, token serialization
+- [ ] Advanced Features – Friends module prep, timeline visualization, relationship graphs
 - [x] Add `PersonFactory`, `ExportVerifier` helpers
 - [ ] Add `LayoutProbe` helper
 
@@ -398,5 +369,207 @@ Status Legend: [x] completed, [ ] pending
 - Potential dynamic theming: map tokens to theme profiles (Professional, Personal) without changing call sites
 - Remote configuration possibility: serialize token sets (careful—runtime theming requires defensive layout testing)
 - Multi-platform nuance: allow platform-specific overrides while keeping semantic layer unified
+
+---
+
+## Roadmap & Outstanding Features
+
+### Priority 1: Immediate (Next 1-2 Weeks)
+
+#### 1.1 Snapshot/Hash Harness Implementation
+**Priority**: Critical  
+**Rationale**: Prevents visual regressions in rapidly evolving profile UI  
+**Acceptance Criteria**:
+- [ ] Textual hash generation for view hierarchy snapshots
+- [ ] Baseline snapshots for PersonProfileView tabs, hero section, pills, TeamAvatarView
+- [ ] Integration with test suite (fails on visual drift)
+- [ ] Lightweight implementation (< 50ms per snapshot)
+- [ ] Cross-platform consistency (iOS/macOS hash compatibility)
+
+#### 1.2 Share Data Flow Redesign
+**Priority**: High  
+**Rationale**: Critical user feature for data portability  
+**Acceptance Criteria**:
+- [ ] Unified export pipeline with native iOS/macOS share sheets
+- [ ] Integrity hash validation (SHA256 + metadata) surfaced in UI
+- [ ] Import flow with verification feedback
+- [ ] Cross-platform share experience parity
+- [ ] Backward compatibility with existing exports maintained
+
+#### 1.3 Validation Banners & Discard Summary
+**Priority**: High  
+**Rationale**: Improves user experience for complex profile editing  
+**Acceptance Criteria**:
+- [ ] Section-level validation banners with issue counts
+- [ ] Inline error highlighting for all draft types
+- [ ] Discard dialog with delta summary (adds/edits/deletes per section)
+- [ ] Accessibility-compliant error announcements
+- [ ] Visual consistency with Liquid Glass design system
+
+### Priority 2: Short Term (2-4 Weeks)
+
+#### 2.1 Biographical Fields (BioField) Implementation
+**Priority**: Medium-High  
+**Rationale**: Extends profile customization capabilities  
+**Acceptance Criteria**:
+- [ ] BioField model with extensible field definitions
+- [ ] Migration strategy with backward compatibility
+- [ ] CRUD operations for bio field entries
+- [ ] Reordering functionality with drag-and-drop
+- [ ] Validation rules and empty state handling
+- [ ] Integration with PersonEditSession draft system
+
+#### 2.2 Accessibility Audit & Compliance
+**Priority**: Medium-High  
+**Rationale**: Ensures inclusive user experience  
+**Acceptance Criteria**:
+- [ ] VoiceOver labels and traits audit completed
+- [ ] High contrast mode verification
+- [ ] Reduce transparency fallback testing
+- [ ] Dynamic Type scaling validation
+- [ ] Motion reduction compliance for animations
+- [ ] Keyboard navigation completeness
+
+#### 2.3 Layout Optimization
+**Priority**: Medium  
+**Rationale**: Improves usability across device sizes  
+**Acceptance Criteria**:
+- [ ] Responsive headshot grid with adaptive sizing
+- [ ] Enhanced two-column layout for macOS/iPad
+- [ ] Section header improvements (bio, notes areas)
+- [ ] Keyboard avoidance optimizations
+- [ ] Selection UX improvements (multi-select activation)
+
+### Priority 3: Medium Term (1-2 Months)
+
+#### 3.1 Concurrency Phase 1 (Read De-isolation)
+**Priority**: Medium  
+**Rationale**: Improves performance for large datasets  
+**Acceptance Criteria**:
+- [ ] Performance baseline established (export/import timing)
+- [ ] Sendable DTO implementation for background operations
+- [ ] Read operations moved off main thread
+- [ ] Background import/export with progress indication
+- [ ] Maintained data integrity during concurrent operations
+
+#### 3.2 Enhanced Testing Infrastructure
+**Priority**: Medium  
+**Rationale**: Maintains quality during rapid development  
+**Acceptance Criteria**:
+- [ ] LayoutProbe helper implementation
+- [ ] Photo selection mock parity (iOS/macOS)
+- [ ] Bio field CRUD test coverage
+- [ ] Sorting invariants testing
+- [ ] Performance benchmark tests
+- [ ] Visual regression test expansion
+
+#### 3.3 Design System Maturation
+**Priority**: Low-Medium  
+**Rationale**: Ensures long-term visual consistency  
+**Acceptance Criteria**:
+- [ ] Glass icon button style extraction
+- [ ] Additional semantic tokens (if duplication >2)
+- [ ] Performance profiling (material layer count)
+- [ ] Avatar size accessibility invariant tests
+- [ ] Token drift prevention mechanisms
+
+### Priority 4: Future/Exploratory (2+ Months)
+
+#### 4.1 Dynamic Theming
+**Priority**: Low  
+**Rationale**: Enables future product variants  
+**Acceptance Criteria**:
+- [ ] Professional vs Personal theme profiles
+- [ ] Runtime theme switching capability
+- [ ] Token serialization for remote configuration
+- [ ] Backward compatibility maintained
+
+#### 4.2 Advanced Features
+**Priority**: Exploratory  
+**Rationale**: Future product evolution  
+**Acceptance Criteria**:
+- [ ] Friends module UI preparation
+- [ ] Extended timeline visualization
+- [ ] Relationship graphing capabilities
+- [ ] Advanced sharing features (proximity, AirDrop)
+
+---
+
+## Detailed Acceptance Criteria by Category
+
+### Core Features
+**Share Data Flow**
+- Export integrity hash visible to user
+- Native share sheet integration on both platforms
+- Import verification with clear success/failure feedback
+- Backward compatibility with existing exports
+
+**Biographical Fields**
+- Extensible field definitions (text, date, selection, etc.)
+- Drag-and-drop reordering with haptic feedback
+- Empty state guidance and validation
+- Migration safety with rollback capability
+
+**Validation System**
+- Real-time validation during editing
+- Section-specific error aggregation
+- Clear user guidance for resolution
+- Accessibility-compliant error announcements
+
+### Quality & Testing
+**Snapshot Harness**
+- Sub-50ms performance per snapshot
+- Textual hash for deterministic comparison
+- Cross-platform consistency
+- Integration with CI/CD pipeline
+
+**Accessibility**
+- WCAG 2.1 AA compliance
+- VoiceOver rotor support
+- High contrast mode verification
+- Motion reduction preferences respected
+
+**Performance**
+- Export/import < 150ms for typical datasets
+- Profile render < 16ms/frame
+- Memory usage stable under load
+- Background operation progress indication
+
+### Design System
+**Token Compliance**
+- Opacity constraints enforced (≤0.30 strokes)
+- Semantic naming consistency
+- Cross-platform uniformity
+- Change control documentation
+
+**Visual Regression Prevention**
+- Automated snapshot comparison
+- Token misuse detection
+- Design drift alerts
+- Baseline management
+
+---
+
+## Implementation Notes Update
+
+**2025-10-03 (AI)**: Added comprehensive roadmap with phased priorities and detailed acceptance criteria. Consolidated all outstanding features into single source of truth, eliminating need for separate PROFILE_ENHANCEMENT.md document. Priority framework balances user value, technical debt, and quality gates. All future work should reference this roadmap and update completion status in Unified Work Tracker.
+
+**Guidelines for Roadmap Execution:**
+1. Work should proceed in priority order unless blocked by dependencies
+2. Each item requires corresponding test coverage before completion
+3. Acceptance criteria must be fully satisfied
+4. Update Unified Work Tracker upon completion
+5. Maintain backward compatibility during migrations
+6. Follow established design token and accessibility guidelines
+
+**Risk Mitigation:**
+- Snapshot harness prevents visual regressions during rapid UI evolution
+- Comprehensive acceptance criteria ensure quality gates
+- Phased approach allows for feedback and course correction
+- Backward compatibility maintained throughout transitions
+
+*This roadmap replaces and supersedes all previous feature planning documents. Future updates should be made here to maintain single source of truth.*
+
+---
 
 *This document should be updated as the project evolves and new patterns or requirements emerge.*

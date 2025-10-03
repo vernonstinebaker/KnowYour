@@ -135,5 +135,4 @@ struct TenureFormattingTests {
         let onboardMonths = Calendar.current.dateComponents([.month], from: onboard, to: now).month!
         #expect(top.years * 12 + top.months == onboardMonths)
     }
-    }
 }

@@ -478,7 +478,7 @@ HStack(alignment: .top, spacing: 16) {
                 let comps = Calendar.current.dateComponents([.year, .month], from: start, to: end)
                 let years = max(0, comps.year ?? 0)
                 let months = max(0, comps.month ?? 0)
-                let lt1 = years == 0 && months == 0 && start < end
+                let lt1 = years == 0 && months == 0 && start <= end // Treat same-day start as <1 month (future fallback or first day)
                 return TenureDisplay(years: years, months: months, isLessThanOneMonth: lt1)
             }
         }
@@ -655,31 +655,48 @@ HStack(alignment: .top, spacing: 16) {
          VStack(alignment: .leading, spacing: 12) {
              HStack(alignment: .top, spacing: 12) {
                  VStack(alignment: .leading, spacing: 8) {
-                     HStack(spacing: 12) {
-                         DatePicker(
-                             "Start",
-                             selection: draft.startDate,
-                             displayedComponents: .date
-                         )
-                         .labelsHidden()
-                         .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
-                         if let end = draft.endDate.wrappedValue {
-                             DatePicker(
-                                 "End",
-                                 selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
-                                 displayedComponents: .date
-                             )
-                             .labelsHidden()
-                             .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
-                             Button("Clear") { draft.endDate.wrappedValue = nil }
-                                 .buttonStyle(.bordered)
-                                 .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
-                         } else {
-                             Button("Set End") { draft.endDate.wrappedValue = Date() }
-                                 .buttonStyle(.bordered)
-                                 .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
-                         }
-                     }
+                      HStack(spacing: 12) {
+                          // Start Date/Time
+                          DatePicker(
+                              "Start",
+                              selection: draft.startDate,
+                              displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                          )
+                          .labelsHidden()
+                          .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
+                          // End Date/Time
+                          if let end = draft.endDate.wrappedValue {
+                              DatePicker(
+                                  "End",
+                                  selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
+                                  displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                              )
+                              .labelsHidden()
+                              .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
+                              Button("Clear") { draft.endDate.wrappedValue = nil }
+                                  .buttonStyle(.bordered)
+                                  .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
+                          } else {
+                              Button("Set End") { draft.endDate.wrappedValue = Date() }
+                                  .buttonStyle(.bordered)
+                                  .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
+                          }
+                          // Time Toggle
+                          Toggle("Time", isOn: Binding(
+                              get: { draft.wrappedValue.includesTime },
+                              set: { newValue in
+                                  var value = draft.wrappedValue
+                                  if newValue {
+                                      value.enableTimeComponents()
+                                  } else {
+                                      value.disableTimeComponents()
+                                  }
+                                  draft.wrappedValue = value
+                              }
+                          ))
+                          .toggleStyle(.switch)
+                          .accessibilityIdentifier("profile.activity.time.toggle.\(draft.wrappedValue.id.uuidString)")
+                      }
                      TextField("Notes (optional)", text: draft.notes, axis: .vertical)
                          .textFieldStyle(.roundedBorder)
                          .lineLimit(3, reservesSpace: true)
@@ -986,7 +1003,7 @@ HStack(alignment: .top, spacing: 16) {
             } else {
                 infoCard {
                     VStack(alignment: .leading, spacing: 12) {
-                        ForEach(person.relationships.sorted { $0.displayLabel.lowercased() < $1.displayLabel.lowercased() }) { rel in
+                        ForEach(person.orderedRelationships) { rel in
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
                                 Text(rel.displayLabel)
                                     .font(.caption.weight(.semibold))
@@ -1283,8 +1300,15 @@ HStack(alignment: .top, spacing: 16) {
 
     
     private func dateRangeString(start: Date, end: Date?) -> String {
+        let cal = Calendar.current
+        func hasTime(_ date: Date) -> Bool {
+            let comps = cal.dateComponents([.hour, .minute, .second], from: date)
+            return (comps.hour ?? 0) != 0 || (comps.minute ?? 0) != 0 || (comps.second ?? 0) != 0
+        }
+        let includeTime = hasTime(start) || (end.map { hasTime($0) } ?? false)
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
+        if includeTime { formatter.timeStyle = .short } else { formatter.timeStyle = .none }
         let startString = formatter.string(from: start)
         if let end = end { return "\(startString) – \(formatter.string(from: end))" }
         return "\(startString) – Present"
@@ -1577,54 +1601,98 @@ HStack(alignment: .top, spacing: 16) {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
     
+    @Environment(\.profileImageSelector) private var profileImageSelector
+    
     private func profileImageView(size: CGFloat) -> some View {
         VStack(spacing: 0) {
-            if let image = person.profileImage {
-                image
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: size, height: size)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-                    .overlay(
+            let displayData: Data? = {
+                if let session, isEditing { return session.profileImageData }
+                return person.profileImageData
+            }()
+            let platformImage = displayData.flatMap { ImageProcessing.imageFromData($0) }
+            Group {
+                if let img = platformImage {
+#if os(iOS)
+                    Image(uiImage: img)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+#else
+                    Image(nsImage: img)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+#endif
+                } else if let existing = person.profileImage { // fallback legacy path
+                    existing
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                } else {
+                    ZStack {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .stroke(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(0.4),
-                                        Color.white.opacity(0.2),
-                                        Color.clear
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 2
-                            )
-                    )
-            } else {
-                ZStack {
-                    RoundedRectangle(cornerRadius: 20, style: .continuous)
-                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMax))
-                        .frame(width: size, height: size)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                                .stroke(
-                                    LinearGradient(
-                                        colors: [
-                                            Color.white.opacity(0.3),
-                                            Color.white.opacity(0.1),
-                                            Color.clear
-                                        ],
-                                        startPoint: .topLeading,
-                                        endPoint: .bottomTrailing
-                                    ),
-                                    lineWidth: 1
-                                )
-                        )
-                    Image(systemName: "person.fill")
-                        .font(.system(size: size * 0.4))
-                        .foregroundColor(.secondary)
+                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMax))
+                        Image(systemName: "person.fill")
+                            .font(.system(size: size * 0.4))
+                            .foregroundColor(.secondary)
+                    }
                 }
             }
+            .frame(width: size, height: size)
+            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.4),
+                                Color.white.opacity(0.2),
+                                Color.clear
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 2
+                    )
+            )
+            .overlay(alignment: .bottomTrailing) {
+                if isEditing {
+                    HStack(spacing: 8) {
+                        Button {
+                            Task { await selectProfileImage() }
+                        } label: {
+                            Image(systemName: "pencil")
+                                .font(.caption.weight(.bold))
+                                .padding(6)
+                                .background(Capsule().fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin)))
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityIdentifier("profile.image.edit.button")
+                        if (session?.profileImageData ?? person.profileImageData) != nil {
+                            Button(role: .destructive) {
+                                session?.profileImageData = nil
+                            } label: {
+                                Image(systemName: "trash")
+                                    .font(.caption.weight(.bold))
+                                    .padding(6)
+                                    .background(Capsule().fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin)))
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityIdentifier("profile.image.remove.button")
+                        }
+                    }
+                    .padding(6)
+                }
+            }
+        }
+    }
+    
+    private func selectProfileImage() async {
+        guard isEditing else { return }
+        do {
+            if let data = try await profileImageSelector.selectImage() {
+                if session == nil { session = PersonEditSession(person: person) }
+                session?.profileImageData = data
+            }
+        } catch {
+            // Silently ignore for now; future enhancement: surface error toast
         }
     }
     
