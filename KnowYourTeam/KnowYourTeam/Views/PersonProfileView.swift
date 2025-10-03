@@ -1136,47 +1136,7 @@ struct PersonProfileView: View {
         .accessibilityIdentifier("profile.employment.role.container.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
     }
     
-    private func employmentCompanyReadRow(_ company: EmploymentCompany) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(company.companyName)
-                    .font(.body.weight(.semibold))
-                if company.isCurrent {
-                    Text("CURRENT")
-                        .font(.caption2.weight(.bold))
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(
-                            Capsule(style: .continuous)
-                                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
-                        )
-                        .overlay(
-                            Capsule(style: .continuous)
-                                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                        )
-                }
-                Spacer()
-            }
-            Text(dateRangeString(start: company.startDate, end: company.endDate))
-                .font(.caption)
-                .foregroundColor(.secondary)
-            if !company.roles.isEmpty {
-                VStack(alignment: .leading, spacing: 4) {
-                    ForEach(company.roles.sorted { $0.startDate < $1.startDate }) { role in
-                        HStack(spacing: 6) {
-                            Circle().fill(Color.white.opacity(0.15)).frame(width: 4, height: 4)
-                            Text(role.title)
-                                .font(.caption)
-                            Text("(\(dateRangeString(start: role.startDate, end: role.endDate)))").font(.caption).foregroundColor(.secondary)
-                        }
-                        .accessibilityIdentifier("profile.employment.role.display.\(company.id.uuidString).\(role.id.uuidString)")
-                    }
-                }
-                .padding(.top, 4)
-            }
-        }
-        .accessibilityIdentifier("profile.employment.company.display.\(company.id.uuidString)")
-    }
+
     
     private func dateRangeString(start: Date, end: Date?) -> String {
         let formatter = DateFormatter()
@@ -1200,12 +1160,56 @@ struct PersonProfileView: View {
                     VStack(alignment: .leading, spacing: 16) {
                         ForEach(person.orderedEmploymentHistory) { company in
                             employmentCompanyReadRow(company)
-                            if company != person.employmentHistory.last { Divider() }
+                            if company != person.orderedEmploymentHistory.last { Divider() }
                         }
                     }
                 }
             }
         }
+    }
+    
+    private func employmentCompanyReadRow(_ company: EmploymentCompany) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 8) {
+                        Text(company.companyName)
+                            .font(.headline.weight(.semibold))
+                        if company.isCurrent {
+                            Text("CURRENT")
+                                .font(.caption2.weight(.bold))
+                                .foregroundColor(.white)
+                                .padding(.horizontal, 6)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color.accentColor))
+                        }
+                    }
+                    Text(dateRangeString(start: company.startDate, end: company.endDate))
+                        .font(.caption)
+                        .foregroundColor(.secondary)
+                }
+                Spacer()
+            }
+            
+            // Roles
+            if !company.roles.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    ForEach(company.roles.sorted { $0.startDate > $1.startDate }) { role in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text(role.title)
+                                .font(.body)
+                            Spacer()
+                            Text(dateRangeString(start: role.startDate, end: role.endDate))
+                                .font(.caption)
+                                .foregroundColor(.secondary)
+                        }
+                        .accessibilityIdentifier("profile.employment.role.display.\(company.id.uuidString).\(role.id.uuidString)")
+                    }
+                }
+                .padding(.leading, 8)
+            }
+        }
+        .accessibilityIdentifier("profile.employment.company.display.\(company.id.uuidString)")
     }
     
     private var employmentDraftsEditor: some View {

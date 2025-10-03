@@ -104,12 +104,12 @@ struct SelectionActionBar: View {
         .padding(.vertical, 4)
         .glassCapsule()
         #if os(macOS)
-        .onChange(of: canShowActions) { newValue in
+        .onChange(of: canShowActions) { oldValue, newValue in
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
                 revealProgress = newValue ? 1 : 0
             }
         }
-        .onChange(of: isSelectionMode) { _ in
+        .onChange(of: isSelectionMode) { oldValue, newValue in
             if !canShowActions {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { revealProgress = 0 }
             }

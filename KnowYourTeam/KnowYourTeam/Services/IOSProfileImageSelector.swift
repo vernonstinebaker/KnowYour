@@ -120,9 +120,9 @@ public struct PhotosPickerView: View {
             Text("Choose from Library")
         }
         .buttonStyle(.bordered)
-        .onChange(of: selectedItem) { newItem in
+        .onChange(of: selectedItem) { oldValue, newValue in
             Task {
-                await selector.handlePhotoSelection(newItem)
+                await selector.handlePhotoSelection(newValue)
             }
         }
     }
