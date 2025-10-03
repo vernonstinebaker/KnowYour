@@ -214,6 +214,20 @@ public class PersonService: PersonManaging, ObservableObject {
                 }
             }
         }
+        // Apply activity drafts (add/update/delete)
+        let activityDrafts = trimmed.activityDrafts
+        let draftActivityIds = Set(activityDrafts.filter { !$0.isDeleted }.map { $0.id })
+        person.activities.removeAll { existing in !draftActivityIds.contains(existing.id) }
+        for draft in activityDrafts where !draft.isDeleted {
+            if let existing = person.activities.first(where: { $0.id == draft.id }) {
+                existing.startDate = draft.startDate
+                existing.endDate = draft.endDate
+                existing.notes = draft.notes.isEmpty ? nil : draft.notes
+            } else {
+                let activity = Activity(id: draft.id, startDate: draft.startDate, endDate: draft.endDate, notes: draft.notes.isEmpty ? nil : draft.notes, person: person)
+                person.activities.append(activity)
+            }
+        }
         try await savePerson(person)
     }
 }

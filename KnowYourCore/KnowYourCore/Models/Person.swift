@@ -31,9 +31,10 @@ public final class Person: Identifiable, Codable, Hashable {
     // Relationships (inverse on Relationship.person)
     @Relationship public var relationships: [Relationship]
     
-    // Extended profile information (inverse on EmploymentCompany.person & Interest.person)
+    // Extended profile information (inverse on EmploymentCompany.person & Interest.person & Activity.person)
     @Relationship public var employmentHistory: [EmploymentCompany]
     @Relationship public var interests: [Interest]
+    @Relationship public var activities: [Activity]
     
     // Custom fields
     @Attribute public var customFields: [String: CustomFieldValue]
@@ -59,11 +60,12 @@ public final class Person: Identifiable, Codable, Hashable {
         phone: String? = nil,
         relationships: [Relationship] = [],
         employmentHistory: [EmploymentCompany] = [],
-        interests: [Interest] = [],
-        customFields: [String: CustomFieldValue] = [:],
-        createdDate: Date = Date(),
-        lastModifiedDate: Date = Date()
-    ) {
+         interests: [Interest] = [],
+         activities: [Activity] = [],
+         customFields: [String: CustomFieldValue] = [:],
+         createdDate: Date = Date(),
+         lastModifiedDate: Date = Date()
+     ) {
         self.id = id
         self.firstName = firstName
         self.middleName = middleName
@@ -81,6 +83,7 @@ public final class Person: Identifiable, Codable, Hashable {
         self.relationships = relationships
         self.employmentHistory = employmentHistory
         self.interests = interests
+        self.activities = activities
         self.customFields = customFields
         self.createdDate = createdDate
         self.lastModifiedDate = lastModifiedDate
@@ -106,6 +109,7 @@ public final class Person: Identifiable, Codable, Hashable {
         case relationships
         case employmentHistory
         case interests
+        case activities
         case customFields
         case createdDate
         case lastModifiedDate
@@ -130,6 +134,7 @@ public final class Person: Identifiable, Codable, Hashable {
         self.relationships = try container.decodeIfPresent([Relationship].self, forKey: .relationships) ?? []
         self.employmentHistory = try container.decodeIfPresent([EmploymentCompany].self, forKey: .employmentHistory) ?? []
         self.interests = try container.decodeIfPresent([Interest].self, forKey: .interests) ?? []
+        self.activities = try container.decodeIfPresent([Activity].self, forKey: .activities) ?? []
         self.customFields = try container.decode([String: CustomFieldValue].self, forKey: .customFields)
         self.createdDate = try container.decode(Date.self, forKey: .createdDate)
         self.lastModifiedDate = try container.decode(Date.self, forKey: .lastModifiedDate)
@@ -154,6 +159,7 @@ public final class Person: Identifiable, Codable, Hashable {
         try container.encode(relationships, forKey: .relationships)
         try container.encode(employmentHistory, forKey: .employmentHistory)
         try container.encode(interests, forKey: .interests)
+        try container.encode(activities, forKey: .activities)
         try container.encode(customFields, forKey: .customFields)
         try container.encode(createdDate, forKey: .createdDate)
         try container.encode(lastModifiedDate, forKey: .lastModifiedDate)

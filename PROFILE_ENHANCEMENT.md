@@ -95,7 +95,8 @@ Introduce optional segmented control (SwiftUI `Picker` / `SegmentedControl`) whe
 - Team memberships now appear inline beneath the name/title header (comma‑separated list, capped visually by multi-line wrapping) with accessibility identifier `profile.header.teams`.
 - Notes deferred until richer note-taking model exists (avoids premature empty state noise).
 
-Active Segments (ordered): Overview | Relationships | Employment | Activity (Activity remains placeholder; future expansion may repurpose or rename).
+Active Segments (ordered): Overview | Relationships | Employment | Activity.
+- Activity: implemented timeline (chronological activities with optional end date & notes) supporting add/edit/delete; date inversion validation surfaced inline; future enhancements may add categorization/importance flags.
 - Overview: existing identity + preview (top N of each additional section)
 - Other tabs: focused list/editor for that domain
 

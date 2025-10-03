@@ -94,6 +94,23 @@ public struct PersonEditSession: Hashable, Sendable {
     public var relationshipDrafts: [RelationshipDraft] = []
     public var interestDrafts: [InterestDraft] = []
     public var employmentDrafts: [EmploymentCompanyDraft] = []
+    public struct ActivityDraft: Hashable, Sendable {
+        public var id: UUID
+        public var startDate: Date
+        public var endDate: Date?
+        public var notes: String
+        public var isNew: Bool
+        public var isDeleted: Bool
+        public init(id: UUID = UUID(), startDate: Date, endDate: Date? = nil, notes: String = "", isNew: Bool = false, isDeleted: Bool = false) {
+            self.id = id
+            self.startDate = startDate
+            self.endDate = endDate
+            self.notes = notes
+            self.isNew = isNew
+            self.isDeleted = isDeleted
+        }
+    }
+    public var activityDrafts: [ActivityDraft] = []
 
     public init(person: Person) {
         self.id = person.id
@@ -120,6 +137,9 @@ public struct PersonEditSession: Hashable, Sendable {
                 EmploymentRoleDraft(id: role.id, title: role.title, startDate: role.startDate, endDate: role.endDate)
             })
         }
+        self.activityDrafts = person.activities.map { activity in
+            ActivityDraft(id: activity.id, startDate: activity.startDate, endDate: activity.endDate, notes: activity.notes ?? "")
+        }
     }
 
     /// Returns a trimmed canonicalized copy (whitespace collapsed at ends only for now).
@@ -145,6 +165,7 @@ public struct PersonEditSession: Hashable, Sendable {
         case employmentRoleEmptyTitle(companyId: UUID, roleId: UUID)
         case employmentRoleDateInversion(companyId: UUID, roleId: UUID)
         case multipleCurrentCompanies
+        case activityDateInversion(id: UUID)
     }
  
     /// Validate required fields & draft collections; returns array so UI can show multiple issues simultaneously.
@@ -180,6 +201,11 @@ public struct PersonEditSession: Hashable, Sendable {
         for interest in interestDrafts where !interest.isDeleted {
             if interest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 issues.append(.interestEmptyName(id: interest.id))
+            }
+        }
+        for activity in activityDrafts where !activity.isDeleted {
+            if let end = activity.endDate, end < activity.startDate {
+                issues.append(.activityDateInversion(id: activity.id))
             }
         }
         return issues
@@ -240,6 +266,17 @@ public struct PersonEditSession: Hashable, Sendable {
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { employmentKey(companyId: $0.id, name: $0.companyName, start: $0.startDate, end: $0.endDate, current: $0.isCurrent, roles: $0.roles) }
         if modelEmploymentSet != draftEmploymentSet { return true }
+        func activityKey(id: UUID, start: Date, end: Date?, notes: String) -> String {
+            "a:\(id.uuidString)|s:\(start.timeIntervalSince1970)|e:\(end?.timeIntervalSince1970 ?? -1)|n:\(notes)"
+        }
+        let modelActivitySet = person.activities
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { activityKey(id: $0.id, start: $0.startDate, end: $0.endDate, notes: $0.notes ?? "") }
+        let draftActivitySet = activityDrafts
+            .filter { !$0.isDeleted }
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { activityKey(id: $0.id, start: $0.startDate, end: $0.endDate, notes: $0.notes) }
+        if modelActivitySet != draftActivitySet { return true }
         return false
     }
 }

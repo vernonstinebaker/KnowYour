@@ -429,18 +429,177 @@ struct PersonProfileView: View {
         .accessibilityIdentifier("profile.section.employment")
     }
     
-    // MARK: - Activity Tab
-    private func activityTabContent(availableWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 24) {
-            sectionHeader("Recent Activity")
-            
-            emptyStateView(
-                icon: "clock",
-                title: "No Recent Activity",
-                message: "Activity will appear here as you interact with this person."
-            )
-        }
-    }
+     // MARK: - Activity Tab
+     private func activityTabContent(availableWidth: CGFloat) -> some View {
+         VStack(alignment: .leading, spacing: 24) {
+             sectionHeader("Recent Activity")
+             if isEditing {
+                 activityDraftsEditor
+             } else {
+                 activityReadView
+             }
+         }
+         .accessibilityIdentifier("profile.section.activity")
+     }
+
+     // MARK: - Activity (Read Mode)
+     private var activityReadView: some View {
+         Group {
+             if person.activities.isEmpty {
+                 emptyStateView(
+                     icon: "clock.badge.questionmark",
+                     title: "No Activity",
+                     message: "Add activities to build a timeline of key interactions."
+                 )
+                 .accessibilityIdentifier("profile.activity.empty")
+             } else {
+                 infoCard {
+                     VStack(alignment: .leading, spacing: 16) {
+                         ForEach(person.activities.sorted { $0.startDate > $1.startDate }) { act in
+                             activityDisplayRow(act)
+                             if act != person.activities.sorted { $0.startDate > $1.startDate }.last { Divider() }
+                         }
+                     }
+                 }
+             }
+         }
+     }
+
+     private func activityDisplayRow(_ activity: Activity) -> some View {
+         VStack(alignment: .leading, spacing: 6) {
+             HStack(alignment: .firstTextBaseline, spacing: 8) {
+                 Text(dateRangeString(start: activity.startDate, end: activity.endDate))
+                     .font(.caption.weight(.semibold))
+                 Spacer()
+             }
+             if let notes = activity.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                 Text(notes)
+                     .font(.body)
+                     .foregroundColor(.primary)
+             }
+         }
+         .accessibilityIdentifier("profile.activity.display.\(activity.id.uuidString)")
+     }
+
+     // MARK: - Activity (Edit Mode)
+     private var activityDraftsEditor: some View {
+         VStack(spacing: 16) {
+             if let drafts = session?.activityDrafts {
+                 ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
+                     if let binding = bindingForActivityDraft(at: idx), !binding.wrappedValue.isDeleted {
+                         activityEditRow(draft: binding)
+                     }
+                 }
+                 Button(action: addActivityDraft) {
+                     Label("Add Activity", systemImage: "plus")
+                         .labelStyle(.titleAndIcon)
+                 }
+                 .buttonStyle(.borderedProminent)
+                 .accessibilityIdentifier("profile.activity.add")
+             }
+         }
+         .padding(16)
+         .background(
+             RoundedRectangle(cornerRadius: 12, style: .continuous)
+                 .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+         )
+         .accessibilityIdentifier("profile.activity.editor")
+     }
+
+     private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
+         VStack(alignment: .leading, spacing: 12) {
+             HStack(alignment: .top, spacing: 12) {
+                 VStack(alignment: .leading, spacing: 8) {
+                     HStack(spacing: 12) {
+                         DatePicker(
+                             "Start",
+                             selection: draft.startDate,
+                             displayedComponents: .date
+                         )
+                         .labelsHidden()
+                         .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
+                         if let end = draft.endDate.wrappedValue {
+                             DatePicker(
+                                 "End",
+                                 selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
+                                 displayedComponents: .date
+                             )
+                             .labelsHidden()
+                             .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
+                             Button("Clear") { draft.endDate.wrappedValue = nil }
+                                 .buttonStyle(.bordered)
+                                 .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
+                         } else {
+                             Button("Set End") { draft.endDate.wrappedValue = Date() }
+                                 .buttonStyle(.bordered)
+                                 .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
+                         }
+                     }
+                     TextField("Notes (optional)", text: draft.notes, axis: .vertical)
+                         .textFieldStyle(.roundedBorder)
+                         .lineLimit(3, reservesSpace: true)
+                         .accessibilityIdentifier("profile.activity.notes.\(draft.wrappedValue.id.uuidString)")
+                 }
+                 Button(role: .destructive) { draft.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
+                     .buttonStyle(.borderless)
+                     .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
+             }
+         }
+         .padding(12)
+         .background(
+             RoundedRectangle(cornerRadius: 12, style: .continuous)
+                 .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+         )
+         .overlay(
+             RoundedRectangle(cornerRadius: 12, style: .continuous)
+                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+         )
+         .overlay(alignment: .topTrailing) {
+             if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
+                 Text("Date order invalid")
+                     .font(.caption2.weight(.semibold))
+                     .foregroundColor(.red)
+                     .padding(4)
+                     .background(
+                         Capsule(style: .continuous)
+                             .fill(Color.red.opacity(0.15))
+                     )
+                     .padding(4)
+             }
+         }
+         .accessibilityIdentifier("profile.activity.container.\(draft.wrappedValue.id.uuidString)")
+     }
+
+     private func validationContainsActivityDateInversion(id: UUID) -> Bool {
+         guard let session else { return false }
+         return session.validate().contains { error in
+             if case .activityDateInversion(let errorId) = error { return errorId == id }
+             return false
+         }
+     }
+
+     private func addActivityDraft() {
+         guard var s = session else { return }
+         s.activityDrafts.append(.init(startDate: Date(), isNew: true))
+         session = s
+     }
+
+     private func bindingForActivityDraft(at index: Int) -> Binding<PersonEditSession.ActivityDraft>? {
+         guard let current = session, current.activityDrafts.indices.contains(index) else { return nil }
+         return Binding<PersonEditSession.ActivityDraft>(
+             get: {
+                 guard let s = session, s.activityDrafts.indices.contains(index) else {
+                     return PersonEditSession.ActivityDraft(id: UUID(), startDate: Date(), isNew: false, isDeleted: true)
+                 }
+                 return s.activityDrafts[index]
+             },
+             set: { newValue in
+                 guard var s = session, s.activityDrafts.indices.contains(index) else { return }
+                 s.activityDrafts[index] = newValue
+                 session = s
+             }
+         )
+     }
     
     // MARK: - Basic Info Section
     private func basicInfoSection(availableWidth: CGFloat) -> some View {
@@ -1369,7 +1528,7 @@ struct PersonProfileView: View {
     }
     private var validationMessages: [String] { (session?.validate() ?? []).map(message(for:)) }
     
-    private func message(for issue: PersonEditSession.ValidationError) -> String {
+     private func message(for issue: PersonEditSession.ValidationError) -> String {
         switch issue {
         case .emptyLastName: return "Last name cannot be empty"
         case .interestEmptyName(let id): return "Interest name cannot be empty (\(shortID(id)))"
@@ -1379,6 +1538,7 @@ struct PersonProfileView: View {
         case .employmentRoleEmptyTitle: return "Role title cannot be empty"
         case .employmentRoleDateInversion: return "Role end date must be after start"
         case .multipleCurrentCompanies: return "Only one current company allowed"
+        case .activityDateInversion: return "Activity end date must be after start"
         }
     }
     private func issueKey(_ issue: PersonEditSession.ValidationError) -> String {
@@ -1391,6 +1551,7 @@ struct PersonProfileView: View {
         case .employmentRoleEmptyTitle(let companyId, let roleId): return "role-title-\(companyId.uuidString)-\(roleId.uuidString)"
         case .employmentRoleDateInversion(let companyId, let roleId): return "role-date-\(companyId.uuidString)-\(roleId.uuidString)"
         case .multipleCurrentCompanies: return "company-current-multiple"
+        case .activityDateInversion(let id): return "activity-date-\(id.uuidString)"
         }
     }
     private func shortID(_ id: UUID) -> String { String(id.uuidString.prefix(4)) }
@@ -1530,10 +1691,13 @@ struct PersonProfileView: View {
         firstName: "Jane",
         lastName: "Smith",
         currentTitle: "Product Manager",
-        onboardDate: Date(),
+        onboardDate: Date().addingTimeInterval(-86400 * 400),
         onboardTitle: "Product Manager"
     )
-    PersonProfileView(person: samplePerson)
+    // Seed a sample activity
+    let sampleActivity = Activity(startDate: Date().addingTimeInterval(-86400 * 5), endDate: nil, notes: "Met with stakeholder about Q4 roadmap", person: samplePerson)
+    samplePerson.activities.append(sampleActivity)
+    return PersonProfileView(person: samplePerson)
         .environmentObject(PersonService(persistenceService: InMemoryPersistenceService()))
         .environmentObject(TeamService(container: {
             let schema = Schema([
@@ -1543,7 +1707,8 @@ struct PersonProfileView: View {
                 Relationship.self,
                 Interest.self,
                 EmploymentCompany.self,
-                EmploymentRole.self
+                EmploymentRole.self,
+                Activity.self
             ] as! [any PersistentModel.Type])
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
             let container = try! ModelContainer(for: schema, configurations: [configuration])

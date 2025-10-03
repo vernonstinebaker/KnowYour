@@ -14,6 +14,7 @@ enum TestModelContainerFactory {
                  Interest.self,
                  EmploymentCompany.self,
                  EmploymentRole.self,
+                 Activity.self,
                  AppSettings.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )

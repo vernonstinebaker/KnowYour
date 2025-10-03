@@ -48,7 +48,9 @@ import Foundation
         let base = Person(firstName: "Ann", lastName: "Lee", currentTitle: "Dev", onboardDate: Date(), onboardTitle: "Dev")
         try await service.savePerson(base)
         var session = PersonEditSession(person: base)
-        // Add relationship & interest & company
+        // Add relationship & interest & company & activity
+        let activityStart = Date().addingTimeInterval(-1000)
+        session.activityDrafts.append(.init(startDate: activityStart, endDate: nil, notes: "Kickoff", isNew: true))
         session.relationshipDrafts.append(.init(type: .child, name: "Kid", isNew: true))
         session.interestDrafts.append(.init(name: "Cycling", detail: "Road", isNew: true))
         let companyStart = Date().addingTimeInterval(-5000)
@@ -61,25 +63,31 @@ import Foundation
         #expect(fetched.interests.first?.name == "Cycling")
         #expect(fetched.employmentHistory.count == 1)
         #expect(fetched.employmentHistory.first?.roles.count == 1)
+        #expect(fetched.activities.count == 1)
+        #expect(fetched.activities.first?.notes == "Kickoff")
         // Modify
         session = PersonEditSession(person: fetched)
         session.relationshipDrafts[0].name = "Child Updated"
         session.interestDrafts[0].detail = "MTB"
         session.employmentDrafts[0].roles[0].title = "Senior Dev"
+        session.activityDrafts[0].notes = "Kickoff Updated"
         try await service.updatePerson(from: session)
         let fetched2 = try await service.getPerson(withId: base.id)!
         #expect(fetched2.relationships.first?.name == "Child Updated")
         #expect(fetched2.interests.first?.detail == "MTB")
         #expect(fetched2.employmentHistory.first?.roles.first?.title == "Senior Dev")
+        #expect(fetched2.activities.first?.notes == "Kickoff Updated")
         // Delete
         session = PersonEditSession(person: fetched2)
         session.relationshipDrafts[0].isDeleted = true
         session.interestDrafts[0].isDeleted = true
         session.employmentDrafts[0].isDeleted = true
+        session.activityDrafts[0].isDeleted = true
         try await service.updatePerson(from: session)
         let fetched3 = try await service.getPerson(withId: base.id)!
         #expect(fetched3.relationships.isEmpty)
         #expect(fetched3.interests.isEmpty)
         #expect(fetched3.employmentHistory.isEmpty)
+        #expect(fetched3.activities.isEmpty)
     }
 }
