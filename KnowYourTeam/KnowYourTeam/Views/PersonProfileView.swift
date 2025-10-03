@@ -1220,7 +1220,82 @@ struct PersonProfileView: View {
             isSaving = false
         }
     }
+
+    // MARK: - Local Helpers (Temporary)
+    // These helper implementations unblock compilation after extracting PersonProfileView.
+    // If more sophisticated styling is needed later, migrate to shared components.
+    private func emptyStateView(icon: String, title: String, message: String) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: icon)
+                .font(.system(size: 40, weight: .light))
+                .foregroundColor(.secondary)
+            Text(title)
+                .font(.headline.weight(.semibold))
+                .foregroundColor(.primary)
+            Text(message)
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(24)
+        .background(
+            RoundedRectangle(cornerRadius: 16, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 16, style: .continuous)
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                )
+        )
+        .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 6, x: 0, y: 3)
+    }
+
+    private func teamCard(team: Team) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 10) {
+                Circle()
+                    .fill(team.color.color)
+                    .frame(width: 28, height: 28)
+                    .overlay(Circle().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(team.name)
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundColor(.primary)
+                        .lineLimit(1)
+                    if let description = team.teamDescription, !description.isEmpty {
+                        Text(description)
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                            .lineLimit(2)
+                    }
+                }
+                Spacer()
+            }
+            // Membership count display removed pending Team -> Person relationship API
+            // Future: inject TeamService and compute member count via service accessor
+            // let memberCount = teamService.memberCount(for: team.id)
+            // if memberCount > 0 {
+            //     Text("\(memberCount) member\(memberCount == 1 ? "" : "s")")
+            //         .font(.caption2)
+            //         .foregroundColor(.secondary)
+            // }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                )
+        )
+        .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 4, x: 0, y: 2)
+        .accessibilityIdentifier("profile.team.display.\(team.id.uuidString)")
+    }
 }
+
 
 // MARK: - Preview
 #Preview {
