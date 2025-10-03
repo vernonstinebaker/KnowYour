@@ -10,17 +10,22 @@ final class AddPersonFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         
-        // Assumptions: There is an add button with a plus icon or labeled button triggering AddPersonView.
-        // Try common selectors.
-        let addButton = app.buttons["plus"].firstMatch
-        if addButton.waitForExistence(timeout: 5) {
-            addButton.tap()
-        } else if app.buttons["Add"].firstMatch.exists {
-            app.buttons["Add"].firstMatch.tap()
-        } else if app.buttons.matching(identifier: "add_person").firstMatch.exists {
-            app.buttons.matching(identifier: "add_person").firstMatch.tap()
+        // Prefer explicit accessibility identifier for stability.
+        let explicitAddButton = app.buttons["add.person.button"].firstMatch
+        if explicitAddButton.waitForExistence(timeout: 5) {
+            explicitAddButton.tap()
         } else {
-            XCTFail("Could not locate an Add Person trigger button")
+            // Fallback selectors (legacy)
+            let addButton = app.buttons["plus"].firstMatch
+            if addButton.waitForExistence(timeout: 5) {
+                addButton.tap()
+            } else if app.buttons["Add"].firstMatch.exists {
+                app.buttons["Add"].firstMatch.tap()
+            } else if app.buttons.matching(identifier: "add_person").firstMatch.exists {
+                app.buttons.matching(identifier: "add_person").firstMatch.tap()
+            } else {
+                XCTFail("Could not locate an Add Person trigger button")
+            }
         }
         
         // Fill fields

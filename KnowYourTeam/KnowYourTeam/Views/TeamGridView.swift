@@ -348,6 +348,7 @@ struct TeamGridView: View {
                 .frame(width: 40, height: 40)
         }
         .buttonStyle(GlassAddButtonStyle())
+        .accessibilityIdentifier("add.person.button")
         .frame(width: 45, height: 45)
         .clipShape(Circle())
         .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
