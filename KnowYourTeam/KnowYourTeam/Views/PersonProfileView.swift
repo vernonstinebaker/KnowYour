@@ -159,10 +159,7 @@ struct PersonProfileView: View {
                                 .accessibilityIdentifier("profile.header.teams")
                         }
                         HStack(spacing: 32) {
-                            let tenure = Calendar.current.dateComponents([.year, .month], from: person.onboardDate, to: Date())
-                            if let years = tenure.year, years > 0 {
-                                statItem(count: years, label: years == 1 ? "Year" : "Years")
-                            }
+                            tenureStat
                         }
                     }
                     .padding(.top, 8)
@@ -183,10 +180,10 @@ struct PersonProfileView: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 24)
             
-            Spacer()
+Spacer()
         }
     }
-    
+
     // MARK: - Main Content Column
     private func mainContentColumn(availableWidth: CGFloat) -> some View {
         VStack(spacing: 0) {
@@ -302,25 +299,38 @@ struct PersonProfileView: View {
                                     .foregroundColor(.secondary)
                             }
                             
-                            // Quick Stats
-                            HStack(spacing: 20) {
-                                let teamCount = teamService.teamCount(for: person.id)
-                                if teamCount > 0 {
-                                    statItem(count: teamCount, label: teamCount == 1 ? "Team" : "Teams")
-                                }
-                                
-                                let tenure = Calendar.current.dateComponents([.year, .month], from: person.onboardDate, to: Date())
-                                if let years = tenure.year, years > 0 {
-                                    statItem(count: years, label: years == 1 ? "Year" : "Years")
-                                }
-                            }
-                            .padding(.top, 8)
+                            // Quick Stats & Teams
+let teams = teamService.teams(for: person.id)
+let teamNames = teams.map { $0.name }.sorted { $0.lowercased() < $1.lowercased() }
+HStack(alignment: .top, spacing: 16) {
+    tenureStat
+    if !teamNames.isEmpty {
+        HStack(spacing: 8) {
+            ForEach(teamNames, id: \.self) { name in
+                Text(name)
+                    .font(.caption)
+                    .padding(.horizontal, 8)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule(style: .continuous)
+                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                    )
+                    .overlay(
+                        Capsule(style: .continuous)
+                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                    )
+            }
+        }
+        .accessibilityIdentifier("profile.header.teams")
+    }
+}
+.padding(.top, 8)
                         }
                         
                         Spacer()
                     }
                     .padding(.horizontal, 32)
-                    .padding(.top, 32)
+                    .padding(.top, 56)
                     .padding(.bottom, 24)
                 }
             }
@@ -330,14 +340,148 @@ struct PersonProfileView: View {
     
     private func statItem(count: Int, label: String) -> some View {
         VStack(spacing: 4) {
+            Text(label.uppercased())
+                .font(.caption.weight(.semibold))
+                .foregroundColor(.secondary)
             Text("\(count)")
                 .font(.system(.title3, design: .default, weight: .semibold))
                 .foregroundColor(.primary)
-            Text(label)
-                .font(.caption)
-                .foregroundColor(.secondary)
         }
     }
+    
+    private var tenureStat: some View {
+        let now = Date()
+        let result: TenureDisplay = {
+            if isEditing {
+                return TenureFormatter.topLevelTenure(for: person, session: session, now: now)
+            } else {
+                return TenureFormatter.topLevelTenure(for: person, now: now)
+            }
+        }()
+        let accessibilityValue: String = {
+            if result.years >= 1 { return "\(result.years) \(result.years == 1 ? "Year" : "Years")" }
+            if result.isLessThanOneMonth { return "Less than 1 Month" }
+            return "\(result.months) \(result.months == 1 ? "Month" : "Months")"
+        }()
+        if result.years >= 1 {
+            return AnyView(
+                statItem(count: result.years, label: result.years == 1 ? "Year" : "Years")
+                    .accessibilityLabel("Tenure")
+                    .accessibilityValue(accessibilityValue)
+                    .accessibilityIdentifier("profile.header.tenure")
+            )
+        } else if result.isLessThanOneMonth {
+            return AnyView(
+                VStack(spacing: 4) {
+                    Text("MONTH")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                    Text("<1")
+                        .font(.system(.title3, design: .default, weight: .semibold))
+                        .foregroundColor(.primary)
+                }
+                .accessibilityLabel("Tenure")
+                .accessibilityValue(accessibilityValue)
+                .accessibilityIdentifier("profile.header.tenure")
+            )
+        } else {
+            return AnyView(
+                statItem(count: result.months, label: result.months == 1 ? "Month" : "Months")
+                    .accessibilityLabel("Tenure")
+                    .accessibilityValue(accessibilityValue)
+                    .accessibilityIdentifier("profile.header.tenure")
+            )
+        }
+    }
+
+    private func companyTenureView(_ company: EmploymentCompany) -> some View {
+        let result = TenureFormatter.companyTenure(company, now: Date())
+        let accessibilityValue: String = {
+            if result.years >= 1 { return "\(result.years) \(result.years == 1 ? "Year" : "Years")" }
+            if result.isLessThanOneMonth { return "Less than 1 Month" }
+            return "\(result.months) \(result.months == 1 ? "Month" : "Months")"
+        }()
+        if result.years >= 1 {
+            return AnyView(
+                statItem(count: result.years, label: result.years == 1 ? "Year" : "Years")
+                    .accessibilityLabel("Company Tenure")
+                    .accessibilityValue(accessibilityValue)
+                    .accessibilityIdentifier("profile.employment.company.tenure.\(company.id.uuidString)")
+            )
+        } else if result.isLessThanOneMonth {
+            return AnyView(
+                VStack(spacing: 4) {
+                    Text("MONTH")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(.secondary)
+                    Text("<1")
+                        .font(.system(.title3, design: .default, weight: .semibold))
+                        .foregroundColor(.primary)
+                }
+                .accessibilityLabel("Company Tenure")
+                .accessibilityValue(accessibilityValue)
+                .accessibilityIdentifier("profile.employment.company.tenure.\(company.id.uuidString)")
+            )
+        } else {
+            return AnyView(
+                statItem(count: result.months, label: result.months == 1 ? "Month" : "Months")
+                    .accessibilityLabel("Company Tenure")
+                    .accessibilityValue(accessibilityValue)
+                    .accessibilityIdentifier("profile.employment.company.tenure.\(company.id.uuidString)")
+            )
+        }
+    }
+    
+    // MARK: - Tenure Formatting Helpers
+    struct TenureDisplay {
+        let years: Int
+        let months: Int
+        let isLessThanOneMonth: Bool
+    }
+    
+        struct TenureFormatter {
+            static func topLevelTenure(for person: Person, now: Date) -> TenureDisplay {
+                // Selection order simplified (Implementation Note AE): current company start -> onboardDate -> now safeguard
+                let currentCompany = person.employmentHistory.first { $0.isCurrent }
+                let preferredStart = currentCompany?.startDate ?? person.onboardDate
+                var effective = preferredStart
+                if effective > now { // future date protection
+                    if person.onboardDate <= now {
+                        effective = person.onboardDate
+                    } else {
+                        effective = now
+                    }
+                }
+                return components(from: effective, to: now)
+            }
+            static func topLevelTenure(for person: Person, session: PersonEditSession?, now: Date) -> TenureDisplay {
+                // Draft-aware: consider current draft company if editing, else fallback to persisted logic
+                if let session {
+                    if let currentDraft = session.employmentDrafts.first(where: { $0.isCurrent && !$0.isDeleted }) {
+                        let start = currentDraft.startDate
+                        let effectiveStart = start > now ? (session.onboardDate <= now ? session.onboardDate : now) : start
+                        return components(from: effectiveStart, to: now)
+                    } else {
+                        let start = session.onboardDate
+                        let effectiveStart = start > now ? now : start
+                        return components(from: effectiveStart, to: now)
+                    }
+                }
+                return topLevelTenure(for: person, now: now)
+            }
+            static func companyTenure(_ company: EmploymentCompany, now: Date) -> TenureDisplay {
+                let end = company.endDate ?? now
+                let start = min(company.startDate, end) // prevent negative
+                return components(from: start, to: end)
+            }
+            private static func components(from start: Date, to end: Date) -> TenureDisplay {
+                let comps = Calendar.current.dateComponents([.year, .month], from: start, to: end)
+                let years = max(0, comps.year ?? 0)
+                let months = max(0, comps.month ?? 0)
+                let lt1 = years == 0 && months == 0 && start < end
+                return TenureDisplay(years: years, months: months, isLessThanOneMonth: lt1)
+            }
+        }
     
     // MARK: - Tab Navigation Bar
     private var tabNavigationBar: some View {
@@ -1170,7 +1314,7 @@ struct PersonProfileView: View {
     
     private func employmentCompanyReadRow(_ company: EmploymentCompany) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text(company.companyName)
@@ -1189,6 +1333,7 @@ struct PersonProfileView: View {
                         .foregroundColor(.secondary)
                 }
                 Spacer()
+                companyTenureView(company)
             }
             
             // Roles
