@@ -152,6 +152,68 @@ public class PersonService: PersonManaging, ObservableObject {
         person.email = trimmed.email.isEmpty ? nil : trimmed.email
         person.phone = trimmed.phone.isEmpty ? nil : trimmed.phone
         person.profileImageData = trimmed.profileImageData
+        // Apply relationship drafts (add/update/delete)
+        let relDrafts = trimmed.relationshipDrafts
+        // Delete removed
+        let draftRelIds = Set(relDrafts.filter { !$0.isDeleted }.map { $0.id })
+        person.relationships.removeAll { existing in !draftRelIds.contains(existing.id) }
+        // Update or add
+        for draft in relDrafts where !draft.isDeleted {
+            if let existing = person.relationships.first(where: { $0.id == draft.id }) {
+                existing.type = draft.type
+                existing.name = draft.name
+                existing.customLabel = draft.customLabel.isEmpty ? nil : draft.customLabel
+                existing.birthday = draft.birthday
+                existing.anniversary = draft.anniversary
+            } else {
+                let rel = Relationship(id: draft.id, type: draft.type, name: draft.name, customLabel: draft.customLabel.isEmpty ? nil : draft.customLabel, birthday: draft.birthday, anniversary: draft.anniversary, person: person)
+                person.relationships.append(rel)
+            }
+        }
+        // Apply interest drafts
+        let interestDrafts = trimmed.interestDrafts
+        let draftInterestIds = Set(interestDrafts.filter { !$0.isDeleted }.map { $0.id })
+        person.interests.removeAll { existing in !draftInterestIds.contains(existing.id) }
+        for draft in interestDrafts where !draft.isDeleted {
+            if let existing = person.interests.first(where: { $0.id == draft.id }) {
+                existing.updateName(draft.name)
+                existing.updateDetail(draft.detail.isEmpty ? nil : draft.detail)
+            } else {
+                let interest = Interest(id: draft.id, name: draft.name, detail: draft.detail.isEmpty ? nil : draft.detail, person: person)
+                person.interests.append(interest)
+            }
+        }
+        // Apply employment drafts (companies + roles)
+        let companyDrafts = trimmed.employmentDrafts
+        let draftCompanyIds = Set(companyDrafts.filter { !$0.isDeleted }.map { $0.id })
+        person.employmentHistory.removeAll { company in !draftCompanyIds.contains(company.id) }
+        for companyDraft in companyDrafts where !companyDraft.isDeleted {
+            let company: EmploymentCompany
+            if let existing = person.employmentHistory.first(where: { $0.id == companyDraft.id }) {
+                company = existing
+                company.companyName = companyDraft.companyName
+                company.startDate = companyDraft.startDate
+                company.endDate = companyDraft.endDate
+                company.isCurrent = companyDraft.isCurrent
+            } else {
+                company = EmploymentCompany(id: companyDraft.id, companyName: companyDraft.companyName, startDate: companyDraft.startDate, endDate: companyDraft.endDate, isCurrent: companyDraft.isCurrent, roles: [], person: person)
+                person.employmentHistory.append(company)
+            }
+            // Roles
+            let roleDrafts = companyDraft.roles
+            let draftRoleIds = Set(roleDrafts.filter { !$0.isDeleted }.map { $0.id })
+            company.roles.removeAll { role in !draftRoleIds.contains(role.id) }
+            for roleDraft in roleDrafts where !roleDraft.isDeleted {
+                if let existingRole = company.roles.first(where: { $0.id == roleDraft.id }) {
+                    existingRole.title = roleDraft.title
+                    existingRole.startDate = roleDraft.startDate
+                    existingRole.endDate = roleDraft.endDate
+                } else {
+                    let newRole = EmploymentRole(id: roleDraft.id, title: roleDraft.title, startDate: roleDraft.startDate, endDate: roleDraft.endDate, company: company)
+                    company.roles.append(newRole)
+                }
+            }
+        }
         try await savePerson(person)
     }
 }

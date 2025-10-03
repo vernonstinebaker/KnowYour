@@ -14,7 +14,86 @@ public struct PersonEditSession: Hashable, Sendable {
     public var email: String
     public var phone: String
     public var profileImageData: Data?
-    // Future: relationships, custom fields, etc.
+    
+    // MARK: - Draft Nested Types
+    public struct RelationshipDraft: Hashable, Sendable {
+        public var id: UUID
+        public var type: RelationshipType
+        public var name: String
+        public var customLabel: String
+        public var birthday: Date?
+        public var anniversary: Date?
+        public var isNew: Bool
+        public var isDeleted: Bool
+        public init(id: UUID = UUID(), type: RelationshipType, name: String, customLabel: String = "", birthday: Date? = nil, anniversary: Date? = nil, isNew: Bool = false, isDeleted: Bool = false) {
+            self.id = id
+            self.type = type
+            self.name = name
+            self.customLabel = customLabel
+            self.birthday = birthday
+            self.anniversary = anniversary
+            self.isNew = isNew
+            self.isDeleted = isDeleted
+        }
+    }
+    
+    public struct InterestDraft: Hashable, Sendable {
+        public var id: UUID
+        public var name: String
+        public var detail: String
+        public var isNew: Bool
+        public var isDeleted: Bool
+        public init(id: UUID = UUID(), name: String, detail: String = "", isNew: Bool = false, isDeleted: Bool = false) {
+            self.id = id
+            self.name = name
+            self.detail = detail
+            self.isNew = isNew
+            self.isDeleted = isDeleted
+        }
+    }
+    
+    public struct EmploymentRoleDraft: Hashable, Sendable {
+        public var id: UUID
+        public var title: String
+        public var startDate: Date
+        public var endDate: Date?
+        public var isNew: Bool
+        public var isDeleted: Bool
+        public init(id: UUID = UUID(), title: String, startDate: Date, endDate: Date? = nil, isNew: Bool = false, isDeleted: Bool = false) {
+            self.id = id
+            self.title = title
+            self.startDate = startDate
+            self.endDate = endDate
+            self.isNew = isNew
+            self.isDeleted = isDeleted
+        }
+    }
+    
+    public struct EmploymentCompanyDraft: Hashable, Sendable {
+        public var id: UUID
+        public var companyName: String
+        public var startDate: Date
+        public var endDate: Date?
+        public var isCurrent: Bool
+        public var roles: [EmploymentRoleDraft]
+        public var isNew: Bool
+        public var isDeleted: Bool
+        public init(id: UUID = UUID(), companyName: String, startDate: Date, endDate: Date? = nil, isCurrent: Bool = false, roles: [EmploymentRoleDraft] = [], isNew: Bool = false, isDeleted: Bool = false) {
+            self.id = id
+            self.companyName = companyName
+            self.startDate = startDate
+            self.endDate = endDate
+            self.isCurrent = isCurrent
+            self.roles = roles
+            self.isNew = isNew
+            self.isDeleted = isDeleted
+        }
+    }
+    
+    // Draft collections
+    public var relationshipDrafts: [RelationshipDraft] = []
+    public var interestDrafts: [InterestDraft] = []
+    public var employmentDrafts: [EmploymentCompanyDraft] = []
 
     public init(person: Person) {
         self.id = person.id
@@ -29,6 +108,18 @@ public struct PersonEditSession: Hashable, Sendable {
         self.email = person.email ?? ""
         self.phone = person.phone ?? ""
         self.profileImageData = person.profileImageData
+        // Map existing model collections into draft arrays
+        self.relationshipDrafts = person.relationships.map { rel in
+            RelationshipDraft(id: rel.id, type: rel.type, name: rel.name, customLabel: rel.customLabel ?? "", birthday: rel.birthday, anniversary: rel.anniversary)
+        }
+        self.interestDrafts = person.interests.map { interest in
+            InterestDraft(id: interest.id, name: interest.name, detail: interest.detail ?? "")
+        }
+        self.employmentDrafts = person.employmentHistory.map { company in
+            EmploymentCompanyDraft(id: company.id, companyName: company.companyName, startDate: company.startDate, endDate: company.endDate, isCurrent: company.isCurrent, roles: company.roles.map { role in
+                EmploymentRoleDraft(id: role.id, title: role.title, startDate: role.startDate, endDate: role.endDate)
+            })
+        }
     }
 
     /// Returns a trimmed canonicalized copy (whitespace collapsed at ends only for now).
@@ -47,28 +138,108 @@ public struct PersonEditSession: Hashable, Sendable {
 
     public enum ValidationError: Error, Equatable {
         case emptyLastName
+        case relationshipEmptyName(id: UUID)
+        case interestEmptyName(id: UUID)
+        case employmentCompanyEmptyName(id: UUID)
+        case employmentCompanyDateInversion(id: UUID)
+        case employmentRoleEmptyTitle(companyId: UUID, roleId: UUID)
+        case employmentRoleDateInversion(companyId: UUID, roleId: UUID)
+        case multipleCurrentCompanies
     }
-
-    /// Validate required fields; returns array so UI can show multiple issues simultaneously.
+ 
+    /// Validate required fields & draft collections; returns array so UI can show multiple issues simultaneously.
     public func validate() -> [ValidationError] {
         let t = trimmed()
         var issues: [ValidationError] = []
         if t.lastName.isEmpty { issues.append(.emptyLastName) }
+        // Track current company count
+        var currentCompanyCount = 0
+        for company in employmentDrafts where !company.isDeleted {
+            if company.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                issues.append(.employmentCompanyEmptyName(id: company.id))
+            }
+            if let end = company.endDate, end < company.startDate {
+                issues.append(.employmentCompanyDateInversion(id: company.id))
+            }
+            if company.isCurrent { currentCompanyCount += 1 }
+            for role in company.roles where !role.isDeleted {
+                if role.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    issues.append(.employmentRoleEmptyTitle(companyId: company.id, roleId: role.id))
+                }
+                if let end = role.endDate, end < role.startDate {
+                    issues.append(.employmentRoleDateInversion(companyId: company.id, roleId: role.id))
+                }
+            }
+        }
+        if currentCompanyCount > 1 { issues.append(.multipleCurrentCompanies) }
+        for rel in relationshipDrafts where !rel.isDeleted {
+            if rel.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                issues.append(.relationshipEmptyName(id: rel.id))
+            }
+        }
+        for interest in interestDrafts where !interest.isDeleted {
+            if interest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                issues.append(.interestEmptyName(id: interest.id))
+            }
+        }
         return issues
     }
 
     /// Whether the draft differs from the original person (basic scalar comparison for now).
     public func isDirty(comparedTo person: Person) -> Bool {
-        return person.firstName != firstName ||
-        (person.middleName ?? "") != middleName ||
-        person.lastName != lastName ||
-        (person.preferredName ?? "") != preferredName ||
-        person.currentTitle != currentTitle ||
-        person.onboardDate != onboardDate ||
-        person.onboardTitle != onboardTitle ||
-        person.birthday != birthday ||
-        (person.email ?? "") != email ||
-        (person.phone ?? "") != phone ||
-        person.profileImageData != profileImageData
+        if person.firstName != firstName ||
+            (person.middleName ?? "") != middleName ||
+            person.lastName != lastName ||
+            (person.preferredName ?? "") != preferredName ||
+            person.currentTitle != currentTitle ||
+            person.onboardDate != onboardDate ||
+            person.onboardTitle != onboardTitle ||
+            person.birthday != birthday ||
+            (person.email ?? "") != email ||
+            (person.phone ?? "") != phone ||
+            person.profileImageData != profileImageData {
+            return true
+        }
+        // Normalize drafts vs models (ignore ordering for now by sorting on id)
+        // We avoid tuple Equatable synthesis issues under upcoming features by mapping to canonical string representations.
+        func relKey(id: UUID, type: RelationshipType, name: String, custom: String, birthday: Date?, anniversary: Date?) -> String {
+            "\(id.uuidString)|\(type.rawValue)|\(name)|\(custom)|b:\(birthday?.timeIntervalSince1970 ?? -1)|a:\(anniversary?.timeIntervalSince1970 ?? -1)"
+        }
+        let modelRelSet = person.relationships
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { relKey(id: $0.id, type: $0.type, name: $0.name, custom: $0.customLabel ?? "", birthday: $0.birthday, anniversary: $0.anniversary) }
+        let draftRelSet = relationshipDrafts
+            .filter { !$0.isDeleted }
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { relKey(id: $0.id, type: $0.type, name: $0.name, custom: $0.customLabel, birthday: $0.birthday, anniversary: $0.anniversary) }
+        if modelRelSet != draftRelSet { return true }
+        func interestKey(id: UUID, name: String, detail: String) -> String {
+            "\(id.uuidString)|\(name)|\(detail)"
+        }
+        let modelInterestSet = person.interests
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { interestKey(id: $0.id, name: $0.name, detail: $0.detail ?? "") }
+        let draftInterestSet = interestDrafts
+            .filter { !$0.isDeleted }
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { interestKey(id: $0.id, name: $0.name, detail: $0.detail) }
+        if modelInterestSet != draftInterestSet { return true }
+        func employmentKey(companyId: UUID, name: String, start: Date, end: Date?, current: Bool, roles: [EmploymentRoleDraft]) -> String {
+            let rolesPart = roles.filter { !$0.isDeleted }.sorted { $0.id.uuidString < $1.id.uuidString }.map { role in
+                "r:\(role.id.uuidString)|\(role.title)|s:\(role.startDate.timeIntervalSince1970)|e:\(role.endDate?.timeIntervalSince1970 ?? -1)"
+            }.joined(separator: ";")
+            return "c:\(companyId.uuidString)|\(name)|s:\(start.timeIntervalSince1970)|e:\(end?.timeIntervalSince1970 ?? -1)|cur:\(current)|\(rolesPart)"
+        }
+        let modelEmploymentSet = person.employmentHistory
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { company in
+                employmentKey(companyId: company.id, name: company.companyName, start: company.startDate, end: company.endDate, current: company.isCurrent, roles: company.roles.map { EmploymentRoleDraft(id: $0.id, title: $0.title, startDate: $0.startDate, endDate: $0.endDate) })
+            }
+        let draftEmploymentSet = employmentDrafts
+            .filter { !$0.isDeleted }
+            .sorted { $0.id.uuidString < $1.id.uuidString }
+            .map { employmentKey(companyId: $0.id, name: $0.companyName, start: $0.startDate, end: $0.endDate, current: $0.isCurrent, roles: $0.roles) }
+        if modelEmploymentSet != draftEmploymentSet { return true }
+        return false
     }
 }
