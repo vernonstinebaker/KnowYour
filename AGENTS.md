@@ -572,4 +572,6 @@ Status Legend: [x] completed, [ ] pending
 
 ---
 
+**2025-10-03 (AJ)**: Replaced gender-neutral `RelationshipType.child` with explicit `.son` & `.daughter` cases to support forthcoming differentiated UI copy and potential iconography. Backward compatibility preserved via custom `Codable` init mapping legacy raw value "Child" to `.son` deterministically (stable mapping chosen to avoid non-determinism in snapshot/hash harness). Existing exports/imports continue to decode; re-export will write explicit "Son"/"Daughter" values. Ordering logic (`Person.orderedRelationships`) updated to treat both as a unified child group for weighting & birthday tie-breakers. Tests updated accordingly; no migration action required. Potential future enhancement: store original neutral label for user choice; defer until user feedback indicates need.
+
 *This document should be updated as the project evolves and new patterns or requirements emerge.*

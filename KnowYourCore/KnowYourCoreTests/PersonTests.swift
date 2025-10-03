@@ -121,7 +121,7 @@ struct PersonTests {
         )
         
         let child = Relationship(
-            type: .child,
+            type: .daughter,
             name: "Emma Miller",
             birthday: Date()
         )

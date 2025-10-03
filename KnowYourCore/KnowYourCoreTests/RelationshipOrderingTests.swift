@@ -15,7 +15,7 @@ final class RelationshipOrderingTests: XCTestCase {
 
     func testSpouseFirstBeforeOtherTypes() {
         let spouse = Relationship(type: .spouse, name: "Alex", anniversary: Date(timeIntervalSince1970: 1000))
-        let child = Relationship(type: .child, name: "Bobby")
+        let child = Relationship(type: .son, name: "Bobby")
         let sibling = Relationship(type: .sibling, name: "Carol")
         let person = makePerson([child, sibling, spouse])
         let ordered = person.orderedRelationships
@@ -39,20 +39,20 @@ final class RelationshipOrderingTests: XCTestCase {
     }
 
     func testChildrenOldestBirthdayFirst() {
-        let oldest = Relationship(type: .child, name: "Oldest", birthday: Date(timeIntervalSince1970: 1000))
-        let middle = Relationship(type: .child, name: "Middle", birthday: Date(timeIntervalSince1970: 5000))
-        let youngest = Relationship(type: .child, name: "Youngest", birthday: Date(timeIntervalSince1970: 9000))
+        let oldest = Relationship(type: .daughter, name: "Oldest", birthday: Date(timeIntervalSince1970: 1000))
+        let middle = Relationship(type: .son, name: "Middle", birthday: Date(timeIntervalSince1970: 5000))
+        let youngest = Relationship(type: .daughter, name: "Youngest", birthday: Date(timeIntervalSince1970: 9000))
         let person = makePerson([youngest, oldest, middle])
-        let ordered = person.orderedRelationships.filter { $0.type == .child }
+        let ordered = person.orderedRelationships.filter { $0.type == .son || $0.type == .daughter }
         XCTAssertEqual(ordered.map { $0.id }, [oldest.id, middle.id, youngest.id])
     }
 
     func testChildrenWithBirthdaysComeBeforeChildrenWithout() {
-        let withBirthday = Relationship(type: .child, name: "WithBirthday", birthday: Date(timeIntervalSince1970: 1000))
-        let noBirthdayA = Relationship(type: .child, name: "NoBirthdayA")
-        let noBirthdayB = Relationship(type: .child, name: "NoBirthdayB")
+        let withBirthday = Relationship(type: .son, name: "WithBirthday", birthday: Date(timeIntervalSince1970: 1000))
+        let noBirthdayA = Relationship(type: .daughter, name: "NoBirthdayA")
+        let noBirthdayB = Relationship(type: .son, name: "NoBirthdayB")
         let person = makePerson([noBirthdayA, withBirthday, noBirthdayB])
-        let ordered = person.orderedRelationships.filter { $0.type == .child }
+        let ordered = person.orderedRelationships.filter { $0.type == .son || $0.type == .daughter }
         XCTAssertEqual(ordered.first?.id, withBirthday.id)
         // Remaining without birthdays sorted by name ascending
         XCTAssertEqual(Set(ordered.suffix(2).map { $0.id }), Set([noBirthdayA.id, noBirthdayB.id]))
@@ -64,13 +64,13 @@ final class RelationshipOrderingTests: XCTestCase {
         let parent = Relationship(type: .parent, name: "Parent")
         let sibling = Relationship(type: .sibling, name: "Sibling")
         let other = Relationship(type: .other, name: "Other")
-        // Include a spouse and a child to ensure relative ordering
+        // Include a spouse and a child (son) to ensure relative ordering
         let spouse = Relationship(type: .spouse, name: "Spouse")
-        let child = Relationship(type: .child, name: "Child")
+        let child = Relationship(type: .son, name: "Child")
         let person = makePerson([other, sibling, spouse, child, parent, partner])
         let ordered = person.orderedRelationships
-        // Expected order by weight: spouse(0), child(1), partner(2), parent(3), sibling(4), other(5)
-        XCTAssertEqual(ordered.map { $0.type }, [.spouse, .child, .partner, .parent, .sibling, .other])
+        // Expected order by weight: spouse(0), son/daughter(1), partner(2), parent(3), sibling(4), other(5)
+        XCTAssertEqual(ordered.map { $0.type }, [.spouse, .son, .partner, .parent, .sibling, .other])
     }
 
     func testTieBreakersByDisplayLabelThenName() {

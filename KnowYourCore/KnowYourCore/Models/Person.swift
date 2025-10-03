@@ -195,18 +195,19 @@ public extension Person {
     }
 
     /// Relationships ordered with prioritized semantic grouping.
-    /// Ordering rules (Implementation Note AH):
+    /// Ordering rules (Implementation Notes AH, AJ):
     /// 1. Spouse first (if multiple: earlier anniversary first; if anniversary missing tie-break by name)
-    /// 2. Children next: children with known birthdays first (oldest -> youngest), followed by children without birthdays (name ascending)
+    /// 2. Children (son/daughter) next: with known birthdays first (oldest -> youngest), then without (name ascending)
     /// 3. Remaining types in priority order: Partner, Parent, Sibling, Other
     /// 4. Within remaining types: display label ascending then name ascending
     /// 5. Stable deterministic ordering with consistent tie-breakers for repeatability and snapshot hashing
     var orderedRelationships: [Relationship] {
         relationships.sorted { a, b in
+            func isChildType(_ t: RelationshipType) -> Bool { t == .son || t == .daughter }
             func weight(_ r: Relationship) -> Int {
                 switch r.type {
                 case .spouse: return 0
-                case .child: return 1
+                case .son, .daughter: return 1
                 case .partner: return 2
                 case .parent: return 3
                 case .sibling: return 4
@@ -224,8 +225,8 @@ public extension Person {
                 default: break
                 }
             }
-            // Children tie-breakers
-            if a.type == .child && b.type == .child {
+            // Child (son/daughter) tie-breakers
+            if isChildType(a.type) && isChildType(b.type) {
                 switch (a.birthday, b.birthday) {
                 case let (ba?, bb?) where ba != bb: return ba < bb // oldest (earlier date) first
                 case (_?, nil): return true  // birthday-known before unknown

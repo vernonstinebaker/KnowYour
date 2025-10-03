@@ -19,7 +19,7 @@ struct RelationshipTests {
     @Test func testRelationshipWithBirthday() async throws {
         let birthday = Date()
         let relationship = Relationship(
-            type: .child,
+            type: .son,
             name: "Tommy Doe",
             birthday: birthday
         )
@@ -68,11 +68,11 @@ struct RelationshipTests {
     
     @Test func testRelationshipDescription() async throws {
         let relationship = Relationship(
-            type: .child,
+            type: .daughter,
             name: "Emma"
         )
         
-        #expect(relationship.description.contains("Child Emma"))
+        #expect(relationship.description.contains("Daughter Emma"))
     }
     
     @Test func testRelationshipDescriptionWithAge() async throws {
@@ -80,13 +80,13 @@ struct RelationshipTests {
         let birthday = calendar.date(byAdding: .year, value: -8, to: Date())!
         
         let relationship = Relationship(
-            type: .child,
+            type: .son,
             name: "Tommy",
             birthday: birthday
         )
         
         let description = relationship.description
-        #expect(description.contains("Child Tommy"))
+        #expect(description.contains("Son Tommy"))
         #expect(description.contains("(age 8)"))
     }
     
@@ -111,7 +111,8 @@ struct RelationshipTypeTests {
     @Test func testRelationshipTypeDisplayNames() async throws {
         #expect(RelationshipType.spouse.displayName == "Spouse")
         #expect(RelationshipType.partner.displayName == "Partner")
-        #expect(RelationshipType.child.displayName == "Child")
+        #expect(RelationshipType.son.displayName == "Son")
+        #expect(RelationshipType.daughter.displayName == "Daughter")
         #expect(RelationshipType.parent.displayName == "Parent")
         #expect(RelationshipType.sibling.displayName == "Sibling")
         #expect(RelationshipType.other.displayName == "Other")
@@ -120,7 +121,8 @@ struct RelationshipTypeTests {
     @Test func testRelationshipTypeSupportsAnniversary() async throws {
         #expect(RelationshipType.spouse.supportsAnniversary == true)
         #expect(RelationshipType.partner.supportsAnniversary == true)
-        #expect(RelationshipType.child.supportsAnniversary == false)
+        #expect(RelationshipType.son.supportsAnniversary == false)
+        #expect(RelationshipType.daughter.supportsAnniversary == false)
         #expect(RelationshipType.parent.supportsAnniversary == false)
         #expect(RelationshipType.sibling.supportsAnniversary == false)
         #expect(RelationshipType.other.supportsAnniversary == false)
@@ -128,10 +130,11 @@ struct RelationshipTypeTests {
     
     @Test func testRelationshipTypeCaseIterable() async throws {
         let allCases = RelationshipType.allCases
-        #expect(allCases.count == 6)
+        #expect(allCases.count == 7)
         #expect(allCases.contains(.spouse))
         #expect(allCases.contains(.partner))
-        #expect(allCases.contains(.child))
+        #expect(allCases.contains(.son))
+        #expect(allCases.contains(.daughter))
         #expect(allCases.contains(.parent))
         #expect(allCases.contains(.sibling))
         #expect(allCases.contains(.other))

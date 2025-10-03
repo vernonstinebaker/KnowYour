@@ -51,7 +51,7 @@ import Foundation
         // Add relationship & interest & company & activity
         let activityStart = Date().addingTimeInterval(-1000)
         session.activityDrafts.append(.init(startDate: activityStart, endDate: nil, notes: "Kickoff", isNew: true))
-        session.relationshipDrafts.append(.init(type: .child, name: "Kid", isNew: true))
+        session.relationshipDrafts.append(.init(type: .son, name: "Kid", isNew: true))
         session.interestDrafts.append(.init(name: "Cycling", detail: "Road", isNew: true))
         let companyStart = Date().addingTimeInterval(-5000)
         session.employmentDrafts.append(.init(companyName: "StartCo", startDate: companyStart, isCurrent: true, roles: [.init(title: "Junior Dev", startDate: companyStart, isNew: true)], isNew: true))
