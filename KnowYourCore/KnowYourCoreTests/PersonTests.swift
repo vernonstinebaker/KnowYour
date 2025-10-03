@@ -21,7 +21,7 @@ struct PersonTests {
         #expect(person.fullName == "John Doe")
         #expect(person.relationships.isEmpty)
         #expect(person.customFields.isEmpty)
-        #expect(person.titleHistory.isEmpty)
+
     }
     
     @Test func testPersonWithPreferredName() async throws {
@@ -80,24 +80,6 @@ struct PersonTests {
         )
         
         #expect(person.yearsWithCompany == 3)
-    }
-    
-    @Test func testUpdateTitle() async throws {
-        var person = Person(
-            firstName: "Alice",
-            lastName: "Brown",
-            currentTitle: "Junior Developer",
-            onboardDate: Date(),
-            onboardTitle: "Junior Developer"
-        )
-        
-        let promotionDate = Date()
-        person.updateTitle("Senior Developer", effectiveDate: promotionDate)
-        
-        #expect(person.currentTitle == "Senior Developer")
-        #expect(person.titleHistory.count == 1)
-        #expect(person.titleHistory.first?.title == "Junior Developer")
-        #expect(person.titleHistory.first?.endDate == promotionDate)
     }
     
     @Test func testCustomFields() async throws {

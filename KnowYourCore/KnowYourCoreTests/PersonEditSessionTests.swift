@@ -31,7 +31,7 @@ import Foundation
         #expect(session.isDirty(comparedTo: person) == true)
     }
 
-    @Test func testServiceAppliesSessionAndTitleHistory() async throws {
+    @Test func testServiceAppliesSessionUpdatesFields() async throws {
         let persistence = InMemoryPersistenceService()
         let service = PersonService(persistenceService: persistence)
         let person = Person(firstName: "Chris", lastName: "Lee", currentTitle: "Developer", onboardDate: Date(), onboardTitle: "Developer")
@@ -43,7 +43,6 @@ import Foundation
         let updated = try await service.getPerson(withId: person.id)!
         #expect(updated.firstName == "Christopher")
         #expect(updated.currentTitle == "Senior Developer")
-        #expect(updated.titleHistory.count == 1)
-        #expect(updated.titleHistory.first?.title == "Developer")
+
     }
 }

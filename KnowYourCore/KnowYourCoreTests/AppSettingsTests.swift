@@ -11,7 +11,6 @@ struct BiographicalDisplaySettingsTests {
         #expect(settings.showAge == true)
         #expect(settings.showOnboardDate == true)
         #expect(settings.showYearsWithCompany == true)
-        #expect(settings.showTitleHistory == false)
         #expect(settings.showRelationships == true)
         #expect(settings.showCustomFields == true)
         #expect(settings.visibleCustomFields.isEmpty)
@@ -27,7 +26,6 @@ struct BiographicalDisplaySettingsTests {
             showAge: true,
             showOnboardDate: false,
             showYearsWithCompany: false,
-            showTitleHistory: true,
             showRelationships: false,
             showCustomFields: false,
             visibleCustomFields: customFields,
@@ -38,7 +36,6 @@ struct BiographicalDisplaySettingsTests {
         #expect(settings.showAge == true)
         #expect(settings.showOnboardDate == false)
         #expect(settings.showYearsWithCompany == false)
-        #expect(settings.showTitleHistory == true)
         #expect(settings.showRelationships == false)
         #expect(settings.showCustomFields == false)
         #expect(settings.visibleCustomFields == customFields)
@@ -53,7 +50,6 @@ struct BiographicalFieldTests {
         #expect(BiographicalField.age.displayName == "Age")
         #expect(BiographicalField.onboardDate.displayName == "Onboard Date")
         #expect(BiographicalField.yearsWithCompany.displayName == "Years with Company")
-        #expect(BiographicalField.titleHistory.displayName == "Title History")
         #expect(BiographicalField.relationships.displayName == "Relationships")
         #expect(BiographicalField.customFields.displayName == "Custom Fields")
     }
@@ -66,7 +62,6 @@ struct BiographicalFieldTests {
             .yearsWithCompany,
             .relationships,
             .customFields,
-            .titleHistory
         ]
         
         #expect(BiographicalField.defaultOrder == expectedOrder)
@@ -74,12 +69,11 @@ struct BiographicalFieldTests {
     
     @Test func testBiographicalFieldCaseIterable() async throws {
         let allCases = BiographicalField.allCases
-        #expect(allCases.count == 7)
+        #expect(allCases.count == 6)
         #expect(allCases.contains(.birthday))
         #expect(allCases.contains(.age))
         #expect(allCases.contains(.onboardDate))
         #expect(allCases.contains(.yearsWithCompany))
-        #expect(allCases.contains(.titleHistory))
         #expect(allCases.contains(.relationships))
         #expect(allCases.contains(.customFields))
     }

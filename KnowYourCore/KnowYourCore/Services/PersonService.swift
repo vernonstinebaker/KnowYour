@@ -138,9 +138,9 @@ public class PersonService: PersonManaging, ObservableObject {
         if !issues.isEmpty {
             throw PersonServiceError.invalidData
         }
-        // Title change -> update history (only if current title differs)
+        // Title change: simply assign (title history removed)
         if person.currentTitle != trimmed.currentTitle {
-            person.updateTitle(trimmed.currentTitle)
+            person.currentTitle = trimmed.currentTitle
         }
         person.firstName = trimmed.firstName
         person.middleName = trimmed.middleName.isEmpty ? nil : trimmed.middleName

@@ -53,7 +53,7 @@ public struct BiographicalDisplaySettings: Sendable {
     public var showAge: Bool
     public var showOnboardDate: Bool
     public var showYearsWithCompany: Bool
-    public var showTitleHistory: Bool
+
     public var showRelationships: Bool
     public var showCustomFields: Bool
     public var visibleCustomFields: Set<String>
@@ -64,7 +64,7 @@ public struct BiographicalDisplaySettings: Sendable {
         showAge: Bool = true,
         showOnboardDate: Bool = true,
         showYearsWithCompany: Bool = true,
-        showTitleHistory: Bool = false,
+
         showRelationships: Bool = true,
         showCustomFields: Bool = true,
         visibleCustomFields: Set<String> = [],
@@ -74,7 +74,7 @@ public struct BiographicalDisplaySettings: Sendable {
         self.showAge = showAge
         self.showOnboardDate = showOnboardDate
         self.showYearsWithCompany = showYearsWithCompany
-        self.showTitleHistory = showTitleHistory
+
         self.showRelationships = showRelationships
         self.showCustomFields = showCustomFields
         self.visibleCustomFields = visibleCustomFields
@@ -92,7 +92,7 @@ extension BiographicalDisplaySettings: Codable {
         self.showAge = try container.decodeIfPresent(Bool.self, forKey: .showAge) ?? true
         self.showOnboardDate = try container.decodeIfPresent(Bool.self, forKey: .showOnboardDate) ?? true
         self.showYearsWithCompany = try container.decodeIfPresent(Bool.self, forKey: .showYearsWithCompany) ?? true
-        self.showTitleHistory = try container.decodeIfPresent(Bool.self, forKey: .showTitleHistory) ?? false
+
         self.showRelationships = try container.decodeIfPresent(Bool.self, forKey: .showRelationships) ?? true
         self.showCustomFields = try container.decodeIfPresent(Bool.self, forKey: .showCustomFields) ?? true
         self.visibleCustomFields = try container.decodeIfPresent(Set<String>.self, forKey: .visibleCustomFields) ?? []
@@ -111,7 +111,7 @@ extension BiographicalDisplaySettings: Codable {
         try container.encode(showAge, forKey: .showAge)
         try container.encode(showOnboardDate, forKey: .showOnboardDate)
         try container.encode(showYearsWithCompany, forKey: .showYearsWithCompany)
-        try container.encode(showTitleHistory, forKey: .showTitleHistory)
+
         try container.encode(showRelationships, forKey: .showRelationships)
         try container.encode(showCustomFields, forKey: .showCustomFields)
         try container.encode(visibleCustomFields, forKey: .visibleCustomFields)
@@ -121,7 +121,7 @@ extension BiographicalDisplaySettings: Codable {
     
     private enum CodingKeys: String, CodingKey {
         case showBirthday, showAge, showOnboardDate, showYearsWithCompany
-        case showTitleHistory, showRelationships, showCustomFields
+        case showRelationships, showCustomFields
         case visibleCustomFields, fieldDisplayOrder
     }
 }
@@ -132,7 +132,7 @@ public enum BiographicalField: String, CaseIterable, Sendable {
     case age = "Age"
     case onboardDate = "Onboard Date"
     case yearsWithCompany = "Years with Company"
-    case titleHistory = "Title History"
+
     case relationships = "Relationships"
     case customFields = "Custom Fields"
     
@@ -145,8 +145,7 @@ public enum BiographicalField: String, CaseIterable, Sendable {
         .onboardDate,
         .yearsWithCompany,
         .relationships,
-        .customFields,
-        .titleHistory
+        .customFields
     ]
     
     /// Tolerant mapping from various serialized forms (lowercase, camelCase, rawValue, etc.)
@@ -159,7 +158,7 @@ public enum BiographicalField: String, CaseIterable, Sendable {
         case "age": return .age
         case "onboarddate": return .onboardDate
         case "yearswithcompany": return .yearsWithCompany
-        case "titlehistory": return .titleHistory
+
         case "relationships": return .relationships
         case "customfields": return .customFields
         default: return nil

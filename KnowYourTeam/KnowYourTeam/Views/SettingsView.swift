@@ -75,19 +75,6 @@ struct SettingsView: View {
                         )
                         
                         SettingsToggleRow(
-                            title: "Show Title History",
-                            icon: "list.clipboard.fill",
-                            isOn: Binding(
-                                get: { settingsService.settings.biographicalDisplay.showTitleHistory },
-                                set: { newValue in
-                                    Task {
-                                        try? await settingsService.toggleBiographicalField(.titleHistory, isVisible: newValue)
-                                    }
-                                }
-                            )
-                        )
-                        
-                        SettingsToggleRow(
                             title: "Show Relationships",
                             icon: "person.2.fill",
                             isOn: Binding(

@@ -17,7 +17,7 @@ public final class Person: Identifiable, Codable, Hashable {
     @Attribute public var currentTitle: String
     @Attribute public var onboardDate: Date
     @Attribute public var onboardTitle: String
-    @Attribute public var titleHistory: [TitleHistoryEntry]
+    // (titleHistory deprecated and fully removed in Implementation Note AA)
     @Attribute public var teamId: UUID?
     
     // Personal information
@@ -52,7 +52,6 @@ public final class Person: Identifiable, Codable, Hashable {
         currentTitle: String,
         onboardDate: Date,
         onboardTitle: String,
-        titleHistory: [TitleHistoryEntry] = [],
         teamId: UUID? = nil,
         birthday: Date? = nil,
         profileImageData: Data? = nil,
@@ -74,7 +73,7 @@ public final class Person: Identifiable, Codable, Hashable {
         self.currentTitle = currentTitle
         self.onboardDate = onboardDate
         self.onboardTitle = onboardTitle
-        self.titleHistory = titleHistory
+
         self.teamId = teamId
         self.birthday = birthday
         self.profileImageData = profileImageData
@@ -100,7 +99,7 @@ public final class Person: Identifiable, Codable, Hashable {
         case currentTitle
         case onboardDate
         case onboardTitle
-        case titleHistory
+
         case teamId
         case birthday
         case profileImageData
@@ -125,7 +124,7 @@ public final class Person: Identifiable, Codable, Hashable {
         self.currentTitle = try container.decode(String.self, forKey: .currentTitle)
         self.onboardDate = try container.decode(Date.self, forKey: .onboardDate)
         self.onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
-        self.titleHistory = try container.decode([TitleHistoryEntry].self, forKey: .titleHistory)
+
         self.teamId = try container.decodeIfPresent(UUID.self, forKey: .teamId)
         self.birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
         self.profileImageData = try container.decodeIfPresent(Data.self, forKey: .profileImageData)
@@ -150,7 +149,7 @@ public final class Person: Identifiable, Codable, Hashable {
         try container.encode(currentTitle, forKey: .currentTitle)
         try container.encode(onboardDate, forKey: .onboardDate)
         try container.encode(onboardTitle, forKey: .onboardTitle)
-        try container.encode(titleHistory, forKey: .titleHistory)
+
         try container.encodeIfPresent(teamId, forKey: .teamId)
         try container.encodeIfPresent(birthday, forKey: .birthday)
         try container.encodeIfPresent(profileImageData, forKey: .profileImageData)
@@ -169,20 +168,32 @@ public final class Person: Identifiable, Codable, Hashable {
 // MARK: - Computed Properties
 public extension Person {
     /// Display name using preferred name if available, otherwise first name
-    var displayName: String {
-        preferredName ?? firstName
-    }
-    
+    var displayName: String { preferredName ?? firstName }
+
     /// Full name combining first, middle (if available), and last name
     var fullName: String {
         var components = [firstName]
-        if let middleName = middleName, !middleName.isEmpty {
-            components.append(middleName)
-        }
+        if let middleName = middleName, !middleName.isEmpty { components.append(middleName) }
         components.append(lastName)
         return components.joined(separator: " ")
     }
-    
+
+    /// Employment history ordered with current company (if any) first, then descending by most recent activity.
+    /// Sorting key rules:
+    /// 1. Current company (isCurrent == true) precedes non-current
+    /// 2. For ordering within same current/non-current group, use effectiveEnd = endDate ?? Date.distantFuture
+    /// 3. Descending by effectiveEnd; if equal, descending by startDate; if still equal, by companyName
+    var orderedEmploymentHistory: [EmploymentCompany] {
+        employmentHistory.sorted { a, b in
+            if a.isCurrent != b.isCurrent { return a.isCurrent && !b.isCurrent }
+            let aEnd = a.endDate ?? Date.distantFuture
+            let bEnd = b.endDate ?? Date.distantFuture
+            if aEnd != bEnd { return aEnd > bEnd }
+            if a.startDate != b.startDate { return a.startDate > b.startDate }
+            return a.companyName.localizedCaseInsensitiveCompare(b.companyName) == .orderedAscending
+        }
+    }
+
     /// SwiftUI `Image` created from `profileImageData`, or `nil` if no data.
     var profileImage: Image? {
         guard let data = profileImageData else { return nil }
@@ -194,12 +205,12 @@ public extension Person {
         return Image(uiImage: uiImage)
 #endif
     }
-    
+
     /// Years since onboard date
     var yearsWithCompany: Int {
         Calendar.current.dateComponents([.year], from: onboardDate, to: Date()).year ?? 0
     }
-    
+
     /// Age if birthday is available
     var age: Int? {
         guard let birthday = birthday else { return nil }
@@ -212,18 +223,6 @@ public extension Person {
     /// Update the last modified date
     func updateLastModified() {
         lastModifiedDate = Date()
-    }
-    
-    /// Add a new title to the history and update current title
-    func updateTitle(_ newTitle: String, effectiveDate: Date = Date()) {
-        let historyEntry = TitleHistoryEntry(
-            title: currentTitle,
-            startDate: titleHistory.last?.endDate ?? onboardDate,
-            endDate: effectiveDate
-        )
-        titleHistory.append(historyEntry)
-        currentTitle = newTitle
-        updateLastModified()
     }
     
     /// Add or update a custom field

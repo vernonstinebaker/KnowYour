@@ -1032,17 +1032,21 @@ struct PersonProfileView: View {
                                 .buttonStyle(.bordered)
                                 .accessibilityIdentifier("profile.employment.company.end.set.\(draft.wrappedValue.id.uuidString)")
                         }
-                        Toggle("Current", isOn: draft.isCurrent)
+                        Toggle("Current", isOn: Binding(
+                            get: { draft.isCurrent.wrappedValue },
+                            set: { newValue in
+                                draft.isCurrent.wrappedValue = newValue
+                                if newValue {
+                                    guard var s = session else { return }
+                                    for i in s.employmentDrafts.indices where s.employmentDrafts[i].id != draft.wrappedValue.id {
+                                        s.employmentDrafts[i].isCurrent = false
+                                    }
+                                    session = s
+                                }
+                            }
+                        ))
                             .toggleStyle(.switch)
                             .accessibilityIdentifier("profile.employment.company.current.\(draft.wrappedValue.id.uuidString)")
-.onChange(of: draft.isCurrent.wrappedValue) { newValue in
-                                // Ensure only one current company at a time
-                                guard newValue, var s = session else { return }
-                                for i in s.employmentDrafts.indices where s.employmentDrafts[i].id != draft.wrappedValue.id {
-                                    s.employmentDrafts[i].isCurrent = false
-                                }
-                                session = s
-                             }
                     }
                 }
                 Button(role: .destructive) { draft.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
@@ -1194,7 +1198,7 @@ struct PersonProfileView: View {
             } else {
                 infoCard {
                     VStack(alignment: .leading, spacing: 16) {
-                        ForEach(person.employmentHistory.sorted { $0.startDate < $1.startDate }) { company in
+                        ForEach(person.orderedEmploymentHistory) { company in
                             employmentCompanyReadRow(company)
                             if company != person.employmentHistory.last { Divider() }
                         }

@@ -24,13 +24,6 @@ struct KnowYourCoreTests {
         let relationship = Relationship(type: .spouse, name: "Test Spouse")
         #expect(relationship.type == .spouse)
         
-        let titleEntry = TitleHistoryEntry(
-            title: "Previous Title",
-            startDate: Date(),
-            endDate: Date()
-        )
-        #expect(titleEntry.title == "Previous Title")
-        
         let customField = CustomFieldValue.text("Test Value")
         #expect(customField.stringValue == "Test Value")
         

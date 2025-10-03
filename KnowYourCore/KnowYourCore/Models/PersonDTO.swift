@@ -12,11 +12,11 @@ public struct PersonDTO: Codable, Identifiable {
     public let email: String?
     public let phone: String?
     public let customFields: [String: String]
-    public let titleHistory: [TitleHistoryEntryDTO]
+
     
     private enum CodingKeys: String, CodingKey {
         case id, firstName, lastName, currentTitle, onboardDate, onboardTitle
-        case profileImageBase64, email, phone, customFields, titleHistory
+        case profileImageBase64, email, phone, customFields
     }
     
     public init(from decoder: Decoder) throws {
@@ -35,7 +35,7 @@ public struct PersonDTO: Codable, Identifiable {
         phone = try container.decodeIfPresent(String.self, forKey: .phone)
         
         customFields = try container.decode([String: String].self, forKey: .customFields)
-        titleHistory = try container.decode([TitleHistoryEntryDTO].self, forKey: .titleHistory)
+
     }
     
     public init(
@@ -48,8 +48,7 @@ public struct PersonDTO: Codable, Identifiable {
         profileImageBase64: String? = nil,
         email: String? = nil,
         phone: String? = nil,
-        customFields: [String: String] = [:],
-        titleHistory: [TitleHistoryEntryDTO] = []
+        customFields: [String: String] = [:]
     ) {
         self.id = id
         self.firstName = firstName
@@ -61,7 +60,7 @@ public struct PersonDTO: Codable, Identifiable {
         self.email = email
         self.phone = phone
         self.customFields = customFields
-        self.titleHistory = titleHistory
+
     }
     
     public init(model: Person) {
@@ -75,7 +74,7 @@ public struct PersonDTO: Codable, Identifiable {
         self.email = model.email
         self.phone = model.phone
         self.customFields = model.customFields.mapValues { $0.displayValue }
-        self.titleHistory = model.titleHistory.map { TitleHistoryEntryDTO(model: $0) }
+
     }
     
     public func toModel() -> Person {
@@ -95,40 +94,9 @@ public struct PersonDTO: Codable, Identifiable {
         // Set the ID to match the DTO
         person.id = id
         person.customFields = customFields.mapValues { CustomFieldValue.text($0) }
-        person.titleHistory = titleHistory.map { $0.toModel() }
+
         
         return person
     }
 }
 
-/// Codable data transfer object for TitleHistoryEntry
-public struct TitleHistoryEntryDTO: Codable, Identifiable {
-    public let id: UUID
-    public let title: String
-    public let startDate: Date
-    public let endDate: Date?
-    
-    public init(id: UUID = UUID(), title: String, startDate: Date, endDate: Date? = nil) {
-        self.id = id
-        self.title = title
-        self.startDate = startDate
-        self.endDate = endDate
-    }
-    
-    public init(model: TitleHistoryEntry) {
-        self.id = model.id
-        self.title = model.title
-        self.startDate = model.startDate
-        self.endDate = model.endDate
-    }
-    
-    public func toModel() -> TitleHistoryEntry {
-        let entry = TitleHistoryEntry(
-            id: id,
-            title: title,
-            startDate: startDate,
-            endDate: endDate ?? Date()
-        )
-        return entry
-    }
-}

@@ -45,7 +45,6 @@ struct SettingsServiceTests {
             showAge: true,
             showOnboardDate: false,
             showYearsWithCompany: true,
-            showTitleHistory: true,
             showRelationships: false,
             showCustomFields: true
         )
@@ -56,7 +55,6 @@ struct SettingsServiceTests {
         #expect(settingsService.settings.biographicalDisplay.showAge == true)
         #expect(settingsService.settings.biographicalDisplay.showOnboardDate == false)
         #expect(settingsService.settings.biographicalDisplay.showYearsWithCompany == true)
-        #expect(settingsService.settings.biographicalDisplay.showTitleHistory == true)
         #expect(settingsService.settings.biographicalDisplay.showRelationships == false)
         #expect(settingsService.settings.biographicalDisplay.showCustomFields == true)
     }
@@ -139,7 +137,6 @@ struct SettingsServiceTests {
             showAge: false,
             showOnboardDate: true,
             showYearsWithCompany: false,
-            showTitleHistory: true,
             showRelationships: false,
             showCustomFields: true
         )
@@ -152,7 +149,6 @@ struct SettingsServiceTests {
         #expect(!visibleFields.contains(.age))
         #expect(visibleFields.contains(.onboardDate))
         #expect(!visibleFields.contains(.yearsWithCompany))
-        #expect(visibleFields.contains(.titleHistory))
         #expect(!visibleFields.contains(.relationships))
         #expect(visibleFields.contains(.customFields))
     }
@@ -229,7 +225,6 @@ struct SettingsServiceTests {
                 "showAge": true,
                 "showOnboardDate": false,
                 "showYearsWithCompany": true,
-                "showTitleHistory": false,
                 "showRelationships": true,
                 "showCustomFields": false,
                 "fieldDisplayOrder": ["birthday", "age", "onboardDate"],
@@ -249,7 +244,6 @@ struct SettingsServiceTests {
         #expect(settingsService.settings.biographicalDisplay.showAge == true)
         #expect(settingsService.settings.biographicalDisplay.showOnboardDate == false)
         #expect(settingsService.settings.biographicalDisplay.showYearsWithCompany == true)
-        #expect(settingsService.settings.biographicalDisplay.showTitleHistory == false)
         #expect(settingsService.settings.biographicalDisplay.showRelationships == true)
         #expect(settingsService.settings.biographicalDisplay.showCustomFields == false)
         #expect(settingsService.settings.customFieldDefinitions.isEmpty)
@@ -268,7 +262,6 @@ struct SettingsServiceTests {
                 "showAge": true,
                 "showOnboardDate": true,
                 "showYearsWithCompany": true,
-                "showTitleHistory": true,
                 "showRelationships": true,
                 "showCustomFields": true,
                 "fieldDisplayOrder": ["birthday", "age", "customFields"],
@@ -334,7 +327,6 @@ struct SettingsServiceTests {
             showAge: true,
             showOnboardDate: false,
             showYearsWithCompany: true,
-            showTitleHistory: true,
             showRelationships: false,
             showCustomFields: true,
             visibleCustomFields: Set(["Department"]),
@@ -356,7 +348,6 @@ struct SettingsServiceTests {
         #expect(newService.settings.biographicalDisplay.showAge == true)
         #expect(newService.settings.biographicalDisplay.showOnboardDate == false)
         #expect(newService.settings.biographicalDisplay.showYearsWithCompany == true)
-        #expect(newService.settings.biographicalDisplay.showTitleHistory == true)
         #expect(newService.settings.biographicalDisplay.showRelationships == false)
         #expect(newService.settings.biographicalDisplay.showCustomFields == true)
         

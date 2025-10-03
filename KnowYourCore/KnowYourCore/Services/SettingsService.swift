@@ -81,8 +81,7 @@ public class SettingsService: ObservableObject {
             display.showOnboardDate = isVisible
         case .yearsWithCompany:
             display.showYearsWithCompany = isVisible
-        case .titleHistory:
-            display.showTitleHistory = isVisible
+
         case .relationships:
             display.showRelationships = isVisible
         case .customFields:
@@ -129,8 +128,7 @@ public extension SettingsService {
                 return settings.biographicalDisplay.showOnboardDate
             case .yearsWithCompany:
                 return settings.biographicalDisplay.showYearsWithCompany
-            case .titleHistory:
-                return settings.biographicalDisplay.showTitleHistory
+
             case .relationships:
                 return settings.biographicalDisplay.showRelationships
             case .customFields:
