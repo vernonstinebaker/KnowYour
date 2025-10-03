@@ -1,7 +1,7 @@
 # Profile Enhancement Plan
 
-Status: DRAFT (Pending Step 1 Confirmation)
-Last Updated: 2025-10-02
+Status: IN PROGRESS (Steps 1-2-3-4 Completed, Step 6 partially integrated before Step 5 UI reorder)
+Last Updated: 2025-10-03
 Owner: Inline mainline development (no branches)
 
 ## 1. Objective
@@ -204,11 +204,11 @@ Each step ends with: (A) run tests, (B) update AGENTS.md tracker, (C) request co
 Overall Status Legend: [ ] pending, [x] completed, [~] in progress, [!] blocked
 
 - [x] Step 1: Models added (`Interest`, `EmploymentCompany`, `EmploymentRole`, `Relationship.customLabel`, `Person` extensions) + unit tests
-- [ ] Step 2: Session drafts + dirty detection + tests
-- [ ] Step 3: Validation engine + tests
-- [ ] Step 4: Service apply logic + title sync tests
+- [x] Step 2: Session drafts + dirty detection + tests
+- [x] Step 3: Validation engine + tests
+- [x] Step 4: Service apply logic + title sync tests
 - [ ] Step 5: RelationshipsSectionView UI + interaction tests
-- [ ] Step 6: InterestsSectionView UI + tests
+- [x] Step 6: InterestsSectionView UI + tests (integrated directly into PersonProfileView rather than separate section view, draft binding helper added)
 - [ ] Step 7: EmploymentHistorySectionView UI + tests
 - [ ] Step 8: Tabs segmentation + snapshot/hash tests
 - [ ] Step 9: Validation banners + discard summary

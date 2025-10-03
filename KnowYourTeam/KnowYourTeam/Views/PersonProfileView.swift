@@ -406,6 +406,7 @@ struct PersonProfileView: View {
         VStack(spacing: 32) {
             basicInfoSection(availableWidth: availableWidth)
             datesSection(availableWidth: availableWidth)
+            interestsSection
             relationshipsSection
         }
     }
@@ -719,6 +720,117 @@ struct PersonProfileView: View {
         }
     }
     
+    // MARK: - Interests Section
+    private var interestsSection: some View {
+        VStack(alignment: .leading, spacing: 20) {
+            sectionHeader("Interests")
+            if isEditing {
+                VStack(spacing: 12) {
+                    if let drafts = session?.interestDrafts {
+                        ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
+                            if let binding = bindingForInterestDraft(at: idx), !binding.wrappedValue.isDeleted {
+                                interestEditRow(draft: binding)
+                            }
+                        }
+                        Button(action: addInterestDraft) {
+                            Label("Add Interest", systemImage: "plus")
+                                .labelStyle(.titleAndIcon)
+                        }
+                        .accessibilityIdentifier("profile.interests.add")
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+                .padding(16)
+                .background(
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                )
+            } else {
+                if person.interests.isEmpty {
+                    emptyStateView(
+                        icon: "sparkles",
+                        title: "No Interests",
+                        message: "Add interests to better understand engagement topics."
+                    )
+                    .accessibilityIdentifier("profile.interests.empty")
+                } else {
+                    infoCard {
+                        let columns = [GridItem(.adaptive(minimum: 80), spacing: 8)]
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+                            ForEach(person.interests.sorted { $0.name.lowercased() < $1.name.lowercased() }) { interest in
+                                Text(interest.name)
+                                    .font(.caption)
+                                    .padding(.horizontal, 12)
+                                    .padding(.vertical, 6)
+                                    .background(
+                                        Capsule(style: .continuous)
+                                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                                    )
+                                    .overlay(
+                                        Capsule(style: .continuous)
+                                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                                    )
+                                    .accessibilityIdentifier("profile.interest.display.\(interest.id.uuidString)")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // MARK: - Interest Editing Row
+    private func interestEditRow(draft: Binding<PersonEditSession.InterestDraft>) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                TextField("Interest Name", text: draft.name)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("profile.interest.name.\(draft.wrappedValue.id.uuidString)")
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
+                    )
+                TextField("Detail (optional)", text: draft.detail)
+                    .textFieldStyle(.roundedBorder)
+                    .accessibilityIdentifier("profile.interest.detail.\(draft.wrappedValue.id.uuidString)")
+            }
+            Button(role: .destructive) {
+                draft.wrappedValue.isDeleted = true
+            } label: {
+                Image(systemName: "trash")
+            }
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        )
+    }
+    
+    private func addInterestDraft() {
+        guard var s = session else { return }
+        s.interestDrafts.append(.init(name: "", isNew: true))
+        session = s
+    }
+    
+    private func bindingForInterestDraft(at index: Int) -> Binding<PersonEditSession.InterestDraft>? {
+        guard let current = session, current.interestDrafts.indices.contains(index) else { return nil }
+        return Binding<PersonEditSession.InterestDraft>(
+            get: { session!.interestDrafts[index] },
+            set: { newValue in
+                guard var current = session else { return }
+                current.interestDrafts[index] = newValue
+                session = current
+            }
+        )
+    }
+    
     // MARK: - Helpers
     private func editableTextField(label: String, value: Binding<String>, id: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -898,13 +1010,28 @@ struct PersonProfileView: View {
     private func message(for issue: PersonEditSession.ValidationError) -> String {
         switch issue {
         case .emptyLastName: return "Last name cannot be empty"
+        case .interestEmptyName(let id): return "Interest name cannot be empty (\(shortID(id)))"
+        case .relationshipEmptyName: return "Relationship name cannot be empty"
+        case .employmentCompanyEmptyName: return "Company name cannot be empty"
+        case .employmentCompanyDateInversion: return "Company end date must be after start"
+        case .employmentRoleEmptyTitle: return "Role title cannot be empty"
+        case .employmentRoleDateInversion: return "Role end date must be after start"
+        case .multipleCurrentCompanies: return "Only one current company allowed"
         }
     }
     private func issueKey(_ issue: PersonEditSession.ValidationError) -> String {
         switch issue {
         case .emptyLastName: return "lastName"
+        case .interestEmptyName(let id): return "interest-\(id.uuidString)"
+        case .relationshipEmptyName(let id): return "relationship-\(id.uuidString)"
+        case .employmentCompanyEmptyName(let id): return "company-\(id.uuidString)"
+        case .employmentCompanyDateInversion(let id): return "company-date-\(id.uuidString)"
+        case .employmentRoleEmptyTitle(let companyId, let roleId): return "role-title-\(companyId.uuidString)-\(roleId.uuidString)"
+        case .employmentRoleDateInversion(let companyId, let roleId): return "role-date-\(companyId.uuidString)-\(roleId.uuidString)"
+        case .multipleCurrentCompanies: return "company-current-multiple"
         }
     }
+    private func shortID(_ id: UUID) -> String { String(id.uuidString.prefix(4)) }
     
     // MARK: - Editing Actions
     private func beginEditing() {
