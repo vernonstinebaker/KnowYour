@@ -1,7 +1,7 @@
 # Profile Enhancement Plan
 
-Status: IN PROGRESS (Steps 1-2-3-4-5-6 Completed; Step 8 foundational tabs integrated early pending tests)
-Last Updated: 2025-10-03
+Status: IN PROGRESS (Steps 1-2-3-4-5-6-7 Completed; Step 8 tabs integrated early pending snapshot/hash tests)
+Last Updated: 2025-10-03 (post Employment Tab integration)
 Owner: Inline mainline development (no branches)
 
 ## 1. Objective
@@ -209,10 +209,10 @@ Overall Status Legend: [ ] pending, [x] completed, [~] in progress, [!] blocked
 - [x] Step 4: Service apply logic + title sync tests
 - [x] Step 5: RelationshipsSectionView UI (integrated as Relationships tab inside PersonProfileView) + interaction tests [PENDING]
 - [x] Step 6: InterestsSectionView UI + tests (integrated directly into PersonProfileView rather than separate section view, draft binding helper added)
-- [ ] Step 7: EmploymentHistorySectionView UI + tests
-- [~] Step 8: Tabs segmentation (implemented early: overview/relationships/teams/notes/activity) + snapshot/hash tests [PENDING]
+- [x] Step 7: EmploymentHistorySectionView UI (integrated into PersonProfileView) + validation already covered by session tests; interaction tests deferred
+- [~] Step 8: Tabs segmentation (implemented early incl. employment) + snapshot/hash tests [PENDING]
 - [ ] Step 9: Validation banners + discard summary
-- [~] Step 10: Accessibility identifiers (tabs + relationships identifiers added) & a11y tests [PENDING]
+- [~] Step 10: Accessibility identifiers (tabs + relationships + employment identifiers added) & a11y tests [PENDING]
 - [ ] Step 11: Token additions + invariant tests update
 - [ ] Step 12: Final polish, docs, status to IMPLEMENTED
 
