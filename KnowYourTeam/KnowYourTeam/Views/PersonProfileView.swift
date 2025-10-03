@@ -33,6 +33,7 @@ struct PersonProfileView: View {
     
     private enum ProfileTab: String, CaseIterable {
         case overview = "Overview"
+        case relationships = "Relationships"
         case teams = "Teams"
         case notes = "Notes"
         case activity = "Activity"
@@ -248,22 +249,6 @@ struct PersonProfileView: View {
         }
     }
     
-    // MARK: - Sidebar Layout (macOS + iPad)
-    // Legacy sidebarLayout & phoneLayout removed in favor of adaptive topHero + scroll design
-
-    private func phoneLayout(totalSize: CGSize) -> some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                enhancedHeroSection(availableWidth: totalSize.width)
-                
-                contentSections(availableWidth: totalSize.width)
-                    .padding(.top, 24)
-                
-                Spacer(minLength: 60)
-            }
-        }
-    }
-    
     // MARK: - Enhanced Hero Section
     private func enhancedHeroSection(availableWidth: CGFloat) -> some View {
         let imageSize: CGFloat = {
@@ -365,6 +350,7 @@ struct PersonProfileView: View {
                     .padding(.vertical, 12)
                 }
                 .buttonStyle(.plain)
+                .accessibilityIdentifier("profile.tab.\(tab.rawValue.lowercased())")
             }
         }
         .padding(.horizontal, 32)
@@ -385,6 +371,8 @@ struct PersonProfileView: View {
                 switch selectedTab {
                 case .overview:
                     overviewTabContent(availableWidth: availableWidth)
+                case .relationships:
+                    relationshipsTabContent(availableWidth: availableWidth)
                 case .teams:
                     teamsTabContent(availableWidth: availableWidth)
                 case .notes:
@@ -407,8 +395,20 @@ struct PersonProfileView: View {
             basicInfoSection(availableWidth: availableWidth)
             datesSection(availableWidth: availableWidth)
             interestsSection
-            relationshipsSection
         }
+    }
+    
+    // MARK: - Relationships Tab
+    private func relationshipsTabContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: 32) {
+            sectionHeader("Relationships")
+            if isEditing {
+                relationshipDraftsEditor
+            } else {
+                relationshipsReadView
+            }
+        }
+        .accessibilityIdentifier("profile.section.relationships")
     }
     
     // MARK: - Teams Tab
@@ -468,26 +468,12 @@ struct PersonProfileView: View {
         }
     }
     
-    // MARK: - Content Sections
-    private func contentSections(availableWidth: CGFloat) -> some View {
-        VStack(spacing: 40) {
-            basicInfoSection(availableWidth: availableWidth)
-            datesSection(availableWidth: availableWidth)
-            relationshipsSection
-            
-            Spacer(minLength: 100)
-        }
-        .padding(.horizontal, 32)
-        .padding(.bottom, 48)
-    }
-    
     // MARK: - Basic Info Section
     private func basicInfoSection(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 20) {
             sectionHeader("Basic Information")
             
             if isEditing {
-                // Edit mode: Show editable fields in grid
                 VStack(spacing: 16) {
                     HStack(spacing: 16) {
                         editableTextField(
@@ -530,7 +516,6 @@ struct PersonProfileView: View {
                     .id(Field.currentTitle)
                 }
             } else {
-                // Read mode: Clean display
                 infoCard {
                     VStack(spacing: 16) {
                         HStack {
@@ -627,8 +612,7 @@ struct PersonProfileView: View {
             }
         }
     }
-
-
+    
     private var lastNameField: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("LAST NAME")
@@ -649,74 +633,6 @@ struct PersonProfileView: View {
                     RoundedRectangle(cornerRadius: 6, style: .continuous)
                         .stroke(hasError ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1.5)
                 )
-        }
-    }
-
-    // MARK: - Future Sections (Placeholder - TODO: Implement when model extended)
-    // Contact info, skills removed until model supports these fields
-    
-    // MARK: - Team Card
-    private func teamCard(team: Team) -> some View {
-        HStack(spacing: 12) {
-            TeamAvatarView(team: team, size: 40, stroke: true)
-            
-            VStack(alignment: .leading, spacing: 4) {
-                Text(team.name)
-                    .font(.body.weight(.medium))
-                    .foregroundColor(.primary)
-                
-                Text("\(team.memberCount) member\(team.memberCount == 1 ? "" : "s")")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-            
-            Spacer()
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                )
-        )
-    }
-    
-    // MARK: - Empty State View
-    private func emptyStateView(icon: String, title: String, message: String) -> some View {
-        VStack(spacing: 16) {
-            Image(systemName: icon)
-                .font(.system(size: 48))
-                .foregroundColor(.secondary.opacity(0.6))
-            
-            VStack(spacing: 8) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundColor(.primary)
-                
-                Text(message)
-                    .font(.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .padding(40)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                )
-        )
-    }
-    
-    // MARK: - Relationships Section (placeholder)
-    private var relationshipsSection: some View {
-        Group {
-            // Placeholder for future relationships / custom fields
         }
     }
     
@@ -779,6 +695,173 @@ struct PersonProfileView: View {
         }
     }
     
+    // MARK: - Relationships (Read Mode)
+    private var relationshipsReadView: some View {
+        Group {
+            if person.relationships.isEmpty {
+                emptyStateView(
+                    icon: "heart.text.square",
+                    title: "No Relationships",
+                    message: "Add family or personal relationships to better understand context."
+                )
+                .accessibilityIdentifier("profile.relationships.empty")
+            } else {
+                infoCard {
+                    VStack(alignment: .leading, spacing: 12) {
+                        ForEach(person.relationships.sorted { $0.displayLabel.lowercased() < $1.displayLabel.lowercased() }) { rel in
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text(rel.displayLabel)
+                                    .font(.caption.weight(.semibold))
+                                    .padding(.horizontal, 8)
+                                    .padding(.vertical, 4)
+                                    .background(
+                                        Capsule(style: .continuous)
+                                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                                    )
+                                    .overlay(
+                                        Capsule(style: .continuous)
+                                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                                    )
+                                Text(rel.name)
+                                    .font(.body)
+                                if let age = rel.age {
+                                    Text("• Age \(age)")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                                if let years = rel.yearsTogether, years > 0 {
+                                    Text("• \(years) yr\(years == 1 ? "" : "s") together")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
+                                }
+                                Spacer()
+                            }
+                            .accessibilityIdentifier("profile.relationship.display.\(rel.id.uuidString)")
+                            if rel != person.relationships.last { Divider() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // MARK: - Relationships (Edit Mode)
+    private var relationshipDraftsEditor: some View {
+        VStack(spacing: 16) {
+            if let drafts = session?.relationshipDrafts {
+                ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
+                    if let binding = bindingForRelationshipDraft(at: idx), !binding.wrappedValue.isDeleted {
+                        relationshipEditRow(draft: binding)
+                    }
+                }
+                Button {
+                    addRelationshipDraft()
+                } label: {
+                    Label("Add Relationship", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                }
+                .accessibilityIdentifier("profile.relationships.add")
+                .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+        )
+    }
+    
+    private func relationshipEditRow(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Picker("Type", selection: draft.type) {
+                        ForEach(RelationshipType.allCases, id: \.self) { t in
+                            Text(t.displayName).tag(t)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    .accessibilityIdentifier("profile.relationship.type.\(draft.wrappedValue.id.uuidString)")
+                    
+                    TextField("Name", text: draft.name)
+                        .textFieldStyle(.roundedBorder)
+                        .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
+                        .overlay(
+                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
+                        )
+                    
+                    if draft.wrappedValue.type == .other {
+                        TextField("Custom Label", text: draft.customLabel)
+                            .textFieldStyle(.roundedBorder)
+                            .accessibilityIdentifier("profile.relationship.customLabel.\(draft.wrappedValue.id.uuidString)")
+                    }
+                    
+                    // Dates (Birthday / Anniversary)
+                    disclosureDateEditors(draft: draft)
+                }
+                
+                Button(role: .destructive) {
+                    draft.wrappedValue.isDeleted = true
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("profile.relationship.delete.\(draft.wrappedValue.id.uuidString)")
+            }
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        )
+    }
+    
+    @ViewBuilder private func disclosureDateEditors(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            // Birthday editor
+            if let birthday = draft.birthday.wrappedValue {
+                DatePicker(
+                    "Birthday",
+                    selection: Binding(get: { birthday }, set: { draft.birthday.wrappedValue = $0 }),
+                    displayedComponents: .date
+                )
+                .accessibilityIdentifier("profile.relationship.birthday.\(draft.wrappedValue.id.uuidString)")
+                Button("Clear Birthday") { draft.birthday.wrappedValue = nil }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("profile.relationship.birthday.clear.\(draft.wrappedValue.id.uuidString)")
+            } else {
+                Button("Set Birthday") { draft.birthday.wrappedValue = Date() }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("profile.relationship.birthday.set.\(draft.wrappedValue.id.uuidString)")
+            }
+            
+            // Anniversary only if supported
+            if draft.type.wrappedValue.supportsAnniversary {
+                if let anniversary = draft.anniversary.wrappedValue {
+                    DatePicker(
+                        "Anniversary",
+                        selection: Binding(get: { anniversary }, set: { draft.anniversary.wrappedValue = $0 }),
+                        displayedComponents: .date
+                    )
+                    .accessibilityIdentifier("profile.relationship.anniversary.\(draft.wrappedValue.id.uuidString)")
+                    Button("Clear Anniversary") { draft.anniversary.wrappedValue = nil }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("profile.relationship.anniversary.clear.\(draft.wrappedValue.id.uuidString)")
+                } else {
+                    Button("Set Anniversary") { draft.anniversary.wrappedValue = Date() }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("profile.relationship.anniversary.set.\(draft.wrappedValue.id.uuidString)")
+                }
+            }
+        }
+        .font(.caption)
+    }
+    
     // MARK: - Interest Editing Row
     private func interestEditRow(draft: Binding<PersonEditSession.InterestDraft>) -> some View {
         HStack(alignment: .top, spacing: 12) {
@@ -819,6 +902,12 @@ struct PersonProfileView: View {
         session = s
     }
     
+    private func addRelationshipDraft() {
+        guard var s = session else { return }
+        s.relationshipDrafts.append(.init(type: .spouse, name: "", isNew: true))
+        session = s
+    }
+    
     private func bindingForInterestDraft(at index: Int) -> Binding<PersonEditSession.InterestDraft>? {
         guard let current = session, current.interestDrafts.indices.contains(index) else { return nil }
         return Binding<PersonEditSession.InterestDraft>(
@@ -826,6 +915,18 @@ struct PersonProfileView: View {
             set: { newValue in
                 guard var current = session else { return }
                 current.interestDrafts[index] = newValue
+                session = current
+            }
+        )
+    }
+    
+    private func bindingForRelationshipDraft(at index: Int) -> Binding<PersonEditSession.RelationshipDraft>? {
+        guard let current = session, current.relationshipDrafts.indices.contains(index) else { return nil }
+        return Binding<PersonEditSession.RelationshipDraft>(
+            get: { session!.relationshipDrafts[index] },
+            set: { newValue in
+                guard var current = session else { return }
+                current.relationshipDrafts[index] = newValue
                 session = current
             }
         )
@@ -849,7 +950,6 @@ struct PersonProfileView: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(.primary)
                 .kerning(0.5)
-            
             Rectangle()
                 .fill(Color.primary.opacity(0.1))
                 .frame(height: 1)
@@ -937,7 +1037,6 @@ struct PersonProfileView: View {
                                     lineWidth: 1
                                 )
                         )
-                    
                     Image(systemName: "person.fill")
                         .font(.system(size: size * 0.4))
                         .foregroundColor(.secondary)
@@ -949,14 +1048,10 @@ struct PersonProfileView: View {
     // MARK: - Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent { EmptyToolbarContent() }
-
     private struct EmptyToolbarContent: ToolbarContent {
-        var body: some ToolbarContent {
-            ToolbarItem(placement: .automatic) { EmptyView() }
-        }
+        var body: some ToolbarContent { ToolbarItem(placement: .automatic) { EmptyView() } }
     }
-
-    // Enhanced toolbar with quick actions
+    
     @ViewBuilder private var toolbarButtonCluster: some View {
         HStack(spacing: 12) {
             if isEditing {
@@ -1005,8 +1100,6 @@ struct PersonProfileView: View {
     }
     private var validationMessages: [String] { (session?.validate() ?? []).map(message(for:)) }
     
-
-    
     private func message(for issue: PersonEditSession.ValidationError) -> String {
         switch issue {
         case .emptyLastName: return "Last name cannot be empty"
@@ -1043,7 +1136,6 @@ struct PersonProfileView: View {
     }
     private func cancelEdits(discardConfirmed: Bool) {
         guard let session, session.isDirty(comparedTo: person), !discardConfirmed else {
-            // Either no dirty changes or user confirmed discard
             self.session = nil
             withAnimation { isEditing = false }
             return
@@ -1068,7 +1160,6 @@ struct PersonProfileView: View {
     }
     
     private func composeEmail() {
-        // Open default email app with person's name in subject
         let subject = "Re: \(person.fullName)"
         let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         let mailtoURL = "mailto:?subject=\(encodedSubject)"
@@ -1085,7 +1176,6 @@ struct PersonProfileView: View {
     }
     
     private func scheduleMeeting() {
-        // Open calendar app
         #if os(macOS)
         if let url = URL(string: "/System/Applications/Calendar.app") {
             NSWorkspace.shared.open(url)
@@ -1098,7 +1188,6 @@ struct PersonProfileView: View {
     }
     
     private func startCall() {
-        // Show placeholder alert since we don't have phone numbers yet
         #if os(macOS)
         let alert = NSAlert()
         alert.messageText = "Phone Number Required"
@@ -1106,7 +1195,6 @@ struct PersonProfileView: View {
         alert.alertStyle = .informational
         alert.runModal()
         #else
-        // On iOS, we'd show a proper alert through a coordinator
         #endif
     }
     
@@ -1115,7 +1203,6 @@ struct PersonProfileView: View {
         let issues = session.validate()
         guard issues.isEmpty else { showValidationAlert = true; return }
         guard session.isDirty(comparedTo: person) else {
-            // No changes; just exit
             self.session = nil
             withAnimation { isEditing = false }
             return
