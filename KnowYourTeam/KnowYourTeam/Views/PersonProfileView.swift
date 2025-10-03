@@ -1131,11 +1131,16 @@ struct PersonProfileView: View {
     private func bindingForInterestDraft(at index: Int) -> Binding<PersonEditSession.InterestDraft>? {
         guard let current = session, current.interestDrafts.indices.contains(index) else { return nil }
         return Binding<PersonEditSession.InterestDraft>(
-            get: { session!.interestDrafts[index] },
+            get: {
+                guard let s = session, s.interestDrafts.indices.contains(index) else {
+                    return PersonEditSession.InterestDraft(id: UUID(), name: "", detail: "", isNew: false, isDeleted: true)
+                }
+                return s.interestDrafts[index]
+            },
             set: { newValue in
-                guard var current = session else { return }
-                current.interestDrafts[index] = newValue
-                session = current
+                guard var s = session, s.interestDrafts.indices.contains(index) else { return }
+                s.interestDrafts[index] = newValue
+                session = s
             }
         )
     }
@@ -1143,11 +1148,16 @@ struct PersonProfileView: View {
     private func bindingForEmploymentCompanyDraft(at index: Int) -> Binding<PersonEditSession.EmploymentCompanyDraft>? {
         guard let current = session, current.employmentDrafts.indices.contains(index) else { return nil }
         return Binding<PersonEditSession.EmploymentCompanyDraft>(
-            get: { session!.employmentDrafts[index] },
+            get: {
+                guard let s = session, s.employmentDrafts.indices.contains(index) else {
+                    return PersonEditSession.EmploymentCompanyDraft(id: UUID(), companyName: "", startDate: Date(), isCurrent: false, roles: [], isNew: false, isDeleted: true)
+                }
+                return s.employmentDrafts[index]
+            },
             set: { newValue in
-                guard var current = session else { return }
-                current.employmentDrafts[index] = newValue
-                session = current
+                guard var s = session, s.employmentDrafts.indices.contains(index) else { return }
+                s.employmentDrafts[index] = newValue
+                session = s
             }
         )
     }
@@ -1157,11 +1167,20 @@ struct PersonProfileView: View {
               current.employmentDrafts.indices.contains(companyIndex),
               current.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else { return nil }
         return Binding<PersonEditSession.EmploymentRoleDraft>(
-            get: { session!.employmentDrafts[companyIndex].roles[roleIndex] },
+            get: {
+                guard let s = session,
+                      s.employmentDrafts.indices.contains(companyIndex),
+                      s.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else {
+                    return PersonEditSession.EmploymentRoleDraft(id: UUID(), title: "", startDate: Date(), endDate: nil, isNew: false, isDeleted: true)
+                }
+                return s.employmentDrafts[companyIndex].roles[roleIndex]
+            },
             set: { newValue in
-                guard var current = session else { return }
-                current.employmentDrafts[companyIndex].roles[roleIndex] = newValue
-                session = current
+                guard var s = session,
+                      s.employmentDrafts.indices.contains(companyIndex),
+                      s.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else { return }
+                s.employmentDrafts[companyIndex].roles[roleIndex] = newValue
+                session = s
             }
         )
     }
@@ -1169,11 +1188,16 @@ struct PersonProfileView: View {
     private func bindingForRelationshipDraft(at index: Int) -> Binding<PersonEditSession.RelationshipDraft>? {
         guard let current = session, current.relationshipDrafts.indices.contains(index) else { return nil }
         return Binding<PersonEditSession.RelationshipDraft>(
-            get: { session!.relationshipDrafts[index] },
+            get: {
+                guard let s = session, s.relationshipDrafts.indices.contains(index) else {
+                    return PersonEditSession.RelationshipDraft(id: UUID(), type: .spouse, name: "", customLabel: "", birthday: nil, anniversary: nil, isNew: false, isDeleted: true)
+                }
+                return s.relationshipDrafts[index]
+            },
             set: { newValue in
-                guard var current = session else { return }
-                current.relationshipDrafts[index] = newValue
-                session = current
+                guard var s = session, s.relationshipDrafts.indices.contains(index) else { return }
+                s.relationshipDrafts[index] = newValue
+                session = s
             }
         )
     }
@@ -1338,7 +1362,6 @@ struct PersonProfileView: View {
     private var editButton: some View { Button("Edit") { beginEditing() }.accessibilityIdentifier("profile.edit.button") }
     private var cancelButton: some View { Button("Cancel") { cancelEdits(discardConfirmed: false) }.accessibilityIdentifier("profile.edit.cancel") }
     private var saveButton: some View { Button(action: performSave) { Group { if isSaving { ProgressView() } else { Text("Save") } } }.disabled(!canSave).accessibilityIdentifier("profile.edit.save") }
-    
     // MARK: - Validation & Save Logic
     private var canSave: Bool {
         guard let session else { return false }
