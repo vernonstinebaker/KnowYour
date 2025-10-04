@@ -30,20 +30,30 @@ struct MenuBarContent: View {
                             if let img = person.profileImage {
                                 img.resizable().scaledToFill().frame(width: 20, height: 20).clipShape(Circle())
                             } else {
-                                Circle().fill(.quaternary).frame(width: 20, height: 20)
+                                Circle()
+                                    .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                                    .overlay(
+                                        Circle().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                                    )
+                                    .frame(width: 20, height: 20)
                             }
                             Text(person.displayName)
+                                .foregroundStyle(.primary)
                             Spacer()
-                            Text(person.currentTitle).foregroundStyle(.secondary).font(.caption2)
+                            Text(person.currentTitle)
+                                .foregroundStyle(.secondary)
+                                .font(.caption2)
                         }
                     }
                     .buttonStyle(.plain)
                 }
                 Divider()
+                    .overlay(Color.white.opacity(0.1))
             }
             Button("Add Person…") { isAddingPerson = true }
             Button("Open KnowYourTeam") { activateMainAppWindow() }
             Divider()
+                .overlay(Color.white.opacity(0.1))
             Button("Quit KnowYourTeam") { quitApp() }
         }
         .padding(.vertical, 6)
@@ -93,7 +103,11 @@ private struct AddPersonShortcutSheet: View {
             TextField("First Name", text: $firstName)
             TextField("Last Name", text: $lastName)
             TextField("Title", text: $title)
-            if let errorMessage = errorMessage { Text(errorMessage).foregroundStyle(.red).font(.caption) }
+            if let errorMessage = errorMessage { 
+                Text(errorMessage)
+                    .foregroundStyle(.red)
+                    .font(.caption) 
+            }
             HStack {
                 Spacer()
                 Button("Cancel") { isPresented = false }

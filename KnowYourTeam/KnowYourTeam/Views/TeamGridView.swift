@@ -44,9 +44,7 @@ struct TeamGridView: View {
 
     @State private var showingTeamManagement = false
     @State private var showingShareExport = false
-    @State private var showingImportConfirmation = false
-    @State private var showingFilePicker = false
-    @State private var importStrategy: ImportStrategy = .merge
+    @State private var showingShareImport = false
     
     // Dynamic columns that adapt to available width
     private func adaptiveColumns(for geometry: GeometryProxy) -> [GridItem] {
@@ -167,8 +165,8 @@ struct TeamGridView: View {
             #endif
             .searchable(text: $searchText, prompt: "Search names or titles")
             .toolbar { toolbarContent }
-            .toolbarColorScheme(.dark, for: .automatic)
             #if os(iOS)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbarBackground(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             #else
@@ -216,24 +214,11 @@ struct TeamGridView: View {
                 }
             }
 
-            .confirmationDialog("Import Data", isPresented: $showingImportConfirmation) {
-                Button("Merge with Existing") { importStrategy = .merge; showingFilePicker = true }
-                Button("Replace All Data") { importStrategy = .replace; showingFilePicker = true }
-                Button("Cancel", role: .cancel) { }
-            } message: {
-                Text("Choose how to import the data. Merge will add to existing data, Replace will delete all current data.")
-            }
-            .fileImporter(
-                isPresented: $showingFilePicker,
-                allowedContentTypes: [.json],
-                allowsMultipleSelection: false
-            ) { result in
-                switch result {
-                case .success(let urls):
-                    if let url = urls.first { importData(from: url) }
-                case .failure(let error):
-                    logger.error("File picker error: \(error.localizedDescription)")
-                }
+            .sheet(isPresented: $showingShareImport) {
+                ShareImportView()
+                    .environmentObject(personService)
+                    .environmentObject(teamService)
+                    .environmentObject(settingsService)
             }
             .task {
                 do {
@@ -367,24 +352,7 @@ struct TeamGridView: View {
     }
     
     // MARK: - Sharing / Import Actions
-    private func showImportDialog() { showingImportConfirmation = true }
-    private func importData(from url: URL) {
-        Task {
-            do {
-                guard url.startAccessingSecurityScopedResource() else {
-                    await MainActor.run { logger.error("Failed to access security-scoped resource") }
-                    return
-                }
-                defer { url.stopAccessingSecurityScopedResource() }
-                let jsonData = try Data(contentsOf: url)
-                let export = try dataExportService.importFromJSON(jsonData)
-                try await dataExportService.importAndApplyData(export, mergeStrategy: importStrategy)
-                await MainActor.run { logger.info("Successfully imported data with \(export.people.count) people and \(export.teams.count) teams") }
-            } catch {
-                await MainActor.run { logger.error("Failed to import data: \(error.localizedDescription)") }
-            }
-        }
-    }
+    private func showImportDialog() { showingShareImport = true }
     
     // MARK: - Toolbar
     @ToolbarContentBuilder
