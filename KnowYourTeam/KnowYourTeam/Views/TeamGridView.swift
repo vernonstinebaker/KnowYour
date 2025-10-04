@@ -157,6 +157,12 @@ struct TeamGridView: View {
                 // Scroll/grid content now starts at top so blur samples it
                 mainContentView
                 
+                // Pill bar overlay with ultra-thin material
+                teamSelectorView
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, topOverlayPadding)
+                    .zIndex(10)
+                
                 // Floating add button
                 VStack {
                     Spacer()
@@ -254,30 +260,29 @@ struct TeamGridView: View {
             .padding(.horizontal, 16)
         }
         .scrollContentBackground(.hidden)
+        .clipped()
         .frame(height: DesignTokens.Layout.pillBarHeight)
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
+        .background(.ultraThinMaterial)
     }
     
     @ViewBuilder
     private var mainContentView: some View {
-        VStack(spacing: 0) {
-            teamSelectorView
-            if !filteredPeople.isEmpty {
-                teamGridView
-            } else if teamService.teams.isEmpty {
-                CombinedNoTeamsAndMembersEmptyState(
-                    showingAddPerson: $showingAddPerson,
-                    showingAddTeam: $showingAddTeam,
-                    searchText: searchText
-                )
-                
-            } else {
-                NoTeamMembersEmptyState(
-                    showingAddPerson: $showingAddPerson,
-                    searchText: searchText
-                )
-                
-            }
+        if !filteredPeople.isEmpty {
+            teamGridView
+        } else if teamService.teams.isEmpty {
+            CombinedNoTeamsAndMembersEmptyState(
+                showingAddPerson: $showingAddPerson,
+                showingAddTeam: $showingAddTeam,
+                searchText: searchText
+            )
+            
+        } else {
+            NoTeamMembersEmptyState(
+                showingAddPerson: $showingAddPerson,
+                searchText: searchText
+            )
+            
         }
     }
     
