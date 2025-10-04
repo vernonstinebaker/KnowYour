@@ -258,7 +258,6 @@ struct TeamGridView: View {
                 }
             }
             .padding(.horizontal, 16)
-            .frame(minWidth: 2000)
         }
         .scrollContentBackground(.hidden)
         .clipped()
