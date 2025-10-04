@@ -140,7 +140,7 @@ struct TeamGridView: View {
                 teamSelectorView
                     .background(
                         ZStack {
-                            Color.clear.background(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
+                            Color.clear.background(.ultraThinMaterial)
                             DesignTokens.Gradients.pillBarOverlay
                                 .blendMode(.plusLighter)
                                 .opacity(0.55)
@@ -167,10 +167,10 @@ struct TeamGridView: View {
             .toolbar { toolbarContent }
             #if os(iOS)
             .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbarBackground(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin), for: .navigationBar)
+            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             #else
-            .toolbarBackground(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin), for: .windowToolbar)
+            .toolbarBackground(.ultraThinMaterial, for: .windowToolbar)
             .toolbarBackground(.visible, for: .windowToolbar)
             #endif
             .sheet(isPresented: $showingAddPerson) {

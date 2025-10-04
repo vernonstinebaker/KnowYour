@@ -43,7 +43,7 @@ struct LiquidGlassButton: View {
         ZStack {
             // Enhanced base material with visible opacity
             Capsule()
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
             
             // Enhanced accent color overlay
             Capsule()
@@ -111,7 +111,7 @@ struct LiquidGlassMenuButton<Content: View>: View {
         ZStack {
             // Enhanced base material with visible opacity
             Capsule()
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
             
             // Enhanced accent color overlay
             Capsule()
