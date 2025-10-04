@@ -43,8 +43,7 @@ struct TeamGridView: View {
     @State private var sortAscending = true
 
     @State private var showingTeamManagement = false
-    @State private var showingShareSheet = false
-    @State private var shareContent: KnowYourCore.ShareContent?
+    @State private var showingShareExport = false
     @State private var showingImportConfirmation = false
     @State private var showingFilePicker = false
     @State private var importStrategy: ImportStrategy = .merge
@@ -170,10 +169,10 @@ struct TeamGridView: View {
             .toolbar { toolbarContent }
             .toolbarColorScheme(.dark, for: .automatic)
             #if os(iOS)
-            .toolbarBackground(.ultraThinMaterial.opacity(0.3), for: .navigationBar)
+            .toolbarBackground(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
             #else
-            .toolbarBackground(.ultraThinMaterial.opacity(0.3), for: .windowToolbar)
+            .toolbarBackground(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin), for: .windowToolbar)
             .toolbarBackground(.visible, for: .windowToolbar)
             #endif
             .sheet(isPresented: $showingAddPerson) {
@@ -208,15 +207,15 @@ struct TeamGridView: View {
             } message: {
                 Text("Are you sure you want to delete \(selectedPeople.count) selected people? This action cannot be undone.")
             }
-            .sheet(isPresented: $showingShareSheet) {
-                if let shareContent = shareContent {
-                    #if os(iOS)
-                    IOSShareView(shareContent: shareContent)
-                    #else
-                    MacShareView(shareContent: shareContent)
-                    #endif
+            .sheet(isPresented: $showingShareExport) {
+                if showingShareExport {
+                    ShareExportView(initialScope: selectedTeam.map { .team($0) } ?? .all)
+                        .environmentObject(personService)
+                        .environmentObject(teamService)
+                        .environmentObject(settingsService)
                 }
             }
+
             .confirmationDialog("Import Data", isPresented: $showingImportConfirmation) {
                 Button("Merge with Existing") { importStrategy = .merge; showingFilePicker = true }
                 Button("Replace All Data") { importStrategy = .replace; showingFilePicker = true }
@@ -367,29 +366,7 @@ struct TeamGridView: View {
         selectedPeople.removeAll(); isSelectionMode = false
     }
     
-    // MARK: - Sharing Actions
-    private func shareAllData() {
-        Task {
-            do {
-                let export = try await dataExportService.createFullExport()
-                let content = try dataExportService.createShareContent(export: export)
-                await MainActor.run { shareContent = content; showingShareSheet = true }
-            } catch {
-                logger.error("Failed to create full export: \(error.localizedDescription)")
-            }
-        }
-    }
-    private func shareTeamData(teamId: UUID) {
-        Task {
-            do {
-                let export = try  dataExportService.createTeamExport(teamId: teamId)
-                let content = try dataExportService.createShareContent(export: export)
-                await MainActor.run { shareContent = content; showingShareSheet = true }
-            } catch {
-                logger.error("Failed to create team export: \(error.localizedDescription)")
-            }
-        }
-    }
+    // MARK: - Sharing / Import Actions
     private func showImportDialog() { showingImportConfirmation = true }
     private func importData(from url: URL) {
         Task {
@@ -439,9 +416,13 @@ struct TeamGridView: View {
                     
                     Divider()
                     Menu {
-                        Button { shareAllData() } label: { Label("Share All Data", systemImage: "square.and.arrow.up") }
+                        Button {
+                            showingShareExport = true
+                        } label: { Label("Share All Data", systemImage: "square.and.arrow.up") }
                         if let selectedTeam = selectedTeam {
-                            Button { shareTeamData(teamId: selectedTeam.id) } label: { Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence") }
+                            Button {
+                                showingShareExport = true
+                            } label: { Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence") }
                         }
                     } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
                     Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
@@ -464,16 +445,15 @@ struct TeamGridView: View {
             )
         }
         ToolbarItem(placement: .automatic) {
-            TeamGridToolbar(
-                showingSettings: $showingSettings,
-                showingTeamManagement: $showingTeamManagement,
-                sortField: $sortField,
-                sortAscending: $sortAscending,
-                selectedTeam: selectedTeam,
-                shareAllData: shareAllData,
-                shareTeamData: shareTeamData,
-                showImportDialog: showImportDialog
-            )
+                TeamGridToolbar(
+                    showingSettings: $showingSettings,
+                    showingTeamManagement: $showingTeamManagement,
+                    sortField: $sortField,
+                    sortAscending: $sortAscending,
+                    selectedTeam: selectedTeam,
+                    openShareExport: { showingShareExport = true },
+                    showImportDialog: showImportDialog
+                )
         }
         #endif
     }

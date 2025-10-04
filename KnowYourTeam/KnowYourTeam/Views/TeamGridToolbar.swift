@@ -8,8 +8,7 @@ struct TeamGridToolbar: View {
     @Binding var sortAscending: Bool
     @EnvironmentObject private var settingsService: SettingsService
     let selectedTeam: Team?
-    let shareAllData: () -> Void
-    let shareTeamData: (UUID) -> Void
+    let openShareExport: () -> Void
     let showImportDialog: () -> Void
     
     var body: some View {
@@ -35,11 +34,11 @@ struct TeamGridToolbar: View {
                     
                     Divider()
                     Menu {
-                        Button { shareAllData() } label: {
+                        Button { openShareExport() } label: {
                             Label("Share All Data", systemImage: "square.and.arrow.up")
                         }
                         if let selectedTeam = selectedTeam {
-                            Button { shareTeamData(selectedTeam.id) } label: {
+                            Button { openShareExport() } label: {
                                 Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence")
                             }
                         }
@@ -69,7 +68,7 @@ struct TeamGridToolbar: View {
                 .padding(.horizontal, 6)
                 .padding(.vertical, 4)
             }
-            .padding(.trailing, 4)
+//            .padding(.trailing, 4)
         }
         .glassCapsule()
 

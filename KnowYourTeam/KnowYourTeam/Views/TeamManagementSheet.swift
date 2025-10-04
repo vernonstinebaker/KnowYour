@@ -56,7 +56,7 @@ struct TeamManagementSheet: View {
             
             // Glass material overlay
             Rectangle()
-                .fill(.ultraThinMaterial.opacity(0.3))
+                .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
                 .ignoresSafeArea()
         }
     }
@@ -65,7 +65,7 @@ struct TeamManagementSheet: View {
         NavigationStack {
             ZStack {
                 // Liquid glass background
-                liquidGlassBackground
+//                liquidGlassBackground
                 
                 VStack(spacing: 0) {
                     // Search bar

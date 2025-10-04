@@ -86,7 +86,56 @@ struct DataExportServiceTests {
         #expect(content.fileName.hasSuffix(".json"))
         #expect(content.text.contains("people"))
         #expect(content.text.contains("teams"))
-        let inMemoryContent = try exportService.createInMemoryShareContent(export: export)
+        #expect(content.fileURL != nil) // Default path should create a temp file
+        let inMemoryContent = try exportService.createShareContent(export: export, useTemporaryFile: false)
         #expect(inMemoryContent.fileURL == nil) // In-memory variant deliberately omits temp file
+    }
+
+    @Test func testExportAsJSONPrettyPrintedVsCompactSemantics() async throws {
+        let (personService, teamService, _, exportService) = try makeServices()
+        // Seed a little data for deterministic non-empty JSON
+        let p = PersonFactory.make(first: "Eve", last: "Quartz", title: "PM")
+        try await personService.savePerson(p)
+        let t = TeamFactory.make(name: "PMO", color: .orange, members: [p.id])
+        teamService.addTeam(t)
+        let export = try await exportService.createFullExport()
+
+        let pretty = try exportService.exportAsJSON(export, prettyPrinted: true)
+        let compact = try exportService.exportAsJSON(export, prettyPrinted: false)
+        // Pretty should contain newlines/indentation, compact should not contain newlines
+        let prettyString = String(data: pretty, encoding: .utf8) ?? ""
+        let compactString = String(data: compact, encoding: .utf8) ?? ""
+        #expect(prettyString.contains("\n"))
+        #expect(!compactString.contains("\n"))
+        // Semantics must match after decoding
+        let decodedPretty = try exportService.importFromJSON(pretty)
+        let decodedCompact = try exportService.importFromJSON(compact)
+        #expect(decodedPretty.peopleCount == decodedCompact.peopleCount)
+        #expect(decodedPretty.teamsCount == decodedCompact.teamsCount)
+        #expect(decodedPretty.checksum == decodedCompact.checksum)
+        #expect(decodedPretty.validateIntegrity() && decodedCompact.validateIntegrity())
+    }
+
+    @Test func testCreateShareContentPrettyPrintedSemanticsPreserved() async throws {
+        let (personService, teamService, _, exportService) = try makeServices()
+        let p1 = PersonFactory.make(first: "Ian", last: "Rose", title: "QA")
+        let p2 = PersonFactory.make(first: "Joan", last: "Pink", title: "SRE")
+        try await personService.savePerson(p1)
+        try await personService.savePerson(p2)
+        let team = TeamFactory.make(name: "Eng", color: .blue, members: [p1.id, p2.id])
+        teamService.addTeam(team)
+        let export = try await exportService.createFullExport()
+
+        let prettyContent = try exportService.createShareContent(export: export, useTemporaryFile: false, prettyPrinted: true)
+        let compactContent = try exportService.createShareContent(export: export, useTemporaryFile: false, prettyPrinted: false)
+        #expect(prettyContent.fileURL == nil)
+        #expect(compactContent.fileURL == nil)
+        // Decode both and compare integrity fields
+        let decodedPretty = try exportService.importFromJSON(prettyContent.jsonData)
+        let decodedCompact = try exportService.importFromJSON(compactContent.jsonData)
+        #expect(decodedPretty.peopleCount == decodedCompact.peopleCount)
+        #expect(decodedPretty.teamsCount == decodedCompact.teamsCount)
+        #expect(decodedPretty.checksum == decodedCompact.checksum)
+        #expect(decodedPretty.validateIntegrity() && decodedCompact.validateIntegrity())
     }
 }

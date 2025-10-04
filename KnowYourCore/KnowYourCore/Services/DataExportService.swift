@@ -33,6 +33,24 @@ public class DataExportService {
     }
     
     /// Creates an export for specific team
+    public enum ExportScope: Equatable {
+        case all
+        case team(UUID)
+    }
+    
+    public struct ExportOptions: Equatable {
+        public let scope: ExportScope
+        public let includeSettings: Bool
+        public let prettyPrint: Bool
+        
+        public init(scope: ExportScope = .all, includeSettings: Bool = true, prettyPrint: Bool = true) {
+            self.scope = scope
+            self.includeSettings = includeSettings
+            self.prettyPrint = prettyPrint
+        }
+    }
+    
+    /// Legacy method retained until call sites migrated; prefer buildExport(options:)
     public func createTeamExport(teamId: UUID) throws -> TeamDataExport {
         let memberIds = teamService.getTeamMembers(teamId: teamId)
         let teamMembers = personService.people.filter { memberIds.contains($0.id) }
@@ -86,38 +104,65 @@ public class DataExportService {
         return fileURL
     }
     
-    /// Creates shareable content for different sharing methods
-    public func createShareContent(export: TeamDataExport) throws -> ShareContent {
-        let jsonData = try exportAsJSON(export)
-        let fileName = "KnowYourTeam-Export-\(DateFormatter.filenameDateFormatter.string(from: Date())).json"
-        
-        // Try to create temporary file, but don't fail if it doesn't work
-        var fileURL: URL?
-        do {
-            fileURL = try createTemporaryFile(data: jsonData, fileName: fileName)
-        } catch {
-            // Log the error but continue without file URL
-            print("Warning: Could not create temporary file: \(error.localizedDescription)")
-        }
-        
-        return ShareContent(
-            text: "KnowYourTeam Data Export - \(export.people.count) people, \(export.teams.count) teams",
-            fileURL: fileURL,
-            jsonData: jsonData,
-            fileName: fileName
-        )
-    }
+
     
     /// Creates shareable content optimized for iOS sharing (no file system dependency)
     public func createInMemoryShareContent(export: TeamDataExport) throws -> ShareContent {
         let jsonData = try exportAsJSON(export)
         let fileName = "KnowYourTeam-Export-\(DateFormatter.filenameDateFormatter.string(from: Date())).json"
-        
         return ShareContent(
             text: "KnowYourTeam Data Export - \(export.people.count) people, \(export.teams.count) teams",
             fileURL: nil,
             jsonData: jsonData,
-            fileName: fileName
+            fileName: fileName,
+            peopleCount: export.peopleCount,
+            teamsCount: export.teamsCount,
+            checksum: export.checksum
+        )
+    }
+    
+    // MARK: Unified Export Builder
+    public func buildExport(options: ExportOptions) async throws -> TeamDataExport {
+        switch options.scope {
+        case .all:
+            let full = try await createFullExport()
+            if options.includeSettings { return full }
+            return TeamDataExport(people: full.people, teams: full.teams, settings: nil)
+        case .team(let id):
+            // Legacy path: create export containing only specified team and its members
+            let memberIds = teamService.getTeamMembers(teamId: id)
+            guard let team = teamService.teams.first(where: { $0.id == id }) else {
+                throw DataExportError.teamNotFound
+            }
+            let people = personService.people.filter { memberIds.contains($0.id) }
+            let personDTOs = people.map { PersonDTO(model: $0) }
+            let teamDTO = TeamDTO(model: team, memberIds: memberIds)
+            let settingsDTO = options.includeSettings ? AppSettingsDTO(model: settingsService.settings) : nil
+            return TeamDataExport(people: personDTOs, teams: [teamDTO], settings: settingsDTO)
+        }
+    }
+    
+    /// Updated share content factory using unified builder.
+    /// - Parameter useTemporaryFile: When true (default), writes JSON to a temp file and returns its URL for platform share sheets that prefer a file (macOS & some iOS targets).
+    ///                                When false, returns in-memory only (fileURL nil) for lightweight sharing / previews.
+    public func createShareContent(export: TeamDataExport, useTemporaryFile: Bool = true, prettyPrinted: Bool = true) throws -> ShareContent {
+        let jsonData = try exportAsJSON(export, prettyPrinted: prettyPrinted)
+        let fileName = "KnowYourTeam-Export-\(DateFormatter.filenameDateFormatter.string(from: Date())).json"
+        var fileURL: URL? = nil
+        if useTemporaryFile {
+            // Best-effort temp file creation; fall back silently to in-memory if it fails
+            if let url = try? createTemporaryFile(data: jsonData, fileName: fileName) {
+                fileURL = url
+            }
+        }
+        return ShareContent(
+            text: "KnowYourTeam Data Export - \(export.people.count) people, \(export.teams.count) teams",
+            fileURL: fileURL,
+            jsonData: jsonData,
+            fileName: fileName,
+            peopleCount: export.peopleCount,
+            teamsCount: export.teamsCount,
+            checksum: export.checksum
         )
     }
     
@@ -232,12 +277,19 @@ public struct ShareContent {
     public let fileURL: URL?
     public let jsonData: Data
     public let fileName: String
+    // Integrity metadata surfaced for UI (optional for backward compatibility)
+    public let peopleCount: Int?
+    public let teamsCount: Int?
+    public let checksum: String?
     
-    public init(text: String, fileURL: URL?, jsonData: Data, fileName: String) {
+    public init(text: String, fileURL: URL?, jsonData: Data, fileName: String, peopleCount: Int?, teamsCount: Int?, checksum: String?) {
         self.text = text
         self.fileURL = fileURL
         self.jsonData = jsonData
         self.fileName = fileName
+        self.peopleCount = peopleCount
+        self.teamsCount = teamsCount
+        self.checksum = checksum
     }
 }
 

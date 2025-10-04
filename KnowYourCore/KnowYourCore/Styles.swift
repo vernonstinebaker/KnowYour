@@ -7,8 +7,12 @@ public enum DesignTokens {
     public enum Opacity {
         public static let toolbarUltraThin: Double = 0.25   // HIG: toolbar .ultraThinMaterial.opacity(0.25)
         public static let backgroundUltraThin: Double = 0.15 // Main background elements
+        // Thin material overlays used for small interactive surfaces (buttons, cards)
+        public static let thinOverlay: Double = 0.12
+        public static let thinOverlayProminent: Double = 0.15
         public static let interactiveRegularMin: Double = 0.4
         public static let interactiveRegularMax: Double = 0.6
+        public static let windowRegular: Double = 0.6 // macOS window/background surfaces
         public static let pillUnselectedMaterial: Double = 0.55 // Matches pills and add button coherence
         public static let pillUnselectedTintIOS: Double = 0.26
         public static let pillUnselectedTintMac: Double = 0.42
@@ -171,7 +175,7 @@ public struct LiquidGlassSheetBackground: View {
             .ignoresSafeArea()
 
             Rectangle()
-                .fill(.ultraThinMaterial.opacity(0.3))
+                .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
                 .ignoresSafeArea()
         }
     }

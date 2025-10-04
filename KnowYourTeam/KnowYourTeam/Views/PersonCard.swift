@@ -43,7 +43,7 @@ struct PersonCard: View {
                 } else {
                     // Default placeholder with enhanced macOS design
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(.regularMaterial.opacity(0.6))
+                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMax))
                         .frame(width: cardWidth, height: cardHeight)
                         .overlay(
                             Image(systemName: "person.fill")

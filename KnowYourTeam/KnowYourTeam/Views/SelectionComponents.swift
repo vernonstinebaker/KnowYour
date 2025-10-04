@@ -99,7 +99,7 @@ struct SelectionActionButton: View {
         ZStack {
             // Base material with Apple Photos-level opacity
             RoundedRectangle(cornerRadius: 8)
-                .fill(.thinMaterial.opacity(0.12))
+                .fill(.thinMaterial.opacity(DesignTokens.Opacity.thinOverlay))
             
             // Sophisticated gradient overlay with 4-color stops
             RoundedRectangle(cornerRadius: 8)

@@ -62,7 +62,7 @@ struct IOSShareView: View {
                             ZStack {
                                 // Base material with refined opacity
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(.thinMaterial.opacity(0.12))
+                                    .fill(.thinMaterial.opacity(DesignTokens.Opacity.thinOverlay))
                                 
                                 // Sophisticated gradient overlay
                                 RoundedRectangle(cornerRadius: 12)
@@ -119,7 +119,7 @@ struct IOSShareView: View {
                             ZStack {
                                 // Base material with refined opacity
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(.thinMaterial.opacity(0.12))
+                                    .fill(.thinMaterial.opacity(DesignTokens.Opacity.thinOverlay))
                                 
                                 // Sophisticated gradient overlay
                                 RoundedRectangle(cornerRadius: 12)
@@ -176,7 +176,7 @@ struct IOSShareView: View {
                             ZStack {
                                 // Base material with refined opacity
                                 RoundedRectangle(cornerRadius: 12)
-                                    .fill(.thinMaterial.opacity(0.12))
+                                    .fill(.thinMaterial.opacity(DesignTokens.Opacity.thinOverlay))
                                 
                                 // Sophisticated gradient overlay
                                 RoundedRectangle(cornerRadius: 12)
@@ -372,7 +372,7 @@ struct ShareButtonStyle: ButtonStyle {
             ZStack {
                 // Base material with Apple Photos-level opacity
                 Capsule()
-                    .fill(.thinMaterial.opacity(0.15))
+                    .fill(.thinMaterial.opacity(DesignTokens.Opacity.thinOverlayProminent))
                 
                 // Accent color overlay
                 Capsule()
@@ -397,7 +397,7 @@ struct ShareButtonStyle: ButtonStyle {
             ZStack {
                 // Base material with Apple Photos-level opacity
                 Capsule()
-                    .fill(.thinMaterial.opacity(0.12))
+                    .fill(.thinMaterial.opacity(DesignTokens.Opacity.thinOverlay))
                 
                 // Sophisticated gradient overlay
                 Capsule()
