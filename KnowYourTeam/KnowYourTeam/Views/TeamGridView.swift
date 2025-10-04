@@ -250,20 +250,17 @@ struct TeamGridView: View {
     // MARK: - Components
     @ViewBuilder
     private var teamSelectorView: some View {
-        GeometryReader { geo in
-            ScrollView(.horizontal, showsIndicators: true) {
-                HStack(spacing: 12) {
-                    TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
-                    ForEach(teamService.teams) { team in
-                        TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) { selectedTeam = team }
-                    }
+        ScrollView(.horizontal, showsIndicators: true) {
+            HStack(spacing: 12) {
+                TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
+                ForEach(teamService.teams) { team in
+                    TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) { selectedTeam = team }
                 }
-                .padding(.horizontal, 16)
             }
-            .scrollContentBackground(.hidden)
-            .clipped()
-            .frame(width: geo.size.width, height: DesignTokens.Layout.pillBarHeight)
+            .padding(.horizontal, 16)
         }
+        .scrollContentBackground(.hidden)
+        .clipped()
         .frame(height: DesignTokens.Layout.pillBarHeight)
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
     }
