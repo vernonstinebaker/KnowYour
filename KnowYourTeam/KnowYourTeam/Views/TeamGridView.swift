@@ -426,12 +426,14 @@ struct TeamGridView: View {
                         }
                     } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
                     Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
-                } label: {
-                    Image(systemName: "ellipsis.circle").font(.title2).foregroundColor(.accentColor)
-                }
-                Button { showingSettings = true } label: {
-                    Image(systemName: "gearshape.fill").font(.title2).foregroundColor(.accentColor)
-                }
+                 } label: {
+                     Image(systemName: "ellipsis.circle").font(.title2.weight(.medium)).foregroundColor(.primary)
+                 }
+                .menuStyle(.borderlessButton)
+                .buttonStyle(.plain)
+                 Button { showingSettings = true } label: {
+                     Image(systemName: "gearshape.fill").font(.title2.weight(.medium)).foregroundColor(.primary)
+                 }
             }
         }
         #else

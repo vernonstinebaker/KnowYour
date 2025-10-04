@@ -5,8 +5,8 @@ import SwiftUI
 public enum DesignTokens {
     /// Opacity tokens centralizing translucency values across glass components.
     public enum Opacity {
-        public static let toolbarUltraThin: Double = 0.25   // HIG: toolbar .ultraThinMaterial.opacity(0.25)
-        public static let backgroundUltraThin: Double = 0.15 // Main background elements
+        public static let toolbarUltraThin: Double = 0.15   // Apple Photos-style nearly transparent glass
+        public static let backgroundUltraThin: Double = 0.05 // Main background elements
         // Thin material overlays used for small interactive surfaces (buttons, cards)
         public static let thinOverlay: Double = 0.12
         public static let thinOverlayProminent: Double = 0.15

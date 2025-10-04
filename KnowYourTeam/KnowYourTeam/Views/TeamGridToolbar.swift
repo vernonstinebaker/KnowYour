@@ -48,29 +48,25 @@ struct TeamGridToolbar: View {
                     Button { showImportDialog() } label: {
                         Label("Import Data", systemImage: "square.and.arrow.down")
                     }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(.secondary)
-                        .accessibilityLabel("More actions")
-                }
-                .buttonStyle(PlainButtonStyle())
-                .padding(.horizontal, 6)
-                .padding(.vertical, 4)
+                 } label: {
+                     Image(systemName: "ellipsis.circle")
+                         .font(.title2.weight(.medium))
+                         .foregroundColor(.primary)
+                         .accessibilityLabel("More actions")
+                 }
+                .menuStyle(.borderlessButton)
+                .buttonStyle(.plain)
                 
-                Button { showingSettings = true } label: {
-                    Image(systemName: "gearshape.fill")
-                        .font(.system(size: 16, weight: .medium))
-                        .foregroundColor(.secondary)
-                        .accessibilityLabel("Settings")
-                }
-                .buttonStyle(PlainButtonStyle())
-                .padding(.horizontal, 6)
-                .padding(.vertical, 4)
+                 Button { showingSettings = true } label: {
+                     Image(systemName: "gearshape.fill")
+                         .font(.title2.weight(.medium))
+                         .foregroundColor(.primary)
+                         .accessibilityLabel("Settings")
+                 }
+                .buttonStyle(.plain)
             }
 //            .padding(.trailing, 4)
         }
-        .glassCapsule()
 
     }
     

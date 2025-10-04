@@ -30,7 +30,7 @@ struct SelectionActionBar: View {
                     }
                 } label: {
                     Image(systemName: isSelectionMode ? "xmark.circle" : "checkmark.circle")
-                        .font(.system(size: 16, weight: .medium))
+                        .font(.title2.weight(.medium))
                         .symbolRenderingMode(.hierarchical)
                         .foregroundColor(filteredPeople.isEmpty ? .secondary : (isSelectionMode ? .red : .accentColor))
                         .accessibilityLabel(isSelectionMode ? "Exit selection mode" : "Enter selection mode")
@@ -102,7 +102,7 @@ struct SelectionActionBar: View {
         }
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
-        .glassCapsule()
+
         #if os(macOS)
         .onChange(of: canShowActions) { _, newValue in
             withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
