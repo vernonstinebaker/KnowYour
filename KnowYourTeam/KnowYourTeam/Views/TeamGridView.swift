@@ -260,6 +260,7 @@ struct TeamGridView: View {
             .padding(.horizontal, 16)
         }
         .scrollContentBackground(.hidden)
+        .clipped()
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
     }
     

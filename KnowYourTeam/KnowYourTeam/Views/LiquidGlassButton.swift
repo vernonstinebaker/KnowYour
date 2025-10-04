@@ -23,19 +23,12 @@ struct LiquidGlassButton: View {
         .accessibilityLabel(title)
         #else
         Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(.primary)
-                Text(title)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
-            .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(.accentColor)
         }
         .buttonStyle(.plain)
-        .glassCapsule()
+        .frame(width: 32, height: 32)
         #endif
     }
 }
@@ -73,19 +66,12 @@ struct LiquidGlassMenuButton<Content: View>: View {
         Menu {
             content
         } label: {
-            VStack(spacing: 4) {
-                Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(.primary)
-                Text(title)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-            }
-            .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
-            .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
+            Image(systemName: systemImage)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(.accentColor)
         }
         .menuStyle(.borderlessButton)
-        .glassCapsule()
+        .frame(width: 32, height: 32)
         #endif
     }
 }
