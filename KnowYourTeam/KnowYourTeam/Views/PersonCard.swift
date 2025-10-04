@@ -21,10 +21,10 @@ struct PersonCard: View {
     
     private var cardWidth: CGFloat {
         // Use size class to detect iPad-sized screens
-        return horizontalSizeClass == .regular ? 160 : 120
+        return horizontalSizeClass == .regular ? 160 : 110
     }
     private var cardHeight: CGFloat {
-        return horizontalSizeClass == .regular ? 200 : 150
+        return horizontalSizeClass == .regular ? 200 : 145
     }
     #else
     // Even larger cards for macOS with better proportions

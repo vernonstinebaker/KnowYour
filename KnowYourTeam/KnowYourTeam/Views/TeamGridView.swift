@@ -88,6 +88,17 @@ struct TeamGridView: View {
         return Array(repeating: GridItem(.flexible(), spacing: spacing), count: finalColumnCount)
     }
     
+    private var gridItems: [GridItem] {
+        #if os(iOS)
+        let minCardWidth: CGFloat = 110
+        let spacing: CGFloat = 8
+        #else
+        let minCardWidth: CGFloat = 180
+        let spacing: CGFloat = 16
+        #endif
+        return [GridItem(.adaptive(minimum: minCardWidth), spacing: spacing)]
+    }
+    
     // Filtered people based on selected team and search text
     private var filteredPeople: [Person] {
         var people = personService.people
@@ -121,38 +132,10 @@ struct TeamGridView: View {
         return people
     }
     
-    private var backgroundColors: [Color] {
-        #if os(iOS)
-        return [
-            Color(.systemBackground),
-            Color(.systemBackground).opacity(0.8),
-            Color(.systemGroupedBackground)
-        ]
-        #else
-        return [
-            Color(red: 0.05, green: 0.05, blue: 0.12),
-            Color(red: 0.08, green: 0.12, blue: 0.20),
-            Color(red: 0.12, green: 0.08, blue: 0.25),
-            Color(red: 0.06, green: 0.08, blue: 0.15)
-        ]
-        #endif
-    }
-    
     var body: some View {
         NavigationStack {
             // Root ZStack to allow content under translucent pill bar
             ZStack(alignment: .top) {
-                // Background (keep macOS clear for window translucency)
-                #if os(iOS)
-                LinearGradient(
-                    gradient: Gradient(colors: backgroundColors),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
-                .ignoresSafeArea()
-                #else
-                Color.clear.ignoresSafeArea()
-                #endif
                 
                 // Scroll/grid content now starts at top so blur samples it
                 mainContentView
@@ -244,8 +227,9 @@ struct TeamGridView: View {
     
     // MARK: - Layout Constants
     private var pillBarHeight: CGFloat { DesignTokens.Layout.pillBarHeight }
-    private var topOverlayPadding: CGFloat { 0 }
     private var gridSpacing: CGFloat { DesignTokens.Layout.gridSpacing }
+    private var pillVerticalPadding: CGFloat { 2 }
+    private var topOverlayPadding: CGFloat { 0 }
     
     // MARK: - Components
     @ViewBuilder
@@ -260,10 +244,8 @@ struct TeamGridView: View {
             .padding(.horizontal, 16)
         }
         .scrollContentBackground(.hidden)
-        .clipped()
-        .frame(height: DesignTokens.Layout.pillBarHeight)
-        .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
-        .background(.ultraThinMaterial)
+        .frame(height: pillBarHeight)
+        .padding(.vertical, pillVerticalPadding)
     }
     
     @ViewBuilder
@@ -288,13 +270,12 @@ struct TeamGridView: View {
     
     @ViewBuilder
     private var teamGridView: some View {
-        GeometryReader { geometry in
-            ScrollView {
+        ScrollView {
+            VStack(spacing: 0) {
                 LazyVGrid(
-                    columns: adaptiveColumns(for: geometry),
+                    columns: gridItems,
                     spacing: gridSpacing
                 ) {
-
                     ForEach(filteredPeople) { person in
                         PersonCard(
                             person: person,
@@ -312,20 +293,18 @@ struct TeamGridView: View {
                         }
                     }
                 }
-                
-                #if os(iOS)
-.padding(.horizontal, DesignTokens.Layout.horizontalPaddingIOS)
-                .padding(.vertical, 8)
-                .padding(.bottom, DesignTokens.Layout.bottomPaddingIOS)
-                #else
-                .padding(.horizontal, DesignTokens.Layout.horizontalPaddingMac)
-                .padding(.vertical, 16)
-                .padding(.bottom, DesignTokens.Layout.bottomPaddingMac)
-                #endif
             }
-            .scrollContentBackground(.hidden)
+            #if os(iOS)
+            .padding(.horizontal, DesignTokens.Layout.horizontalPaddingIOS)
+            .padding(.vertical, 8)
+            .padding(.bottom, DesignTokens.Layout.bottomPaddingIOS)
+            #else
+            .padding(.horizontal, DesignTokens.Layout.horizontalPaddingMac)
+            .padding(.vertical, 16)
+            .padding(.bottom, DesignTokens.Layout.bottomPaddingMac)
+            #endif
         }
-        
+        .scrollContentBackground(.hidden)
     }
     
     private var addMenuButton: some View {
