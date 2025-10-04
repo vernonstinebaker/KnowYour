@@ -157,12 +157,6 @@ struct TeamGridView: View {
                 // Scroll/grid content now starts at top so blur samples it
                 mainContentView
                 
-                // Pill bar overlay with ultra-thin material (debug border retained)
-                teamSelectorView
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, topOverlayPadding)
-                    .zIndex(10)
-                
                 // Floating add button
                 VStack {
                     Spacer()
@@ -250,7 +244,7 @@ struct TeamGridView: View {
     // MARK: - Components
     @ViewBuilder
     private var teamSelectorView: some View {
-        ScrollView(.horizontal) {
+        ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
                 ForEach(teamService.teams) { team in
@@ -263,26 +257,28 @@ struct TeamGridView: View {
         .clipped()
         .frame(height: DesignTokens.Layout.pillBarHeight)
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
-        .background(Color.clear)
     }
     
     @ViewBuilder
     private var mainContentView: some View {
-        if !filteredPeople.isEmpty {
-            teamGridView
-        } else if teamService.teams.isEmpty {
-            CombinedNoTeamsAndMembersEmptyState(
-                showingAddPerson: $showingAddPerson,
-                showingAddTeam: $showingAddTeam,
-                searchText: searchText
-            )
-            
-        } else {
-            NoTeamMembersEmptyState(
-                showingAddPerson: $showingAddPerson,
-                searchText: searchText
-            )
-            
+        VStack(spacing: 0) {
+            teamSelectorView
+            if !filteredPeople.isEmpty {
+                teamGridView
+            } else if teamService.teams.isEmpty {
+                CombinedNoTeamsAndMembersEmptyState(
+                    showingAddPerson: $showingAddPerson,
+                    showingAddTeam: $showingAddTeam,
+                    searchText: searchText
+                )
+                
+            } else {
+                NoTeamMembersEmptyState(
+                    showingAddPerson: $showingAddPerson,
+                    searchText: searchText
+                )
+                
+            }
         }
     }
     
