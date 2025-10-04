@@ -250,7 +250,7 @@ struct TeamGridView: View {
     // MARK: - Components
     @ViewBuilder
     private var teamSelectorView: some View {
-        ScrollView(.horizontal, showsIndicators: true) {
+        ScrollView(.horizontal) {
             HStack(spacing: 12) {
                 TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
                 ForEach(teamService.teams) { team in
@@ -263,6 +263,14 @@ struct TeamGridView: View {
         .clipped()
         .frame(height: DesignTokens.Layout.pillBarHeight)
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
+        .background(
+            ZStack {
+                Color.clear.background(.ultraThinMaterial)
+                DesignTokens.Gradients.pillBarOverlay
+                    .blendMode(.plusLighter)
+                    .opacity(0.55)
+            }
+        )
     }
     
     @ViewBuilder
