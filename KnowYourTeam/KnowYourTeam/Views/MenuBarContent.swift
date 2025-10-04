@@ -31,7 +31,7 @@ struct MenuBarContent: View {
                                 img.resizable().scaledToFill().frame(width: 20, height: 20).clipShape(Circle())
                             } else {
                                 Circle()
-                                    .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                                    .fill(.ultraThinMaterial)
                                     .overlay(
                                         Circle().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
                                     )
@@ -47,13 +47,13 @@ struct MenuBarContent: View {
                     }
                     .buttonStyle(.plain)
                 }
-                Divider()
-                    .overlay(Color.white.opacity(0.1))
+            Divider()
+                .overlay(Color.white.opacity(DesignTokens.Opacity.backgroundUltraThin))
             }
             Button("Add Person…") { isAddingPerson = true }
             Button("Open KnowYourTeam") { activateMainAppWindow() }
             Divider()
-                .overlay(Color.white.opacity(0.1))
+                .overlay(Color.white.opacity(DesignTokens.Opacity.backgroundUltraThin))
             Button("Quit KnowYourTeam") { quitApp() }
         }
         .padding(.vertical, 6)
@@ -99,7 +99,7 @@ private struct AddPersonShortcutSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Quick Add Person").font(.headline)
+            Text("Quick Add Person").font(.headline).textCase(.none)
             TextField("First Name", text: $firstName)
             TextField("Last Name", text: $lastName)
             TextField("Title", text: $title)

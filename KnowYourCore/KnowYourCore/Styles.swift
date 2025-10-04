@@ -109,21 +109,33 @@ public enum DesignTokens {
 
 // MARK: - Glass Capsule Style (Promoted from KnowYourTeam)
 public struct GlassCapsuleStyle: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    
     public init() {}
     public func body(content: Content) -> some View {
         content
             .background(glassBackground)
-            .overlay(glassStroke)
+            .overlay(reduceTransparency ? AnyView(EmptyView()) : AnyView(glassStroke))
     }
 
     private var glassBackground: some View {
-        // Apple-compliant single material with system color overlay
-        Capsule()
-            .fill(.regularMaterial)
-            .overlay(
+        if reduceTransparency {
+            // High contrast solid background
+            AnyView(
                 Capsule()
-                    .fill(DesignTokens.Gradients.toolbarRadial)
+                    .fill(.background.secondary)
             )
+        } else {
+            // Apple-compliant single material with system color overlay
+            AnyView(
+                Capsule()
+                    .fill(.regularMaterial)
+                    .overlay(
+                        Capsule()
+                            .fill(DesignTokens.Gradients.toolbarRadial)
+                    )
+            )
+        }
     }
 
     private var glassStroke: some View {
@@ -149,38 +161,47 @@ public extension View {
 
 // MARK: - Liquid Glass Sheet Background (Promoted from KnowYourTeam)
 public struct LiquidGlassSheetBackground: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    
     public init() {}
     public var body: some View {
-        ZStack {
-            // Apple-compliant base material layer
+        if reduceTransparency {
+            // High contrast solid background
             Rectangle()
-                .fill(.ultraThinMaterial)
+                .fill(.background)
                 .ignoresSafeArea()
-            
-            // Semantic color overlay for depth
-            LinearGradient(
-                gradient: Gradient(colors: [
-                    Color.primary.opacity(0.02),
-                    Color.secondary.opacity(0.01),
-                    Color.accentColor.opacity(0.015),
-                    Color.primary.opacity(0.005)
-                ]),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+        } else {
+            ZStack {
+                // Apple-compliant base material layer
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .ignoresSafeArea()
+                
+                // Semantic color overlay for depth
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.primary.opacity(0.02),
+                        Color.secondary.opacity(0.01),
+                        Color.accentColor.opacity(0.015),
+                        Color.primary.opacity(0.005)
+                    ]),
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+                .ignoresSafeArea()
 
-            // Subtle accent highlight
-            RadialGradient(
-                gradient: Gradient(colors: [
-                    Color.accentColor.opacity(0.025),
-                    Color.clear
-                ]),
-                center: .topTrailing,
-                startRadius: 200,
-                endRadius: 600
-            )
-            .ignoresSafeArea()
+                // Subtle accent highlight
+                RadialGradient(
+                    gradient: Gradient(colors: [
+                        Color.accentColor.opacity(0.025),
+                        Color.clear
+                    ]),
+                    center: .topTrailing,
+                    startRadius: 200,
+                    endRadius: 600
+                )
+                .ignoresSafeArea()
+            }
         }
     }
 }

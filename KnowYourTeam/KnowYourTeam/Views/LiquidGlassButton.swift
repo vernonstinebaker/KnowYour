@@ -5,59 +5,38 @@ struct LiquidGlassButton: View {
     let title: String
     let systemImage: String
     let action: () -> Void
-    @State private var isPressed = false
-    @State private var isHovered = false
-    
+
     var body: some View {
+        #if os(macOS)
+        Button(action: action) {
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.primary)
+                .accessibilityHidden(true)
+                .frame(minWidth: 28, minHeight: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .help(title)
+        .accessibilityLabel(title)
+        #else
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: systemImage)
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(.white)
+                    .foregroundStyle(.primary)
                 Text(title)
                     .font(.caption2)
-                    .foregroundColor(.white.opacity(0.9))
+                    .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
+            .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
         }
-        .buttonStyle(PlainButtonStyle())
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(liquidGlassBackground)
-        .overlay(liquidGlassOverlay)
-        .shadow(color: Color.accentColor.opacity(0.15), radius: 3, x: 0, y: 1)
-        .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
-        .opacity(isPressed ? 0.9 : 1.0)
-        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
-        .onHover { hovering in
-            isHovered = hovering
-        }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { _ in isPressed = false }
-        )
-    }
-    
-    private var liquidGlassBackground: some View {
-        ZStack {
-            // Enhanced base material with visible opacity
-            Capsule()
-                .fill(.regularMaterial)
-            
-            // Enhanced accent color overlay
-            Capsule()
-                .fill(Color.accentColor.opacity(DesignTokens.Opacity.pillSelectedBase))
-            
-            // Enhanced gradient for visible depth
-            Capsule()
-                .fill(DesignTokens.Gradients.interactiveGlass)
-        }
-    }
-    
-    private var liquidGlassOverlay: some View {
-        Capsule()
-            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        .buttonStyle(.plain)
+        .glassCapsule()
+        #endif
     }
 }
 
@@ -65,66 +44,48 @@ struct LiquidGlassMenuButton<Content: View>: View {
     let title: String
     let systemImage: String
     let content: Content
-    @State private var isPressed = false
-    @State private var isHovered = false
-    
+
     init(title: String, systemImage: String, @ViewBuilder content: () -> Content) {
         self.title = title
         self.systemImage = systemImage
         self.content = content()
     }
-    
+
     var body: some View {
+        #if os(macOS)
+        Menu {
+            content
+        } label: {
+            Image(systemName: systemImage)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.primary)
+                .accessibilityHidden(true)
+                .frame(minWidth: 28, minHeight: 28)
+                .contentShape(Rectangle())
+        }
+        .menuStyle(.borderlessButton)
+        .buttonStyle(.plain)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 6)
+        .help(title)
+        .accessibilityLabel(title)
+        #else
         Menu {
             content
         } label: {
             VStack(spacing: 4) {
                 Image(systemName: systemImage)
                     .font(.system(size: 18, weight: .medium))
-                    .foregroundColor(.white)
+                    .foregroundStyle(.primary)
                 Text(title)
                     .font(.caption2)
-                    .foregroundColor(.white.opacity(0.9))
+                    .foregroundStyle(.secondary)
             }
+            .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
+            .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
         }
         .menuStyle(.borderlessButton)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        .background(liquidGlassBackground)
-        .overlay(liquidGlassOverlay)
-        .shadow(color: Color.accentColor.opacity(0.15), radius: 3, x: 0, y: 1)
-        .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
-        .opacity(isPressed ? 0.9 : 1.0)
-        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
-        .onHover { hovering in
-            isHovered = hovering
-        }
-        .simultaneousGesture(
-            DragGesture(minimumDistance: 0)
-                .onChanged { _ in isPressed = true }
-                .onEnded { _ in isPressed = false }
-        )
-    }
-    
-    private var liquidGlassBackground: some View {
-        ZStack {
-            // Enhanced base material with visible opacity
-            Capsule()
-                .fill(.regularMaterial)
-            
-            // Enhanced accent color overlay
-            Capsule()
-                .fill(Color.accentColor.opacity(DesignTokens.Opacity.pillSelectedBase))
-            
-            // Enhanced gradient for visible depth
-            Capsule()
-                .fill(DesignTokens.Gradients.interactiveGlass)
-        }
-    }
-    
-    private var liquidGlassOverlay: some View {
-        Capsule()
-            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        .glassCapsule()
+        #endif
     }
 }

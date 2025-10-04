@@ -9,6 +9,8 @@ struct PersonCard: View {
     let isSelected: Bool
     let onTap: () -> Void
     
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     #if os(macOS)
     @State private var isHovered = false
     #endif
@@ -43,7 +45,7 @@ struct PersonCard: View {
                 } else {
                     // Default placeholder with enhanced macOS design
                     RoundedRectangle(cornerRadius: 12)
-                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMax))
+                        .fill(.regularMaterial)
                         .frame(width: cardWidth, height: cardHeight)
                         .overlay(
                             Image(systemName: "person.fill")
@@ -172,7 +174,7 @@ struct PersonCard: View {
                     )
             )
             .scaleEffect(isHovered ? 1.02 : 1.0)
-            .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isHovered)
+            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isHovered)
             .onHover { hovering in
                 isHovered = hovering
             }
@@ -185,16 +187,18 @@ struct PersonCard: View {
 
 // MARK: - Button Style
 struct PersonCardButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             #if os(iOS)
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
             #else
             // Enhanced macOS button style with subtle press animation
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)
-            .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
             #endif
     }
 }

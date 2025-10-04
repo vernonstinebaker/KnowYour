@@ -75,7 +75,7 @@ public final class Relationship: Identifiable, Codable, Hashable {
 }
 
 /// Types of relationships
-public enum RelationshipType: String, CaseIterable, Codable {
+public enum RelationshipType: String, CaseIterable, Codable, Sendable {
     case spouse = "Spouse"
     case partner = "Partner"
     case son = "Son"
@@ -88,7 +88,7 @@ public enum RelationshipType: String, CaseIterable, Codable {
     // Decoding strategy: map legacy "Child" to .son or .daughter deterministically? We choose to map to .son for stability,
     // but expose displayName override so future migration could infer or prompt user. Keeping deterministic mapping preserves
     // snapshot hash stability and avoids adding a hidden enum case. Implementation Note AJ documents rationale.
-    public init(from decoder: Decoder) throws {
+    public nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.singleValueContainer()
         let raw = try container.decode(String.self)
         switch raw {
@@ -104,7 +104,7 @@ public enum RelationshipType: String, CaseIterable, Codable {
         }
     }
 
-    public func encode(to encoder: Encoder) throws {
+    public nonisolated func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)
     }

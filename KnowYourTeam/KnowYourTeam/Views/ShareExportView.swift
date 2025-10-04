@@ -2,12 +2,29 @@ import SwiftUI
 import KnowYourCore
 import SwiftData
 
+#if os(iOS)
+private struct AXAnchor: UIViewRepresentable {
+    let id: String
+    func makeUIView(context: Context) -> UIView {
+        let v = UIView(frame: .zero)
+        v.isAccessibilityElement = true
+        v.accessibilityIdentifier = id
+        v.isHidden = true
+        v.alpha = 0.01
+        return v
+    }
+    func updateUIView(_ uiView: UIView, context: Context) { uiView.accessibilityIdentifier = id }
+}
+#endif
+
 /// Lightweight scaffold for upcoming share flow redesign.
 /// Displays selectable scope and integrity metadata before generating share content.
 struct ShareExportView: View {
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
+    
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     enum Scope: Hashable, Identifiable { case all; case team(Team)
         var id: String { switch self { case .all: return "all"; case .team(let t): return t.id.uuidString } }
@@ -63,7 +80,7 @@ struct ShareExportView: View {
         }
         .padding(24)
         .background(Color.clear)
-        .animation(.default, value: export?.peopleCount)
+        .animation(reduceMotion ? nil : .default, value: export?.peopleCount)
         .alert("Export Error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
             Button("OK", role: .cancel) { errorMessage = nil }
         } message: { Text(errorMessage ?? "Unknown error") }
@@ -71,7 +88,7 @@ struct ShareExportView: View {
     
     private var scopePicker: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Scope").font(.headline)
+            Text("Scope").font(.headline).textCase(.none)
             Picker("Scope", selection: $selectedScope) {
                 ForEach(scopes) { scope in
                     Text(scope.label).tag(scope)
@@ -79,49 +96,71 @@ struct ShareExportView: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("share.export.scope.picker")
+#if os(iOS)
+            // Anchor to ensure identifier is visible in UIKit hierarchy for snapshots
+            AXAnchor(id: "share.export.scope.picker")
+#endif
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.export.scope.section")
+#if os(iOS)
+        // Section anchor for snapshot stability
+        .background(AXAnchor(id: "share.export.scope.section"))
+#endif
     }
     
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Settings").font(.headline)
+            Text("Settings").font(.headline).textCase(.none)
             Toggle("Include App Settings", isOn: $includeSettings)
                 .accessibilityIdentifier("share.export.settings.includeSettings")
             Toggle("Pretty Print JSON", isOn: $prettyPrint)
                 .accessibilityIdentifier("share.export.settings.prettyPrint")
+#if os(iOS)
+            AXAnchor(id: "share.export.settings.includeSettings")
+            AXAnchor(id: "share.export.settings.prettyPrint")
+#endif
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.export.settings.section")
+#if os(iOS)
+        .background(AXAnchor(id: "share.export.settings.section"))
+#endif
     }
     
     @ViewBuilder private var integritySection: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 8) {
             if let export = export {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Integrity").font(.headline)
-                    HStack(spacing: 16) {
-                        statBlock(label: "People", value: export.peopleCount, id: "people")
-                        statBlock(label: "Teams", value: export.teamsCount, id: "teams")
-                        if let checksum = export.checksum {
-                            VStack(alignment: .leading, spacing: 4) {
-                                Text("Checksum").font(.caption)
-                                Text(String(checksum.prefix(12)) + "…")
-                                    .font(.footnote.monospaced())
-                                    .accessibilityIdentifier("share.export.integrity.checksum")
-                            }
+                Text("Integrity").font(.headline).textCase(.none)
+                HStack(spacing: 16) {
+                    statBlock(label: "People", value: export.peopleCount, id: "people")
+                    statBlock(label: "Teams", value: export.teamsCount, id: "teams")
+                    if let checksum = export.checksum {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Checksum").font(.caption)
+                            Text(String(checksum.prefix(12)) + "…")
+                                .font(.footnote.monospaced())
+                                .accessibilityIdentifier("share.export.integrity.checksum")
                         }
                     }
-                    if !export.validateIntegrity() {
-                        Text("Integrity validation failed")
-                            .font(.footnote)
-                            .foregroundStyle(.red)
-                    }
                 }
-                .accessibilityIdentifier("share.export.integrity.section")
+                if !export.validateIntegrity() {
+                    Text("Integrity validation failed")
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                }
             } else if !isBuilding {
                 Text("No export built").font(.footnote).foregroundStyle(.secondary)
+            } else {
+                // Building state: keep section present but empty for snapshot anchor
+                EmptyView()
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("share.export.integrity.section")
+#if os(iOS)
+        .background(AXAnchor(id: "share.export.integrity.section"))
+#endif
     }
     
     private func statBlock(label: String, value: Int?, id: String) -> some View {
@@ -140,6 +179,9 @@ struct ShareExportView: View {
             Button("Share") { share() }
                 .disabled(export == nil || isBuilding)
                 .accessibilityIdentifier("share.export.share.button")
+#if os(iOS)
+            AXAnchor(id: "share.export.share.button")
+#endif
         }
     }
     

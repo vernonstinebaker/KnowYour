@@ -64,6 +64,8 @@ struct SelectionActionButton: View {
     @State private var isPressed = false
     @State private var isHovered = false
     
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
@@ -83,8 +85,8 @@ struct SelectionActionButton: View {
         .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
         .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
         .opacity(isPressed ? 0.9 : 1.0)
-        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+        .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
+        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
         .onHover { hovering in
             isHovered = hovering
         }
@@ -99,7 +101,7 @@ struct SelectionActionButton: View {
         ZStack {
             // Base material with Apple Photos-level opacity
             RoundedRectangle(cornerRadius: 8)
-                .fill(.thinMaterial.opacity(DesignTokens.Opacity.thinOverlay))
+                .fill(.thinMaterial)
             
             // Sophisticated gradient overlay with 4-color stops
             RoundedRectangle(cornerRadius: 8)

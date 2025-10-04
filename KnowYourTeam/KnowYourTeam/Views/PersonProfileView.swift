@@ -9,6 +9,11 @@ struct PersonProfileView: View {
     let person: Person
     
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     
@@ -37,6 +42,31 @@ struct PersonProfileView: View {
         case relationships = "Relationships"
         case employment = "Employment"
         case activity = "Activity"
+    }
+    
+    // MARK: - Accessibility-Aware Materials
+    private var accessibleUltraThinMaterial: AnyShapeStyle {
+        if reduceTransparency {
+            #if os(iOS)
+            return AnyShapeStyle(Color(.systemBackground))
+            #else
+            return AnyShapeStyle(Color(NSColor.controlBackgroundColor))
+            #endif
+        } else {
+            return AnyShapeStyle(.ultraThinMaterial)
+        }
+    }
+    
+    private var accessibleRegularMaterial: AnyShapeStyle {
+        if reduceTransparency {
+            #if os(iOS)
+            return AnyShapeStyle(Color(.secondarySystemBackground))
+            #else
+            return AnyShapeStyle(Color(NSColor.controlColor))
+            #endif
+        } else {
+            return AnyShapeStyle(.regularMaterial)
+        }
     }
     
     // MARK: - Body
@@ -97,7 +127,7 @@ struct PersonProfileView: View {
                 .frame(width: sidebarWidth)
                 .background(
                     Rectangle()
-                        .fill(.ultraThinMaterial)
+                        .fill(accessibleUltraThinMaterial)
                         .overlay(
                             Rectangle()
                                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1759,7 +1789,11 @@ HStack(alignment: .top, spacing: 16) {
     // MARK: - Editing Actions
     private func beginEditing() {
         session = PersonEditSession(person: person)
-        withAnimation { isEditing = true }
+        if reduceMotion {
+            isEditing = true
+        } else {
+            withAnimation { isEditing = true }
+        }
         #if os(iOS)
         UIAccessibility.post(notification: .announcement, argument: "Editing profile")
         #endif
@@ -1767,7 +1801,11 @@ HStack(alignment: .top, spacing: 16) {
     private func cancelEdits(discardConfirmed: Bool) {
         guard let session, session.isDirty(comparedTo: person), !discardConfirmed else {
             self.session = nil
-            withAnimation { isEditing = false }
+            if reduceMotion {
+                isEditing = false
+            } else {
+                withAnimation { isEditing = false }
+            }
             return
         }
         showDiscardConfirm = true
@@ -1834,7 +1872,11 @@ HStack(alignment: .top, spacing: 16) {
         guard issues.isEmpty else { showValidationAlert = true; return }
         guard session.isDirty(comparedTo: person) else {
             self.session = nil
-            withAnimation { isEditing = false }
+            if reduceMotion {
+                isEditing = false
+            } else {
+                withAnimation { isEditing = false }
+            }
             return
         }
         isSaving = true
@@ -1843,7 +1885,11 @@ HStack(alignment: .top, spacing: 16) {
             do {
                 try await personService.updatePerson(from: draft)
                 self.session = nil
-                withAnimation { isEditing = false }
+                if reduceMotion {
+                    isEditing = false
+                } else {
+                    withAnimation { isEditing = false }
+                }
             } catch {
                 showSaveErrorAlert = true
             }

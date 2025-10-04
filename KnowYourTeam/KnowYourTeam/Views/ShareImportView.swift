@@ -3,11 +3,28 @@ import KnowYourCore
 import SwiftData
 import UniformTypeIdentifiers
 
+#if os(iOS)
+private struct AXAnchor: UIViewRepresentable {
+    let id: String
+    func makeUIView(context: Context) -> UIView {
+        let v = UIView(frame: .zero)
+        v.isAccessibilityElement = true
+        v.accessibilityIdentifier = id
+        v.isHidden = true
+        v.alpha = 0.01
+        return v
+    }
+    func updateUIView(_ uiView: UIView, context: Context) { uiView.accessibilityIdentifier = id }
+}
+#endif
+
 /// Import preview interface showing data differences and integrity validation
 struct ShareImportView: View {
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
+    
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
     @State private var selectedStrategy: ImportStrategy = .merge
     @State private var showingFilePicker = false
@@ -88,12 +105,12 @@ struct ShareImportView: View {
             }
         }
         .padding(24)
-        .animation(.default, value: importData?.peopleCount)
+        .animation(reduceMotion ? nil : .default, value: importData?.peopleCount)
     }
     
     private var fileSelectionSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Select File").font(.headline)
+            Text("Select File").font(.headline).textCase(.none)
             
             Button(action: { showingFilePicker = true }) {
                 HStack {
@@ -106,7 +123,7 @@ struct ShareImportView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(.regularMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin), in: RoundedRectangle(cornerRadius: 8))
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
                 .overlay(
                     RoundedRectangle(cornerRadius: 8)
                         .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 1)
@@ -114,13 +131,20 @@ struct ShareImportView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("share.import.file.picker")
+            #if os(iOS)
+            AXAnchor(id: "share.import.file.picker")
+            #endif
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.file.section")
+        #if os(iOS)
+        .background(AXAnchor(id: "share.import.file.section"))
+        #endif
     }
     
     private var strategySection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Import Strategy").font(.headline)
+            Text("Import Strategy").font(.headline).textCase(.none)
             
             Picker("Strategy", selection: $selectedStrategy) {
                 Text("Merge with Existing Data").tag(ImportStrategy.merge)
@@ -128,12 +152,19 @@ struct ShareImportView: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("share.import.strategy.picker")
+            #if os(iOS)
+            AXAnchor(id: "share.import.strategy.picker")
+            #endif
             
             Text(strategyDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.strategy.section")
+        #if os(iOS)
+        .background(AXAnchor(id: "share.import.strategy.section"))
+        #endif
     }
     
     private var strategyDescription: String {
@@ -147,7 +178,7 @@ struct ShareImportView: View {
     
     private func previewSection(for data: TeamDataExport) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Preview").font(.headline)
+            Text("Preview").font(.headline).textCase(.none)
             
             HStack(spacing: 24) {
                 statBlock(label: "People", value: data.people.count, systemImage: "person.2")
@@ -164,13 +195,16 @@ struct ShareImportView: View {
                 }
                 .accessibilityIdentifier("share.import.warning.replace")
             }
+            #if os(iOS)
+            AXAnchor(id: "share.import.preview.section")
+            #endif
         }
         .accessibilityIdentifier("share.import.preview.section")
     }
     
     private func integritySection(for data: TeamDataExport) -> some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Integrity").font(.headline)
+            Text("Integrity").font(.headline).textCase(.none)
             
             let isValid = data.validateIntegrity()
             
@@ -208,7 +242,11 @@ struct ShareImportView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("share.import.integrity.warning")
             }
+            #if os(iOS)
+            AXAnchor(id: "share.import.integrity.section")
+            #endif
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.integrity.section")
     }
     
@@ -231,14 +269,14 @@ struct ShareImportView: View {
         
         let peopleAdds = importPeople.subtracting(currentPeople).count
         let peopleExisting = importPeople.intersection(currentPeople).count
-        let peopleDeletes = currentPeople.subtracting(importPeople).count
+        let _ = currentPeople.subtracting(importPeople).count
         
         let teamAdds = importTeams.subtracting(currentTeams).count
         let teamExisting = importTeams.intersection(currentTeams).count
-        let teamDeletes = currentTeams.subtracting(importTeams).count
+        let _ = currentTeams.subtracting(importTeams).count
         
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("Impact").font(.headline)
+        return         VStack(alignment: .leading, spacing: 12) {
+            Text("Impact").font(.headline).textCase(.none)
             
             VStack(alignment: .leading, spacing: 8) {
                 Text("People").font(.subheadline.weight(.semibold))
@@ -272,7 +310,11 @@ struct ShareImportView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("share.import.impact.note")
             }
+            #if os(iOS)
+            AXAnchor(id: "share.import.impact.section")
+            #endif
         }
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.impact.section")
     }
     

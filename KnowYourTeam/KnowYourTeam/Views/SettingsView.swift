@@ -16,7 +16,7 @@ struct SettingsView: View {
                 #else
                 // Simple liquid glass background - following successful + button approach
                 Rectangle()
-                    .fill(.regularMaterial.opacity(DesignTokens.Opacity.windowRegular))
+                    .fill(.regularMaterial)
                     .ignoresSafeArea()
                 #endif
                 

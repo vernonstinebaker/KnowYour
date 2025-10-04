@@ -17,6 +17,8 @@ struct TeamPillView: View {
     @State private var isPressed = false
     @State private var isHovered = false
     
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     /// Initialize for a specific team
     init(team: Team, isSelected: Bool = false, onTap: (() -> Void)? = nil) {
         self.team = team
@@ -57,13 +59,13 @@ struct TeamPillView: View {
                 .lineLimit(1)
         }
         .contentShape(Rectangle())
-        .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding - 4) // adjusted for compact fit
+        .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
         .background(backgroundView)
         .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
         .opacity(isPressed ? 0.9 : 1.0)
-        .animation(.spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
-        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+        .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
+        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
         .onHover { hovering in
             isHovered = hovering
         }
@@ -124,7 +126,7 @@ struct TeamPillView: View {
             // Unselected state with subtle team color hint
             let hintColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.pillUnselectedMaterial))
+                .fill(.regularMaterial)
                 .overlay(
                     Capsule()
                         #if os(macOS)

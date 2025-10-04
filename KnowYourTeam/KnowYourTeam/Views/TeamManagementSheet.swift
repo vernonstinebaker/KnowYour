@@ -56,7 +56,7 @@ struct TeamManagementSheet: View {
             
             // Glass material overlay
             Rectangle()
-                .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                .fill(.ultraThinMaterial)
                 .ignoresSafeArea()
         }
     }

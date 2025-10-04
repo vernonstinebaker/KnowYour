@@ -10,6 +10,8 @@ struct SelectionActionBar: View {
     let filteredPeople: [Person]
     let showAddToTeamSheet: () -> Void
     let showDeleteConfirmation: () -> Void
+    
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var canShowActions: Bool { isSelectionMode && !selectedPeople.isEmpty }
 
@@ -68,7 +70,7 @@ struct SelectionActionBar: View {
             .mask(
                 Rectangle()
                     .frame(width: actionsWidth * revealProgress)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.85), value: revealProgress)
+                    .animation(reduceMotion ? nil : .spring(response: 0.35, dampingFraction: 0.85), value: revealProgress)
             )
             .opacity(revealProgress > 0 ? 1 : 0)
             .allowsHitTesting(revealProgress > 0)
@@ -94,8 +96,8 @@ struct SelectionActionBar: View {
                     .buttonStyle(PlainButtonStyle())
                 }
                 .transition(.asymmetric(
-                    insertion: .scale(scale: 0.85).combined(with: .opacity).animation(.spring(response: 0.4, dampingFraction: 0.85)),
-                    removal: .opacity.animation(.easeOut(duration: 0.15))
+                    insertion: .scale(scale: 0.85).combined(with: .opacity).animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85)),
+                    removal: .opacity.animation(reduceMotion ? nil : .easeOut(duration: 0.15))
                 ))
             }
             #endif
@@ -105,13 +107,21 @@ struct SelectionActionBar: View {
 
         #if os(macOS)
         .onChange(of: canShowActions) { _, newValue in
-            withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+            if reduceMotion {
                 revealProgress = newValue ? 1 : 0
+            } else {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) {
+                    revealProgress = newValue ? 1 : 0
+                }
             }
         }
         .onChange(of: isSelectionMode) { _, _ in
             if !canShowActions {
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { revealProgress = 0 }
+                if reduceMotion {
+                    revealProgress = 0
+                } else {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.85)) { revealProgress = 0 }
+                }
             }
         }
         #endif

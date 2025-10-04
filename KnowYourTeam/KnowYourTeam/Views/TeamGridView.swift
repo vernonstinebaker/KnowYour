@@ -12,6 +12,10 @@ struct TeamGridView: View {
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
     
+    // Accessibility environment variables
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    
     // Data export service
     private var dataExportService: DataExportService {
         DataExportService(
@@ -45,6 +49,23 @@ struct TeamGridView: View {
     @State private var showingTeamManagement = false
     @State private var showingShareExport = false
     @State private var showingShareImport = false
+    
+    // MARK: - Accessibility-Aware Materials
+    private var accessibleUltraThinMaterial: AnyShapeStyle {
+        if reduceTransparency {
+            return AnyShapeStyle(.background)
+        } else {
+            return AnyShapeStyle(.ultraThinMaterial)
+        }
+    }
+    
+    private var accessibleRegularMaterial: AnyShapeStyle {
+        if reduceTransparency {
+            return AnyShapeStyle(.secondary)
+        } else {
+            return AnyShapeStyle(.regularMaterial)
+        }
+    }
     
     // Dynamic columns that adapt to available width
     private func adaptiveColumns(for geometry: GeometryProxy) -> [GridItem] {
@@ -138,14 +159,6 @@ struct TeamGridView: View {
                 
                 // Pill bar overlay with ultra-thin material (debug border retained)
                 teamSelectorView
-                    .background(
-                        ZStack {
-                            Color.clear.background(.ultraThinMaterial)
-                            DesignTokens.Gradients.pillBarOverlay
-                                .blendMode(.plusLighter)
-                                .opacity(0.55)
-                        }
-                    )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, topOverlayPadding)
                     .zIndex(10)
@@ -168,10 +181,8 @@ struct TeamGridView: View {
             #if os(iOS)
             .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            .toolbarBackground(.visible, for: .navigationBar)
             #else
             .toolbarBackground(.ultraThinMaterial, for: .windowToolbar)
-            .toolbarBackground(.visible, for: .windowToolbar)
             #endif
             .sheet(isPresented: $showingAddPerson) {
                 AddPersonView { person in
@@ -309,10 +320,7 @@ struct TeamGridView: View {
                 .padding(.bottom, DesignTokens.Layout.bottomPaddingMac)
                 #endif
             }
-            
-            #if os(macOS)
             .scrollContentBackground(.hidden)
-            #endif
         }
         
     }
@@ -368,8 +376,8 @@ struct TeamGridView: View {
             )
         }
         ToolbarItem(placement: .navigationBarTrailing) {
-            HStack(spacing: 16) {
-                Menu {
+            HStack(spacing: 12) {
+                LiquidGlassMenuButton(title: "More", systemImage: "ellipsis.circle") {
                     Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
                     Divider()
                     Button { sortField = .firstName } label: {
@@ -394,14 +402,13 @@ struct TeamGridView: View {
                         }
                     } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
                     Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
-                 } label: {
-                     Image(systemName: "ellipsis.circle").font(.title2.weight(.medium)).foregroundColor(.primary)
-                 }
-                .menuStyle(.borderlessButton)
-                .buttonStyle(.plain)
-                 Button { showingSettings = true } label: {
-                     Image(systemName: "gearshape.fill").font(.title2.weight(.medium)).foregroundColor(.primary)
-                 }
+                }
+                .accessibilityLabel("More actions menu")
+                
+                LiquidGlassButton(title: "Settings", systemImage: "gearshape.fill") {
+                    showingSettings = true
+                }
+                .accessibilityLabel("Settings")
             }
         }
         #else
@@ -431,7 +438,7 @@ struct TeamGridView: View {
     // MARK: - Visual Helpers
     private var regularGlassButtonBackground: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(.regularMaterial)
+            RoundedRectangle(cornerRadius: 8).fill(accessibleRegularMaterial)
             RoundedRectangle(cornerRadius: 8).fill(
                 LinearGradient(
                     gradient: Gradient(colors: [
@@ -447,7 +454,7 @@ struct TeamGridView: View {
     }
     private var deleteGlassButtonBackground: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(.regularMaterial)
+            RoundedRectangle(cornerRadius: 8).fill(accessibleRegularMaterial)
             RoundedRectangle(cornerRadius: 8).fill(
                 LinearGradient(
                     gradient: Gradient(colors: [

@@ -2,16 +2,18 @@ import SwiftUI
 import KnowYourCore
 
 struct GlassAddButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)
-            .animation(.spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : .spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
             .background(
                 ZStack {
                     // Enhanced base glass material
                     Circle()
-                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.addButtonMaterial))
+                        .fill(.regularMaterial)
                     
                     // Enhanced gradient overlay for depth
                     Circle()
