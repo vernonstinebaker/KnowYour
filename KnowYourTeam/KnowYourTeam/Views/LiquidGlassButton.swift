@@ -25,7 +25,7 @@ struct LiquidGlassButton: View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(.accentColor)
+                .foregroundStyle(Color.accentColor)
         }
         .buttonStyle(.plain)
         .frame(width: 32, height: 32)
@@ -68,7 +68,7 @@ struct LiquidGlassMenuButton<Content: View>: View {
         } label: {
             Image(systemName: systemImage)
                 .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(.accentColor)
+                .foregroundStyle(Color.accentColor)
         }
         .menuStyle(.borderlessButton)
         .frame(width: 32, height: 32)
