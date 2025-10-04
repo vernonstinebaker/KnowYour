@@ -97,7 +97,7 @@ struct PersonProfileView: View {
                 .frame(width: sidebarWidth)
                 .background(
                     Rectangle()
-                        .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                        .fill(.ultraThinMaterial)
                         .overlay(
                             Rectangle()
                                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -214,7 +214,7 @@ Spacer()
             .padding(.horizontal, 16)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                    .fill(.regularMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: 8, style: .continuous)
                             .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -227,7 +227,7 @@ Spacer()
     // MARK: - macOS Background
     private var macOSBackground: some View {
         Rectangle()
-            .fill(.regularMaterial.opacity(DesignTokens.Opacity.windowRegular))
+            .fill(.regularMaterial)
             .ignoresSafeArea()
     }
     
@@ -245,7 +245,7 @@ Spacer()
             ZStack(alignment: .top) {
                 // Dynamic background with gradient overlay
                 Rectangle()
-                    .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                    .fill(.ultraThinMaterial)
                     .overlay(
                         LinearGradient(
                             colors: [
@@ -289,10 +289,10 @@ HStack(alignment: .top, spacing: 16) {
                     .font(.caption)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(
-                        Capsule(style: .continuous)
-                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
-                    )
+                                    .background(
+                                        Capsule(style: .continuous)
+                                            .fill(.regularMaterial)
+                                    )
                     .overlay(
                         Capsule(style: .continuous)
                             .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -485,7 +485,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(.horizontal, 32)
         .background(
             Rectangle()
-                .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
+                .fill(.ultraThinMaterial)
                 .overlay(
                     Rectangle()
                         .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -621,12 +621,12 @@ HStack(alignment: .top, spacing: 16) {
                  .accessibilityIdentifier("profile.activity.add")
              }
          }
-         .padding(16)
-         .background(
-             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                 .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
-         )
-         .accessibilityIdentifier("profile.activity.editor")
+          .padding(16)
+          .background(
+              RoundedRectangle(cornerRadius: 12, style: .continuous)
+                  .fill(.regularMaterial)
+          )
+          .accessibilityIdentifier("profile.activity.editor")
      }
 
      private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
@@ -685,11 +685,11 @@ HStack(alignment: .top, spacing: 16) {
                      .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
              }
          }
-         .padding(12)
-         .background(
-             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                 .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
-         )
+          .padding(12)
+          .background(
+              RoundedRectangle(cornerRadius: 12, style: .continuous)
+                  .fill(.regularMaterial)
+          )
          .overlay(
              RoundedRectangle(cornerRadius: 12, style: .continuous)
                  .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -863,7 +863,7 @@ HStack(alignment: .top, spacing: 16) {
                 .padding(20)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                        .fill(.regularMaterial)
                 )
             } else {
                 infoCard {
@@ -932,7 +932,7 @@ HStack(alignment: .top, spacing: 16) {
                 .padding(16)
                 .background(
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                        .fill(.regularMaterial)
                 )
             } else {
                 if person.interests.isEmpty {
@@ -953,7 +953,7 @@ HStack(alignment: .top, spacing: 16) {
                                     .padding(.vertical, 6)
                                     .background(
                                         Capsule(style: .continuous)
-                                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                                            .fill(.regularMaterial)
                                     )
                                     .overlay(
                                         Capsule(style: .continuous)
@@ -989,7 +989,7 @@ HStack(alignment: .top, spacing: 16) {
                                     .padding(.vertical, 4)
                                     .background(
                                         Capsule(style: .continuous)
-                                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                                            .fill(.regularMaterial)
                                     )
                                     .overlay(
                                         Capsule(style: .continuous)
@@ -1040,7 +1040,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
         )
     }
     
@@ -1086,7 +1086,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1218,7 +1218,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(12)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
@@ -1266,7 +1266,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(8)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -1378,7 +1378,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
         )
         .accessibilityIdentifier("profile.employment.editor")
     }
@@ -1408,7 +1408,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(8)
         .background(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
         )
         .overlay(
             RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -1547,7 +1547,7 @@ HStack(alignment: .top, spacing: 16) {
             .padding(24)
             .background(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                    .fill(.regularMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: 16, style: .continuous)
                             .stroke(
@@ -1606,7 +1606,7 @@ HStack(alignment: .top, spacing: 16) {
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMax))
+                            .fill(.regularMaterial)
                         Image(systemName: "person.fill")
                             .font(.system(size: size * 0.4))
                             .foregroundColor(.secondary)
@@ -1639,7 +1639,7 @@ HStack(alignment: .top, spacing: 16) {
                             Image(systemName: "pencil")
                                 .font(.caption.weight(.bold))
                                 .padding(6)
-                                .background(Capsule().fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin)))
+                                .background(Capsule().fill(.regularMaterial))
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("profile.image.edit.button")
@@ -1650,7 +1650,7 @@ HStack(alignment: .top, spacing: 16) {
                                 Image(systemName: "trash")
                                     .font(.caption.weight(.bold))
                                     .padding(6)
-                                    .background(Capsule().fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin)))
+                                    .background(Capsule().fill(.regularMaterial))
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("profile.image.remove.button")
@@ -1693,7 +1693,7 @@ HStack(alignment: .top, spacing: 16) {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
+        .background(.ultraThinMaterial)
         .clipShape(Capsule())
         .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
         .padding(16)
@@ -1707,7 +1707,7 @@ HStack(alignment: .top, spacing: 16) {
                 .frame(width: 36, height: 36)
                 .background(
                     Circle()
-                        .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                        .fill(.regularMaterial)
                         .overlay(
                             Circle()
                                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1872,7 +1872,7 @@ HStack(alignment: .top, spacing: 16) {
         .padding(24)
         .background(
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin))
+                .fill(.regularMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
