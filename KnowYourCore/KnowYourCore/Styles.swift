@@ -152,33 +152,35 @@ public struct LiquidGlassSheetBackground: View {
     public init() {}
     public var body: some View {
         ZStack {
+            // Apple-compliant base material layer
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .ignoresSafeArea()
+            
+            // Semantic color overlay for depth
             LinearGradient(
                 gradient: Gradient(colors: [
-                    Color(red: 0.05, green: 0.05, blue: 0.12),
-                    Color(red: 0.08, green: 0.12, blue: 0.20),
-                    Color(red: 0.12, green: 0.08, blue: 0.25),
-                    Color(red: 0.06, green: 0.08, blue: 0.15)
+                    Color.primary.opacity(0.02),
+                    Color.secondary.opacity(0.01),
+                    Color.accentColor.opacity(0.015),
+                    Color.primary.opacity(0.005)
                 ]),
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             )
             .ignoresSafeArea()
 
+            // Subtle accent highlight
             RadialGradient(
                 gradient: Gradient(colors: [
-                    Color.blue.opacity(0.08),
-                    Color.cyan.opacity(0.06),
+                    Color.accentColor.opacity(0.025),
                     Color.clear
                 ]),
                 center: .topTrailing,
-                startRadius: 100,
-                endRadius: 400
+                startRadius: 200,
+                endRadius: 600
             )
             .ignoresSafeArea()
-
-            Rectangle()
-                .fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
-                .ignoresSafeArea()
         }
     }
 }
