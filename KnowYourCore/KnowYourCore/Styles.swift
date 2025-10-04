@@ -36,6 +36,8 @@ public enum DesignTokens {
         public static let pillHorizontalSpacing: CGFloat = 12
         public static let pillHorizontalPadding: CGFloat = 16
         public static let pillVerticalPadding: CGFloat = 6 // Adjusted to match current pill sizing
+        // Top inset for profile grid to clear pill bar overlay
+        public static var gridTopInsetForPillBar: CGFloat { pillBarHeight * 0.7 }
     }
     /// Stroke opacity tokens (cap at 0.3 per design guidelines for subtle glass edges).
     public enum Stroke {

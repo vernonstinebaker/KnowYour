@@ -16,6 +16,11 @@ struct TeamGridView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     
+    #if os(iOS)
+    // Used to align grid item width with PersonCard size
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    #endif
+    
     // Data export service
     private var dataExportService: DataExportService {
         DataExportService(
@@ -90,8 +95,9 @@ struct TeamGridView: View {
     
     private var gridItems: [GridItem] {
         #if os(iOS)
-        let minCardWidth: CGFloat = 110
-        let spacing: CGFloat = 8
+        // Align grid cell minimum with PersonCard's width to prevent overlap
+        let minCardWidth: CGFloat = (horizontalSizeClass == .regular) ? 160 : 110
+        let spacing: CGFloat = DesignTokens.Layout.gridSpacing // unified spacing for iOS/iPadOS
         #else
         let minCardWidth: CGFloat = 180
         let spacing: CGFloat = 16
@@ -230,13 +236,16 @@ struct TeamGridView: View {
     private var gridSpacing: CGFloat { DesignTokens.Layout.gridSpacing }
     private var pillVerticalPadding: CGFloat { 2 }
     private var topOverlayPadding: CGFloat { 0 }
+    private var gridTopInset: CGFloat { DesignTokens.Layout.gridTopInsetForPillBar }
     
     // MARK: - Components
     @ViewBuilder
     private var teamSelectorView: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
-                TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
+                if !teamService.teams.isEmpty {
+                    TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
+                }
                 ForEach(teamService.teams) { team in
                     TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) { selectedTeam = team }
                 }
@@ -297,10 +306,12 @@ struct TeamGridView: View {
             #if os(iOS)
             .padding(.horizontal, DesignTokens.Layout.horizontalPaddingIOS)
             .padding(.vertical, 8)
+            .padding(.top, gridTopInset)
             .padding(.bottom, DesignTokens.Layout.bottomPaddingIOS)
             #else
             .padding(.horizontal, DesignTokens.Layout.horizontalPaddingMac)
             .padding(.vertical, 16)
+            .padding(.top, gridTopInset)
             .padding(.bottom, DesignTokens.Layout.bottomPaddingMac)
             #endif
         }

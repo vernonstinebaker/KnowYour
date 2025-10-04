@@ -78,25 +78,22 @@ enum SnapshotHelper {
         var parts = [line]
 
         // Include accessibility elements exposed by the view (SwiftUI often uses these)
-        let axChildrenAny: [AnyObject] = {
-            if let arr = view.accessibilityElements as? [AnyObject] { return arr }
-            if view.responds(to: NSSelectorFromString("accessibilityElements")),
-               let arr = view.value(forKey: "accessibilityElements") as? [AnyObject] { return arr }
-            return []
-        }()
-        if !axChildrenAny.isEmpty {
-            for child in axChildrenAny {
-                let childId: String = (
-                    (child.value(forKey: "accessibilityIdentifier") as? String) ??
-                    (child.value(forKey: "AXIdentifier") as? String) ??
-                    ""
-                )
-                let childLabel: String = (
-                    (child.value(forKey: "accessibilityLabel") as? String) ??
-                    (child.value(forKey: "accessibilityTitle") as? String) ??
-                    (child.value(forKey: "AXDescription") as? String) ??
-                    ""
-                )
+        let axChildren: [AnyObject] = (view.accessibilityElements as? [AnyObject]) ?? []
+        if !axChildren.isEmpty {
+            for child in axChildren {
+                var childId = ""
+                var childLabel = ""
+
+                if let v = child as? UIView {
+                    childId = v.accessibilityIdentifier ?? ""
+                    if includeLabels { childLabel = v.accessibilityLabel ?? "" }
+                } else if let el = child as? UIAccessibilityElement {
+                    if let idProvider = el as? UIAccessibilityIdentification {
+                        childId = idProvider.accessibilityIdentifier ?? ""
+                    }
+                    if includeLabels { childLabel = el.accessibilityLabel ?? "" }
+                }
+
                 if !childId.isEmpty || (!childLabel.isEmpty && includeLabels) {
                     var axLine = "\(indent)  AXElement"
                     if !childId.isEmpty { axLine += " id=\(childId)" }
@@ -116,15 +113,25 @@ enum SnapshotHelper {
         if let view = any as? NSView {
             if let raw = view.identifier?.rawValue, !raw.isEmpty { return raw }
         }
-        if let id = any.value(forKey: "accessibilityIdentifier") as? String, !id.isEmpty { return id }
-        if let id = any.value(forKey: "AXIdentifier") as? String, !id.isEmpty { return id }
+        if let idProvider = any as? NSObject, idProvider.responds(to: NSSelectorFromString("accessibilityIdentifier")) {
+            return idProvider.value(forKey: "accessibilityIdentifier") as? String
+        }
+        if let idProvider = any as? NSObject, idProvider.responds(to: NSSelectorFromString("AXIdentifier")) {
+            return idProvider.value(forKey: "AXIdentifier") as? String
+        }
         return nil
     }
 
     private static func getAXLabel(_ any: AnyObject) -> String? {
-        if let label = any.value(forKey: "accessibilityLabel") as? String, !label.isEmpty { return label }
-        if let title = any.value(forKey: "accessibilityTitle") as? String, !title.isEmpty { return title }
-        if let desc = any.value(forKey: "AXDescription") as? String, !desc.isEmpty { return desc }
+        if let obj = any as? NSObject, obj.responds(to: NSSelectorFromString("accessibilityLabel")) {
+            if let label = obj.value(forKey: "accessibilityLabel") as? String, !label.isEmpty { return label }
+        }
+        if let obj = any as? NSObject, obj.responds(to: NSSelectorFromString("accessibilityTitle")) {
+            if let title = obj.value(forKey: "accessibilityTitle") as? String, !title.isEmpty { return title }
+        }
+        if let obj = any as? NSObject, obj.responds(to: NSSelectorFromString("AXDescription")) {
+            if let desc = obj.value(forKey: "AXDescription") as? String, !desc.isEmpty { return desc }
+        }
         return nil
     }
 
@@ -139,7 +146,7 @@ enum SnapshotHelper {
         if includeLabels, !label.isEmpty { line += " label=\(label)" }
         var parts = [line]
         // Include direct accessibility children (SwiftUI often exposes elements here)
-        if let axChildren = (view as AnyObject).value(forKey: "accessibilityChildren") as? [AnyObject] {
+        if let obj = view as? NSObject, obj.responds(to: NSSelectorFromString("accessibilityChildren")), let axChildren = obj.value(forKey: "accessibilityChildren") as? [AnyObject] {
             for child in axChildren {
                 let childId = getAXIdentifier(child) ?? ""
                 let childLabel = getAXLabel(child) ?? ""
@@ -149,7 +156,6 @@ enum SnapshotHelper {
                     if includeLabels, !childLabel.isEmpty { axLine += " label=\(childLabel)" }
                     parts.append(axLine)
                 } else if !childId.isEmpty {
-                    // If labels are excluded but there's an id, still record the element
                     var axLine = "\(indent)  AXElement id=\(childId)"
                     parts.append(axLine)
                 }
@@ -163,4 +169,3 @@ enum SnapshotHelper {
     }
     #endif
 }
-

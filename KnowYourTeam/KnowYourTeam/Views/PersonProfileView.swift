@@ -300,6 +300,7 @@ Spacer()
                             Text(person.fullName)
                                 .font(.system(.title2, design: .default, weight: .semibold))
                                 .foregroundColor(.primary)
+                                .accessibilityIdentifier("profile.hero.name")
                             
                             if !person.currentTitle.isEmpty {
                                 Text(person.currentTitle)

@@ -21,23 +21,19 @@ struct PersonProfileViewSnapshotTests {
             onboardTitle: "Junior Developer"
         )
         person.birthday = Calendar.current.date(from: DateComponents(year: 1990, month: 1, day: 1))
-        try await personService.savePerson(person)
 
-        // Add relationships
-        let spouse = Person(firstName: "Jane", lastName: "Doe")
-        spouse.birthday = Calendar.current.date(from: DateComponents(year: 1990, month: 5, day: 15))
-        try await personService.savePerson(spouse)
+        // Add relationships (name-based per current model)
         person.relationships.append(Relationship(
-            person: spouse,
             type: .spouse,
+            name: "Jane Doe",
             anniversary: Calendar.current.date(from: DateComponents(year: 2015, month: 6, day: 20))
         ))
 
         // Add employment
-        let company = EmploymentCompany(name: "Tech Corp", startDate: Date().addingTimeInterval(-2*365*24*3600))
+        let company = EmploymentCompany(companyName: "Tech Corp", startDate: Date().addingTimeInterval(-2*365*24*3600))
         company.endDate = Date().addingTimeInterval(-30*24*3600) // ended 30 days ago
         person.employmentHistory.append(company)
-        let currentCompany = EmploymentCompany(name: "Innovate Inc", startDate: Date().addingTimeInterval(-30*24*3600))
+        let currentCompany = EmploymentCompany(companyName: "Innovate Inc", startDate: Date().addingTimeInterval(-30*24*3600), isCurrent: true)
         person.employmentHistory.append(currentCompany)
 
         // Add interests
@@ -50,6 +46,8 @@ struct PersonProfileViewSnapshotTests {
             endDate: Date().addingTimeInterval(-6*24*3600),
             notes: "Team building event"
         ))
+
+        try await personService.savePerson(person)
 
         let view = PersonProfileView(person: person)
             .environmentObject(personService)
@@ -79,12 +77,15 @@ struct PersonProfileViewSnapshotTests {
         let settingsService = SettingsService(persistenceService: persistence)
 
         // Create a sample person with relationships
-        let person = Person(firstName: "John", lastName: "Doe")
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Developer",
+            onboardDate: Date().addingTimeInterval(-200*24*3600),
+            onboardTitle: "Developer"
+        )
+        person.relationships.append(Relationship(type: .spouse, name: "Jane Doe"))
         try await personService.savePerson(person)
-
-        let spouse = Person(firstName: "Jane", lastName: "Doe")
-        try await personService.savePerson(spouse)
-        person.relationships.append(Relationship(person: spouse, type: .spouse))
 
         let view = PersonProfileView(person: person)
             .environmentObject(personService)
@@ -109,8 +110,14 @@ struct PersonProfileViewSnapshotTests {
         let settingsService = SettingsService(persistenceService: persistence)
 
         // Create a sample person with employment
-        let person = Person(firstName: "John", lastName: "Doe")
-        let company = EmploymentCompany(name: "Tech Corp", startDate: Date().addingTimeInterval(-365*24*3600))
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Developer",
+            onboardDate: Date().addingTimeInterval(-400*24*3600),
+            onboardTitle: "Developer"
+        )
+        let company = EmploymentCompany(companyName: "Tech Corp", startDate: Date().addingTimeInterval(-365*24*3600))
         person.employmentHistory.append(company)
         try await personService.savePerson(person)
 
@@ -135,7 +142,13 @@ struct PersonProfileViewSnapshotTests {
         let settingsService = SettingsService(persistenceService: persistence)
 
         // Create a sample person with activity
-        let person = Person(firstName: "John", lastName: "Doe")
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Developer",
+            onboardDate: Date().addingTimeInterval(-100*24*3600),
+            onboardTitle: "Developer"
+        )
         person.activities.append(Activity(
             startDate: Date().addingTimeInterval(-7*24*3600),
             notes: "Conference attendance"
@@ -153,5 +166,4 @@ struct PersonProfileViewSnapshotTests {
         let text = SnapshotHelper.snapshot(view)
         #expect(text.contains("profile.tab.activity"))
     }
-}</content>
-<parameter name="filePath">KnowYourTeam/KnowYourTeamTests/PersonProfileViewSnapshotTests.swift
+}
