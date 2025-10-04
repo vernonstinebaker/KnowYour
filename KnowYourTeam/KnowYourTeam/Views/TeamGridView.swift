@@ -256,11 +256,12 @@ struct TeamGridView: View {
                 ForEach(teamService.teams) { team in
                     TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) { selectedTeam = team }
                 }
-                Spacer(minLength: 1000) // Force scrolling to test
             }
             .padding(.horizontal, 16)
+            .frame(minWidth: 1000)
         }
         .scrollContentBackground(.hidden)
+        .clipped()
         .frame(height: DesignTokens.Layout.pillBarHeight)
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
     }
