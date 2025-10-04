@@ -48,19 +48,20 @@ struct SnapshotTests {
         #expect(hash.count == 64, "Should be SHA256 hash")
     }
     
-    @Test("Liquid glass sheet background baseline")
-    func liquidGlassSheetBackgroundBaseline() {
-        // Test the liquid glass sheet background component
-        let testSheet = Rectangle()
-            .frame(width: 300, height: 200)
-            .background(LiquidGlassSheetBackground())
-            .accessibilityIdentifier("test.sheet.background")
+    @Test("Team avatar view baseline snapshot")
+    func teamAvatarViewBaseline() {
+        // Test the team avatar component with different sizes
+        let team = Team(name: "Engineering", color: .blue)
+        
+        let avatar = TeamAvatarView(team: team, size: 28)
+            .accessibilityIdentifier("test.team.avatar")
         
         let hash = SnapshotHelper.generateBaseline(
-            for: testSheet,
-            name: "LiquidGlassSheetBackground"
+            for: avatar,
+            name: "TeamAvatarView"
         )
         
         #expect(!hash.isEmpty, "Should generate valid hash")
+        #expect(hash.count == 64, "Should be SHA256 hash")
     }
 }

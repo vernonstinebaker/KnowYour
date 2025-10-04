@@ -8,6 +8,11 @@ struct TeamManagementSheet: View {
     @EnvironmentObject private var personService: PersonService
     @Environment(\.dismiss) private var dismiss
     
+    // Accessibility environment variables
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    
     @State private var searchText = ""
     @State private var showingAddTeam = false
     @State private var teamToDelete: Team?
@@ -26,67 +31,27 @@ struct TeamManagementSheet: View {
         }
     }
     
-    private var liquidGlassBackground: some View {
-        ZStack {
-            // Rich gradient foundation
-            LinearGradient(
-                gradient: Gradient(colors: [
-                    Color(red: 0.05, green: 0.05, blue: 0.12),
-                    Color(red: 0.08, green: 0.12, blue: 0.20),
-                    Color(red: 0.12, green: 0.08, blue: 0.25),
-                    Color(red: 0.06, green: 0.08, blue: 0.15)
-                ]),
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-            
-            // Accent light overlay
-            RadialGradient(
-                gradient: Gradient(colors: [
-                    Color.blue.opacity(0.08),
-                    Color.cyan.opacity(0.06),
-                    Color.clear
-                ]),
-                center: .topTrailing,
-                startRadius: 100,
-                endRadius: 400
-            )
-            .ignoresSafeArea()
-            
-            // Glass material overlay
-            Rectangle()
-                .fill(.ultraThinMaterial)
-                .ignoresSafeArea()
-        }
-    }
-    
     var body: some View {
         NavigationStack {
-            ZStack {
-                // Liquid glass background
-//                liquidGlassBackground
-                
-                VStack(spacing: 0) {
-                    // Search bar
-                    searchBar
-                    
-                    // Main content
-                    if filteredTeams.isEmpty {
-                        if searchText.isEmpty {
-                            emptyState
-                        } else {
-                            searchEmptyState
-                        }
+            VStack(spacing: 0) {
+                // Main content
+                if filteredTeams.isEmpty {
+                    if searchText.isEmpty {
+                        emptyState
                     } else {
-                        teamsList
+                        searchEmptyState
                     }
+                } else {
+                    teamsList
                 }
             }
             .navigationTitle("Manage Teams")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
+            #endif
+            .searchable(text: $searchText, prompt: "Search teams...")
             .toolbar {
+                #if os(iOS)
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button("Done") {
                         dismiss()
@@ -96,45 +61,11 @@ struct TeamManagementSheet: View {
                     Button(action: { showingAddTeam = true }) {
                         Image(systemName: "plus")
                             .font(.system(size: 16, weight: .medium))
-                            .foregroundColor(.white)
-                            .frame(width: 32, height: 32)
-                            .background(
-                                ZStack {
-                                    // Base translucent material
-                                    Circle()
-                                        .fill(.regularMaterial)
-                                    
-                                    // Accent color overlay with transparency
-                                    Circle()
-                                        .fill(Color.accentColor.opacity(0.8))
-                                    
-                                    // Glass highlight
-                                    Circle()
-                                        .fill(
-                                            LinearGradient(
-                                                gradient: Gradient(colors: [
-                                                    Color.white.opacity(0.3),
-                                                    Color.clear,
-                                                    Color.black.opacity(0.1)
-                                                ]),
-                                                startPoint: .topLeading,
-                                                endPoint: .bottomTrailing
-                                            )
-                                        )
-                                }
-                            )
-                            .overlay(
-                                Circle()
-                                    .stroke(.white.opacity(0.4), lineWidth: 1)
-                            )
-                            .shadow(color: .accentColor.opacity(0.3), radius: 4, x: 0, y: 2)
-                            .shadow(color: .black.opacity(0.1), radius: 1, x: 0, y: 0.5)
+                            .foregroundColor(.accentColor)
                     }
                     .accessibilityLabel("Add Team")
                 }
-            }
-            #else
-            .toolbar {
+                #else
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Done") {
                         dismiss()
@@ -143,8 +74,8 @@ struct TeamManagementSheet: View {
                 ToolbarItem(placement: .primaryAction) {
                     Button("Add Team", action: { showingAddTeam = true })
                 }
+                #endif
             }
-            #endif
         }
         .sheet(isPresented: $showingAddTeam) {
             AddTeamView { team in
@@ -172,42 +103,7 @@ struct TeamManagementSheet: View {
         .frame(minWidth: 500, minHeight: 600)
         #endif
     }
-    
-    // MARK: - Search Bar
-    @ViewBuilder
-    private var searchBar: some View {
-        #if os(iOS)
-        // iOS uses searchable modifier - no additional search bar needed
-        EmptyView()
-        #else
-        // macOS search field with liquid glass styling
-        HStack(spacing: 12) {
-            Image(systemName: "magnifyingglass")
-                .foregroundColor(.secondary)
-                .font(.system(size: 16))
-            TextField("Search teams...", text: $searchText)
-                .textFieldStyle(.plain)
-            
-            if !searchText.isEmpty {
-                Button(action: { searchText = "" }) {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundColor(.secondary)
-                        .font(.system(size: 14))
-                }
-                .buttonStyle(.plain)
-            }
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(.regularMaterial)
-                .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
-        )
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
-        #endif
-    }
+
     
     // MARK: - Teams List
     @ViewBuilder
@@ -223,7 +119,6 @@ struct TeamManagementSheet: View {
             }
         }
         #if os(iOS)
-        .searchable(text: $searchText, prompt: "Search teams...")
         .listStyle(.insetGrouped)
         #else
         .listStyle(.sidebar)
@@ -258,6 +153,7 @@ struct TeamManagementSheet: View {
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
             .accessibilityHint("Opens form to create a new team")
+            .animation(reduceMotion ? nil : .default, value: showingAddTeam)
             
             Spacer()
         }
