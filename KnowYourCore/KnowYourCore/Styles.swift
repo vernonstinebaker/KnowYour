@@ -117,11 +117,13 @@ public struct GlassCapsuleStyle: ViewModifier {
     }
 
     private var glassBackground: some View {
-        ZStack {
-            Capsule().fill(.thinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
-            Capsule().fill(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
-            Capsule().fill(DesignTokens.Gradients.toolbarRadial)
-        }
+        // Apple-compliant single material with system color overlay
+        Capsule()
+            .fill(.regularMaterial)
+            .overlay(
+                Capsule()
+                    .fill(DesignTokens.Gradients.toolbarRadial)
+            )
     }
 
     private var glassStroke: some View {
