@@ -617,30 +617,30 @@ public struct DiscardChangesDialog: View {
     
     private var hasBasicInfoChanges: Bool {
         session.firstName != originalPerson.firstName ||
-        session.middleName != originalPerson.middleName ||
+        session.middleName != (originalPerson.middleName ?? "") ||
         session.lastName != originalPerson.lastName ||
-        session.preferredName != originalPerson.preferredName ||
+        session.preferredName != (originalPerson.preferredName ?? "") ||
         session.currentTitle != originalPerson.currentTitle ||
         session.onboardDate != originalPerson.onboardDate ||
         session.onboardTitle != originalPerson.onboardTitle ||
         session.birthday != originalPerson.birthday ||
-        session.email != originalPerson.email ||
-        session.phone != originalPerson.phone ||
+        session.email != (originalPerson.email ?? "") ||
+        session.phone != (originalPerson.phone ?? "") ||
         session.profileImageData != originalPerson.profileImageData
     }
     
     private var basicInfoChanges: [String] {
         var changes: [String] = []
         if session.firstName != originalPerson.firstName { changes.append("First name changed") }
-        if session.middleName != originalPerson.middleName { changes.append("Middle name changed") }
+        if session.middleName != (originalPerson.middleName ?? "") { changes.append("Middle name changed") }
         if session.lastName != originalPerson.lastName { changes.append("Last name changed") }
-        if session.preferredName != originalPerson.preferredName { changes.append("Preferred name changed") }
+        if session.preferredName != (originalPerson.preferredName ?? "") { changes.append("Preferred name changed") }
         if session.currentTitle != originalPerson.currentTitle { changes.append("Current title changed") }
         if session.onboardDate != originalPerson.onboardDate { changes.append("Onboard date changed") }
         if session.onboardTitle != originalPerson.onboardTitle { changes.append("Onboard title changed") }
         if session.birthday != originalPerson.birthday { changes.append("Birthday changed") }
-        if session.email != originalPerson.email { changes.append("Email changed") }
-        if session.phone != originalPerson.phone { changes.append("Phone changed") }
+        if session.email != (originalPerson.email ?? "") { changes.append("Email changed") }
+        if session.phone != (originalPerson.phone ?? "") { changes.append("Phone changed") }
         if session.profileImageData != originalPerson.profileImageData { changes.append("Profile image changed") }
         return changes
     }
