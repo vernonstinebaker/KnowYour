@@ -206,12 +206,13 @@ struct TeamGridView: View {
                 Text("Are you sure you want to delete \(selectedPeople.count) selected people? This action cannot be undone.")
             }
             .sheet(isPresented: $showingShareExport) {
-                if showingShareExport {
-                    ShareExportView(initialScope: selectedTeam.map { .team($0) } ?? .all)
-                        .environmentObject(personService)
-                        .environmentObject(teamService)
-                        .environmentObject(settingsService)
-                }
+                ShareExportView(
+                    personService: personService,
+                    teamService: teamService,
+                    settingsService: settingsService,
+                    onDismiss: { showingShareExport = false },
+                    initialScope: selectedTeam.map { .team($0.id) } ?? .all
+                )
             }
 
             .sheet(isPresented: $showingShareImport) {
@@ -384,15 +385,8 @@ struct TeamGridView: View {
                     }
                     
                     Divider()
-                    Menu {
-                        Button {
-                            showingShareExport = true
-                        } label: { Label("Share All Data", systemImage: "square.and.arrow.up") }
-                        if let selectedTeam = selectedTeam {
-                            Button {
-                                showingShareExport = true
-                            } label: { Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence") }
-                        }
+                    Button {
+                        showingShareExport = true
                     } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
                     Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
                 }

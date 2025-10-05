@@ -32,22 +32,13 @@ struct TeamGridToolbar: View {
                          Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "arrow.up.arrow.down")
                      }
                      
-                     Divider()
-                     Menu {
-                         Button { openShareExport() } label: {
-                             Label("Share All Data", systemImage: "square.and.arrow.up")
-                         }
-                         if let selectedTeam = selectedTeam {
-                             Button { openShareExport() } label: {
-                                 Label("Share \(selectedTeam.name) Team", systemImage: "person.3.sequence")
-                             }
-                         }
-                     } label: {
-                         Label("Share Data", systemImage: "square.and.arrow.up")
-                     }
-                     Button { showImportDialog() } label: {
-                         Label("Import Data", systemImage: "square.and.arrow.down")
-                     }
+                      Divider()
+                      Button { openShareExport() } label: {
+                          Label("Share Data", systemImage: "square.and.arrow.up")
+                      }
+                      Button { showImportDialog() } label: {
+                          Label("Import Data", systemImage: "square.and.arrow.down")
+                      }
                  }
                  .accessibilityLabel("More actions menu")
                  
