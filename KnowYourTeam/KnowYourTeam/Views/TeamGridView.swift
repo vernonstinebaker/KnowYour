@@ -77,27 +77,6 @@ struct TeamGridView: View {
         }
     }
     
-    // Dynamic columns that adapt to available width
-    private func adaptiveColumns(for geometry: GeometryProxy) -> [GridItem] {
-        let availableWidth = geometry.size.width - 32 // Account for horizontal padding
-        
-        #if os(iOS)
-        let isLargeScreen = availableWidth > 600
-        let minCardWidth: CGFloat = isLargeScreen ? 160 : 120
-        let spacing: CGFloat = 12
-        let columnCount = max(2, Int(availableWidth / (minCardWidth + spacing)))
-        let maxColumns = isLargeScreen ? 6 : (availableWidth > 400 ? 3 : 2)
-        let finalColumnCount = min(columnCount, maxColumns)
-        #else
-        let minCardWidth: CGFloat = 180
-        let spacing: CGFloat = 16
-        let columnCount = max(3, Int(availableWidth / (minCardWidth + spacing)))
-        let finalColumnCount = min(columnCount, 7)
-        #endif
-        
-        return Array(repeating: GridItem(.flexible(), spacing: spacing), count: finalColumnCount)
-    }
-    
     private var gridItems: [GridItem] {
         #if os(iOS)
         // Align grid cell minimum with PersonCard's width to prevent overlap

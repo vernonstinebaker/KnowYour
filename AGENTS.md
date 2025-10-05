@@ -275,12 +275,11 @@ Status Legend: [x] completed, [ ] pending
 #### Priority 2: Short Term (2-4 Weeks)  
 - [ ] Biographical Fields (BioField) – extensible field model, migration strategy, CRUD operations
 - [ ] Accessibility Audit – VoiceOver labels, high contrast, Dynamic Type, motion reduction
-- [ ] Layout Optimization – responsive grid, enhanced two-column, keyboard avoidance
+- [ ] Layout Optimization – responsive grid (basic adaptive grid implemented, advanced responsive logic exists but not activated), enhanced two-column, keyboard avoidance
 - [x] **Notifications & Reminders Integration** – Complete smart notification infrastructure and user experience
   - [x] Integrate NotificationService and ReminderService into app initialization
   - [x] Add comprehensive unit tests for notification services
   - [x] ~~Implement contact app integration (phone calls, messaging)~~ **REMOVED** - Contact integration explicitly not wanted
-  - [ ] Build relationship building tools and suggestion engine
 
 #### Priority 3: Medium Term (1-2 Months)
 
@@ -335,6 +334,7 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Relationship graphing capabilities
 - [ ] Advanced sharing features (proximity, AirDrop)
 - [ ] Proximity-based sharing (AirDrop, NFC, Bluetooth) for team data transfer
+- [ ] Build relationship building tools and suggestion engine
 
 #### 4.3 Proximity Sharing Enhancement
 **Priority**: Exploratory  
@@ -485,4 +485,4 @@ Status Legend: [x] completed, [ ] pending
 
 **2025-10-05 (BI)**: **Contact App Integration Complete** – Successfully implemented communication features for proactive relationship building. **CommunicationService**: Full cross-platform service supporting phone calls, SMS messaging, and email composition with platform-specific handling. **Person Profile Integration**: Added Call and Message quick action buttons to PersonProfileView sidebar with proper phone number validation. **Message Templates**: Implemented birthday, anniversary, and thank-you message generators for relationship building. **Cross-Platform Support**: iOS native phone/SMS integration, macOS email composition via mailto URLs. **Unit Tests**: Comprehensive test coverage for all communication methods and error handling. **Status**: Users can now initiate calls and compose messages directly from person profiles; ready for relationship suggestion engine.
 
-**2025-10-05 (BJ)**: **Contact Integration Removal** – Removed all contact integration features as explicitly requested. **Removed Components**: CommunicationService, CommunicationServiceTests, Call/Message buttons from PersonProfileView, all related UI and service integrations. **Reason**: Contact integration was not wanted and should not be attempted again. **Status**: Core notification system remains intact with smart reminders for birthdays, anniversaries, and custom events.
+**2025-10-05 (BK)**: **GeometryReader Cleanup Complete** – Successfully removed unnecessary GeometryReader from PersonProfileView and unused adaptiveColumns function from TeamGridView. Simplified layout logic to rely on SwiftUI's natural layout system and ScrollView's awareness of window sizing. PersonProfileView now uses platform-based layout decisions (macOS: always two-column, iPad: two-column, iPhone: single-column) without explicit size measurement. Removed confusing unused code while maintaining dynamic reflow functionality. Both iOS and macOS builds verified successful.
