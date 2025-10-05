@@ -1,36 +1,6 @@
 import Foundation
 import SwiftData
 
-/// Helper for encoding/decoding biographical settings independent of actor isolation
-enum BiographicalDisplayCodec {
-    nonisolated static func encode(_ settings: BiographicalDisplaySettings) -> Data {
-        (try? JSONEncoder().encode(settings)) ?? Data()
-    }
-    
-    nonisolated static func decode(_ data: Data) -> BiographicalDisplaySettings {
-        if let decoded = try? JSONDecoder().decode(BiographicalDisplaySettings.self, from: data) {
-            return decoded
-        }
-        return BiographicalDisplaySettings()
-    }
-}
-
-/// Helper for encoding/decoding notification settings independent of actor isolation
-enum NotificationSettingsCodec {
-    nonisolated static func encode(_ settings: NotificationSettings) -> Data {
-        (try? JSONEncoder().encode(settings)) ?? Data()
-    }
-    
-    nonisolated static func decode(_ data: Data) -> NotificationSettings {
-        if let decoded = try? JSONDecoder().decode(NotificationSettings.self, from: data) {
-            return decoded
-        }
-        return NotificationSettings()
-    }
-}
-
-
-
 /// Application settings
 @Model
 public final class AppSettings {
@@ -50,26 +20,32 @@ public final class AppSettings {
         customFieldDefinitions: [CustomFieldDefinition] = []
     ) {
         self.id = id
-        self.biographicalDisplayData = BiographicalDisplayCodec.encode(biographicalDisplay)
-        self.notificationSettingsData = NotificationSettingsCodec.encode(notificationSettings)
+        self.biographicalDisplayData = (try? JSONEncoder().encode(biographicalDisplay)) ?? Data()
+        self.notificationSettingsData = (try? JSONEncoder().encode(notificationSettings)) ?? Data()
         self.customFieldDefinitions = customFieldDefinitions
     }
     
     public var biographicalDisplay: BiographicalDisplaySettings {
         get {
-            BiographicalDisplayCodec.decode(biographicalDisplayData)
+            if let decoded = try? JSONDecoder().decode(BiographicalDisplaySettings.self, from: biographicalDisplayData) {
+                return decoded
+            }
+            return BiographicalDisplaySettings()
         }
         set {
-            biographicalDisplayData = BiographicalDisplayCodec.encode(newValue)
+            biographicalDisplayData = (try? JSONEncoder().encode(newValue)) ?? Data()
         }
     }
     
     public var notificationSettings: NotificationSettings {
         get {
-            NotificationSettingsCodec.decode(notificationSettingsData)
+            if let decoded = try? JSONDecoder().decode(NotificationSettings.self, from: notificationSettingsData) {
+                return decoded
+            }
+            return NotificationSettings()
         }
         set {
-            notificationSettingsData = NotificationSettingsCodec.encode(newValue)
+            notificationSettingsData = (try? JSONEncoder().encode(newValue)) ?? Data()
         }
     }
 }
