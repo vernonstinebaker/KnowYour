@@ -385,14 +385,14 @@ public struct ValidationBanner: View {
                 VStack(alignment: .leading, spacing: 8) {
                     if let title = title {
                         Text(title)
-                            .font(scaledTitleFont)
+                            .font(scaledTitleFont())
                             .foregroundColor(severity.color.opacity(severity.textOpacity))
                             .accessibilityHeading(.h3)
                     }
                     
                     ForEach(messages, id: \.self) { message in
                         Text("• \(message)")
-                            .font(scaledBodyFont)
+                            .font(scaledBodyFont())
                             .foregroundColor(severity.color.opacity(severity.textOpacity))
                             .lineLimit(nil)
                     }
@@ -413,17 +413,16 @@ public struct ValidationBanner: View {
     }
     
     private var validationBackground: some View {
-        if reduceTransparency {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(severity.color.opacity(severity.backgroundOpacity * 2))
-        } else {
-            RoundedRectangle(cornerRadius: 8)
-                .fill(.regularMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(severity.color.opacity(severity.backgroundOpacity))
-                )
-        }
+        RoundedRectangle(cornerRadius: 8)
+            .fill(reduceTransparency ? severity.color.opacity(severity.backgroundOpacity * 2) : .clear)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(reduceTransparency ? .clear : .regularMaterial)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .fill(severity.color.opacity(reduceTransparency ? 0 : severity.backgroundOpacity))
+            )
     }
     
     private var validationBorder: some View {
@@ -452,19 +451,33 @@ public struct ValidationBanner: View {
     }
     
     private func scaledTitleFont() -> Font {
-        Font.system(
-            size: dynamicTypeSize.bodySize,
-            weight: .semibold,
-            design: .default
-        )
+        let baseSize: CGFloat = 15 // Base size for .body text
+        let scaledSize = scaledFontSize(baseSize)
+        return Font.system(size: scaledSize, weight: .semibold, design: .default)
     }
     
     private func scaledBodyFont() -> Font {
-        Font.system(
-            size: dynamicTypeSize.bodySize * 0.9,
-            weight: .regular,
-            design: .default
-        )
+        let baseSize: CGFloat = 13 // Base size for smaller body text
+        let scaledSize = scaledFontSize(baseSize)
+        return Font.system(size: scaledSize, weight: .regular, design: .default)
+    }
+    
+    private func scaledFontSize(_ baseSize: CGFloat) -> CGFloat {
+        switch dynamicTypeSize {
+        case .xSmall: return baseSize * 0.8
+        case .small: return baseSize * 0.9
+        case .medium: return baseSize
+        case .large: return baseSize * 1.1
+        case .xLarge: return baseSize * 1.2
+        case .xxLarge: return baseSize * 1.3
+        case .xxxLarge: return baseSize * 1.4
+        case .accessibility1: return baseSize * 1.6
+        case .accessibility2: return baseSize * 1.8
+        case .accessibility3: return baseSize * 2.0
+        case .accessibility4: return baseSize * 2.2
+        case .accessibility5: return baseSize * 2.4
+        @unknown default: return baseSize
+        }
     }
     
     private var accessibilityLabel: String {
