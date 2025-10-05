@@ -146,7 +146,7 @@ public class SettingsService: ObservableObject {
     }
     
     /// Update quiet hours
-    public func updateQuietHours(_ quietHours: ClosedRange<Int>?) async throws {
+    public func updateQuietHours(_ quietHours: [ClosedRange<Int>]) async throws {
         var notificationSettings = settings.notificationSettings
         notificationSettings.quietHours = quietHours
         settings.notificationSettings = notificationSettings
