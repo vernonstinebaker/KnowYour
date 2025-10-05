@@ -54,6 +54,11 @@ struct TeamGridView: View {
     @State private var showingTeamManagement = false
     @State private var showingShareExport = false
     @State private var showingShareImport = false
+    @State private var showingFilePicker = false
+    @State private var importData: TeamDataExport?
+    @State private var isImportProcessing = false
+    @State private var importErrorMessage: String?
+    @State private var importSuccessMessage: String?
     
     // MARK: - Accessibility-Aware Materials
     private var accessibleUltraThinMaterial: AnyShapeStyle {
@@ -216,10 +221,17 @@ struct TeamGridView: View {
             }
 
             .sheet(isPresented: $showingShareImport) {
-                ShareImportView()
+                ShareImportView(preloadedImport: importData)
                     .environmentObject(personService)
                     .environmentObject(teamService)
                     .environmentObject(settingsService)
+            }
+            .fileImporter(
+                isPresented: $showingFilePicker,
+                allowedContentTypes: [.json],
+                allowsMultipleSelection: false
+            ) { result in
+                handleFileSelection(result)
             }
             .task {
                 do {
@@ -354,7 +366,51 @@ struct TeamGridView: View {
     }
     
     // MARK: - Sharing / Import Actions
-    private func showImportDialog() { showingShareImport = true }
+    private func showImportDialog() { 
+        showingFilePicker = true
+    }
+    
+    private func handleFileSelection(_ result: Result<[URL], Error>) {
+        switch result {
+        case .success(let urls):
+            guard let url = urls.first else { return }
+            loadImportData(from: url)
+        case .failure(let error):
+            importErrorMessage = "File selection failed: \(error.localizedDescription)"
+        }
+    }
+    
+    private func loadImportData(from url: URL) {
+        isImportProcessing = true
+        Task {
+            do {
+                guard url.startAccessingSecurityScopedResource() else {
+                    await MainActor.run {
+                        importErrorMessage = "Failed to access selected file"
+                        isImportProcessing = false
+                    }
+                    return
+                }
+                defer { url.stopAccessingSecurityScopedResource() }
+                
+                let jsonData = try Data(contentsOf: url)
+                let dataExportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+                let export = try dataExportService.importFromJSON(jsonData)
+                
+                await MainActor.run {
+                    importData = export
+                    showingShareImport = true
+                    isImportProcessing = false
+                    importErrorMessage = nil
+                }
+            } catch {
+                await MainActor.run {
+                    importErrorMessage = "Failed to load file: \(error.localizedDescription)"
+                    isImportProcessing = false
+                }
+            }
+        }
+    }
     
     // MARK: - Toolbar
     @ToolbarContentBuilder

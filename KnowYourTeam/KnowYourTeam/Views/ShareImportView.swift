@@ -88,7 +88,9 @@ struct ShareImportView: View {
                     .progressViewStyle(.linear)
             }
             
-            fileSelectionSection
+            if importData == nil {
+                fileSelectionSection
+            }
             
             if let importData = importData {
                 strategySection
