@@ -48,6 +48,15 @@ public enum DesignTokens {
     public enum Shadows {
         public static let floatingButton = Color.black.opacity(0.1)
     }
+    /// Error and validation styling tokens for consistent error presentation.
+    public enum Validation {
+        public static let errorBackgroundOpacity: Double = 0.15
+        public static let errorBorderOpacity: Double = 0.3
+        public static let errorTextOpacity: Double = 0.9
+        public static let warningBackgroundOpacity: Double = 0.1
+        public static let warningBorderOpacity: Double = 0.2
+        public static let warningTextOpacity: Double = 0.85
+    }
     /// Gradient definitions for layered glass lighting effects (highlight → mid → clear → shadow).
     public enum Gradients {
         public static let pillBarOverlay = LinearGradient(
@@ -295,5 +304,413 @@ public struct TeamAvatarView: View {
                     .stroke(Color.white.opacity(0.3), lineWidth: stroke ? 1 : 0)
             )
             .accessibilityHidden(true)
+    }
+}
+
+// MARK: - Validation Banner
+/// Contextual validation feedback component with Liquid Glass styling.
+/// Displays errors or warnings in a non-blocking manner within form sections.
+public struct ValidationBanner: View {
+    private let messages: [String]
+    private let severity: Severity
+    private let title: String?
+    
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorSchemeContrast) private var colorSchemeContrast
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    
+    public enum Severity {
+        case error
+        case warning
+        
+        var color: Color {
+            switch self {
+            case .error: return .red
+            case .warning: return .orange
+            }
+        }
+        
+        var backgroundOpacity: Double {
+            switch self {
+            case .error: return DesignTokens.Validation.errorBackgroundOpacity
+            case .warning: return DesignTokens.Validation.warningBackgroundOpacity
+            }
+        }
+        
+        var borderOpacity: Double {
+            switch self {
+            case .error: return DesignTokens.Validation.errorBorderOpacity
+            case .warning: return DesignTokens.Validation.warningBorderOpacity
+            }
+        }
+        
+        var textOpacity: Double {
+            switch self {
+            case .error: return DesignTokens.Validation.errorTextOpacity
+            case .warning: return DesignTokens.Validation.warningTextOpacity
+            }
+        }
+        
+        var iconName: String {
+            switch self {
+            case .error: return "exclamationmark.triangle.fill"
+            case .warning: return "exclamationmark.circle.fill"
+            }
+        }
+        
+        var defaultTitle: String {
+            switch self {
+            case .error: return "Please fix the following issues:"
+            case .warning: return "Please review the following:"
+            }
+        }
+    }
+    
+    public init(messages: [String], severity: Severity = .error, title: String? = nil) {
+        self.messages = messages
+        self.severity = severity
+        self.title = title ?? severity.defaultTitle
+    }
+    
+    public var body: some View {
+        if messages.isEmpty {
+            EmptyView()
+        } else {
+            HStack(alignment: .top, spacing: 12) {
+                Image(systemName: severity.iconName)
+                    .foregroundColor(severity.color.opacity(severity.textOpacity))
+                    .font(.system(size: scaledIconSize, weight: .semibold))
+                    .accessibilityHidden(true)
+                
+                VStack(alignment: .leading, spacing: 8) {
+                    if let title = title {
+                        Text(title)
+                            .font(scaledTitleFont)
+                            .foregroundColor(severity.color.opacity(severity.textOpacity))
+                            .accessibilityHeading(.h3)
+                    }
+                    
+                    ForEach(messages, id: \.self) { message in
+                        Text("• \(message)")
+                            .font(scaledBodyFont)
+                            .foregroundColor(severity.color.opacity(severity.textOpacity))
+                            .lineLimit(nil)
+                    }
+                }
+                
+                Spacer()
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(validationBackground)
+            .overlay(validationBorder)
+            .clipShape(RoundedRectangle(cornerRadius: 8))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityValue(accessibilityValue)
+            .accessibilityHint(accessibilityHint)
+        }
+    }
+    
+    private var validationBackground: some View {
+        if reduceTransparency {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(severity.color.opacity(severity.backgroundOpacity * 2))
+        } else {
+            RoundedRectangle(cornerRadius: 8)
+                .fill(.regularMaterial)
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(severity.color.opacity(severity.backgroundOpacity))
+                )
+        }
+    }
+    
+    private var validationBorder: some View {
+        RoundedRectangle(cornerRadius: 8)
+            .stroke(
+                severity.color.opacity(severity.borderOpacity),
+                lineWidth: 1
+            )
+    }
+    
+    private var scaledIconSize: CGFloat {
+        switch dynamicTypeSize {
+        case .xSmall, .small: return 16
+        case .medium: return 18
+        case .large: return 20
+        case .xLarge: return 22
+        case .xxLarge: return 24
+        case .xxxLarge: return 26
+        case .accessibility1: return 28
+        case .accessibility2: return 30
+        case .accessibility3: return 32
+        case .accessibility4: return 34
+        case .accessibility5: return 36
+        @unknown default: return 18
+        }
+    }
+    
+    private func scaledTitleFont() -> Font {
+        Font.system(
+            size: dynamicTypeSize.bodySize,
+            weight: .semibold,
+            design: .default
+        )
+    }
+    
+    private func scaledBodyFont() -> Font {
+        Font.system(
+            size: dynamicTypeSize.bodySize * 0.9,
+            weight: .regular,
+            design: .default
+        )
+    }
+    
+    private var accessibilityLabel: String {
+        let severityText = severity == .error ? "Error" : "Warning"
+        return "\(severityText) banner with \(messages.count) \(messages.count == 1 ? "message" : "messages")"
+    }
+    
+    private var accessibilityValue: String {
+        messages.joined(separator: ". ")
+    }
+    
+    private var accessibilityHint: String {
+        severity == .error ? "These issues must be resolved before saving" : "These items should be reviewed before saving"
+    }
+}
+
+// MARK: - Discard Changes Dialog
+/// Enhanced discard confirmation dialog with detailed change summary.
+/// Shows specific fields and sections that have been modified.
+public struct DiscardChangesDialog: View {
+    private let session: PersonEditSession
+    private let originalPerson: Person
+    private let onDiscard: () -> Void
+    private let onCancel: () -> Void
+    
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    
+    public init(session: PersonEditSession, originalPerson: Person, onDiscard: @escaping () -> Void, onCancel: @escaping () -> Void) {
+        self.session = session
+        self.originalPerson = originalPerson
+        self.onDiscard = onDiscard
+        self.onCancel = onCancel
+    }
+    
+    public var body: some View {
+        VStack(spacing: 20) {
+            // Header
+            VStack(spacing: 8) {
+                Image(systemName: "arrow.uturn.backward")
+                    .font(.system(size: 32, weight: .light))
+                    .foregroundColor(.secondary)
+                    .accessibilityHidden(true)
+                
+                Text("Discard Changes?")
+                    .font(.headline)
+                    .accessibilityHeading(.h2)
+            }
+            
+            // Change Summary
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("The following changes will be lost:")
+                        .font(.subheadline)
+                        .foregroundColor(.secondary)
+                    
+                    changeSummaryView
+                }
+            }
+            .frame(maxHeight: 200)
+            
+            // Action Buttons
+            HStack(spacing: 12) {
+                Button("Keep Editing", role: .cancel, action: onCancel)
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("discard.cancel")
+                
+                Button("Discard", role: .destructive, action: onDiscard)
+                    .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("discard.confirm")
+            }
+        }
+        .padding(24)
+        .frame(width: 400, alignment: .top)
+        .background(LiquidGlassSheetBackground())
+        .presentationDetents([.medium])
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Discard changes confirmation")
+        .accessibilityValue(changeSummaryAccessibilityValue)
+    }
+    
+    private var changeSummaryView: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // Basic Info Changes
+            if hasBasicInfoChanges {
+                sectionSummary("Basic Information", changes: basicInfoChanges)
+            }
+            
+            // Relationships Changes
+            if hasRelationshipChanges {
+                sectionSummary("Relationships", changes: relationshipChanges)
+            }
+            
+            // Employment Changes
+            if hasEmploymentChanges {
+                sectionSummary("Employment", changes: employmentChanges)
+            }
+            
+            // Interests Changes
+            if hasInterestChanges {
+                sectionSummary("Interests", changes: interestChanges)
+            }
+            
+            // Activity Changes
+            if hasActivityChanges {
+                sectionSummary("Activity", changes: activityChanges)
+            }
+        }
+    }
+    
+    private func sectionSummary(_ title: String, changes: [String]) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.primary)
+            
+            ForEach(changes, id: \.self) { change in
+                Text("• \(change)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                    .lineLimit(2)
+            }
+        }
+        .padding(.vertical, 4)
+    }
+    
+    // MARK: - Change Detection Logic
+    
+    private var hasBasicInfoChanges: Bool {
+        session.firstName != originalPerson.firstName ||
+        session.middleName != originalPerson.middleName ||
+        session.lastName != originalPerson.lastName ||
+        session.preferredName != originalPerson.preferredName ||
+        session.currentTitle != originalPerson.currentTitle ||
+        session.onboardDate != originalPerson.onboardDate ||
+        session.onboardTitle != originalPerson.onboardTitle ||
+        session.birthday != originalPerson.birthday ||
+        session.email != originalPerson.email ||
+        session.phone != originalPerson.phone ||
+        session.profileImageData != originalPerson.profileImageData
+    }
+    
+    private var basicInfoChanges: [String] {
+        var changes: [String] = []
+        if session.firstName != originalPerson.firstName { changes.append("First name changed") }
+        if session.middleName != originalPerson.middleName { changes.append("Middle name changed") }
+        if session.lastName != originalPerson.lastName { changes.append("Last name changed") }
+        if session.preferredName != originalPerson.preferredName { changes.append("Preferred name changed") }
+        if session.currentTitle != originalPerson.currentTitle { changes.append("Current title changed") }
+        if session.onboardDate != originalPerson.onboardDate { changes.append("Onboard date changed") }
+        if session.onboardTitle != originalPerson.onboardTitle { changes.append("Onboard title changed") }
+        if session.birthday != originalPerson.birthday { changes.append("Birthday changed") }
+        if session.email != originalPerson.email { changes.append("Email changed") }
+        if session.phone != originalPerson.phone { changes.append("Phone changed") }
+        if session.profileImageData != originalPerson.profileImageData { changes.append("Profile image changed") }
+        return changes
+    }
+    
+    private var hasRelationshipChanges: Bool {
+        let originalIds = Set(originalPerson.relationships.map { $0.id })
+        let draftIds = Set(session.relationshipDrafts.filter { !$0.isDeleted }.map { $0.id })
+        return originalIds != draftIds || session.relationshipDrafts.contains { $0.isNew || $0.isDeleted }
+    }
+    
+    private var relationshipChanges: [String] {
+        var changes: [String] = []
+        let added = session.relationshipDrafts.filter { $0.isNew && !$0.isDeleted }.count
+        let deleted = session.relationshipDrafts.filter { $0.isDeleted }.count
+        let modified = session.relationshipDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.relationships.count
+        
+        if added > 0 { changes.append("\(added) relationship\(added == 1 ? "" : "s") added") }
+        if deleted > 0 { changes.append("\(deleted) relationship\(deleted == 1 ? "" : "s") removed") }
+        if modified > 0 { changes.append("\(modified) relationship\(modified == 1 ? "" : "s") modified") }
+        
+        return changes
+    }
+    
+    private var hasEmploymentChanges: Bool {
+        let originalIds = Set(originalPerson.employmentHistory.map { $0.id })
+        let draftIds = Set(session.employmentDrafts.filter { !$0.isDeleted }.map { $0.id })
+        return originalIds != draftIds || session.employmentDrafts.contains { $0.isNew || $0.isDeleted }
+    }
+    
+    private var employmentChanges: [String] {
+        var changes: [String] = []
+        let added = session.employmentDrafts.filter { $0.isNew && !$0.isDeleted }.count
+        let deleted = session.employmentDrafts.filter { $0.isDeleted }.count
+        let modified = session.employmentDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.employmentHistory.count
+        
+        if added > 0 { changes.append("\(added) employment\(added == 1 ? "" : "s") added") }
+        if deleted > 0 { changes.append("\(deleted) employment\(deleted == 1 ? "" : "s") removed") }
+        if modified > 0 { changes.append("\(modified) employment\(modified == 1 ? "" : "s") modified") }
+        
+        return changes
+    }
+    
+    private var hasInterestChanges: Bool {
+        let originalIds = Set(originalPerson.interests.map { $0.id })
+        let draftIds = Set(session.interestDrafts.filter { !$0.isDeleted }.map { $0.id })
+        return originalIds != draftIds || session.interestDrafts.contains { $0.isNew || $0.isDeleted }
+    }
+    
+    private var interestChanges: [String] {
+        var changes: [String] = []
+        let added = session.interestDrafts.filter { $0.isNew && !$0.isDeleted }.count
+        let deleted = session.interestDrafts.filter { $0.isDeleted }.count
+        let modified = session.interestDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.interests.count
+        
+        if added > 0 { changes.append("\(added) interest\(added == 1 ? "" : "s") added") }
+        if deleted > 0 { changes.append("\(deleted) interest\(deleted == 1 ? "" : "s") removed") }
+        if modified > 0 { changes.append("\(modified) interest\(modified == 1 ? "" : "s") modified") }
+        
+        return changes
+    }
+    
+    private var hasActivityChanges: Bool {
+        let originalIds = Set(originalPerson.activities.map { $0.id })
+        let draftIds = Set(session.activityDrafts.filter { !$0.isDeleted }.map { $0.id })
+        return originalIds != draftIds || session.activityDrafts.contains { $0.isNew || $0.isDeleted }
+    }
+    
+    private var activityChanges: [String] {
+        var changes: [String] = []
+        let added = session.activityDrafts.filter { $0.isNew && !$0.isDeleted }.count
+        let deleted = session.activityDrafts.filter { $0.isDeleted }.count
+        let modified = session.activityDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.activities.count
+        
+        if added > 0 { changes.append("\(added) activit\(added == 1 ? "y" : "ies") added") }
+        if deleted > 0 { changes.append("\(deleted) activit\(deleted == 1 ? "y" : "ies") removed") }
+        if modified > 0 { changes.append("\(modified) activit\(modified == 1 ? "y" : "ies") modified") }
+        
+        return changes
+    }
+    
+    private var changeSummaryAccessibilityValue: String {
+        let sections = [
+            hasBasicInfoChanges ? "Basic information" : nil,
+            hasRelationshipChanges ? "Relationships" : nil,
+            hasEmploymentChanges ? "Employment" : nil,
+            hasInterestChanges ? "Interests" : nil,
+            hasActivityChanges ? "Activity" : nil
+        ].compactMap { $0 }
+        
+        if sections.isEmpty {
+            return "No changes detected"
+        } else {
+            return "Changes in: \(sections.joined(separator: ", "))"
+        }
     }
 }

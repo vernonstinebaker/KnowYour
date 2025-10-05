@@ -327,6 +327,19 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Extended timeline visualization
 - [ ] Relationship graphing capabilities
 - [ ] Advanced sharing features (proximity, AirDrop)
+- [ ] Proximity-based sharing (AirDrop, NFC, Bluetooth) for team data transfer
+
+#### 4.3 Proximity Sharing Enhancement
+**Priority**: Exploratory  
+**Rationale**: Enable direct device-to-device data sharing for improved user experience  
+**Acceptance Criteria**:
+- [ ] AirDrop integration for team data transfer
+- [ ] NFC sharing support for iOS devices
+- [ ] Bluetooth proximity sharing capabilities
+- [ ] Cross-platform proximity sharing (iOS/macOS compatibility)
+- [ ] Security validation for proximity transfers
+- [ ] Progress indication for large data transfers
+- [ ] Fallback to standard sharing when proximity unavailable
 
 ---
 

@@ -38,10 +38,10 @@ struct PersonProfileView: View {
     // Editing State
     @State private var isEditing = false
     @State private var session: PersonEditSession? = nil
-    @State private var showDiscardConfirm = false
-    @State private var showValidationAlert = false
+    @State private var showDiscardDialog = false
     @State private var showSaveErrorAlert = false
     @State private var isSaving = false
+    @State private var previousValidationErrorCount = 0
     
     // Tab Navigation
     @State private var selectedTab: ProfileTab = .overview
@@ -104,21 +104,24 @@ struct PersonProfileView: View {
                 }
             }
         }
-        .alert("Discard Changes?", isPresented: $showDiscardConfirm) {
-            Button("Keep Editing", role: .cancel) {}
-            Button("Discard", role: .destructive) { cancelEdits(discardConfirmed: true) }
-        } message: {
-            Text("You have unsaved changes. Discard them?")
-        }
-        .alert("Validation Issues", isPresented: $showValidationAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(validationMessages.joined(separator: "\n"))
+        .onChange(of: session) { oldValue, newValue in
+            announceValidationErrorsIfNeeded()
         }
         .alert("Save Failed", isPresented: $showSaveErrorAlert) {
             Button("OK", role: .cancel) {}
         } message: {
             Text("An unexpected error occurred while saving. Please try again.")
+        }
+        .sheet(isPresented: $showDiscardDialog) {
+            if let session {
+                DiscardChangesDialog(
+                    session: session,
+                    originalPerson: person,
+                    onDiscard: { cancelEdits(discardConfirmed: true) },
+                    onCancel: { showDiscardDialog = false }
+                )
+                .presentationDetents([.medium])
+            }
         }
         .overlay(alignment: .topTrailing) { toolbarButtonCluster }
         #if os(macOS)
@@ -567,6 +570,17 @@ HStack(alignment: .top, spacing: 16) {
     // MARK: - Overview Tab
     private func overviewTabContent(availableWidth: CGFloat) -> some View {
         VStack(spacing: 32) {
+            if isEditing, let session {
+                let errors = session.errorsForSection(.overview)
+                if !errors.isEmpty {
+                    ValidationBanner(
+                        messages: errors.map(PersonEditSession.message(for:)),
+                        severity: .error,
+                        title: "Please fix the following issues:"
+                    )
+                    .accessibilityIdentifier("profile.validation.overview")
+                }
+            }
             basicInfoSection(availableWidth: availableWidth)
             datesSection(availableWidth: availableWidth)
             interestsSection
@@ -577,6 +591,17 @@ HStack(alignment: .top, spacing: 16) {
     private func relationshipsTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 32) {
             sectionHeader("Relationships")
+            if isEditing, let session {
+                let errors = session.errorsForSection(.relationships)
+                if !errors.isEmpty {
+                    ValidationBanner(
+                        messages: errors.map(PersonEditSession.message(for:)),
+                        severity: .error,
+                        title: "Please fix the following issues:"
+                    )
+                    .accessibilityIdentifier("profile.validation.relationships")
+                }
+            }
             if isEditing {
                 relationshipDraftsEditor
             } else {
@@ -590,6 +615,17 @@ HStack(alignment: .top, spacing: 16) {
     private func employmentTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 32) {
             sectionHeader("Employment History")
+            if isEditing, let session {
+                let errors = session.errorsForSection(.employment)
+                if !errors.isEmpty {
+                    ValidationBanner(
+                        messages: errors.map(PersonEditSession.message(for:)),
+                        severity: .error,
+                        title: "Please fix the following issues:"
+                    )
+                    .accessibilityIdentifier("profile.validation.employment")
+                }
+            }
             if isEditing {
                 employmentDraftsEditor
             } else {
@@ -599,18 +635,29 @@ HStack(alignment: .top, spacing: 16) {
         .accessibilityIdentifier("profile.section.employment")
     }
     
-     // MARK: - Activity Tab
-     private func activityTabContent(availableWidth: CGFloat) -> some View {
-         VStack(alignment: .leading, spacing: 24) {
-             sectionHeader("Recent Activity")
-             if isEditing {
-                 activityDraftsEditor
-             } else {
-                 activityReadView
-             }
-         }
-         .accessibilityIdentifier("profile.section.activity")
-     }
+      // MARK: - Activity Tab
+      private func activityTabContent(availableWidth: CGFloat) -> some View {
+          VStack(alignment: .leading, spacing: 24) {
+              sectionHeader("Recent Activity")
+              if isEditing, let session {
+                  let errors = session.errorsForSection(.activity)
+                  if !errors.isEmpty {
+                      ValidationBanner(
+                          messages: errors.map(PersonEditSession.message(for:)),
+                          severity: .error,
+                          title: "Please fix the following issues:"
+                      )
+                      .accessibilityIdentifier("profile.validation.activity")
+                  }
+              }
+              if isEditing {
+                  activityDraftsEditor
+              } else {
+                  activityReadView
+              }
+          }
+          .accessibilityIdentifier("profile.section.activity")
+      }
 
      // MARK: - Activity (Read Mode)
      private var activityReadView: some View {
@@ -1772,41 +1819,13 @@ HStack(alignment: .top, spacing: 16) {
     // MARK: - Validation & Save Logic
     private var canSave: Bool {
         guard let session else { return false }
-        return session.isDirty(comparedTo: person) && session.validate().isEmpty && !isSaving
+        return session.isDirty(comparedTo: person) && !session.hasBlockingErrors() && !isSaving
     }
-    private var validationMessages: [String] { (session?.validate() ?? []).map(message(for:)) }
-    
-     private func message(for issue: PersonEditSession.ValidationError) -> String {
-        switch issue {
-        case .emptyLastName: return "Last name cannot be empty"
-        case .interestEmptyName(let id): return "Interest name cannot be empty (\(shortID(id)))"
-        case .relationshipEmptyName: return "Relationship name cannot be empty"
-        case .employmentCompanyEmptyName: return "Company name cannot be empty"
-        case .employmentCompanyDateInversion: return "Company end date must be after start"
-        case .employmentRoleEmptyTitle: return "Role title cannot be empty"
-        case .employmentRoleDateInversion: return "Role end date must be after start"
-        case .multipleCurrentCompanies: return "Only one current company allowed"
-        case .activityDateInversion: return "Activity end date must be after start"
-        }
-    }
-    private func issueKey(_ issue: PersonEditSession.ValidationError) -> String {
-        switch issue {
-        case .emptyLastName: return "lastName"
-        case .interestEmptyName(let id): return "interest-\(id.uuidString)"
-        case .relationshipEmptyName(let id): return "relationship-\(id.uuidString)"
-        case .employmentCompanyEmptyName(let id): return "company-\(id.uuidString)"
-        case .employmentCompanyDateInversion(let id): return "company-date-\(id.uuidString)"
-        case .employmentRoleEmptyTitle(let companyId, let roleId): return "role-title-\(companyId.uuidString)-\(roleId.uuidString)"
-        case .employmentRoleDateInversion(let companyId, let roleId): return "role-date-\(companyId.uuidString)-\(roleId.uuidString)"
-        case .multipleCurrentCompanies: return "company-current-multiple"
-        case .activityDateInversion(let id): return "activity-date-\(id.uuidString)"
-        }
-    }
-    private func shortID(_ id: UUID) -> String { String(id.uuidString.prefix(4)) }
     
     // MARK: - Editing Actions
     private func beginEditing() {
         session = PersonEditSession(person: person)
+        previousValidationErrorCount = 0 // Reset error count when starting edit
         if reduceMotion {
             isEditing = true
         } else {
@@ -1826,7 +1845,35 @@ HStack(alignment: .top, spacing: 16) {
             }
             return
         }
-        showDiscardConfirm = true
+        showDiscardDialog = true
+    }
+    
+    // MARK: - Accessibility Helpers
+    private func announceValidationErrorsIfNeeded() {
+        guard isEditing, let session else { return }
+        let currentErrorCount = session.blockingErrors().count
+        
+        if currentErrorCount > previousValidationErrorCount {
+            // New errors appeared
+            let newErrorCount = currentErrorCount - previousValidationErrorCount
+            #if os(iOS)
+            let announcement = newErrorCount == 1 
+                ? "Validation error found" 
+                : "\(newErrorCount) validation errors found"
+            UIAccessibility.post(notification: .announcement, argument: announcement)
+            #endif
+        } else if currentErrorCount < previousValidationErrorCount {
+            // Errors were resolved
+            let resolvedCount = previousValidationErrorCount - currentErrorCount
+            #if os(iOS)
+            let announcement = resolvedCount == 1 
+                ? "Validation error resolved" 
+                : "\(resolvedCount) validation errors resolved"
+            UIAccessibility.post(notification: .announcement, argument: announcement)
+            #endif
+        }
+        
+        previousValidationErrorCount = currentErrorCount
     }
     // MARK: - Quick Actions
     private func shareProfile() {
@@ -1875,8 +1922,6 @@ HStack(alignment: .top, spacing: 16) {
     
     private func performSave() {
         guard let session else { return }
-        let issues = session.validate()
-        guard issues.isEmpty else { showValidationAlert = true; return }
         guard session.isDirty(comparedTo: person) else {
             self.session = nil
             if reduceMotion {

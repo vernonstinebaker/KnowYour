@@ -16,6 +16,20 @@ public struct PersonEditSession: Hashable, Sendable {
     public var profileImageData: Data?
     
     // MARK: - Draft Nested Types
+    public var id: UUID
+    public var firstName: String
+    public var middleName: String
+    public var lastName: String
+    public var preferredName: String
+    public var currentTitle: String
+    public var onboardDate: Date
+    public var onboardTitle: String
+    public var birthday: Date?
+    public var email: String
+    public var phone: String
+    public var profileImageData: Data?
+    
+    // MARK: - Draft Nested Types
     public struct RelationshipDraft: Hashable, Sendable {
         public var id: UUID
         public var type: RelationshipType
@@ -205,7 +219,15 @@ public struct PersonEditSession: Hashable, Sendable {
         case multipleCurrentCompanies
         case activityDateInversion(id: UUID)
     }
- 
+    
+    /// Profile sections for organizing validation errors and UI layout.
+    public enum ProfileSection {
+        case overview
+        case relationships
+        case employment
+        case activity
+    }
+  
     /// Validate required fields & draft collections; returns array so UI can show multiple issues simultaneously.
     public func validate() -> [ValidationError] {
         let t = trimmed()
@@ -247,6 +269,79 @@ public struct PersonEditSession: Hashable, Sendable {
             }
         }
         return issues
+    }
+    
+    /// Filter validation errors by profile section for contextual display.
+    public func errorsForSection(_ section: ProfileSection) -> [ValidationError] {
+        let allErrors = validate()
+        return allErrors.filter { error in
+            switch section {
+            case .overview:
+                switch error {
+                case .emptyLastName, .interestEmptyName:
+                    return true
+                default:
+                    return false
+                }
+            case .relationships:
+                switch error {
+                case .relationshipEmptyName:
+                    return true
+                default:
+                    return false
+                }
+            case .employment:
+                switch error {
+                case .employmentCompanyEmptyName, .employmentCompanyDateInversion,
+                     .employmentRoleEmptyTitle, .employmentRoleDateInversion, .multipleCurrentCompanies:
+                    return true
+                default:
+                    return false
+                }
+            case .activity:
+                switch error {
+                case .activityDateInversion:
+                    return true
+                default:
+                    return false
+                }
+            }
+        }
+    }
+    
+    /// Get validation errors that are blocking (errors) vs warnings (currently none).
+    public func blockingErrors() -> [ValidationError] {
+        validate() // All current errors are blocking
+    }
+    
+    /// Get validation warnings that don't prevent saving (currently none).
+    public func validationWarnings() -> [ValidationError] {
+        [] // No warnings implemented yet
+    }
+
+    /// Whether the draft has any validation errors that prevent saving.
+    public func hasBlockingErrors() -> Bool {
+        !blockingErrors().isEmpty
+    }
+    
+    /// Whether the draft has any validation warnings.
+    public func hasValidationWarnings() -> Bool {
+        !validationWarnings().isEmpty
+    }
+
+    /// Returns a user-friendly message for a validation error.
+    public static func message(for error: ValidationError) -> String {
+        switch error {
+        case .emptyLastName: return "Last name cannot be empty"
+        case .interestEmptyName: return "Interest name cannot be empty"
+        case .relationshipEmptyName: return "Relationship name cannot be empty"
+        case .employmentCompanyEmptyName: return "Company name cannot be empty"
+        case .employmentCompanyDateInversion: return "Company end date must be after start"
+        case .employmentRoleEmptyTitle: return "Role title cannot be empty"
+        case .employmentRoleDateInversion: return "Role end date must be after start"
+        case .multipleCurrentCompanies: return "Only one current company allowed"
+        case .activityDateInversion: return "Activity end date must be after start"
+        }
     }
 
     /// Whether the draft differs from the original person (basic scalar comparison for now).
