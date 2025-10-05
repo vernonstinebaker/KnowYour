@@ -27,7 +27,7 @@ public class ReminderService: ObservableObject {
     /// Calculate and schedule reminders for all people
     public func refreshReminders() async {
         guard settingsService.settings.notificationSettings.isEnabled else {
-            await notificationService.cancelAllNotifications()
+            notificationService.cancelAllNotifications()
             upcomingReminders = []
             return
         }

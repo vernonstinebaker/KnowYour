@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Service for handling communication actions like phone calls and messaging
 @MainActor
-public class CommunicationService: ObservableObject {
+public class CommunicationService {
     
     public enum CommunicationError: LocalizedError {
         case phoneNotAvailable
