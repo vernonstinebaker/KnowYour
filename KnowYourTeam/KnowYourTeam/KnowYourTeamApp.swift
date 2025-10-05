@@ -48,6 +48,8 @@ struct KnowYourTeamApp: App {
     private let personService: PersonService
     private let teamService: TeamService
     private let settingsService: SettingsService
+    private let notificationService: NotificationService
+    private let reminderService: ReminderService
     private let profileImageSelector: ProfileImageSelecting
     
     init() {
@@ -69,6 +71,18 @@ struct KnowYourTeamApp: App {
         settingsService = SettingsService(persistenceService: persistenceService)
         Self.logger.info("✅ SettingsService created")
         
+        Self.logger.info("🔔 Creating NotificationService")
+        notificationService = NotificationService()
+        Self.logger.info("✅ NotificationService created")
+        
+        Self.logger.info("📅 Creating ReminderService")
+        reminderService = ReminderService(
+            notificationService: notificationService,
+            personService: personService,
+            settingsService: settingsService
+        )
+        Self.logger.info("✅ ReminderService created")
+        
         Self.logger.info("📸 Creating ProfileImageSelector")
         #if os(iOS)
         profileImageSelector = IOSProfileImageSelector()
@@ -89,6 +103,8 @@ struct KnowYourTeamApp: App {
                 .environmentObject(personService)
                 .environmentObject(teamService)
                 .environmentObject(settingsService)
+                .environmentObject(notificationService)
+                .environmentObject(reminderService)
                 .environment(\.profileImageSelector, profileImageSelector)
         }
 #if os(macOS)
@@ -97,6 +113,8 @@ struct KnowYourTeamApp: App {
                 .environmentObject(personService)
                 .environmentObject(teamService)
                 .environmentObject(settingsService)
+                .environmentObject(notificationService)
+                .environmentObject(reminderService)
                 .environment(\.profileImageSelector, profileImageSelector)
         }
         .menuBarExtraStyle(.window)
