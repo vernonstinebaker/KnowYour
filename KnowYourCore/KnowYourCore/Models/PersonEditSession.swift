@@ -16,20 +16,6 @@ public struct PersonEditSession: Hashable, Sendable {
     public var profileImageData: Data?
     
     // MARK: - Draft Nested Types
-    public var id: UUID
-    public var firstName: String
-    public var middleName: String
-    public var lastName: String
-    public var preferredName: String
-    public var currentTitle: String
-    public var onboardDate: Date
-    public var onboardTitle: String
-    public var birthday: Date?
-    public var email: String
-    public var phone: String
-    public var profileImageData: Data?
-    
-    // MARK: - Draft Nested Types
     public struct RelationshipDraft: Hashable, Sendable {
         public var id: UUID
         public var type: RelationshipType
