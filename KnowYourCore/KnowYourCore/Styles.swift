@@ -413,16 +413,21 @@ public struct ValidationBanner: View {
     }
     
     private var validationBackground: some View {
-        RoundedRectangle(cornerRadius: 8)
-            .fill(reduceTransparency ? severity.color.opacity(severity.backgroundOpacity * 2) : .clear)
-            .overlay(
+        Group {
+            if reduceTransparency {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(reduceTransparency ? .clear : .regularMaterial)
-            )
-            .overlay(
+                    .fill(severity.color.opacity(severity.backgroundOpacity * 2))
+            } else {
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(severity.color.opacity(reduceTransparency ? 0 : severity.backgroundOpacity))
-            )
+                    .fill(AnyShapeStyle(.regularMaterial))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(severity.color.opacity(severity.backgroundOpacity))
+                    )
+            }
+        }
+    }
+        }
     }
     
     private var validationBorder: some View {
