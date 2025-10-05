@@ -54,24 +54,24 @@ Every development task must meet the following criteria before being considered 
 - [ ] Mock external dependencies appropriately
 
 ### 2. Build Verification
-- [ ] Application builds successfully without errors on iOS
-- [ ] Application builds successfully without errors on macOS
-- [ ] Application builds without warnings on both platforms
+- [ ] Application builds successfully without errors or warnings on iOS
+- [ ] Application builds successfully without errors or warnings on macOS
 - [ ] All compiler warnings addressed or explicitly documented
 - [ ] Cross-platform compatibility verified for shared KnowYourCore module
+
 ### 3. Test Execution
-- [ ] All existing tests continue to pass on iOS
-- [ ] All existing tests continue to pass on macOS
-- [ ] All new tests pass on both platforms
+- [ ] All existing tests pass on iOS
+- [ ] All existing tests pass on macOS
 - [ ] No test failures or flaky tests introduced on either platform
 
 ### 4. Version Control
 - [ ] Build successful and all tests passing
-- [ ] AGENTS.md unified work tracker updated for this change
+- [ ] AGENTS.md updated for this change
 - [ ] Code committed with meaningful, descriptive commit message
 - [ ] Code pushed directly to main branch (mainline development)
 - [ ] Follow conventional commit format: `type(scope): description`
 - [ ] **No branching**: All development happens directly on main branch
+
 ### 5. Code Style
 - [ ] Follow Swift API Design Guidelines
 - [ ] Use proper access control (private, internal, public)
@@ -95,7 +95,8 @@ Every development task must meet the following criteria before being considered 
 - [ ] Maintain consistent file and folder structure
 
 ### 8. UI Design Compliance
-- [ ] Follow Liquid Glass design constraints (see 'Liquid Glass Tokenization' section)
+- [ ] Follow Liquid Glass design standards per Apple's guidance
+- [ ] Follow Apple's HIG
 - [ ] Implement Liquid Glass design patterns with proper material layering
 - [ ] Use ultra-thin materials (.ultraThinMaterial.opacity(0.05)) for toolbar elements
 - [ ] Apply regular materials with gradient overlays for interactive elements
@@ -123,6 +124,7 @@ Every development task must meet the following criteria before being considered 
   - Stroke overlays: `Color.white.opacity(0.3)` maximum
 - Ensure accessibility compliance and cross-platform compatibility
 - Implement proper error handling and loading states with smooth animations
+- 
 ### 3. Completion Phase
 - Run full test suite
 - Perform build verification

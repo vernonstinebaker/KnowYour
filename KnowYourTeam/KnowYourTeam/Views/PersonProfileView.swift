@@ -1875,6 +1875,9 @@ HStack(alignment: .top, spacing: 16) {
         
         previousValidationErrorCount = currentErrorCount
     }
+    
+    // MARK: - Quick Actions
+    private func shareProfile() {
         #if os(macOS)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()

@@ -117,24 +117,20 @@ struct SettingsView: View {
                              )
                          )
                          
-                         NavigationLink(destination: NotificationSettingsDetailView()) {
-                             HStack {
-                                 Image(systemName: "bell.badge.fill")
-                                     .font(.system(size: 16, weight: .medium))
-                                     .foregroundColor(.accentColor)
-                                     .frame(width: 20, height: 20)
-                                 
-                                 Text("Notification Settings")
-                                     .font(.body)
-                                 
-                                 Spacer()
-                                 
-                                 Image(systemName: "chevron.right")
-                                     .font(.system(size: 14, weight: .medium))
-                                     .foregroundColor(.secondary)
-                             }
-                             .padding(.vertical, 2)
-                         }
+                          NavigationLink(destination: NotificationSettingsDetailView()) {
+                              HStack {
+                                  Image(systemName: "bell.badge.fill")
+                                      .font(.system(size: 16, weight: .medium))
+                                      .foregroundColor(.accentColor)
+                                      .frame(width: 20, height: 20)
+                                  
+                                  Text("Notification Settings")
+                                      .font(.body)
+                                  
+                                  Spacer()
+                              }
+                              .padding(.vertical, 2)
+                          }
                      } header: {
                          Text("Notifications & Reminders")
                      }
