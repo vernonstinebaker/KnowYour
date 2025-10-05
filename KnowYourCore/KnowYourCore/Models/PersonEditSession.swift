@@ -316,7 +316,7 @@ public struct PersonEditSession: Hashable, Sendable {
     }
 
     /// Returns a user-friendly message for a validation error.
-    public static func message(for error: ValidationError) -> String {
+    public static nonisolated func message(for error: ValidationError) -> String {
         switch error {
         case .emptyLastName: return "Last name cannot be empty"
         case .interestEmptyName: return "Interest name cannot be empty"

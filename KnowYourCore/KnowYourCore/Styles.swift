@@ -376,40 +376,44 @@ public struct ValidationBanner: View {
         if messages.isEmpty {
             EmptyView()
         } else {
-            HStack(alignment: .top, spacing: 12) {
-                Image(systemName: severity.iconName)
-                    .foregroundColor(severity.color.opacity(severity.textOpacity))
-                    .font(.system(size: scaledIconSize, weight: .semibold))
-                    .accessibilityHidden(true)
-                
-                VStack(alignment: .leading, spacing: 8) {
-                    if let title = title {
-                        Text(title)
-                            .font(scaledTitleFont())
-                            .foregroundColor(severity.color.opacity(severity.textOpacity))
-                            .accessibilityHeading(.h3)
-                    }
-                    
-                    ForEach(messages, id: \.self) { message in
-                        Text("• \(message)")
-                            .font(scaledBodyFont())
-                            .foregroundColor(severity.color.opacity(severity.textOpacity))
-                            .lineLimit(nil)
-                    }
+            bannerContent
+        }
+    }
+    
+    private var bannerContent: some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: severity.iconName)
+                .foregroundColor(severity.color.opacity(severity.textOpacity))
+                .font(.system(size: scaledIconSize, weight: .semibold))
+                .accessibilityHidden(true)
+            
+            VStack(alignment: .leading, spacing: 8) {
+                if let title = title {
+                    Text(title)
+                        .font(scaledTitleFont())
+                        .foregroundColor(severity.color.opacity(severity.textOpacity))
+                        .accessibilityHeading(.h3)
                 }
                 
-                Spacer()
+                ForEach(messages, id: \.self) { message in
+                    Text("• \(message)")
+                        .font(scaledBodyFont())
+                        .foregroundColor(severity.color.opacity(severity.textOpacity))
+                        .lineLimit(nil)
+                }
             }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 12)
-            .background(validationBackground)
-            .overlay(validationBorder)
-            .clipShape(RoundedRectangle(cornerRadius: 8))
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel(accessibilityLabel)
-            .accessibilityValue(accessibilityValue)
-            .accessibilityHint(accessibilityHint)
+            
+            Spacer()
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .background(validationBackground)
+        .overlay(validationBorder)
+        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(accessibilityLabel)
+        .accessibilityValue(accessibilityValue)
+        .accessibilityHint(accessibilityHint)
     }
     
     private var validationBackground: some View {
@@ -425,11 +429,12 @@ public struct ValidationBanner: View {
                             .fill(severity.color.opacity(severity.backgroundOpacity))
                     )
             }
-        }
+            }
+
     }
-        }
-    }
+
     
+
     private var validationBorder: some View {
         RoundedRectangle(cornerRadius: 8)
             .stroke(
