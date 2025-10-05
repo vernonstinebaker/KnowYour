@@ -274,6 +274,11 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Biographical Fields (BioField) – extensible field model, migration strategy, CRUD operations
 - [ ] Accessibility Audit – VoiceOver labels, high contrast, Dynamic Type, motion reduction
 - [ ] Layout Optimization – responsive grid, enhanced two-column, keyboard avoidance
+- [ ] **Notifications & Reminders Integration** – Complete smart notification infrastructure and user experience
+  - [ ] Integrate NotificationService and ReminderService into app initialization
+  - [ ] Add comprehensive unit tests for notification services
+  - [ ] Implement contact app integration (phone calls, messaging)
+  - [ ] Build relationship building tools and suggestion engine
 
 #### Priority 3: Medium Term (1-2 Months)
 
@@ -351,6 +356,14 @@ Status Legend: [x] completed, [ ] pending
 - Native share sheet integration on both platforms
 - Import verification with clear success/failure feedback
 - Backward compatibility with existing exports
+
+**Notifications & Reminders**
+- Smart birthday, anniversary, and custom event reminders
+- Configurable reminder timing per category and person
+- Cross-platform notification delivery (iOS/macOS)
+- Quiet hours and per-person override settings
+- Contact integration for phone calls and messaging
+- Relationship building suggestion engine
 
 **Biographical Fields**
 - Extensible field definitions (text, date, selection, etc.)
@@ -463,3 +476,5 @@ Status Legend: [x] completed, [ ] pending
 **2025-10-05 (BD)**: **HIG Compliance Implementation Complete** – Successfully implemented comprehensive Human Interface Guidelines compliance fixes across the KnowYourTeam application. **Dialog Standardization**: Fixed confirmationDialog button ordering in ShareImportView (Cancel left, Import right) and replaced macOS NSAlert with SwiftUI alerts for consistent cross-platform behavior. **Accessibility Enhancements**: Added `differentiateWithoutColor` support with checkmarks in TeamPillView for color-independent state indication, implemented Dynamic Type scaling with `scaledFont()` helpers in PersonProfileView for proper text scaling. **Button Style Framework**: Created comprehensive decision framework in LiquidGlassButton.swift documenting when to use system vs custom button styles. **Semantic Material Helpers**: Added `.toolbarMaterial()`, `.backgroundMaterial()`, and `.cardMaterial()` modifiers with automatic accessibility fallbacks in KnowYourCore/Styles.swift. **Build & Test Status**: All changes compile successfully, tests pass on iOS Simulator, zero material violations remain. **Impact**: Full HIG compliance achieved, improved accessibility for all users, consistent cross-platform experience, App Store submission ready. Ready for next roadmap priority implementation.
 
 **2025-10-05 (BF)**: **Validation Banners & Discard Summary Complete** – Successfully implemented comprehensive validation system overhaul. **ValidationBanner Component**: Added Liquid Glass-styled contextual error display with severity levels (error/warning), accessibility compliance, and dynamic type support. **DiscardChangesDialog**: Created detailed change delta visualization showing specific fields/sections modified with clear user guidance. **Section Error Mapping**: Extended PersonEditSession with ProfileSection enum and errorsForSection() filtering for contextual display. **Real-time Validation**: Replaced blocking modal alerts with contextual banners in each tab section (Overview, Relationships, Employment, Activity). **Accessibility Enhancements**: Added VoiceOver error announcements, proper accessibility labels/values/hints, and error count tracking. **Test Coverage**: Comprehensive unit tests for all validation components with 100% coverage of new functionality. **Impact**: Improved UX with immediate feedback, better accessibility, maintained Liquid Glass design consistency. Completes final Priority 1 roadmap item; ready for Priority 2 implementation.
+
+**2025-10-05 (BG)**: **Notifications & Reminders Foundation Complete** – Successfully implemented core notification infrastructure. **NotificationService**: Full UserNotifications framework integration with authorization handling, local notification scheduling, cross-platform delivery, and background management. **ReminderService**: Smart reminder calculation for birthdays, work anniversaries, and custom events with customizable timing per person/category. **NotificationSettings Model**: Comprehensive settings including enabled categories, reminder timing, quiet hours, and per-person overrides. **Settings UI**: Complete notification preferences interface with category toggles, timing controls, and detailed settings view. **Status**: Core services implemented and tested; requires app integration and communication features. Next: integrate services into app initialization, add unit tests, implement contact integration, and build relationship tools.

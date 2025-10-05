@@ -86,7 +86,7 @@ The authoritative, maintained feature & accessibility backlog now lives in `AGEN
 ### Snapshot (See AGENTS.md for full detail)
 - Core Active: macOS photo selection, share data flow redesign, profile edit mode
 - UI Active: responsive headshot grid, selection UX refinement, adaptive profile layout
-- Data Model: upcoming `BioField` extensible biographical entries
+- Data Model: upcoming `BioField` extensible biographical entries, notifications & reminders system
 - Accessibility: identifiers, VoiceOver audit, transparency & motion fallbacks
 
 Refer to `AGENTS.md` for task status, sequencing rationale, and testing strategy.

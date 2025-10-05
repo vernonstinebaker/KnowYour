@@ -99,11 +99,47 @@ struct SettingsView: View {
                                 }
                             )
                         )
-                    } header: {
-                        Text("Biographical Information Display")
-                    }
-                    
-                    Section {
+                     } header: {
+                         Text("Biographical Information Display")
+                     }
+                     
+                     Section {
+                         SettingsToggleRow(
+                             title: "Enable Notifications",
+                             icon: "bell.fill",
+                             isOn: Binding(
+                                 get: { settingsService.settings.notificationSettings.isEnabled },
+                                 set: { newValue in
+                                     Task {
+                                         try? await settingsService.toggleNotificationsEnabled(newValue)
+                                     }
+                                 }
+                             )
+                         )
+                         
+                         NavigationLink(destination: NotificationSettingsDetailView()) {
+                             HStack {
+                                 Image(systemName: "bell.badge.fill")
+                                     .font(.system(size: 16, weight: .medium))
+                                     .foregroundColor(.accentColor)
+                                     .frame(width: 20, height: 20)
+                                 
+                                 Text("Notification Settings")
+                                     .font(.body)
+                                 
+                                 Spacer()
+                                 
+                                 Image(systemName: "chevron.right")
+                                     .font(.system(size: 14, weight: .medium))
+                                     .foregroundColor(.secondary)
+                             }
+                             .padding(.vertical, 2)
+                         }
+                     } header: {
+                         Text("Notifications & Reminders")
+                     }
+                     
+                     Section {
                         HStack {
                             Image(systemName: "info.circle.fill")
                                 .font(.system(size: 16))
@@ -153,7 +189,142 @@ struct SettingsView: View {
     }
 }
 
-// MARK: - Supporting Views
+// MARK: - Notification Settings Detail View
+
+struct NotificationSettingsDetailView: View {
+    @EnvironmentObject private var settingsService: SettingsService
+    @Environment(\.dismiss) private var dismiss
+    
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                #if os(iOS)
+                Color(.systemGroupedBackground)
+                    .ignoresSafeArea()
+                #else
+                Rectangle()
+                    .fill(.regularMaterial)
+                    .ignoresSafeArea()
+                #endif
+                
+                Form {
+                    Section {
+                        ForEach(NotificationCategory.allCases, id: \.self) { category in
+                            VStack(alignment: .leading, spacing: 8) {
+                                SettingsToggleRow(
+                                    title: category.displayName,
+                                    icon: iconForCategory(category),
+                                    isOn: Binding(
+                                        get: { settingsService.settings.notificationSettings.enabledCategories.contains(category) },
+                                        set: { newValue in
+                                            Task {
+                                                try? await settingsService.toggleNotificationCategory(category, isEnabled: newValue)
+                                            }
+                                        }
+                                    )
+                                )
+                                
+                                if settingsService.settings.notificationSettings.enabledCategories.contains(category) {
+                                    HStack {
+                                        Text("Remind me")
+                                            .font(.subheadline)
+                                            .foregroundColor(.secondary)
+                                        
+                                        Spacer()
+                                        
+                                        Picker("", selection: Binding(
+                                            get: { settingsService.settings.notificationSettings.reminderDaysInAdvance[category] ?? 1 },
+                                            set: { newValue in
+                                                Task {
+                                                    try? await settingsService.updateReminderDays(for: category, days: newValue)
+                                                }
+                                            }
+                                        )) {
+                                            ForEach([1, 3, 7, 14], id: \.self) { days in
+                                                Text(days == 1 ? "1 day" : "\(days) days").tag(days)
+                                            }
+                                        }
+                                        .pickerStyle(.menu)
+                                        .frame(width: 120)
+                                    }
+                                    .padding(.leading, 24)
+                                }
+                            }
+                        }
+                    } header: {
+                        Text("Reminder Categories")
+                    } footer: {
+                        Text("Choose which types of events you want to be reminded about and how many days in advance.")
+                    }
+                    
+                    Section {
+                        VStack(alignment: .leading, spacing: 12) {
+                            Text("Quiet Hours")
+                                .font(.headline)
+                            
+                            Text("Notifications won't be shown during these hours.")
+                                .font(.subheadline)
+                                .foregroundColor(.secondary)
+                            
+                            // This would be expanded with a proper time picker UI
+                            // For now, just show current setting
+                            if !settingsService.settings.notificationSettings.quietHours.isEmpty {
+                                let rangesText = settingsService.settings.notificationSettings.quietHours
+                                    .map { "\($0.lowerBound):00 - \($0.upperBound):00" }
+                                    .joined(separator: ", ")
+                                Text("Currently set to: \(rangesText)")
+                                    .font(.subheadline)
+                                    .foregroundColor(.secondary)
+                            } else {
+                                Text("Not configured")
+                                    .font(.subheadline)
+                                    .foregroundColor(.secondary)
+                            }
+                        }
+                    } header: {
+                        Text("Quiet Hours")
+                    }
+                }
+                #if os(macOS)
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                #endif
+            }
+            .navigationTitle("Notification Settings")
+#if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
+#else
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            }
+#endif
+        }
+        #if os(macOS)
+        .frame(minWidth: 480, minHeight: 580)
+        #endif
+    }
+    
+    private func iconForCategory(_ category: NotificationCategory) -> String {
+        switch category {
+        case .birthdays: return "gift.fill"
+        case .workAnniversaries: return "calendar.badge.clock"
+        case .customEvents: return "star.fill"
+        }
+    }
+}
 
 /// Enhanced toggle row for settings with icon and improved styling
 struct SettingsToggleRow: View {

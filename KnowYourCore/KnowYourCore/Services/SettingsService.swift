@@ -99,22 +99,60 @@ public class SettingsService: ObservableObject {
         try await saveSettings()
     }
     
-    /// Toggle visibility of a custom field
-    public func toggleCustomFieldVisibility(_ fieldName: String, isVisible: Bool) async throws {
-        var display = settings.biographicalDisplay
-        if isVisible {
-            display.visibleCustomFields.insert(fieldName)
-        } else {
-            display.visibleCustomFields.remove(fieldName)
-        }
-        settings.biographicalDisplay = display
+    /// Update notification settings
+    public func updateNotificationSettings(_ newSettings: NotificationSettings) async throws {
+        settings.notificationSettings = newSettings
         try await saveSettings()
     }
     
-
+    /// Toggle notification category
+    public func toggleNotificationCategory(_ category: NotificationCategory, isEnabled: Bool) async throws {
+        var notificationSettings = settings.notificationSettings
+        if isEnabled {
+            notificationSettings.enabledCategories.insert(category)
+        } else {
+            notificationSettings.enabledCategories.remove(category)
+        }
+        settings.notificationSettings = notificationSettings
+        try await saveSettings()
+    }
+    
+    /// Update reminder days in advance for a category
+    public func updateReminderDays(for category: NotificationCategory, days: Int) async throws {
+        var notificationSettings = settings.notificationSettings
+        notificationSettings.reminderDaysInAdvance[category] = days
+        settings.notificationSettings = notificationSettings
+        try await saveSettings()
+    }
+    
+    /// Set per-person reminder override
+    public func setPersonReminderOverride(personId: UUID, settings: PersonReminderSettings?) async throws {
+        var notificationSettings = self.settings.notificationSettings
+        if let settings = settings {
+            notificationSettings.perPersonOverrides[personId] = settings
+        } else {
+            notificationSettings.perPersonOverrides.removeValue(forKey: personId)
+        }
+        self.settings.notificationSettings = notificationSettings
+        try await saveSettings()
+    }
+    
+    /// Toggle notifications enabled/disabled
+    public func toggleNotificationsEnabled(_ isEnabled: Bool) async throws {
+        var notificationSettings = settings.notificationSettings
+        notificationSettings.isEnabled = isEnabled
+        settings.notificationSettings = notificationSettings
+        try await saveSettings()
+    }
+    
+    /// Update quiet hours
+    public func updateQuietHours(_ quietHours: ClosedRange<Int>?) async throws {
+        var notificationSettings = settings.notificationSettings
+        notificationSettings.quietHours = quietHours
+        settings.notificationSettings = notificationSettings
+        try await saveSettings()
+    }
 }
-
-// MARK: - Computed Properties & Export/Import
 public extension SettingsService {
     /// Get the visible biographical fields in display order
     var visibleBiographicalFields: [BiographicalField] {

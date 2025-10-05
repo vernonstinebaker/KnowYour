@@ -15,6 +15,20 @@ enum BiographicalDisplayCodec {
     }
 }
 
+/// Helper for encoding/decoding notification settings independent of actor isolation
+enum NotificationSettingsCodec {
+    nonisolated static func encode(_ settings: NotificationSettings) -> Data {
+        (try? JSONEncoder().encode(settings)) ?? Data()
+    }
+    
+    nonisolated static func decode(_ data: Data) -> NotificationSettings {
+        if let decoded = try? JSONDecoder().decode(NotificationSettings.self, from: data) {
+            return decoded
+        }
+        return NotificationSettings()
+    }
+}
+
 
 
 /// Application settings
@@ -25,15 +39,19 @@ public final class AppSettings {
     // Store biographical display settings as encoded Data to avoid SwiftData transformable ambiguity
     // This keeps BiographicalDisplaySettings as a plain struct and isolates persistence concerns.
     private var biographicalDisplayData: Data
+    // Store notification settings as encoded Data following the same pattern
+    private var notificationSettingsData: Data
     public var customFieldDefinitions: [CustomFieldDefinition]
     
     public init(
         id: UUID = UUID(),
         biographicalDisplay: BiographicalDisplaySettings = BiographicalDisplaySettings(),
+        notificationSettings: NotificationSettings = NotificationSettings(),
         customFieldDefinitions: [CustomFieldDefinition] = []
     ) {
         self.id = id
         self.biographicalDisplayData = BiographicalDisplayCodec.encode(biographicalDisplay)
+        self.notificationSettingsData = NotificationSettingsCodec.encode(notificationSettings)
         self.customFieldDefinitions = customFieldDefinitions
     }
     
@@ -43,6 +61,15 @@ public final class AppSettings {
         }
         set {
             biographicalDisplayData = BiographicalDisplayCodec.encode(newValue)
+        }
+    }
+    
+    public var notificationSettings: NotificationSettings {
+        get {
+            NotificationSettingsCodec.decode(notificationSettingsData)
+        }
+        set {
+            notificationSettingsData = NotificationSettingsCodec.encode(newValue)
         }
     }
 }
@@ -79,6 +106,59 @@ public struct BiographicalDisplaySettings: Sendable {
         self.showCustomFields = showCustomFields
         self.visibleCustomFields = visibleCustomFields
         self.fieldDisplayOrder = fieldDisplayOrder
+    }
+}
+
+/// Settings for configuring notification preferences
+public struct NotificationSettings: Sendable {
+    public var isEnabled: Bool
+    public var reminderDaysInAdvance: [NotificationCategory: Int]
+    public var enabledCategories: Set<NotificationCategory>
+    public var quietHours: [ClosedRange<Int>]
+    public var perPersonOverrides: [UUID: PersonReminderSettings]
+    
+    public nonisolated init(
+        isEnabled: Bool = true,
+        reminderDaysInAdvance: [NotificationCategory: Int] = [
+            .birthdays: 1,
+            .workAnniversaries: 3,
+            .customEvents: 1
+        ],
+        enabledCategories: Set<NotificationCategory> = Set(NotificationCategory.allCases),
+        quietHours: [ClosedRange<Int>] = [22...24, 0...8],
+        perPersonOverrides: [UUID: PersonReminderSettings] = [:]
+    ) {
+        self.isEnabled = isEnabled
+        self.reminderDaysInAdvance = reminderDaysInAdvance
+        self.enabledCategories = enabledCategories
+        self.quietHours = quietHours
+        self.perPersonOverrides = perPersonOverrides
+    }
+}
+
+/// Categories of notifications that can be scheduled
+public enum NotificationCategory: String, CaseIterable, Sendable {
+    case birthdays = "Birthdays"
+    case workAnniversaries = "Work Anniversaries"
+    case customEvents = "Custom Events"
+    
+    public var displayName: String { rawValue }
+}
+
+/// Per-person reminder settings override
+public struct PersonReminderSettings: Sendable, Codable {
+    public var customReminderDays: Int?
+    public var isEnabled: Bool
+    public var preferredNotificationTime: Date?
+    
+    public init(
+        customReminderDays: Int? = nil,
+        isEnabled: Bool = true,
+        preferredNotificationTime: Date? = nil
+    ) {
+        self.customReminderDays = customReminderDays
+        self.isEnabled = isEnabled
+        self.preferredNotificationTime = preferredNotificationTime
     }
 }
 
@@ -123,6 +203,35 @@ extension BiographicalDisplaySettings: Codable {
         case showBirthday, showAge, showOnboardDate, showYearsWithCompany
         case showRelationships, showCustomFields
         case visibleCustomFields, fieldDisplayOrder
+    }
+}
+
+// MARK: - NotificationSettings Codable Conformance
+extension NotificationSettings: Codable {
+    public nonisolated init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+        self.reminderDaysInAdvance = try container.decodeIfPresent([NotificationCategory: Int].self, forKey: .reminderDaysInAdvance) ?? [
+            .birthdays: 1,
+            .workAnniversaries: 3,
+            .customEvents: 1
+        ]
+        self.enabledCategories = try container.decodeIfPresent(Set<NotificationCategory>.self, forKey: .enabledCategories) ?? Set(NotificationCategory.allCases)
+        self.quietHours = try container.decodeIfPresent([ClosedRange<Int>].self, forKey: .quietHours) ?? [22...24, 0...8]
+        self.perPersonOverrides = try container.decodeIfPresent([UUID: PersonReminderSettings].self, forKey: .perPersonOverrides) ?? [:]
+    }
+    
+    public nonisolated func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(isEnabled, forKey: .isEnabled)
+        try container.encode(reminderDaysInAdvance, forKey: .reminderDaysInAdvance)
+        try container.encode(enabledCategories, forKey: .enabledCategories)
+        try container.encode(quietHours, forKey: .quietHours)
+        try container.encode(perPersonOverrides, forKey: .perPersonOverrides)
+    }
+    
+    private enum CodingKeys: String, CodingKey {
+        case isEnabled, reminderDaysInAdvance, enabledCategories, quietHours, perPersonOverrides
     }
 }
 
@@ -174,6 +283,23 @@ extension BiographicalField: Codable {
             self = field
         } else {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown BiographicalField value: \(value)")
+        }
+    }
+    
+    public func encode(to encoder: Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(rawValue)
+    }
+}
+
+extension NotificationCategory: Codable {
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.singleValueContainer()
+        let value = try container.decode(String.self)
+        if let category = NotificationCategory(rawValue: value) {
+            self = category
+        } else {
+            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown NotificationCategory value: \(value)")
         }
     }
     
