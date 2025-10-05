@@ -50,6 +50,7 @@ struct KnowYourTeamApp: App {
     private let settingsService: SettingsService
     private let notificationService: NotificationService
     private let reminderService: ReminderService
+    private let communicationService: CommunicationService
     private let profileImageSelector: ProfileImageSelecting
     
     init() {
@@ -83,6 +84,10 @@ struct KnowYourTeamApp: App {
         )
         Self.logger.info("✅ ReminderService created")
         
+        Self.logger.info("📞 Creating CommunicationService")
+        communicationService = CommunicationService()
+        Self.logger.info("✅ CommunicationService created")
+        
         Self.logger.info("📸 Creating ProfileImageSelector")
         #if os(iOS)
         profileImageSelector = IOSProfileImageSelector()
@@ -105,6 +110,7 @@ struct KnowYourTeamApp: App {
                 .environmentObject(settingsService)
                 .environmentObject(notificationService)
                 .environmentObject(reminderService)
+                .environmentObject(communicationService)
                 .environment(\.profileImageSelector, profileImageSelector)
         }
 #if os(macOS)
@@ -115,6 +121,7 @@ struct KnowYourTeamApp: App {
                 .environmentObject(settingsService)
                 .environmentObject(notificationService)
                 .environmentObject(reminderService)
+                .environmentObject(communicationService)
                 .environment(\.profileImageSelector, profileImageSelector)
         }
         .menuBarExtraStyle(.window)
