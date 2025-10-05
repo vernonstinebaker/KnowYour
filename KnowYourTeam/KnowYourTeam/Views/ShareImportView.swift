@@ -61,21 +61,21 @@ struct ShareImportView: View {
             handleFileSelection(result)
         }
         .confirmationDialog("Import Data", isPresented: $showingConfirmation) {
+            Button("Cancel", role: .cancel) { }
             Button("Import") { performImport() }
                 .disabled(importData == nil || isProcessing)
-            Button("Cancel", role: .cancel) { }
         } message: {
             if let data = importData {
                 Text("This will \(selectedStrategy == .replace ? "replace all existing data" : "merge") with \(data.people.count) people and \(data.teams.count) teams.")
             }
         }
         .alert("Import Complete", isPresented: Binding(get: { successMessage != nil }, set: { if !$0 { successMessage = nil } })) {
-            Button("OK") { successMessage = nil }
+            Button("OK", role: .cancel) { successMessage = nil }
         } message: {
             Text(successMessage ?? "")
         }
         .alert("Import Error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button("OK") { errorMessage = nil }
+            Button("OK", role: .cancel) { errorMessage = nil }
         } message: {
             Text(errorMessage ?? "Unknown error")
         }

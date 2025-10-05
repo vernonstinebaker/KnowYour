@@ -208,9 +208,61 @@ public struct LiquidGlassSheetBackground: View {
     }
 }
 
+// MARK: - Semantic Material Helpers
+// Provides consistent material usage with accessibility fallbacks
+
 public extension View {
-    func liquidGlassSheetBackground() -> some View {
-        background(LiquidGlassSheetBackground())
+    /// Semantic toolbar material that automatically chooses correct opacity per platform
+    func toolbarMaterial() -> some View {
+        modifier(ToolbarMaterialModifier())
+    }
+    
+    /// Semantic background material for main content areas
+    func backgroundMaterial() -> some View {
+        modifier(BackgroundMaterialModifier())
+    }
+    
+    /// Semantic card material for content containers
+    func cardMaterial() -> some View {
+        modifier(CardMaterialModifier())
+    }
+}
+
+// MARK: - Material Modifiers
+
+public struct ToolbarMaterialModifier: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    
+    public func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(.background.secondary)
+        } else {
+            content.background(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
+        }
+    }
+}
+
+public struct BackgroundMaterialModifier: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    
+    public func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(.background)
+        } else {
+            content.background(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+        }
+    }
+}
+
+public struct CardMaterialModifier: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    
+    public func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(.background.secondary)
+        } else {
+            content.background(.regularMaterial)
+        }
     }
 }
 

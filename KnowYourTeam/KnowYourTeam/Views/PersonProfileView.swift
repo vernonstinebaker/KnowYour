@@ -14,6 +14,24 @@ struct PersonProfileView: View {
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    
+    // MARK: - Dynamic Type Helpers
+    private func scaledFont(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> Font {
+        let baseFont = Font.system(style, design: .default)
+        return weight.map { baseFont.weight($0) } ?? baseFont
+    }
+    
+    private func scaledTitleFont(weight: Font.Weight = .semibold) -> Font {
+        scaledFont(.title2, weight: weight)
+    }
+    
+    private func scaledBodyFont(weight: Font.Weight = .regular) -> Font {
+        scaledFont(.body, weight: weight)
+    }
+    
+    private func scaledCaptionFont(weight: Font.Weight = .regular) -> Font {
+        scaledFont(.caption, weight: weight)
+    }
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     
@@ -23,6 +41,7 @@ struct PersonProfileView: View {
     @State private var showDiscardConfirm = false
     @State private var showValidationAlert = false
     @State private var showSaveErrorAlert = false
+    @State private var showPhoneRequiredAlert = false
     @State private var isSaving = false
     
     // Tab Navigation
@@ -102,6 +121,11 @@ struct PersonProfileView: View {
         } message: {
             Text("An unexpected error occurred while saving. Please try again.")
         }
+        .alert("Phone Number Required", isPresented: $showPhoneRequiredAlert) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Add a phone number to \(person.firstName)'s profile to enable calling.")
+        }
         .overlay(alignment: .topTrailing) { toolbarButtonCluster }
         #if os(macOS)
         .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
@@ -162,19 +186,19 @@ struct PersonProfileView: View {
                     .accessibilityIdentifier("profile.image.display")
                     .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 6)
                 
-                VStack(spacing: 8) {
-                    Text(person.fullName)
-                        .font(.title2.weight(.semibold))
-                        .foregroundColor(.primary)
-                        .multilineTextAlignment(.center)
-                    
-                    if !person.currentTitle.isEmpty {
-                        Text(person.currentTitle)
-                            .font(.body)
-                            .foregroundColor(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
-                }
+                 VStack(spacing: 8) {
+                     Text(person.fullName)
+                         .font(scaledTitleFont())
+                         .foregroundColor(.primary)
+                         .multilineTextAlignment(.center)
+                     
+                     if !person.currentTitle.isEmpty {
+                         Text(person.currentTitle)
+                             .font(scaledBodyFont())
+                             .foregroundColor(.secondary)
+                             .multilineTextAlignment(.center)
+                     }
+                 }
                 
                     // Inline Team List + Quick Stats (tenure)
                     VStack(spacing: 8) {
@@ -296,17 +320,17 @@ Spacer()
                             .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 6)
                         
                         // Name & Info
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text(person.fullName)
-                                .font(.system(.title2, design: .default, weight: .semibold))
-                                .foregroundColor(.primary)
-                                .accessibilityIdentifier("profile.hero.name")
-                            
-                            if !person.currentTitle.isEmpty {
-                                Text(person.currentTitle)
-                                    .font(.body)
-                                    .foregroundColor(.secondary)
-                            }
+                         VStack(alignment: .leading, spacing: 8) {
+                             Text(person.fullName)
+                                 .font(scaledTitleFont())
+                                 .foregroundColor(.primary)
+                                 .accessibilityIdentifier("profile.hero.name")
+                             
+                             if !person.currentTitle.isEmpty {
+                                 Text(person.currentTitle)
+                                     .font(scaledBodyFont())
+                                     .foregroundColor(.secondary)
+                             }
                             
                             // Quick Stats & Teams
 let teams = teamService.teams(for: person.id)
@@ -499,7 +523,7 @@ HStack(alignment: .top, spacing: 16) {
                 Button(action: { selectedTab = tab }) {
                     VStack(spacing: 8) {
                         Text(tab.rawValue)
-                            .font(.subheadline.weight(.medium))
+                            .font(scaledFont(.subheadline, weight: .medium))
                             .foregroundColor(selectedTab == tab ? .primary : .secondary)
                         
                         Rectangle()
@@ -1563,7 +1587,7 @@ HStack(alignment: .top, spacing: 16) {
     private func sectionHeader(_ title: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
-                .font(.subheadline.weight(.semibold))
+                .font(scaledFont(.subheadline, weight: .semibold))
                 .foregroundColor(.primary)
                 .kerning(0.5)
             Rectangle()
@@ -1601,10 +1625,10 @@ HStack(alignment: .top, spacing: 16) {
     private func infoRow(label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label.uppercased())
-                .font(.caption.weight(.medium))
+                .font(scaledCaptionFont(weight: .medium))
                 .foregroundColor(.secondary)
             Text(value)
-                .font(.body)
+                .font(scaledBodyFont())
                 .foregroundColor(.primary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1857,14 +1881,7 @@ HStack(alignment: .top, spacing: 16) {
     }
     
     private func startCall() {
-        #if os(macOS)
-        let alert = NSAlert()
-        alert.messageText = "Phone Number Required"
-        alert.informativeText = "Add a phone number to \(person.firstName)'s profile to enable calling."
-        alert.alertStyle = .informational
-        alert.runModal()
-        #else
-        #endif
+        showPhoneRequiredAlert = true
     }
     
     private func performSave() {

@@ -1,3 +1,35 @@
+//
+//  LiquidGlassButton.swift
+//  KnowYourTeam
+//
+//  Created by Assistant on 9/30/25.
+//
+// MARK: - Button Style Decision Framework
+//
+// Use SYSTEM styles (.bordered, .borderedProminent, .plain, .borderless) for:
+// - Standard form controls (TextField, DatePicker, Picker)
+// - Navigation and toolbar actions
+// - Simple text-only buttons
+// - When HIG compliance is critical (system styles follow platform conventions)
+//
+// Use CUSTOM styles (LiquidGlass variants) for:
+// - Brand-specific visual identity (glass effects, custom colors)
+// - Interactive elements requiring custom feedback
+// - When system styles don't provide needed visual hierarchy
+// - Add/primary actions with distinctive appearance
+//
+// Current Custom Styles:
+// - GlassAddButtonStyle: Floating add buttons with glass effects
+// - ShareButtonStyle: Prominent/prominent share actions
+// - PersonCardButtonStyle: Card interaction feedback
+// - LiquidGlassButton: General purpose glass-styled buttons
+//
+// Migration Strategy:
+// 1. Audit existing usage for consistency
+// 2. Standardize similar custom styles
+// 3. Document when to choose system vs custom
+// 4. Consider extracting common patterns to shared styles
+
 import SwiftUI
 import KnowYourCore
 

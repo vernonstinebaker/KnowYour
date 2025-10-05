@@ -18,6 +18,7 @@ struct TeamPillView: View {
     @State private var isHovered = false
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     
     /// Initialize for a specific team
     init(team: Team, isSelected: Bool = false, onTap: (() -> Void)? = nil) {
@@ -57,6 +58,13 @@ struct TeamPillView: View {
                 .font(.subheadline.weight(.medium))
                 .foregroundColor(textColor)
                 .lineLimit(1)
+            
+            // Accessibility: Add checkmark for selected state when color differentiation is disabled
+            if isSelected && differentiateWithoutColor {
+                Image(systemName: "checkmark")
+                    .font(.caption.weight(.bold))
+                    .foregroundColor(textColor)
+            }
         }
         .contentShape(Rectangle())
         .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
