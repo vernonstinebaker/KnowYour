@@ -138,3 +138,4 @@ Screenshot*.png
 *.xcresult
 KnowYourTeam.iOS.test.json
 KnowYourTeam.iOS.test.log
+*.backup
