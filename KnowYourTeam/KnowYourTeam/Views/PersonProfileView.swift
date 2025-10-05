@@ -41,7 +41,6 @@ struct PersonProfileView: View {
     @State private var showDiscardConfirm = false
     @State private var showValidationAlert = false
     @State private var showSaveErrorAlert = false
-    @State private var showPhoneRequiredAlert = false
     @State private var isSaving = false
     
     // Tab Navigation
@@ -120,11 +119,6 @@ struct PersonProfileView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("An unexpected error occurred while saving. Please try again.")
-        }
-        .alert("Phone Number Required", isPresented: $showPhoneRequiredAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Add a phone number to \(person.firstName)'s profile to enable calling.")
         }
         .overlay(alignment: .topTrailing) { toolbarButtonCluster }
         #if os(macOS)
@@ -229,7 +223,6 @@ struct PersonProfileView: View {
                 quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile)
                 quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
                 quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
-                quickActionRow(icon: "phone", title: "Start Call", action: startCall)
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 24)
@@ -1878,10 +1871,6 @@ HStack(alignment: .top, spacing: 16) {
             UIApplication.shared.open(url)
         }
         #endif
-    }
-    
-    private func startCall() {
-        showPhoneRequiredAlert = true
     }
     
     private func performSave() {
