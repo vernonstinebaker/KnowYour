@@ -34,7 +34,6 @@ struct PersonProfileView: View {
     }
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
-    @EnvironmentObject private var communicationService: CommunicationService
     
     // Editing State
     @State private var isEditing = false
@@ -224,8 +223,7 @@ struct PersonProfileView: View {
             
             // Quick Actions
             VStack(spacing: 16) {
-                quickActionRow(icon: "phone.fill", title: "Call", action: makePhoneCall)
-                quickActionRow(icon: "message.fill", title: "Message", action: composeMessage)
+                quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile)
                 quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
                 quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
             }
@@ -1877,31 +1875,6 @@ HStack(alignment: .top, spacing: 16) {
         
         previousValidationErrorCount = currentErrorCount
     }
-    private func makePhoneCall() {
-        guard let phoneNumber = person.phone else {
-            // Could show an alert or toast here
-            return
-        }
-        do {
-            try communicationService.makePhoneCall(to: phoneNumber)
-        } catch {
-            // Handle error - could show alert
-            print("Failed to make phone call: \(error)")
-        }
-    }
-    
-    private func composeMessage() {
-        guard let phoneNumber = person.phone else {
-            // Could show an alert or toast here
-            return
-        }
-        do {
-            try communicationService.composeMessage(to: phoneNumber, body: nil)
-        } catch {
-            // Handle error - could show alert
-            print("Failed to compose message: \(error)")
-        }
-    }
         #if os(macOS)
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -2037,5 +2010,4 @@ HStack(alignment: .top, spacing: 16) {
             let container = try! ModelContainer(for: schema, configurations: [configuration])
             return container
         }()))
-        .environmentObject(CommunicationService())
 }

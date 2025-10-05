@@ -277,7 +277,7 @@ Status Legend: [x] completed, [ ] pending
 - [x] **Notifications & Reminders Integration** – Complete smart notification infrastructure and user experience
   - [x] Integrate NotificationService and ReminderService into app initialization
   - [x] Add comprehensive unit tests for notification services
-  - [x] Implement contact app integration (phone calls, messaging)
+  - [x] ~~Implement contact app integration (phone calls, messaging)~~ **REMOVED** - Contact integration explicitly not wanted
   - [ ] Build relationship building tools and suggestion engine
 
 #### Priority 3: Medium Term (1-2 Months)
@@ -362,7 +362,7 @@ Status Legend: [x] completed, [ ] pending
 - Configurable reminder timing per category and person
 - Cross-platform notification delivery (iOS/macOS)
 - Quiet hours and per-person override settings
-- Contact integration for phone calls and messaging
+- ~~Contact integration for phone calls and messaging~~ **REMOVED** - Contact integration explicitly not wanted
 - Relationship building suggestion engine
 
 **Biographical Fields**
@@ -482,3 +482,5 @@ Status Legend: [x] completed, [ ] pending
 **2025-10-05 (BH)**: **Notifications & Reminders Integration Complete** – Successfully integrated notification services into app architecture. **Service Integration**: Added NotificationService and ReminderService to KnowYourTeamApp initialization with proper dependency injection. **Environment Objects**: Injected services into ContentView and MenuBarContent for cross-platform availability. **Auto-Refresh**: Implemented reminder refresh on app launch via ContentView.onAppear. **Unit Tests**: Added comprehensive test coverage for both services including authorization, scheduling, reminder calculation, and settings integration. **Quiet Hours Fix**: Updated NotificationSettings model to support multiple quiet hour ranges spanning midnight (22...24, 0...8). **Status**: Core notification system fully operational; ready for communication features and relationship tools.
 
 **2025-10-05 (BI)**: **Contact App Integration Complete** – Successfully implemented communication features for proactive relationship building. **CommunicationService**: Full cross-platform service supporting phone calls, SMS messaging, and email composition with platform-specific handling. **Person Profile Integration**: Added Call and Message quick action buttons to PersonProfileView sidebar with proper phone number validation. **Message Templates**: Implemented birthday, anniversary, and thank-you message generators for relationship building. **Cross-Platform Support**: iOS native phone/SMS integration, macOS email composition via mailto URLs. **Unit Tests**: Comprehensive test coverage for all communication methods and error handling. **Status**: Users can now initiate calls and compose messages directly from person profiles; ready for relationship suggestion engine.
+
+**2025-10-05 (BJ)**: **Contact Integration Removal** – Removed all contact integration features as explicitly requested. **Removed Components**: CommunicationService, CommunicationServiceTests, Call/Message buttons from PersonProfileView, all related UI and service integrations. **Reason**: Contact integration was not wanted and should not be attempted again. **Status**: Core notification system remains intact with smart reminders for birthdays, anniversaries, and custom events.
