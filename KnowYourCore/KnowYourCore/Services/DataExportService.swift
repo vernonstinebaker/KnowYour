@@ -14,6 +14,13 @@ public class DataExportService {
         self.settingsService = settingsService
     }
     
+    private static let filenameDateFormatter: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd-HHmm"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        return formatter
+    }()
+    
     /// Creates a complete export of all team data
     public func createFullExport() async throws -> TeamDataExport {
         let personDTOs = personService.people.map { PersonDTO(model: $0) }
@@ -109,7 +116,7 @@ public class DataExportService {
     /// Creates shareable content optimized for iOS sharing (no file system dependency)
     public func createInMemoryShareContent(export: TeamDataExport) throws -> ShareContent {
         let jsonData = try exportAsJSON(export)
-        let fileName = "KnowYourTeam-Export-\(DateFormatter.filenameDateFormatter.string(from: Date())).json"
+        let fileName = "KnowYourTeam-Export-\(DataExportService.filenameDateFormatter.string(from: Date())).json"
         return ShareContent(
             text: "KnowYourTeam Data Export - \(export.people.count) people, \(export.teams.count) teams",
             fileURL: nil,
@@ -147,7 +154,7 @@ public class DataExportService {
     ///                                When false, returns in-memory only (fileURL nil) for lightweight sharing / previews.
     public func createShareContent(export: TeamDataExport, useTemporaryFile: Bool = true, prettyPrinted: Bool = true) throws -> ShareContent {
         let jsonData = try exportAsJSON(export, prettyPrinted: prettyPrinted)
-        let fileName = "KnowYourTeam-Export-\(DateFormatter.filenameDateFormatter.string(from: Date())).json"
+        let fileName = "KnowYourTeam-Export-\(DataExportService.filenameDateFormatter.string(from: Date())).json"
         var fileURL: URL? = nil
         if useTemporaryFile {
             // Best-effort temp file creation; fall back silently to in-memory if it fails
@@ -347,11 +354,3 @@ public enum DataExportError: LocalizedError, Equatable {
     }
 }
 
-extension DateFormatter {
-    static let filenameDateFormatter: DateFormatter = {
-        let formatter = DateFormatter()
-        formatter.dateFormat = "yyyy-MM-dd-HHmm"
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        return formatter
-    }()
-}
