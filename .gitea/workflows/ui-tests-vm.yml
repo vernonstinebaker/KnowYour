@@ -90,7 +90,7 @@ jobs:
           chmod +x run_tests.sh
           echo "✅ Test script created: run_tests.sh"
 
-- name: Start VM in Background
+      - name: Start VM in Background
         run: |
           echo "🚀 Starting VM in the background..."
           mkdir -p /tmp/vm-logs
@@ -120,7 +120,7 @@ jobs:
           exit 1
           
       - name: Copy and Execute Script in VM
-        timeout-minutes: 45
+        timeout-minutes: 15
         run: |
           echo "📂 Copying 'run_tests.sh' to the VM and executing..."
           # Copy the script to the VM's /tmp directory and then execute it
