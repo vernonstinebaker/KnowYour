@@ -11,7 +11,7 @@ jobs:
   UI-Tests-VM:
     runs-on: macos-latest
     
-    steps:
+    - steps:
       - run: echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
       - run: echo "🍎 Running on macOS ${{ runner.os }} with VM isolation"
       - run: echo "🔎 Testing branch ${{ gitea.ref }} from ${{ gitea.repository }}"
