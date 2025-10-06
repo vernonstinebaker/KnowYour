@@ -48,17 +48,28 @@ jobs:
           # Create directory for VM logs
           mkdir -p /tmp/vm-logs
            
-          # Start VM in background with headless mode (no graphics takeover)
+          # Start VM in background ( Tart run blocks, so nohup & detaches; window opens but we'll minimize it)
           nohup tart run --dir /tmp/vm-logs:/tmp/vm-logs tahoe-xcode > /tmp/tart-run.log 2>&1 &
           VM_PID=$!
           echo "✅ VM process launched in background (PID: $VM_PID)"
           
-          # Wait for VM to boot (adjust sleep if needed; check logs for readiness)
-          sleep 60
-          echo "⏳ Waiting for VM boot..."
+          # Wait a bit for window to appear, then minimize it (no screen takeover)
+          sleep 10
+          osascript -e 'tell application "System Events" to tell process "Tart" to set miniaturized of first window to true' || echo "⚠️ Window minimize failed (OK if no window yet)"
           
-          # Run tests inside the VM (use SSH or exec if needed; here assuming direct exec works post-boot)
-          tart run --headless tahoe-xcode -- bash -c '
+          # Wait for VM to boot fully (Tahoe can take 1-2 min; monitor /tmp/tart-run.log if needed)
+          sleep 120
+          echo "⏳ VM boot wait completed"
+          
+          # Quick readiness check (requires guest agent; ping to confirm exec works)
+          if ! tart exec tahoe-xcode -- echo "VM ready for tests"; then
+            echo "❌ VM not ready - check /tmp/tart-run.log"
+            cat /tmp/tart-run.log
+            exit 1
+          fi
+          
+          # Run tests inside the running VM via exec
+          tart exec tahoe-xcode -- bash -c '
             set -e
               
             # Clone the repository inside VM
@@ -70,7 +81,7 @@ jobs:
             # Verify workspace structure
             echo "🔍 Verifying workspace structure..."
             ls -la
-            ls -la KnowYourTeam.xcworkspace/
+            ls -la KnowYourTeam.xcworkspace/ || echo "Workspace not found - check clone"
               
             # Run KnowYourCore unit tests first
             echo "🧪 Running KnowYourCore unit tests..."
@@ -104,12 +115,8 @@ jobs:
             echo "✅ All tests completed successfully"
           '
            
-          # Stop the background VM
-          kill $VM_PID || true
-          wait $VM_PID  # Wait for clean shutdown
-           
           echo "📊 Extracting test results..."
-          # Get basic test summary from logs on host
+          # Get basic test summary from logs on host (mounted dir)
           echo "=== Core Test Summary ==="
           [ -f /tmp/vm-logs/core-test.log ] && tail -20 /tmp/vm-logs/core-test.log || echo "No core test log found"
            
@@ -123,8 +130,9 @@ jobs:
         if: always()
         run: |
           echo "🧹 Cleaning up test VM..."
-          # Stop any running VM processes
-          pkill -f "tahoe-xcode" || true
+          # Stop the background VM
+          kill $VM_PID || pkill -f "tahoe-xcode" || true
+          wait $VM_PID 2>/dev/null || true
           sleep 5
           
           # Delete the test VM
