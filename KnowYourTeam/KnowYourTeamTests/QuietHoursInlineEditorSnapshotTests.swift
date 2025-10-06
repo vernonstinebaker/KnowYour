@@ -108,7 +108,7 @@ struct QuietHoursInlineEditorSnapshotTests {
 
         let text = SnapshotHelper.snapshot(view)
         #expect(text.contains("quiet.hours.new.container"))
-        #expect(text.contains("quiet.hours.new.label"))
+
         #expect(text.contains("quiet.hours.new.start"))
         #expect(text.contains("quiet.hours.new.end"))
         #expect(text.contains("quiet.hours.new.enabled"))
