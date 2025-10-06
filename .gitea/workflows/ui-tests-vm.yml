@@ -53,9 +53,9 @@ jobs:
           echo "⏳ Waiting for VM to initialize..."
           sleep 90
           
-          echo "📋 Running comprehensive test suite..."
-          # Run tests inside the VM
-          tart run tahoe-xcode -- bash -c '
+           echo "📋 Running comprehensive test suite..."
+           # Run tests inside the VM
+           tart exec tahoe-xcode -- bash -c '
             set -e
             
             # Clone the repository inside VM
@@ -110,8 +110,8 @@ jobs:
         if: always()
         run: |
           echo "📊 Extracting test results..."
-          # Get basic test summary from VM if possible
-          tart run tahoe-xcode -- bash -c '
+           # Get basic test summary from VM if possible
+           tart exec tahoe-xcode -- bash -c '
             echo "=== Core Test Summary ==="
             [ -f /tmp/core-test.log ] && tail -20 /tmp/core-test.log || echo "No core test log found"
             
