@@ -90,15 +90,19 @@ jobs:
           chmod +x run_tests.sh
           echo "✅ Test script created: run_tests.sh"
 
-      - name: Start VM in Background
+- name: Start VM in Background
         run: |
           echo "🚀 Starting VM in the background..."
           mkdir -p /tmp/vm-logs
-          tart run \
+          # Run tart in the background, redirecting its output to a log file for debugging
+          # The '&' sends the process to the background.
+          nohup tart run \
             --dir /tmp/vm-logs:/tmp/vm-logs \
             --no-graphics \
-            --daemonize \
-            tahoe-xcode-${{ gitea.run_id }}
+            tahoe-xcode-${{ gitea.run_id }} > /tmp/tart-run.log 2>&1 &
+
+          echo "✅ VM process launched in background."
+          sleep 5 # Give the process a moment to initialize or fail.
 
       - name: Wait for VM to be Ready
         run: |
