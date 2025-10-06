@@ -116,6 +116,65 @@ public enum DesignTokens {
             endRadius: 35
         )
     }
+    // Spacing, corner radius, and typography tokens
+    public enum Spacing {
+        public static let xs: CGFloat = 4
+        public static let s: CGFloat = 8
+        public static let m: CGFloat = 12
+        public static let l: CGFloat = 16
+        public static let xl: CGFloat = 20
+        public static let xxl: CGFloat = 24
+        // Semantic paddings for common containers
+        public static let cardPadding: CGFloat = 16
+        public static let sectionPadding: CGFloat = 20
+        public static let toolbarPadding: CGFloat = 12
+    }
+    
+    public enum CornerRadius {
+        public static let small: CGFloat = 6
+        public static let standard: CGFloat = 8
+        public static let card: CGFloat = 12
+        public static let profile: CGFloat = 20
+    }
+    
+    public enum Typography {
+        // Prefer semantic styles over raw fonts
+        public static let largeTitle: Font = .largeTitle
+        public static let title: Font = .title
+        public static let title2: Font = .title2
+        public static let title3: Font = .title3
+        public static let headline: Font = .headline
+        public static let body: Font = .body
+        public static let subheadline: Font = .subheadline
+        public static let caption: Font = .caption
+        public static let caption2: Font = .caption2
+        
+        // Scaled helper for explicit sizes when needed
+        public static func scaledSystem(
+            size base: CGFloat,
+            weight: Font.Weight = .regular,
+            design: Font.Design = .default,
+            for dynamicTypeSize: DynamicTypeSize
+        ) -> Font {
+            let scaledSize: CGFloat
+            switch dynamicTypeSize {
+            case .xSmall: scaledSize = base * 0.8
+            case .small: scaledSize = base * 0.9
+            case .medium: scaledSize = base
+            case .large: scaledSize = base * 1.1
+            case .xLarge: scaledSize = base * 1.2
+            case .xxLarge: scaledSize = base * 1.3
+            case .xxxLarge: scaledSize = base * 1.4
+            case .accessibility1: scaledSize = base * 1.6
+            case .accessibility2: scaledSize = base * 1.8
+            case .accessibility3: scaledSize = base * 2.0
+            case .accessibility4: scaledSize = base * 2.2
+            case .accessibility5: scaledSize = base * 2.4
+            @unknown default: scaledSize = base
+            }
+            return .system(size: scaledSize, weight: weight, design: design)
+        }
+    }
 }
 
 // MARK: - Glass Capsule Style (Promoted from KnowYourTeam)
