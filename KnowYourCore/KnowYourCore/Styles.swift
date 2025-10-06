@@ -467,8 +467,8 @@ public struct ValidationBanner: View {
             
             Spacer()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, DesignTokens.Spacing.l)
+        .padding(.vertical, DesignTokens.Spacing.m)
         .background(validationBackground)
         .overlay(validationBorder)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
@@ -592,9 +592,9 @@ public struct DiscardChangesDialog: View {
     }
     
     public var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: DesignTokens.Spacing.xl) {
             // Header
-            VStack(spacing: 8) {
+            VStack(spacing: DesignTokens.Spacing.s) {
                 Image(systemName: "arrow.uturn.backward")
                     .font(.system(size: 32, weight: .light))
                     .foregroundColor(.secondary)
@@ -607,7 +607,7 @@ public struct DiscardChangesDialog: View {
             
             // Change Summary
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
                     Text("The following changes will be lost:")
                         .font(.subheadline)
                         .foregroundColor(.secondary)
@@ -628,7 +628,7 @@ public struct DiscardChangesDialog: View {
                     .accessibilityIdentifier("discard.confirm")
             }
         }
-        .padding(24)
+        .padding(DesignTokens.Spacing.xxl)
         .frame(width: 400, alignment: .top)
         .background(LiquidGlassSheetBackground())
         .presentationDetents([.medium])
@@ -638,7 +638,7 @@ public struct DiscardChangesDialog: View {
     }
     
     private var changeSummaryView: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             // Basic Info Changes
             if hasBasicInfoChanges {
                 sectionSummary("Basic Information", changes: basicInfoChanges)
@@ -679,7 +679,7 @@ public struct DiscardChangesDialog: View {
                     .lineLimit(2)
             }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, DesignTokens.Spacing.xs)
     }
     
     // MARK: - Change Detection Logic
