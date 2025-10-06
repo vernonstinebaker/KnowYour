@@ -1,7 +1,7 @@
 name: UI Tests in Tart VM
 run-name: ${{ gitea.actor }} is running KnowYour UI tests in isolated VM 🚀
 
-on: 
+on:
   push:
     branches: [main]
   pull_request:
@@ -10,15 +10,16 @@ on:
 jobs:
   UI-Tests-VM:
     runs-on: macos-latest
-    
-    - steps:
-      - run: echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
-      - run: echo "🍎 Running on macOS ${{ runner.os }} with VM isolation"
-      - run: echo "🔎 Testing branch ${{ gitea.ref }} from ${{ gitea.repository }}"
-      
+    steps:
+      - name: Start Workflow
+        run: |
+          echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
+          echo "🍎 Running on macOS ${{ runner.os }} with VM isolation"
+          echo "🔎 Testing branch ${{ gitea.ref }} from ${{ gitea.repository }}"
+
       - name: Check out repository code
         uses: actions/checkout@v4
-        
+
       - name: Setup Tart VM Environment
         run: |
           # Set Tart home directory to external SSD
@@ -30,95 +31,93 @@ jobs:
           
           # Verify tart is available
           which tart || (echo "❌ Tart not found in PATH" && exit 1)
-          
+
       - name: Pull and Configure macOS VM
         run: |
           echo "📥 Pulling macOS Tahoe with Xcode VM..."
           # Pull latest macOS Tahoe with Xcode pre-installed
-          tart clone ghcr.io/cirruslabs/macos-tahoe-xcode:latest tahoe-xcode
+          # Use a unique name for the VM to avoid conflicts with concurrent runs
+          tart clone ghcr.io/cirruslabs/macos-tahoe-xcode:latest tahoe-xcode-${{ gitea.run_id }}
           
           # Configure VM with adequate resources for UI testing
           echo "⚙️ Configuring VM resources..."
-          tart set tahoe-xcode --memory 8192 --cpu 4
+          tart set tahoe-xcode-${{ gitea.run_id }} --memory 8192 --cpu 4
+
+      - name: Start VM and Run UI Tests
+        timeout-minutes: 45
+        run: |
+          echo "🚀 Starting VM and running tests..."
           
-       - name: Start VM and Run UI Tests
-         timeout-minutes: 45
-         run: |
-           echo "🚀 Starting VM and running tests..."
-           
-           # Create directory for VM logs
-           mkdir -p /tmp/vm-logs
-           
-           # Run tests inside the VM with mounted logs directory
-           
-            tart run --dir /tmp/vm-logs:/tmp/vm-logs --no-graphics tahoe-xcode -- bash -c '
-            set -e
-            
-            # Clone the repository inside VM
-            echo "📦 Cloning repository..."
-            rm -rf /tmp/knowyour || true
-             git clone ${{ gitea.server_url }}/${{ gitea.repository }}.git /tmp/knowyour
-            cd /tmp/knowyour
-            
-            # Verify workspace structure
-            echo "🔍 Verifying workspace structure..."
-            ls -la
-            ls -la KnowYourTeam.xcworkspace/
-            
-            # Run KnowYourCore unit tests first
-            echo "🧪 Running KnowYourCore unit tests..."
-             xcodebuild test \
-               -workspace KnowYourTeam.xcworkspace \
-               -scheme KnowYourCore \
-               -destination "platform=macOS" \
-               -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
-               | tee /tmp/vm-logs/core-test.log
-            
-            # Run KnowYourTeam unit tests  
-            echo "🧪 Running KnowYourTeam unit tests..."
-             xcodebuild test \
-               -workspace KnowYourTeam.xcworkspace \
-               -scheme KnowYourTeam \
-               -destination "platform=macOS" \
-               -only-testing:KnowYourTeamTests \
-               -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
-               | tee /tmp/vm-logs/team-test.log
-            
-            # Run UI tests last (most likely to need isolation)
-            echo "🖥️ Running KnowYourTeam UI tests..."
-             xcodebuild test \
-               -workspace KnowYourTeam.xcworkspace \
-               -scheme KnowYourTeam \
-               -destination "platform=macOS" \
-               -only-testing:KnowYourTeamUITests \
-               -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
-               | tee /tmp/vm-logs/ui-test.log
-            
-             echo "✅ All tests completed successfully"
-           '
-           
-           echo "📊 Extracting test results..."
-           # Get basic test summary from logs on host
-           echo "=== Core Test Summary ==="
-           [ -f /tmp/vm-logs/core-test.log ] && tail -20 /tmp/vm-logs/core-test.log || echo "No core test log found"
-           
-           echo "=== Team Test Summary ==="
-           [ -f /tmp/vm-logs/team-test.log ] && tail -20 /tmp/vm-logs/team-test.log || echo "No team test log found"
-           
-           echo "=== UI Test Summary ==="
-           [ -f /tmp/vm-logs/ui-test.log ] && tail -20 /tmp/vm-logs/ui-test.log || echo "No UI test log found"
+          # Create directory for VM logs
+          mkdir -p /tmp/vm-logs
           
+          # Run tests inside the VM with mounted logs directory
+          tart run --dir /tmp/vm-logs:/tmp/vm-logs --no-graphics tahoe-xcode-${{ gitea.run_id }} -- bash -c '
+          set -e
+          
+          # Clone the repository inside VM
+          echo "📦 Cloning repository..."
+          rm -rf /tmp/knowyour || true
+          git clone ${{ gitea.server_url }}/${{ gitea.repository }}.git /tmp/knowyour
+          cd /tmp/knowyour
+          git checkout ${{ gitea.sha }}
+          
+          # Verify workspace structure
+          echo "🔍 Verifying workspace structure..."
+          ls -la
+          ls -la KnowYourTeam.xcworkspace/
+          
+          # Run KnowYourCore unit tests first
+          echo "🧪 Running KnowYourCore unit tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourCore \
+            -destination "platform=macOS" \
+            -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
+            | tee /tmp/vm-logs/core-test.log
+          
+          # Run KnowYourTeam unit tests
+          echo "🧪 Running KnowYourTeam unit tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourTeam \
+            -destination "platform=macOS" \
+            -only-testing:KnowYourTeamTests \
+            -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
+            | tee /tmp/vm-logs/team-test.log
+          
+          # Run UI tests last (most likely to need isolation)
+          echo "🖥️ Running KnowYourTeam UI tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourTeam \
+            -destination "platform=macOS" \
+            -only-testing:KnowYourTeamUITests \
+            -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
+            | tee /tmp/vm-logs/ui-test.log
+          
+          echo "✅ All tests completed successfully"
+          '
+          
+          echo "📊 Extracting test results..."
+          # Get basic test summary from logs on host
+          echo "=== Core Test Summary ==="
+          [ -f /tmp/vm-logs/core-test.log ] && tail -20 /tmp/vm-logs/core-test.log || echo "No core test log found"
+          
+          echo "=== Team Test Summary ==="
+          [ -f /tmp/vm-logs/team-test.log ] && tail -20 /tmp/vm-logs/team-test.log || echo "No team test log found"
+          
+          echo "=== UI Test Summary ==="
+          [ -f /tmp/vm-logs/ui-test.log ] && tail -20 /tmp/vm-logs/ui-test.log || echo "No UI test log found"
+
       - name: Cleanup VM
         if: always()
         run: |
           echo "🧹 Cleaning up test VM..."
-          # Stop any running VM processes
-          pkill -f "tahoe-xcode" || true
-          sleep 5
-          
-          # Delete the test VM
-          tart delete tahoe-xcode || true
+          # Delete the test VM, which also stops it if running
+          tart delete tahoe-xcode-${{ gitea.run_id }} || true
           
           echo "✨ Cleanup completed"
-          
-      - run: echo "🎯 UI tests workflow completed"
+
+      - name: Workflow Complete
+        run: echo "🎯 UI tests workflow completed"
