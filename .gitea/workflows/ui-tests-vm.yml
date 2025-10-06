@@ -9,12 +9,12 @@ on:
 
 jobs:
   UI-Tests-VM:
-    runs-on: macos-latest
+    runs-on: macos-latest # This MUST be serviced by a native act_runner on macOS
     steps:
       - name: Start Workflow
         run: |
           echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
-          echo "🍎 Running on macOS ${{ runner.os }} with VM isolation"
+          echo "🍎 Running on macOS ${{ runner.os }} with Gitea act_runner"
           echo "🔎 Testing branch ${{ gitea.ref }} from ${{ gitea.repository }}"
 
       - name: Check out repository code
@@ -26,6 +26,7 @@ jobs:
           echo "TART_HOME=$TART_HOME" >> $GITHUB_ENV
           mkdir -p $TART_HOME
           which tart || (echo "❌ Tart not found in PATH" && exit 1)
+          echo "Tart version: $(tart --version)"
 
       - name: Pull and Configure macOS VM
         run: |
@@ -35,56 +36,22 @@ jobs:
           tart set tahoe-xcode-${{ gitea.run_id }} --memory 8192 --cpu 4
 
       - name: Create Test Script
-        id: create_script
         run: |
           echo "📝 Creating test script to run inside the VM..."
-          # Using a HEREDOC to write the multi-line script to a file
-          # This avoids all command-line quoting and escaping issues.
           cat > run_tests.sh <<'EOF'
           #!/bin/bash
           set -e
-
-          # Clone the repository inside VM
           echo "📦 Cloning repository..."
           rm -rf /tmp/knowyour || true
           git clone ${{ gitea.server_url }}/${{ gitea.repository }}.git /tmp/knowyour
           cd /tmp/knowyour
           git checkout ${{ gitea.sha }}
-          
-          # Verify workspace structure
-          echo "🔍 Verifying workspace structure..."
-          ls -la
-          ls -la KnowYourTeam.xcworkspace/
-          
-          # Run KnowYourCore unit tests first
           echo "🧪 Running KnowYourCore unit tests..."
-          xcodebuild test \
-            -workspace KnowYourTeam.xcworkspace \
-            -scheme KnowYourCore \
-            -destination "platform=macOS" \
-            -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
-            | tee /tmp/vm-logs/core-test.log
-          
-          # Run KnowYourTeam unit tests
+          xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourCore -destination "platform=macOS" -resultBundlePath /tmp/vm-logs/core-test-results.xcresult | tee /tmp/vm-logs/core-test.log
           echo "🧪 Running KnowYourTeam unit tests..."
-          xcodebuild test \
-            -workspace KnowYourTeam.xcworkspace \
-            -scheme KnowYourTeam \
-            -destination "platform=macOS" \
-            -only-testing:KnowYourTeamTests \
-            -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
-            | tee /tmp/vm-logs/team-test.log
-          
-          # Run UI tests last
+          xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination "platform=macOS" -only-testing:KnowYourTeamTests -resultBundlePath /tmp/vm-logs/team-test-results.xcresult | tee /tmp/vm-logs/team-test.log
           echo "🖥️ Running KnowYourTeam UI tests..."
-          xcodebuild test \
-            -workspace KnowYourTeam.xcworkspace \
-            -scheme KnowYourTeam \
-            -destination "platform=macOS" \
-            -only-testing:KnowYourTeamUITests \
-            -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
-            | tee /tmp/vm-logs/ui-test.log
-          
+          xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination "platform=macOS" -only-testing:KnowYourTeamUITests -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult | tee /tmp/vm-logs/ui-test.log
           echo "✅ All tests completed successfully"
           EOF
           chmod +x run_tests.sh
@@ -94,15 +61,9 @@ jobs:
         run: |
           echo "🚀 Starting VM in the background..."
           mkdir -p /tmp/vm-logs
-          # Run tart in the background, redirecting its output to a log file for debugging
-          # The '&' sends the process to the background.
-          nohup tart run \
-            --dir /tmp/vm-logs:/tmp/vm-logs \
-            --no-graphics \
-            tahoe-xcode-${{ gitea.run_id }} > /tmp/tart-run.log 2>&1 &
-
+          nohup tart run --dir /tmp/vm-logs:/tmp/vm-logs --no-graphics tahoe-xcode-${{ gitea.run_id }} > /tmp/tart-run.log 2>&1 &
           echo "✅ VM process launched in background."
-          sleep 5 # Give the process a moment to initialize or fail.
+          sleep 5
 
       - name: Wait for VM to be Ready
         run: |
@@ -120,10 +81,9 @@ jobs:
           exit 1
           
       - name: Copy and Execute Script in VM
-        timeout-minutes: 15
+        timeout-minutes: 45
         run: |
-          echo "📂 Copying 'run_tests.sh' to the VM and executing..."
-          # Copy the script to the VM's /tmp directory and then execute it
+          echo "📂 Executing test script in the VM via SSH..."
           tart ssh tahoe-xcode-${{ gitea.run_id }} -- 'bash -s' < run_tests.sh
           echo "🏁 Script execution finished."
           
@@ -141,8 +101,11 @@ jobs:
       - name: Stop and Cleanup VM
         if: always()
         run: |
+          echo "🔎 Displaying VM startup log..."
+          cat /tmp/tart-run.log || echo "VM startup log not found."
           echo "🧹 Stopping and cleaning up test VM..."
-          tart stop tahoe-xcode-${{ gitea.run_id }} || echo "VM was not running."
+          tart stop tahoe-xcode-${{ gitea.run_id }} || echo "VM was not running or could not be stopped."
+          sleep 5
           tart delete tahoe-xcode-${{ gitea.run_id }} || echo "VM could not be deleted."
           echo "✨ Cleanup completed"
           
