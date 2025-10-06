@@ -135,4 +135,4 @@ jobs:
           
           echo "✨ Cleanup completed"
           
-      - run: echo "🎯 UI tests workflow completed with status: ${{ job.status }}"
+      - run: echo "🎯 UI tests workflow completed"
