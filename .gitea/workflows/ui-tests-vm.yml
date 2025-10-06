@@ -50,7 +50,8 @@ jobs:
            mkdir -p /tmp/vm-logs
            
            # Run tests inside the VM with mounted logs directory
-           tart run tahoe-xcode --dir /tmp/vm-logs:/tmp/vm-logs --no-graphics --bash -c '
+           
+            tart run --dir /tmp/vm-logs:/tmp/vm-logs --no-graphics tahoe-xcode -- bash -c '
             set -e
             
             # Clone the repository inside VM
