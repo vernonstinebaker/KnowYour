@@ -399,4 +399,202 @@ struct SettingsServiceTests {
         #expect(settingsService.settings.biographicalDisplay.showBirthday == false)
         #expect(settingsService.settings.customFieldDefinitions.isEmpty)
     }
+    
+    // MARK: - Quiet Hours Tests
+    
+    @Test func testDefaultQuietHoursRanges() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        
+        // Verify default quiet hours ranges
+        let ranges = settingsService.settings.notificationSettings.quietHoursRanges
+        #expect(ranges.count == 2)
+        
+        let lateNightRange = ranges.first { $0.label == "Late Night" }
+        #expect(lateNightRange != nil)
+        #expect(lateNightRange?.startHour == 22)
+        #expect(lateNightRange?.endHour == 24)
+        #expect(lateNightRange?.isEnabled == true)
+        
+        let earlyMorningRange = ranges.first { $0.label == "Early Morning" }
+        #expect(earlyMorningRange != nil)
+        #expect(earlyMorningRange?.startHour == 0)
+        #expect(earlyMorningRange?.endHour == 8)
+        #expect(earlyMorningRange?.isEnabled == true)
+    }
+    
+    @Test func testAddQuietHoursRange() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        
+        let initialCount = settingsService.settings.notificationSettings.quietHoursRanges.count
+        
+        let newRange = QuietHoursRange(
+            startHour: 12,
+            endHour: 13,
+            label: "Lunch Break",
+            isEnabled: true
+        )
+        
+        try await settingsService.addQuietHoursRange(newRange)
+        
+        #expect(settingsService.settings.notificationSettings.quietHoursRanges.count == initialCount + 1)
+        let addedRange = settingsService.settings.notificationSettings.quietHoursRanges.first { $0.label == "Lunch Break" }
+        #expect(addedRange != nil)
+        #expect(addedRange?.startHour == 12)
+        #expect(addedRange?.endHour == 13)
+        #expect(addedRange?.isEnabled == true)
+    }
+    
+    @Test func testRemoveQuietHoursRange() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        
+        // Add a range first
+        let rangeToRemove = QuietHoursRange(
+            startHour: 12,
+            endHour: 13,
+            label: "Lunch Break"
+        )
+        try await settingsService.addQuietHoursRange(rangeToRemove)
+        
+        let countAfterAdd = settingsService.settings.notificationSettings.quietHoursRanges.count
+        
+        // Remove the range
+        try await settingsService.removeQuietHoursRange(id: rangeToRemove.id)
+        
+        #expect(settingsService.settings.notificationSettings.quietHoursRanges.count == countAfterAdd - 1)
+        let removedRange = settingsService.settings.notificationSettings.quietHoursRanges.first { $0.id == rangeToRemove.id }
+        #expect(removedRange == nil)
+    }
+    
+    @Test func testUpdateQuietHoursRange() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        
+        // Add a range first
+        let originalRange = QuietHoursRange(
+            startHour: 12,
+            endHour: 13,
+            label: "Lunch Break",
+            isEnabled: true
+        )
+        try await settingsService.addQuietHoursRange(originalRange)
+        
+        // Update the range
+        let updatedRange = QuietHoursRange(
+            id: originalRange.id,
+            startHour: 11,
+            endHour: 14,
+            label: "Extended Lunch",
+            isEnabled: false
+        )
+        try await settingsService.updateQuietHoursRange(updatedRange)
+        
+        let foundRange = settingsService.settings.notificationSettings.quietHoursRanges.first { $0.id == originalRange.id }
+        #expect(foundRange != nil)
+        #expect(foundRange?.startHour == 11)
+        #expect(foundRange?.endHour == 14)
+        #expect(foundRange?.label == "Extended Lunch")
+        #expect(foundRange?.isEnabled == false)
+    }
+    
+    @Test func testQuietHoursRangeContainsTime() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        
+        // Test same-day range (late night)
+        let lateNightRange = QuietHoursRange(startHour: 22, endHour: 24, label: "Late Night")
+        #expect(lateNightRange.contains(hour: 22, minute: 0) == true)
+        #expect(lateNightRange.contains(hour: 23, minute: 30) == true)
+        #expect(lateNightRange.contains(hour: 21, minute: 59) == false)
+        #expect(lateNightRange.contains(hour: 0, minute: 0) == false)
+        
+        // Test midnight-crossing range (early morning)
+        let earlyMorningRange = QuietHoursRange(startHour: 0, endHour: 8, label: "Early Morning")
+        #expect(earlyMorningRange.contains(hour: 0, minute: 0) == true)
+        #expect(earlyMorningRange.contains(hour: 7, minute: 59) == true)
+        #expect(earlyMorningRange.contains(hour: 8, minute: 0) == false)
+        #expect(earlyMorningRange.contains(hour: 23, minute: 59) == false)
+        
+        // Test disabled range
+        let disabledRange = QuietHoursRange(startHour: 22, endHour: 24, label: "Disabled", isEnabled: false)
+        #expect(disabledRange.contains(hour: 23, minute: 0) == false)
+    }
+    
+    @Test func testQuietHoursRangeHourRangeConversion() async throws {
+        // Test conversion from hour range to QuietHoursRange
+        let hourRange = 22...24
+        let quietRange = QuietHoursRange.from(hourRange: hourRange, label: "Test")
+        
+        #expect(quietRange.startHour == 22)
+        #expect(quietRange.endHour == 24)
+        #expect(quietRange.startMinute == 0)
+        #expect(quietRange.endMinute == 0)
+        #expect(quietRange.label == "Test")
+        #expect(quietRange.isEnabled == true)
+        
+        // Test conversion back to hour range
+        let convertedBack = quietRange.hourRange
+        #expect(convertedBack == hourRange)
+    }
+    
+    @Test func testQuietHoursLegacyCompatibility() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        
+        // Test that legacy quietHours property works
+        let settings = settingsService.settings.notificationSettings
+        
+        // Default ranges should convert to legacy format
+        let legacyHours = settings.quietHours
+        #expect(legacyHours.count == 2)
+        #expect(legacyHours.contains { $0 == 22...24 })
+        #expect(legacyHours.contains { $0 == 0...8 })
+        
+        // Test setting legacy format
+        let newLegacyHours = [20...22, 2...6]
+        var updatedSettings = settings
+        updatedSettings.quietHours = newLegacyHours
+        
+        #expect(updatedSettings.quietHoursRanges.count == 2)
+        let ranges = updatedSettings.quietHoursRanges
+        #expect(ranges.contains { $0.startHour == 20 && $0.endHour == 22 })
+        #expect(ranges.contains { $0.startHour == 2 && $0.endHour == 6 })
+    }
+    
+    @Test func testQuietHoursRangeCodable() async throws {
+        let originalRange = QuietHoursRange(
+            id: UUID(),
+            startHour: 22,
+            startMinute: 30,
+            endHour: 6,
+            endMinute: 45,
+            isEnabled: true,
+            label: "Test Range"
+        )
+        
+        // Encode to JSON
+        let encoder = JSONEncoder()
+        let data = try encoder.encode(originalRange)
+        
+        // Decode back
+        let decoder = JSONDecoder()
+        let decodedRange = try decoder.decode(QuietHoursRange.self, from: data)
+        
+        // Verify all properties match
+        #expect(decodedRange.id == originalRange.id)
+        #expect(decodedRange.startHour == originalRange.startHour)
+        #expect(decodedRange.startMinute == originalRange.startMinute)
+        #expect(decodedRange.endHour == originalRange.endHour)
+        #expect(decodedRange.endMinute == originalRange.endMinute)
+        #expect(decodedRange.isEnabled == originalRange.isEnabled)
+        #expect(decodedRange.label == originalRange.label)
+    }
 }

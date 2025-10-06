@@ -6,13 +6,15 @@
 - **Target Platforms**: macOS 26 / iOS 26
 - **Design System**: Liquid Glass Design Language
 - **Development Approach**: Modern SwiftUI with material-based UI
+- **Standards**: Follow Apple standards and guidelines including HIG and Liquid Glass recommendations
 
 ### Product Strategy
-The KnowYourTeam ecosystem is designed with a modular architecture to support future expansion:
+The KnowYour ecosystem is designed with a modular architecture to support future expansion:
 
+- **KnowYourCore** (Shared foundation) - Common data models, persistence, and business logic
 - **KnowYourTeam** (Primary focus) - Professional relationship management for leaders and managers
 - **KnowYourFriends** (Future expansion) - Personal relationship management for friends and family
-- **KnowYourCore** (Shared foundation) - Common data models, persistence, and business logic
+- **KnowYour<?>** (Future expansion) - KnowYourClients, KnowYourProspects, KnowYourRenters, etc.
 
 ### Module Structure
 
@@ -54,18 +56,15 @@ Every development task must meet the following criteria before being considered 
 - [ ] Mock external dependencies appropriately
 
 ### 2. Build Verification
-- [ ] Application builds successfully without errors or warnings on iOS
-- [ ] Application builds successfully without errors or warnings on macOS
-- [ ] All compiler warnings addressed or explicitly documented
+- [ ] Application builds successfully without errors or warnings on both macOS and iOS
 - [ ] Cross-platform compatibility verified for shared KnowYourCore module
 
 ### 3. Test Execution
-- [ ] All existing tests pass on iOS
-- [ ] All existing tests pass on macOS
+- [ ] All existing tests pass on both macOS and iOS
 - [ ] No test failures or flaky tests introduced on either platform
 
 ### 4. Version Control
-- [ ] Build successful and all tests passing
+- [ ] Build successful with zero errors, zero warnings, and all tests passing
 - [ ] AGENTS.md updated for this change
 - [ ] Code committed with meaningful, descriptive commit message
 - [ ] Code pushed directly to main branch (mainline development)
@@ -190,6 +189,7 @@ type(scope): description
 **Examples**:
 - `feat(core): add Person data model with validation`
 - `fix(team): resolve crash when adding new team member`
+- 
 ### Why Mainline Development?
 1. **Simplicity**: No complex branching strategies to manage
 2. **Continuous Integration**: All changes integrated immediately
@@ -273,8 +273,6 @@ Status Legend: [x] completed, [ ] pending
 - [x] Validation Banners & Discard Summary – section-level error display, delta summary dialog
 
 #### Priority 2: Short Term (2-4 Weeks)  
-- [ ] Biographical Fields (BioField) – extensible field model, migration strategy, CRUD operations
-- [ ] Accessibility Audit – VoiceOver labels, high contrast, Dynamic Type, motion reduction
 - [ ] Layout Optimization – responsive grid (basic adaptive grid implemented, advanced responsive logic exists but not activated), enhanced two-column, keyboard avoidance
 - [x] **Notifications & Reminders Integration** – Complete smart notification infrastructure and user experience
   - [x] Integrate NotificationService and ReminderService into app initialization
@@ -304,19 +302,63 @@ Status Legend: [x] completed, [ ] pending
 - [x] Performance benchmark tests
 - [x] Visual regression test expansion
 
-#### 3.3 Design System Maturation
-**Priority**: Low-Medium  
-**Rationale**: Ensures long-term visual consistency  
+#### 3.4 Test Coverage Enhancement
+**Priority**: Medium-High  
+**Rationale**: Ensures quality and prevents regressions during rapid development  
+**Status**: Phase 2 Complete (UI Component Coverage)  
 **Acceptance Criteria**:
-- [ ] Glass icon button style extraction
-- [ ] Additional semantic tokens (if duplication >2)
-- [ ] Performance profiling (material layer count)
-- [ ] Avatar size accessibility invariant tests
-- [ ] Token drift prevention mechanisms
+- [x] **PHASE 1: Critical Coverage (Priority: HIGH)** - KnowYourCore Unit Tests
+  - [x] ProfileImageSelectorTests.swift - Test image selection factory patterns (iOS/macOS)
+  - [x] SampleDataProviderTests.swift - Test sample data generation, consistency  
+  - [x] ServiceErrorHandlingTests.swift - Test service failure modes, recovery
+- [x] **PHASE 2: UI Component Coverage (Priority: MEDIUM)** - KnowYourTeam Component Tests
+  - [x] LiquidGlassButtonTests.swift - Button states, accessibility, theming
+  - [x] PersonCardSnapshotTests.swift - Card layouts, hover states, data display
+  - [x] TeamPillViewSnapshotTests.swift - Pill states, selection, theming
+  - [x] EmptyStateViewsSnapshotTests.swift - Empty state variations, guidance text
+  - [x] SelectionActionBarSnapshotTests.swift - Multi-select UI, batch operations
+  - [ ] TeamManagementSheetSnapshotTests.swift - Sheet presentation, form states
+  - [ ] TeamPillViewSnapshotTests.swift - Pill states, selection, theming
+  - [ ] EmptyStateViewsSnapshotTests.swift - Empty state variations, guidance text
+- [ ] **PHASE 3: Integration & Cross-Platform (Priority: MEDIUM)**
+  - [ ] PersonServiceIntegrationTests.swift - Service-to-UI data flow
+  - [ ] TeamServiceIntegrationTests.swift - Team operations end-to-end
+  - [ ] ShareFlowIntegrationTests.swift - Export→Share→Import full cycle
+  - [ ] NotificationIntegrationTests.swift - Notification scheduling and delivery
+  - [ ] iOSSpecificUITests.swift - iOS-only behaviors (navigation, sheets)
+  - [ ] macOSSpecificUITests.swift - macOS-only behaviors (windows, menus)
+  - [ ] CrossPlatformConsistencyTests.swift - Shared component parity
+- [ ] **PHASE 4: Accessibility & Performance (Priority: MEDIUM)**
+  - [ ] AccessibilityComplianceTests.swift - VoiceOver, Dynamic Type, High Contrast
+  - [ ] KeyboardNavigationTests.swift - Tab order, keyboard shortcuts
+  - [ ] ColorContrastTests.swift - WCAG compliance, color blindness
+  - [ ] LargeDatasetTests.swift - 1000+ people rendering performance
+  - [ ] ExportPerformanceTests.swift - Large export/import timing
+  - [ ] MemoryLeakTests.swift - View lifecycle, service retention
+- [ ] **PHASE 5: Error Handling & Edge Cases (Priority: LOW)**
+  - [ ] UIErrorHandlingTests.swift - Network failures, corrupted data recovery
+  - [ ] DataCorruptionTests.swift - Malformed import handling
+  - [ ] ServiceFailureTests.swift - Graceful degradation testing
+
+**Implementation Guidelines**:
+- Test Structure: Follow existing patterns from PersonTests.swift
+- Snapshot Tests: Follow existing patterns from PersonProfileViewSnapshotTests.swift  
+- Coverage Verification: Run `xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourCore/KnowYourTeam`
+- Success Metrics: Phase 1 (95%+ KnowYourCore), Phase 2 (80%+ KnowYourTeam components), Phase 3 (Cross-platform parity), Phase 4 (WCAG 2.1 AA, <100ms render), Phase 5 (100% error scenarios)
+- ROI: Prevents critical bugs, enables confident refactoring, supports App Store quality standards
 
 ### Priority 4: Future/Exploratory (2+ Months)
 
-#### 4.1 Dynamic Theming
+#### 4.1 Custom Biographical Fields
+
+- [ ] Biographical Fields (BioField) – extensible field model, migration strategy, CRUD operations
+
+### Priority 5: Future/Exploratory (2+ Months)
+
+#### 5.2 Accessibility Audit
+- [ ] Accessibility Audit – VoiceOver labels, high contrast, Dynamic Type, motion reduction
+
+#### 5.3 Dynamic Theming
 **Priority**: Low  
 **Rationale**: Enables future product variants  
 **Acceptance Criteria**:
@@ -325,7 +367,7 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Token serialization for remote configuration
 - [ ] Backward compatibility maintained
 
-#### 4.2 Advanced Features
+#### 5.4 Advanced Features
 **Priority**: Exploratory  
 **Rationale**: Future product evolution  
 **Acceptance Criteria**:
@@ -336,7 +378,7 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Proximity-based sharing (AirDrop, NFC, Bluetooth) for team data transfer
 - [ ] Build relationship building tools and suggestion engine
 
-#### 4.3 Proximity Sharing Enhancement
+#### 5.5 Proximity Sharing Enhancement
 **Priority**: Exploratory  
 **Rationale**: Enable direct device-to-device data sharing for improved user experience  
 **Acceptance Criteria**:
@@ -486,3 +528,11 @@ Status Legend: [x] completed, [ ] pending
 **2025-10-05 (BI)**: **Contact App Integration Complete** – Successfully implemented communication features for proactive relationship building. **CommunicationService**: Full cross-platform service supporting phone calls, SMS messaging, and email composition with platform-specific handling. **Person Profile Integration**: Added Call and Message quick action buttons to PersonProfileView sidebar with proper phone number validation. **Message Templates**: Implemented birthday, anniversary, and thank-you message generators for relationship building. **Cross-Platform Support**: iOS native phone/SMS integration, macOS email composition via mailto URLs. **Unit Tests**: Comprehensive test coverage for all communication methods and error handling. **Status**: Users can now initiate calls and compose messages directly from person profiles; ready for relationship suggestion engine.
 
 **2025-10-05 (BK)**: **GeometryReader Cleanup Complete** – Successfully removed unnecessary GeometryReader from PersonProfileView and unused adaptiveColumns function from TeamGridView. Simplified layout logic to rely on SwiftUI's natural layout system and ScrollView's awareness of window sizing. PersonProfileView now uses platform-based layout decisions (macOS: always two-column, iPad: two-column, iPhone: single-column) without explicit size measurement. Removed confusing unused code while maintaining dynamic reflow functionality. Both iOS and macOS builds verified successful.
+
+**2025-10-05 (BM)**: **Test Coverage Enhancement Phase 2 Complete** – Successfully implemented comprehensive UI component snapshot tests for Phase 2 of the testing roadmap. Created 5 new test files covering core UI components: LiquidGlassButtonTests, PersonCardSnapshotTests, TeamPillViewSnapshotTests, EmptyStateViewsSnapshotTests, and SelectionActionBarSnapshotTests. Tests verify visual consistency, accessibility compliance, and proper state handling across different component configurations. All tests compile successfully and follow established snapshot testing patterns. Ready for Phase 3 implementation (Integration & Cross-Platform testing).
+
+**2025-10-05 (BL)**: **Test Coverage Enhancement Plan Added** – Added comprehensive 5-phase test coverage enhancement roadmap to Unified Work Tracker. **Phase 1 Complete**: Implemented 31 new unit tests for KnowYourCore (ProfileImageSelector, SampleDataProvider, ServiceErrorHandling) achieving 95%+ coverage. **Phases 2-5 Pending**: UI component coverage, integration testing, accessibility/performance, and error handling. Plan provides detailed checklists, implementation guidelines, and success metrics for systematic quality improvement. Ready for subsequent sessions to continue UI test implementation.
+
+**2025-10-06 (BO)**: **Notifications Settings UI Consistency Refactor Complete** – Successfully implemented inline editing for quiet hours in NotificationSettingsDetailView, eliminating modal dialogs and improving UX consistency with other app screens. Replaced QuietHoursPickerView modal sheets with QuietHoursInlineEditor that integrates directly into the settings form. Removed NavigationStack from NotificationSettingsDetailView to use standard NavigationLink navigation with automatic back buttons. Fixed compilation errors by replacing non-existent SettingsToggleRow with inline HStack + Toggle implementations. Build succeeds on iOS/macOS; ready for UI testing and validation.
+
+*This document should be updated as the project evolves and new patterns or requirements emerge.*

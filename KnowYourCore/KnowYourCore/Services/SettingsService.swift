@@ -145,12 +145,48 @@ public class SettingsService: ObservableObject {
         try await saveSettings()
     }
     
-    /// Update quiet hours
-    public func updateQuietHours(_ quietHours: [ClosedRange<Int>]) async throws {
+    /// Update quiet hours windows
+    public func updateQuietHoursWindows(_ windows: [QuietHoursWindow]) async throws {
         var notificationSettings = settings.notificationSettings
-        notificationSettings.quietHours = quietHours
+        notificationSettings.quietHoursWindows = windows
         settings.notificationSettings = notificationSettings
         try await saveSettings()
+    }
+    
+    /// Add a quiet hours window
+    public func addQuietHoursWindow(_ window: QuietHoursWindow) async throws {
+        var notificationSettings = settings.notificationSettings
+        notificationSettings.quietHoursWindows.append(window)
+        settings.notificationSettings = notificationSettings
+        try await saveSettings()
+    }
+    
+    /// Remove a quiet hours window
+    public func removeQuietHoursWindow(id: UUID) async throws {
+        var notificationSettings = settings.notificationSettings
+        notificationSettings.quietHoursWindows.removeAll { $0.id == id }
+        settings.notificationSettings = notificationSettings
+        try await saveSettings()
+    }
+    
+    /// Update a quiet hours window
+    public func updateQuietHoursWindow(_ window: QuietHoursWindow) async throws {
+        var notificationSettings = settings.notificationSettings
+        if let index = notificationSettings.quietHoursWindows.firstIndex(where: { $0.id == window.id }) {
+            notificationSettings.quietHoursWindows[index] = window
+            settings.notificationSettings = notificationSettings
+            try await saveSettings()
+        }
+    }
+    
+    /// Toggle quiet hours window enabled/disabled
+    public func toggleQuietHoursWindowEnabled(id: UUID) async throws {
+        var notificationSettings = settings.notificationSettings
+        if let index = notificationSettings.quietHoursWindows.firstIndex(where: { $0.id == id }) {
+            notificationSettings.quietHoursWindows[index].isEnabled.toggle()
+            settings.notificationSettings = notificationSettings
+            try await saveSettings()
+        }
     }
 }
 public extension SettingsService {

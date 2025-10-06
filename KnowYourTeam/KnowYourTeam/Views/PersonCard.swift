@@ -182,6 +182,11 @@ struct PersonCard: View {
         }
         .frame(width: cardWidth, height: cardHeight)
         .buttonStyle(PersonCardButtonStyle())
+        .accessibilityLabel("\(person.firstName) \(person.lastName)")
+        .accessibilityValue(person.currentTitle)
+        .accessibilityHint("Double tap to view profile details")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityIdentifier("person.card.\(person.id)")
     }
 }
 

@@ -352,10 +352,13 @@ public struct ValidationBanner: View {
         }
         
         var iconName: String {
+            let name: String
             switch self {
-            case .error: return "exclamationmark.triangle.fill"
-            case .warning: return "exclamationmark.circle.fill"
+            case .error: name = "exclamationmark.triangle.fill"
+            case .warning: name = "exclamationmark.circle.fill"
             }
+            print("ValidationBanner.Severity.iconName: '\(name)' for severity: \(self)")
+            return name.isEmpty ? "questionmark.circle" : name
         }
         
         var defaultTitle: String {
@@ -382,7 +385,7 @@ public struct ValidationBanner: View {
     
     private var bannerContent: some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: severity.iconName)
+            Image.safeSystemName(severity.iconName)
                 .foregroundColor(severity.color.opacity(severity.textOpacity))
                 .font(.system(size: scaledIconSize, weight: .semibold))
                 .accessibilityHidden(true)
@@ -504,7 +507,14 @@ public struct ValidationBanner: View {
     }
 }
 
-// MARK: - Discard Changes Dialog
+// MARK: - Safe SF Symbol Extensions
+extension Image {
+    /// Creates an image with a system symbol name, with fallback for empty names
+    static func safeSystemName(_ systemName: String) -> Image {
+        let safeName = systemName.isEmpty ? "questionmark.circle" : systemName
+        return Image(systemName: safeName)
+    }
+}
 /// Enhanced discard confirmation dialog with detailed change summary.
 /// Shows specific fields and sections that have been modified.
 public struct DiscardChangesDialog: View {

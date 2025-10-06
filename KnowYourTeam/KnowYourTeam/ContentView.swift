@@ -5,6 +5,8 @@ import os.log
 
 struct ContentView: View {
     @EnvironmentObject private var reminderService: ReminderService
+    @EnvironmentObject private var notificationService: NotificationService
+    @EnvironmentObject private var settingsService: SettingsService
     
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
     
@@ -13,9 +15,30 @@ struct ContentView: View {
             .onAppear {
                 logger.info("👁️ ContentView appeared")
                 Task {
-                    await reminderService.refreshReminders()
+                    await handleAppLaunch()
                 }
             }
+    }
+    
+    /// Handle app launch tasks including first-launch permission request
+    private func handleAppLaunch() async {
+        // Refresh reminders on every launch
+        await reminderService.refreshReminders()
+        
+        // Request notification permission on first launch if notifications are enabled
+        let isFirstLaunch = !UserDefaults.standard.bool(forKey: "hasLaunchedBefore")
+        if isFirstLaunch && settingsService.settings.notificationSettings.isEnabled {
+            logger.info("📱 First launch detected, requesting notification permission")
+            do {
+                let granted = try await notificationService.ensureAuthorization()
+                logger.info("📱 Notification permission request result: \(granted)")
+            } catch {
+                logger.error("📱 Failed to request notification permission: \(error.localizedDescription)")
+            }
+        }
+        
+        // Mark as launched
+        UserDefaults.standard.set(true, forKey: "hasLaunchedBefore")
     }
 }
 
@@ -36,6 +59,7 @@ struct ContentView: View {
         .environmentObject(ReminderService(
             notificationService: NotificationService(),
             personService: PersonService(persistenceService: persistenceService),
-            settingsService: SettingsService(persistenceService: persistenceService)
+            settingsService: SettingsService(persistenceService: persistenceService),
+            quietHoursEngine: QuietHoursEngine()
         ))
 }

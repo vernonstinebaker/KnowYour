@@ -43,7 +43,7 @@ struct KnowYourTeamTests {
         #expect(person.fullName == "Janet Johnson")
     }
     
-    @Test func testPersonCardViewCreation() async throws {
+    @Test @MainActor func testPersonCardViewCreation() async throws {
         let person = Person(
             firstName: "Alice",
             lastName: "Brown",
@@ -68,7 +68,7 @@ struct KnowYourTeamTests {
         _ = teamGridView
     }
     
-    @Test func testPersonProfileViewCreation() async throws {
+    @Test @MainActor func testPersonProfileViewCreation() async throws {
         let person = Person(
             firstName: "Bob",
             lastName: "Wilson",
@@ -83,7 +83,7 @@ struct KnowYourTeamTests {
         _ = profileView
     }
     
-    @Test func testAddPersonViewCreation() async throws {
+    @Test @MainActor func testAddPersonViewCreation() async throws {
         var savedPerson: Person?
         
         let addPersonView = AddPersonView { person in
@@ -162,7 +162,7 @@ struct KnowYourTeamTests {
         _ = sheet
     }
     
-    @Test func testTeamEditingSheetPresentation() async throws {
+    @Test @MainActor func testTeamEditingSheetPresentation() async throws {
         let team = Team(name: "Test Team", teamDescription: "Test Description", color: .blue)
         
         // Test that TeamManagementSheet can handle team editing through public interface
@@ -173,7 +173,7 @@ struct KnowYourTeamTests {
         #expect(true) // View creation test - if we reach here, initialization succeeded
     }
     
-    @Test func testEditTeamViewInitialization() async throws {
+    @Test @MainActor func testEditTeamViewInitialization() async throws {
         let originalTeam = Team(name: "Original Team", teamDescription: "Original Description", color: .purple)
         
         // Test TeamManagementSheet initialization with editing capabilities
@@ -184,7 +184,7 @@ struct KnowYourTeamTests {
         #expect(true) // Basic creation test
     }
     
-    @Test func testEditTeamViewWithEmptyDescription() async throws {
+    @Test @MainActor func testEditTeamViewWithEmptyDescription() async throws {
         let teamWithoutDescription = Team(name: "No Description Team", teamDescription: nil, color: .green)
         
         // Test TeamManagementSheet can handle teams without descriptions
@@ -194,7 +194,7 @@ struct KnowYourTeamTests {
         #expect(true) // Should handle nil description gracefully
     }
     
-    @Test func testEditTeamViewWithAllColors() async throws {
+    @Test @MainActor func testEditTeamViewWithAllColors() async throws {
         // Test that TeamManagementSheet can handle all available team colors
         let allColors: [TeamColor] = TeamColor.allCases
         
@@ -207,7 +207,7 @@ struct KnowYourTeamTests {
         }
     }
     
-    @Test func testTeamRowViewCreation() async throws {
+    @Test @MainActor func testTeamRowViewCreation() async throws {
         let team = Team(name: "Row Test Team", teamDescription: "Test Description", color: .blue)
         
         var editCalled = false
@@ -221,7 +221,7 @@ struct KnowYourTeamTests {
         #expect(team.color == .blue)
     }
     
-    @Test func testTeamEditingStateManagement() async throws {
+    @Test @MainActor func testTeamEditingStateManagement() async throws {
         let team1 = Team(name: "Team 1", color: .blue)
         let team2 = Team(name: "Team 2", color: .red) 
         
@@ -234,7 +234,7 @@ struct KnowYourTeamTests {
         // The fix ensures that the specific team passed to the sheet is the one being edited
     }
     
-    @Test func testTeamManagementSheetEditFlow() async throws {
+    @Test @MainActor func testTeamManagementSheetEditFlow() async throws {
         // Test the complete edit flow data integrity
         let originalTeam = Team(name: "Flow Test Team", teamDescription: "Original", color: .blue)
         

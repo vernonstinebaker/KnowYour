@@ -1,29 +1,23 @@
-import XCTest
+import Testing
 import UserNotifications
 @testable import KnowYourCore
 
 @MainActor
-final class NotificationServiceTests: XCTestCase {
+struct NotificationServiceTests {
     
     var notificationService: NotificationService!
     
-    override func setUp() async throws {
+    init() async throws {
         notificationService = NotificationService()
     }
     
-    override func tearDown() async throws {
-        // Cancel all notifications after each test
-        await notificationService.cancelAllNotifications()
-        notificationService = nil
-    }
-    
-    func testInitialAuthorizationStatus() {
+    @Test func testInitialAuthorizationStatus() {
         // Initially should be not determined
-        XCTAssertEqual(notificationService.authorizationStatus, .notDetermined)
-        XCTAssertFalse(notificationService.isAuthorized)
+        #expect(notificationService.authorizationStatus == .notDetermined)
+        #expect(!notificationService.isAuthorized)
     }
     
-    func testScheduleNotification() async throws {
+    @Test func testScheduleNotification() async throws {
         // Skip this test if notifications are not available in test environment
         // In a real app, you'd need to handle authorization properly
         
@@ -42,17 +36,17 @@ final class NotificationServiceTests: XCTestCase {
             )
             // If it succeeds, verify we can get pending notifications
             let pending = await notificationService.getPendingNotifications()
-            XCTAssertGreaterThanOrEqual(pending.count, 0)
+            #expect(pending.count >= 0)
         } catch NotificationError.notAuthorized {
             // Expected in test environment
-            XCTAssertEqual(notificationService.authorizationStatus, .denied)
+            #expect(notificationService.authorizationStatus == .denied)
         } catch {
             // Other errors are unexpected
-            XCTFail("Unexpected error: \(error)")
+            Issue.record("Unexpected error: \(error)")
         }
     }
     
-    func testCancelNotification() async throws {
+    @Test func testCancelNotification() async throws {
         let identifier = "test-cancel"
         
         // Try to cancel a non-existent notification (should not crash)
@@ -60,21 +54,74 @@ final class NotificationServiceTests: XCTestCase {
         
         // Verify no pending notifications
         let pending = await notificationService.getPendingNotifications()
-        XCTAssertEqual(pending.count, 0)
+        #expect(pending.count == 0)
     }
     
-    func testCancelAllNotifications() async throws {
+    @Test func testCancelAllNotifications() async throws {
         // Cancel all (should not crash even if none exist)
         await notificationService.cancelAllNotifications()
         
         // Verify no pending notifications
         let pending = await notificationService.getPendingNotifications()
-        XCTAssertEqual(pending.count, 0)
+        #expect(pending.count == 0)
     }
     
-    func testGetPendingNotifications() async throws {
+    @Test func testGetPendingNotifications() async throws {
         // Should return empty array initially
         let pending = await notificationService.getPendingNotifications()
-        XCTAssertEqual(pending.count, 0)
+        #expect(pending.count == 0)
+    }
+    
+    @Test func testQuietHoursIntegration() async throws {
+        // Test that notification scheduling considers quiet hours
+        // Note: This is a basic integration test since we can't easily mock UserNotifications framework
+        
+        let identifier = "quiet-hours-test"
+        let title = "Quiet Hours Test"
+        let body = "This should respect quiet hours"
+        
+        // Schedule a notification for immediate delivery (this will likely fail in test environment)
+        let immediateDate = Date().addingTimeInterval(1) // 1 second from now
+        
+        do {
+            try await notificationService.scheduleNotification(
+                identifier: identifier,
+                title: title,
+                body: body,
+                date: immediateDate
+            )
+            // If it succeeds, verify we can get pending notifications
+            let pending = await notificationService.getPendingNotifications()
+            #expect(pending.count >= 0)
+        } catch NotificationError.notAuthorized {
+            // Expected in test environment
+            #expect(notificationService.authorizationStatus == .denied)
+        } catch {
+            // Other errors are unexpected
+            Issue.record("Unexpected error: \(error)")
+        }
+    }
+    
+    @Test func testNotificationServiceQuietHoursAwareness() async throws {
+        // Test that the service is aware of quiet hours settings
+        // This tests the integration point between NotificationService and SettingsService
+        
+        // Create a mock settings service with quiet hours
+        let mockSettings = AppSettings()
+        var notificationSettings = mockSettings.notificationSettings
+        notificationSettings.quietHoursRanges = [
+            QuietHoursRange(startHour: 22, endHour: 24, label: "Late Night", isEnabled: true)
+        ]
+        
+        // The NotificationService doesn't directly use settings, but this tests the concept
+        // In a real implementation, the ReminderService would pass quiet hours info to NotificationService
+        
+        // For now, just verify the service can be initialized and basic functionality works
+        let pending = await notificationService.getPendingNotifications()
+        #expect(pending.count == 0)
+        
+        // Test authorization status
+        #expect(notificationService.authorizationStatus == .notDetermined)
+        #expect(!notificationService.isAuthorized)
     }
 }

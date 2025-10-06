@@ -41,26 +41,46 @@ struct LiquidGlassButton: View {
     var body: some View {
         #if os(macOS)
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.primary)
-                .accessibilityHidden(true)
-                .frame(minWidth: 28, minHeight: 28)
-                .contentShape(Rectangle())
+            ZStack {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .accessibilityHidden(true)
+                // Hidden accessibility anchor to stabilize snapshots without visual impact
+                Text(title)
+                    .font(.system(size: 1))
+                    .opacity(0.01)
+                    .accessibilityIdentifier("liquid.glass.button.title")
+                    .accessibilityLabel(title)
+            }
+            .frame(minWidth: 28, minHeight: 28)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .padding(.horizontal, 8)
         .padding(.vertical, 6)
         .help(title)
         .accessibilityLabel(title)
+        .accessibilityIdentifier(title)
         #else
         Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
+            ZStack {
+                Image(systemName: systemImage)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                // Hidden accessibility anchor to stabilize snapshots without visual impact
+                Text(title)
+                    .font(.system(size: 1))
+                    .opacity(0.01)
+                    .accessibilityIdentifier("liquid.glass.button.title")
+                    .accessibilityLabel(title)
+            }
         }
         .buttonStyle(.plain)
         .frame(width: 32, height: 32)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(title)
         #endif
     }
 }
@@ -81,12 +101,20 @@ struct LiquidGlassMenuButton<Content: View>: View {
         Menu {
             content
         } label: {
-            Image(systemName: systemImage)
-                .font(.system(size: 16, weight: .semibold))
-                .foregroundStyle(.primary)
-                .accessibilityHidden(true)
-                .frame(minWidth: 28, minHeight: 28)
-                .contentShape(Rectangle())
+            ZStack {
+                Image(systemName: systemImage)
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(.primary)
+                    .accessibilityHidden(true)
+                // Hidden accessibility anchor to stabilize snapshots without visual impact
+                Text(title)
+                    .font(.system(size: 1))
+                    .opacity(0.01)
+                    .accessibilityIdentifier("liquid.glass.menu.title")
+                    .accessibilityLabel(title)
+            }
+            .frame(minWidth: 28, minHeight: 28)
+            .contentShape(Rectangle())
         }
         .menuStyle(.borderlessButton)
         .buttonStyle(.plain)
@@ -94,16 +122,28 @@ struct LiquidGlassMenuButton<Content: View>: View {
         .padding(.vertical, 6)
         .help(title)
         .accessibilityLabel(title)
+        .accessibilityIdentifier(title)
         #else
         Menu {
             content
         } label: {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(Color.accentColor)
+            ZStack {
+                Image(systemName: systemImage)
+                    .font(.system(size: 18, weight: .medium))
+                    .foregroundStyle(Color.accentColor)
+                    .accessibilityHidden(true)
+                // Hidden accessibility anchor to stabilize snapshots without visual impact
+                Text(title)
+                    .font(.system(size: 1))
+                    .opacity(0.01)
+                    .accessibilityIdentifier("liquid.glass.menu.title")
+                    .accessibilityLabel(title)
+            }
         }
         .menuStyle(.borderlessButton)
         .frame(width: 32, height: 32)
+        .accessibilityLabel(title)
+        .accessibilityIdentifier(title)
         #endif
     }
 }

@@ -29,7 +29,7 @@ enum SnapshotHelper {
         hosting.view.setNeedsLayout()
         hosting.view.layoutIfNeeded()
         // Allow SwiftUI/AX to populate elements (slightly longer for reliability)
-        RunLoop.current.run(until: Date().addingTimeInterval(0.2))
+        RunLoop.current.run(until: Date().addingTimeInterval(0.5))
         let description = describe(view: hosting.view, includeLabels: includeLabels)
         // Clean up
         window.isHidden = true

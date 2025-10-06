@@ -14,6 +14,7 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
                 Image(systemName: "person.fill")
                     .font(.system(size: 60))
                     .foregroundColor(.secondary)
+                    .accessibilityHidden(true)
                 VStack(spacing: 8) {
                     Text("No Team Members")
                         .font(.title2)
@@ -26,15 +27,19 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
                 if searchText.isEmpty {
                     Button("Add Team Member") { showingAddPerson = true }
                         .buttonStyle(.borderedProminent)
+                        .accessibilityIdentifier("empty.state.add.member.button")
                 }
             }
             .padding(.horizontal)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("empty.state.no.members")
 
             // No Teams Section
             VStack(spacing: 20) {
                 Image(systemName: "person.3.fill")
                     .font(.system(size: 60))
                     .foregroundColor(.secondary)
+                    .accessibilityHidden(true)
                 VStack(spacing: 8) {
                     Text("No Teams")
                         .font(.title2)
@@ -46,8 +51,11 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
                 }
                 Button("Add Team") { showingAddTeam = true }
                     .buttonStyle(.borderedProminent)
+                    .accessibilityIdentifier("empty.state.add.team.button")
             }
             .padding(.horizontal)
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("empty.state.no.teams")
             Spacer()
         }
         .padding(.top, 40)
@@ -63,6 +71,7 @@ struct NoTeamMembersEmptyState: View {
             Image(systemName: "person.fill")
                 .font(.system(size: 60))
                 .foregroundColor(.secondary)
+                .accessibilityHidden(true)
             
             VStack(spacing: 8) {
                 Text("No Team Members")
@@ -80,9 +89,12 @@ struct NoTeamMembersEmptyState: View {
                     showingAddPerson = true
                 }
                 .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("empty.state.add.member.button")
             }
         }
         .padding()
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("empty.state.no.members")
         Spacer()
     }
 }

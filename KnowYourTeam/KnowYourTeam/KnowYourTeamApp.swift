@@ -52,6 +52,7 @@ struct KnowYourTeamApp: App {
     private let reminderService: ReminderService
     private let profileImageSelector: ProfileImageSelecting
     
+    @MainActor
     init() {
         Self.logger.info("🚀 KnowYourTeamApp.init() starting")
         
@@ -76,10 +77,12 @@ struct KnowYourTeamApp: App {
         Self.logger.info("✅ NotificationService created")
         
         Self.logger.info("📅 Creating ReminderService")
+        let quietHoursEngine = QuietHoursEngine()
         reminderService = ReminderService(
             notificationService: notificationService,
             personService: personService,
-            settingsService: settingsService
+            settingsService: settingsService,
+            quietHoursEngine: quietHoursEngine
         )
         Self.logger.info("✅ ReminderService created")
         
@@ -92,6 +95,7 @@ struct KnowYourTeamApp: App {
         profileImageSelector = MockProfileImageSelector()
         #endif
         Self.logger.info("✅ ProfileImageSelector created")
+
         
         Self.logger.info("🎉 KnowYourTeamApp.init() completed successfully")
     }
@@ -107,9 +111,11 @@ struct KnowYourTeamApp: App {
                 .environmentObject(reminderService)
                 .environment(\.profileImageSelector, profileImageSelector)
         }
+        
 #if os(macOS)
-        MenuBarExtra("KnowYour", systemImage: "person.3.sequence") {
+        MenuBarExtra("KnowYourTeam", systemImage: "person.3.sequence") {
             MenuBarContent()
+                .modelContainer(Self.container)
                 .environmentObject(personService)
                 .environmentObject(teamService)
                 .environmentObject(settingsService)

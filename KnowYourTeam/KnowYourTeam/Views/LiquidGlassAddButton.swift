@@ -41,5 +41,8 @@ struct LiquidGlassAddButton: View {
         .frame(width: 56, height: 56)
         .clipShape(Circle())
         .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+        .accessibilityLabel("Add")
+        .accessibilityHint("Double tap to add a new item")
+        .accessibilityIdentifier("add.button")
     }
 }

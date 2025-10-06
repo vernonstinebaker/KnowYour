@@ -27,6 +27,16 @@ public class NotificationService: NSObject, ObservableObject {
         return granted
     }
     
+    /// Request notification authorization if not already authorized
+    public func ensureAuthorization() async throws -> Bool {
+        await updateAuthorizationStatus()
+        if isAuthorized {
+            return true
+        }
+        
+        return try await requestAuthorization()
+    }
+    
     /// Schedule a local notification
     public func scheduleNotification(
         identifier: String,
@@ -35,6 +45,9 @@ public class NotificationService: NSObject, ObservableObject {
         date: Date,
         sound: UNNotificationSound = .default
     ) async throws {
+        // Ensure authorization status is up to date before checking
+        await updateAuthorizationStatus()
+        
         guard isAuthorized else {
             throw NotificationError.notAuthorized
         }
