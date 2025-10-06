@@ -82,7 +82,7 @@ struct ShareImportView: View {
     }
     
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: 24) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
             if isProcessing {
                 ProgressView("Processing...")
                     .progressViewStyle(.linear)
@@ -106,12 +106,12 @@ struct ShareImportView: View {
                 EmptyView()
             }
         }
-        .padding(24)
+        .padding(DesignTokens.Spacing.xxl)
         .animation(reduceMotion ? nil : .default, value: importData?.peopleCount)
     }
     
     private var fileSelectionSection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Select File").font(.headline).textCase(.none)
             
             Button(action: { showingFilePicker = true }) {
@@ -123,8 +123,8 @@ struct ShareImportView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 12)
+                .padding(.horizontal, DesignTokens.Spacing.l)
+                .padding(.vertical, DesignTokens.Spacing.m)
                 .cardMaterial()
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
                 .overlay(
@@ -146,7 +146,7 @@ struct ShareImportView: View {
     }
     
     private var strategySection: some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Import Strategy").font(.headline).textCase(.none)
             
             Picker("Strategy", selection: $selectedStrategy) {
@@ -183,7 +183,7 @@ struct ShareImportView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Preview").font(.headline).textCase(.none)
             
-            HStack(spacing: 24) {
+            HStack(spacing: DesignTokens.Spacing.xxl) {
                 statBlock(label: "People", value: data.people.count, systemImage: "person.2")
                 statBlock(label: "Teams", value: data.teams.count, systemImage: "person.3")
             }
@@ -206,7 +206,7 @@ struct ShareImportView: View {
     }
     
     private func integritySection(for data: TeamDataExport) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Integrity").font(.headline).textCase(.none)
             
             let isValid = data.validateIntegrity()
@@ -223,7 +223,7 @@ struct ShareImportView: View {
             }
             .accessibilityIdentifier("share.import.integrity.status")
             
-            HStack(spacing: 16) {
+            HStack(spacing: DesignTokens.Spacing.l) {
                 if let peopleCount = data.peopleCount {
                     integrityStat(label: "People", value: peopleCount, id: "share.import.integrity.people")
                 }
@@ -254,7 +254,7 @@ struct ShareImportView: View {
     }
     
     private func integrityStat(label: String, value: Int, id: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: DesignTokens.Spacing.xs) {
             Text("\(value)")
                 .font(.subheadline.weight(.semibold))
             Text(label)
@@ -278,12 +278,12 @@ struct ShareImportView: View {
         let teamExisting = importTeams.intersection(currentTeams).count
         let _ = currentTeams.subtracting(importTeams).count
         
-        return         VStack(alignment: .leading, spacing: 12) {
+        return         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Impact").font(.headline).textCase(.none)
             
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                 Text("People").font(.subheadline.weight(.semibold))
-                HStack(spacing: 16) {
+                HStack(spacing: DesignTokens.Spacing.l) {
                     if selectedStrategy == .merge {
                         impactStat(label: "Adds", value: peopleAdds, id: "share.import.impact.people.adds")
                         impactStat(label: "Existing", value: peopleExisting, id: "share.import.impact.people.existing")
@@ -294,9 +294,9 @@ struct ShareImportView: View {
                 }
             }
             
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                 Text("Teams").font(.subheadline.weight(.semibold))
-                HStack(spacing: 16) {
+                HStack(spacing: DesignTokens.Spacing.l) {
                     if selectedStrategy == .merge {
                         impactStat(label: "Adds", value: teamAdds, id: "share.import.impact.teams.adds")
                         impactStat(label: "Existing", value: teamExisting, id: "share.import.impact.teams.existing")
@@ -322,7 +322,7 @@ struct ShareImportView: View {
     }
     
     private func impactStat(label: String, value: Int, id: String) -> some View {
-        VStack(spacing: 4) {
+        VStack(spacing: DesignTokens.Spacing.xs) {
             Text("\(value)")
                 .font(.subheadline.weight(.semibold))
             Text(label)
