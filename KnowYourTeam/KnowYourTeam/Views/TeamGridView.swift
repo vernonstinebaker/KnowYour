@@ -85,7 +85,7 @@ struct TeamGridView: View {
         let spacing: CGFloat = DesignTokens.Layout.gridSpacing // unified spacing for iOS/iPadOS
         #else
         let minCardWidth: CGFloat = 180
-        let spacing: CGFloat = 16
+        let spacing: CGFloat = DesignTokens.Spacing.l
         #endif
         return [GridItem(.adaptive(minimum: minCardWidth), spacing: spacing)]
     }
@@ -235,7 +235,7 @@ struct TeamGridView: View {
     @ViewBuilder
     private var teamSelectorView: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 12) {
+            HStack(spacing: DesignTokens.Spacing.m) {
                 if !teamService.teams.isEmpty {
                     TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
                 }
@@ -243,7 +243,7 @@ struct TeamGridView: View {
                     TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) { selectedTeam = team }
                 }
             }
-            .padding(.horizontal, 16)
+            .padding(.horizontal, DesignTokens.Spacing.l)
         }
         .scrollContentBackground(.hidden)
         .frame(height: pillBarHeight)
@@ -298,12 +298,12 @@ struct TeamGridView: View {
             }
             #if os(iOS)
             .padding(.horizontal, DesignTokens.Layout.horizontalPaddingIOS)
-            .padding(.vertical, 8)
+            .padding(.vertical, DesignTokens.Spacing.s)
             .padding(.top, gridTopInset)
             .padding(.bottom, DesignTokens.Layout.bottomPaddingIOS)
             #else
             .padding(.horizontal, DesignTokens.Layout.horizontalPaddingMac)
-            .padding(.vertical, 16)
+            .padding(.vertical, DesignTokens.Spacing.l)
             .padding(.top, gridTopInset)
             .padding(.bottom, DesignTokens.Layout.bottomPaddingMac)
             #endif
@@ -330,7 +330,7 @@ struct TeamGridView: View {
         .frame(width: 45, height: 45)
         .clipShape(Circle())
         .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
-        .padding(16)
+        .padding(DesignTokens.Spacing.l)
     }
     
     // MARK: - Selection Actions
@@ -406,7 +406,7 @@ struct TeamGridView: View {
             )
         }
         ToolbarItem(placement: .navigationBarTrailing) {
-            HStack(spacing: 12) {
+            HStack(spacing: DesignTokens.Spacing.m) {
                 LiquidGlassMenuButton(title: "More", systemImage: "ellipsis.circle") {
                     Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
                     Divider()
