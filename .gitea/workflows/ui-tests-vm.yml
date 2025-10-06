@@ -33,7 +33,7 @@ jobs:
       - name: Pull and Configure macOS VM
         run: |
           echo "📥 Pulling macOS Tahoe with Xcode VM..."
-          # Pull latest macOS Tahoe with Xcode pre-installed
+          # Pull latest macOS Tahoe with Xcode pre-installed (resolves to 26.1-beta)
           tart clone ghcr.io/cirruslabs/macos-tahoe-xcode:latest tahoe-xcode
           
           # Configure VM with adequate resources for UI testing
@@ -45,11 +45,11 @@ jobs:
         run: |
           echo "🚀 Starting VM and running tests..."
            
-          # Create directory for VM logs
-          mkdir -p /tmp/vm-logs
+          # Create directory for VM logs on host (use workspace to avoid /tmp issues)
+          mkdir -p ${{ gitea.workspace }}/vm-logs
            
-          # Start VM in background ( Tart run blocks, so nohup & detaches; window opens but we'll minimize it)
-          nohup tart run --dir /tmp/vm-logs:/tmp/vm-logs tahoe-xcode > /tmp/tart-run.log 2>&1 &
+          # Start VM in background with safer dir mount
+          nohup tart run --dir=${{ gitea.workspace }}/vm-logs:/tmp/vm-logs tahoe-xcode > /tmp/tart-run.log 2>&1 &
           VM_PID=$!
           echo "✅ VM process launched in background (PID: $VM_PID)"
           
@@ -57,16 +57,23 @@ jobs:
           sleep 10
           osascript -e 'tell application "System Events" to tell process "Tart" to set miniaturized of first window to true' || echo "⚠️ Window minimize failed (OK if no window yet)"
           
-          # Wait for VM to boot fully (Tahoe can take 1-2 min; monitor /tmp/tart-run.log if needed)
-          sleep 120
+          # Wait for VM to boot fully (Tahoe betas ~2-3 min)
+          sleep 180
           echo "⏳ VM boot wait completed"
           
-          # Quick readiness check (requires guest agent; ping to confirm exec works)
-          if ! tart exec tahoe-xcode -- echo "VM ready for tests"; then
-            echo "❌ VM not ready - check /tmp/tart-run.log"
+          # Debug: Tail startup log if issues
+          if [ -f /tmp/tart-run.log ]; then
+            echo "🔍 Recent Tart startup log:"
+            tail -10 /tmp/tart-run.log
+          fi
+          
+          # Readiness check (guest agent + Xcode)
+          if ! tart exec tahoe-xcode -- /bin/bash -c 'echo "VM ready" && xcodebuild -version | head -1'; then
+            echo "❌ VM not ready - full log:"
             cat /tmp/tart-run.log
             exit 1
           fi
+          echo "✅ VM ready with Xcode"
           
           # Run tests inside the running VM via exec
           tart exec tahoe-xcode -- bash -c '
@@ -115,16 +122,16 @@ jobs:
             echo "✅ All tests completed successfully"
           '
            
-          echo "📊 Extracting test results..."
-          # Get basic test summary from logs on host (mounted dir)
+          echo "📊 Extracting test results from mounted dir..."
+          # Get basic test summary from logs on host
           echo "=== Core Test Summary ==="
-          [ -f /tmp/vm-logs/core-test.log ] && tail -20 /tmp/vm-logs/core-test.log || echo "No core test log found"
+          [ -f ${{ gitea.workspace }}/vm-logs/core-test.log ] && tail -20 ${{ gitea.workspace }}/vm-logs/core-test.log || echo "No core test log found"
            
           echo "=== Team Test Summary ==="
-          [ -f /tmp/vm-logs/team-test.log ] && tail -20 /tmp/vm-logs/team-test.log || echo "No team test log found"
+          [ -f ${{ gitea.workspace }}/vm-logs/team-test.log ] && tail -20 ${{ gitea.workspace }}/vm-logs/team-test.log || echo "No team test log found"
            
           echo "=== UI Test Summary ==="
-          [ -f /tmp/vm-logs/ui-test.log ] && tail -20 /tmp/vm-logs/ui-test.log || echo "No UI test log found"
+          [ -f ${{ gitea.workspace }}/vm-logs/ui-test.log ] && tail -20 ${{ gitea.workspace }}/vm-logs/ui-test.log || echo "No UI test log found"
           
       - name: Cleanup VM
         if: always()
