@@ -74,7 +74,7 @@ struct PersonCard: View {
                 // Name and title overlay
                 VStack {
                     Spacer()
-                    VStack(spacing: 4) {
+                    VStack(spacing: DesignTokens.Spacing.xs) {
                         Text("\(person.firstName) \(person.lastName)")
                             .font(.system(.subheadline, weight: .semibold))
                             .foregroundColor(.white)
@@ -88,8 +88,8 @@ struct PersonCard: View {
                             .multilineTextAlignment(.center)
                             .minimumScaleFactor(0.9)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 16)
+                    .padding(.horizontal, DesignTokens.Spacing.m)
+                    .padding(.bottom, DesignTokens.Spacing.l)
                 }
                 
                 // Selection indicator overlay
