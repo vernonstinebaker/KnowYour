@@ -50,60 +50,62 @@ jobs:
           
           # Create directory for VM logs
           mkdir -p /tmp/vm-logs
+
+          # Define the script to be run inside the VM
+          VM_SCRIPT='
+          set -e
           
-          # Run tests inside the VM with mounted logs directory
-          # The entire 'bash -c "..."' command is passed as a single argument.
+          # Clone the repository inside VM
+          echo "📦 Cloning repository..."
+          rm -rf /tmp/knowyour || true
+          git clone ${{ gitea.server_url }}/${{ gitea.repository }}.git /tmp/knowyour
+          cd /tmp/knowyour
+          git checkout ${{ gitea.sha }}
+          
+          # Verify workspace structure
+          echo "🔍 Verifying workspace structure..."
+          ls -la
+          ls -la KnowYourTeam.xcworkspace/
+          
+          # Run KnowYourCore unit tests first
+          echo "🧪 Running KnowYourCore unit tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourCore \
+            -destination "platform=macOS" \
+            -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
+            | tee /tmp/vm-logs/core-test.log
+          
+          # Run KnowYourTeam unit tests
+          echo "🧪 Running KnowYourTeam unit tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourTeam \
+            -destination "platform=macOS" \
+            -only-testing:KnowYourTeamTests \
+            -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
+            | tee /tmp/vm-logs/team-test.log
+          
+          # Run UI tests last (most likely to need isolation)
+          echo "🖥️ Running KnowYourTeam UI tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourTeam \
+            -destination "platform=macOS" \
+            -only-testing:KnowYourTeamUITests \
+            -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
+            | tee /tmp/vm-logs/ui-test.log
+          
+          echo "✅ All tests completed successfully"
+          '
+
+          # Execute the script inside the VM
           tart run \
             --dir /tmp/vm-logs:/tmp/vm-logs \
             --no-graphics \
             tahoe-xcode-${{ gitea.run_id }} \
-            -- bash -c '
-            set -e
-            
-            # Clone the repository inside VM
-            echo "📦 Cloning repository..."
-            rm -rf /tmp/knowyour || true
-            git clone ${{ gitea.server_url }}/${{ gitea.repository }}.git /tmp/knowyour
-            cd /tmp/knowyour
-            git checkout ${{ gitea.sha }}
-            
-            # Verify workspace structure
-            echo "🔍 Verifying workspace structure..."
-            ls -la
-            ls -la KnowYourTeam.xcworkspace/
-            
-            # Run KnowYourCore unit tests first
-            echo "🧪 Running KnowYourCore unit tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourCore \
-              -destination "platform=macOS" \
-              -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
-              | tee /tmp/vm-logs/core-test.log
-            
-            # Run KnowYourTeam unit tests
-            echo "🧪 Running KnowYourTeam unit tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourTeam \
-              -destination "platform=macOS" \
-              -only-testing:KnowYourTeamTests \
-              -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
-              | tee /tmp/vm-logs/team-test.log
-            
-            # Run UI tests last (most likely to need isolation)
-            echo "🖥️ Running KnowYourTeam UI tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourTeam \
-              -destination "platform=macOS" \
-              -only-testing:KnowYourTeamUITests \
-              -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
-              | tee /tmp/vm-logs/ui-test.log
-            
-            echo "✅ All tests completed successfully"
-            '
-          
+            bash -c "${VM_SCRIPT}"
+
           echo "📊 Extracting test results..."
           # Get basic test summary from logs on host
           echo "=== Core Test Summary ==="
@@ -113,7 +115,8 @@ jobs:
           [ -f /tmp/vm-logs/team-test.log ] && tail -20 /tmp/vm-logs/team-test.log || echo "No team test log found"
           
           echo "=== UI Test Summary ==="
-          [ -f /tmp/vm-logs/ui-test.log ] && tail -20 /tmp/vm-logs/ui-test.log || echo "No UI test log found"
+          [ -f /tmp/vm-logs/ui-test.log ] && tail -20 /tmp/vm-logs/ui-test.log || echo "No UI test log found"```
+
       - name: Cleanup VM
         if: always()
         run: |
