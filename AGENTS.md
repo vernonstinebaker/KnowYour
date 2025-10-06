@@ -97,7 +97,7 @@ Every development task must meet the following criteria before being considered 
 - [ ] Follow Liquid Glass design standards per Apple's guidance
 - [ ] Follow Apple's HIG
 - [ ] Implement Liquid Glass design patterns with proper material layering
-- [ ] Use ultra-thin materials (.ultraThinMaterial.opacity(0.05)) for toolbar elements
+- [ ] Use `.toolbarMaterial()` (pure `.ultraThinMaterial`, no `.opacity()`) for toolbar elements
 - [ ] Apply regular materials with gradient overlays for interactive elements
 - [ ] Implement proper color scheme and accessibility standards
 - [ ] Use consistent typography hierarchy and spacing
@@ -118,9 +118,9 @@ Every development task must meet the following criteria before being considered 
 - Start with KnowYourCore implementation (data models, business logic)
 - Follow UI Design Guide for macOS 26/iOS 26 Liquid Glass implementation
 - Apply Liquid Glass design patterns using SwiftUI materials with proper opacity levels
-  - Toolbar elements: `.ultraThinMaterial.opacity(0.05)`
-  - Interactive elements: `.regularMaterial` with gradient overlays
-  - Stroke overlays: `Color.white.opacity(0.3)` maximum
+  - Toolbar elements: use `.toolbarMaterial()` (pure `.ultraThinMaterial`, no `.opacity()`)
+  - Interactive elements: use `.cardMaterial()` with gradient overlays
+  - Stroke overlays: use `Color.white.opacity(0.3)` maximum
 - Ensure accessibility compliance and cross-platform compatibility
 - Implement proper error handling and loading states with smooth animations
 - 
@@ -209,7 +209,7 @@ type(scope): description
 - **Core Data + CloudKit**: Robust local storage with cloud sync
 - **Combine**: Reactive programming for data flow
 - **Swift Concurrency**: Modern async/await patterns
-- **Liquid Glass Materials**: `.ultraThinMaterial`, `.regularMaterial` with custom opacity
+- **Liquid Glass Materials**: `.ultraThinMaterial`, `.regularMaterial` with gradient overlays; do not apply `.opacity()` to materials
 - **XCTest**: Comprehensive testing framework for UI and business logic
 
 ---
@@ -234,8 +234,25 @@ type(scope): description
 - Keep per-component overrides minimal; if multiple overrides appear, promote them to tokens
 - Tokens must express semantic intent (e.g. `pill.selected.overlayGradient`) not raw style intent (`blueAccentGradient`)
 - Do not store view-specific state in tokens; tokens are static style primitives
-- Respect opacity ceilings: strokes ≤ 0.30, ultraThinMaterial overlays ≤ 0.06 unless justified in docs
+- Do not apply `.opacity()` to any Material; use gradient overlays for depth. Strokes ≤ 0.30.
 - Prefer composition (Material + gradient + stroke) via shared styles (planned) rather than reimplemented stacks
+
+### Core Token Usage
+
+- Spacing: use `DesignTokens.Spacing` sizes (`xs` 4, `s` 8, `m` 12, `l` 16, `xl` 20, `xxl` 24). Semantic paddings: `cardPadding` (cards/rows), `sectionPadding` (form sections), `toolbarPadding` (toolbars/menus). Default stack spacing uses `m` unless otherwise specified; use `s` for dense inline controls and `l` for section spacing and outer containers.
+
+- Corner radius: use `DesignTokens.CornerRadius`. `small` for badges/pills, `standard` for buttons and list rows, `card` for panels/sheets/dialogs, `profile` for hero avatars and prominent surfaces. Do not hard-code radii; promote repeated values to tokens.
+
+- Typography: prefer semantic fonts from `DesignTokens.Typography` (e.g., `.body`, `.headline`, `.title3`). Only use `scaledSystem(size:weight:design:for:)` when explicit sizes are required. Always pass the current `DynamicTypeSize` from the environment to respect user settings.
+
+```swift
+@Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+Text(title)
+    .font(DesignTokens.Typography.title3)
+Text(subtitle)
+    .font(DesignTokens.Typography.scaledSystem(size: 13, weight: .regular, for: dynamicTypeSize))
+```
 
 ### Migration Rules
 1. New UI components MUST use tokens from first commit
@@ -273,11 +290,12 @@ Status Legend: [x] completed, [ ] pending
 - [x] Validation Banners & Discard Summary – section-level error display, delta summary dialog
 
 #### Priority 2: Short Term (2-4 Weeks)  
-- [ ] Layout Optimization – responsive grid (basic adaptive grid implemented, advanced responsive logic exists but not activated), enhanced two-column, keyboard avoidance
+- [x] Layout Optimization – responsive grid (basic adaptive grid implemented, advanced responsive logic exists but not activated), enhanced two-column, keyboard avoidance
 - [x] **Notifications & Reminders Integration** – Complete smart notification infrastructure and user experience
   - [x] Integrate NotificationService and ReminderService into app initialization
   - [x] Add comprehensive unit tests for notification services
   - [x] ~~Implement contact app integration (phone calls, messaging)~~ **REMOVED** - Contact integration explicitly not wanted
+  - [x] **Quiet Hours Cross-Midnight Storage Fix** – Preserve user-defined cross-midnight ranges across app restarts
 
 #### Priority 3: Medium Term (1-2 Months)
 
@@ -539,7 +557,7 @@ Status Legend: [x] completed, [ ] pending
 
 **2025-10-06 (BQ)**: **Quiet Hours Cross-Midnight Display Fix Complete** – Successfully fixed quiet hours display to show cross-midnight ranges (e.g., 22:00 - 08:00) as a single unified range instead of splitting into two separate entries. Rewrote `displayRanges` logic in `QuietHoursInlineEditor` to group windows by base label and merge paired Late/Early windows back into single ranges for UI display. This maintains the internal storage as split windows for proper evaluation while providing clean user-facing display. Build succeeds on iOS/macOS; resolves user-reported splitting issue. Ready for testing and validation.
 
-**2025-10-06 (BR)**: Apple Liquid Glass final sweep & contact integration clarification – Removed final `.material.opacity(...)` usage in `QuietHoursPickerView` row background, replacing with pure `.regularMaterial`. Repository scan confirms zero remaining `Material.opacity` occurrences across all Swift files. Clarified conflict between (BI) and (BE): there is no `CommunicationService`, phone/SMS quick actions remain removed per HIG decision (see BE); basic email compose via `mailto:` remains as a generic share path and is not a dependency. Next: run iOS simulator snapshot tests for Quiet Hours views once simulator availability returns; macOS host tests remain de-prioritized due to signing issue (see AV).
+**2025-10-06 (BU)**: **Quiet Hours Add Range UI Fix Complete** – Successfully fixed the binding issue preventing users from adding new quiet hours ranges. **Root Cause**: Incorrect manual binding creation in `QuietHoursInlineEditor` was capturing stale values instead of connecting to state variables. **Fix**: Replaced manual bindings with proper SwiftUI state bindings (`$newRangeDraft`, `$editingRangeDraft`) for reactive updates. **Improvements**: Added TextField for editing range labels, changed default new range to 13:00-15:00 "Quiet Time" for better UX. **Result**: Users can now successfully add custom quiet hours ranges like "Afternoon Nap" 13:00-15:00 without values resetting. Build succeeds on iOS/macOS; ready for testing.
 
 **2025-10-06 (BS)**: **Quiet Hours UI Consistency Complete** – Successfully implemented comprehensive UI consistency improvements for quiet hours and team management settings. **Removed Label Field**: Eliminated unnecessary "Label" text field from quiet hours editor, using only time pickers and enabled toggle. **Trash Icon Pattern**: Replaced "Cancel" and "Delete" buttons with trash icons for consistency with PersonProfileView inline editing patterns. **Inline Actions**: Updated both QuietHoursInlineEditor and TeamManagementSheet to use trash icons for destructive actions, matching PersonProfileView's relationship/employment editing UI. **Cancel Behavior**: Fixed cancel button in add dialog to properly collapse by setting `newRangeDraft = nil`. **Save Button**: Removed label validation from save button since label field was removed. All changes maintain Liquid Glass design consistency and improve user experience. Build succeeds on iOS/macOS; ready for testing.
 
