@@ -61,7 +61,7 @@ struct QuietHoursInlineEditorSnapshotTests {
     }
 
     @Test @MainActor
-    func testInlineEditorWithCrossMidnightWindowsShowsTwoRows() async throws {
+    func testInlineEditorWithCrossMidnightWindowsShowsSingleMergedRow() async throws {
         // Simulate adding a cross-midnight range 22:00 → 08:00 which becomes two windows
         let range = QuietHoursRange(startHour: 22, startMinute: 0, endHour: 8, endMinute: 0, isEnabled: true, label: "Do Not Disturb")
         let engine = QuietHoursEngine()
@@ -73,11 +73,14 @@ struct QuietHoursInlineEditorSnapshotTests {
             .environmentObject(settingsService)
 
         let text = SnapshotHelper.snapshot(view)
-        // Expect two entries with Late/Early suffixes and correct times
-        #expect(text.contains("Do Not Disturb (Late)"))
-        #expect(text.contains("Do Not Disturb (Early)"))
-        #expect(text.contains("22:00 - 24:00"))
-        #expect(text.contains("00:00 - 08:00"))
+        // Expect a single merged entry without Late/Early suffixes
+        #expect(text.contains("Do Not Disturb"))
+        #expect(!text.contains("Do Not Disturb (Late)"))
+        #expect(!text.contains("Do Not Disturb (Early)"))
+        #expect(text.contains("22:00 - 08:00"))
+        // Action buttons present for merged row
+        #expect(text.contains("Edit"))
+        #expect(text.contains("Delete"))
         // Rows expose stable identifiers
         #expect(text.contains("quiet.hours.range."))
     }

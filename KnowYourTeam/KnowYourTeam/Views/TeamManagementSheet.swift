@@ -221,7 +221,7 @@ private struct TeamRowView: View {
                 .accessibilityLabel("Team color: \(team.color.rawValue)")
             
             // Team info - standard list row layout
-            VStack(alignment: .leading, spacing: 2) {  
+            VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(team.name)
                         .font(.body)
@@ -246,22 +246,27 @@ private struct TeamRowView: View {
                         .lineLimit(1)
                 }
             }
+            
+            Spacer()
+            
+            // Inline actions for consistency with Quiet Hours editor
+            HStack(spacing: 8) {
+                Button("Edit") { onEdit() }
+                    .font(.caption)
+                    .foregroundColor(.accentColor)
+                    .accessibilityIdentifier("team.row.edit.\(team.id)")
+                    .accessibilityLabel("Edit Team")
+                
+                Button("Delete") { onDelete() }
+                    .font(.caption)
+                    .foregroundColor(.red)
+                    .accessibilityIdentifier("team.row.delete.\(team.id)")
+                    .accessibilityLabel("Delete Team")
+            }
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Team: \(team.name). \(memberCount) members. \(team.teamDescription ?? "")")
-        .contextMenu {
-            Button("Edit Team", action: onEdit)
-            Divider()
-            Button("Delete Team", role: .destructive, action: onDelete)
-        }
-        #if os(iOS)
-        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button("Delete", role: .destructive, action: onDelete)
-            Button("Edit", action: onEdit)
-                .tint(.blue)
-        }
-        #endif
     }
 }
 

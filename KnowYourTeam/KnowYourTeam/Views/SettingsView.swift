@@ -369,7 +369,7 @@ struct NotificationSettingsDetailView: View {
             
             Form {
                 Section {
-                    ForEach(NotificationCategory.allCases, id: \.self) { category in
+                    ForEach(NotificationCategory.allCases, id: \ .self) { category in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack {
                                 Image(systemName: iconForCategory(category))
@@ -411,7 +411,7 @@ struct NotificationSettingsDetailView: View {
                                             }
                                         }
                                     )) {
-                                        ForEach([1, 3, 7, 14], id: \.self) { days in
+                                        ForEach([1, 3, 7, 14], id: \ .self) { days in
                                             Text(days == 1 ? "1 day" : "\(days) days").tag(days)
                                         }
                                     }
@@ -458,6 +458,8 @@ struct NotificationSettingsDetailView: View {
 struct QuietHoursInlineEditor: View {
     @EnvironmentObject private var settingsService: SettingsService
     @State private var newRangeDraft: QuietHoursRange? = nil
+    @State private var editingRangeDraft: QuietHoursRange? = nil
+    @State private var editingWindowIDs: [UUID]? = nil
     @State private var errorMessage: String?
 
     init(showDraftEditor: Bool = false) {
@@ -466,20 +468,63 @@ struct QuietHoursInlineEditor: View {
         }
     }
     
-    private var quietHoursRanges: [QuietHoursRange] {
-        settingsService.settings.notificationSettings.quietHoursRanges
+    private var windows: [QuietHoursWindow] {
+        settingsService.settings.notificationSettings.quietHoursWindows
+    }
+    
+    // Merge cross-midnight split windows back into a single display range
+    private var displayRanges: [(range: QuietHoursRange, windowIDs: [UUID])] {
+        var results: [(QuietHoursRange, [UUID])] = []
+        var consumed = Set<UUID>()
+        func baseLabel(_ label: String) -> String {
+            if label.hasSuffix(" (Late)") { return String(label.dropLast(7)) }
+            if label.hasSuffix(" (Early)") { return String(label.dropLast(8)) }
+            return label
+        }
+        let sorted = windows.sorted { $0.startMinutes < $1.startMinutes }
+        for w in sorted {
+            if consumed.contains(w.id) { continue }
+            // Try to pair Late [..,1440) with Early [0,..)
+            let isLate = w.endMinutes == 1440 && w.startMinutes > 0
+            if isLate {
+                let bLabel = baseLabel(w.label)
+                if let early = sorted.first(where: { !consumed.contains($0.id) && $0.startMinutes == 0 && baseLabel($0.label) == bLabel }) {
+                    let startHour = w.startMinutes / 60
+                    let startMinute = w.startMinutes % 60
+                    let endHour = early.endMinutes / 60
+                    let endMinute = early.endMinutes % 60
+                    let enabled = w.isEnabled && early.isEnabled
+                    let range = QuietHoursRange(id: w.id, startHour: startHour, startMinute: startMinute, endHour: endHour, endMinute: endMinute, isEnabled: enabled, label: bLabel)
+                    results.append((range, [w.id, early.id]))
+                    consumed.insert(w.id)
+                    consumed.insert(early.id)
+                    continue
+                }
+            }
+            // Fallback: single window
+            let startHour = w.startMinutes / 60
+            let startMinute = w.startMinutes % 60
+            let endHour = w.endMinutes / 60
+            let endMinute = w.endMinutes % 60
+            let range = QuietHoursRange(id: w.id, startHour: startHour, startMinute: startMinute, endHour: endHour, endMinute: endMinute, isEnabled: w.isEnabled, label: baseLabel(w.label))
+            results.append((range, [w.id]))
+            consumed.insert(w.id)
+        }
+        return results
     }
     
     var body: some View {
         VStack(spacing: 16) {
-            if quietHoursRanges.isEmpty && newRangeDraft == nil {
+            if displayRanges.isEmpty && newRangeDraft == nil && editingRangeDraft == nil {
                 emptyStateView
             } else {
                 rangesList
             }
             
-            if newRangeDraft != nil {
-                newRangeEditor(draft: $newRangeDraft)
+            if let draft = newRangeDraft {
+                newRangeEditor(draft: Binding(get: { draft }, set: { newValue in newRangeDraft = newValue }))
+            } else if let draft = editingRangeDraft {
+                editor(draft: Binding(get: { draft }, set: { newValue in editingRangeDraft = newValue }))
             } else {
                 addRangeButton
             }
@@ -516,20 +561,35 @@ struct QuietHoursInlineEditor: View {
     @ViewBuilder
     private var rangesList: some View {
         VStack(spacing: 12) {
-            ForEach(quietHoursRanges) { range in
-                rangeDisplayRow(range)
+            ForEach(displayRanges, id: \ .range.id) { item in
+                rangeDisplayRow(item.range, windowIDs: item.windowIDs)
             }
         }
     }
     
-    private func rangeDisplayRow(_ range: QuietHoursRange) -> some View {
+    private func setEnabled(for ids: [UUID], to enabled: Bool) async throws {
+        var updated = windows
+        for (idx, win) in updated.enumerated() where ids.contains(win.id) {
+            updated[idx] = QuietHoursWindow(id: win.id, startMinutes: win.startMinutes, endMinutes: win.endMinutes, isEnabled: enabled, label: win.label)
+        }
+        let engine = QuietHoursEngine()
+        let normalized = engine.normalize(windows: updated)
+        try await settingsService.updateQuietHoursWindows(normalized)
+    }
+    
+    private func remove(ids: [UUID]) async throws {
+        let remaining = windows.filter { !ids.contains($0.id) }
+        try await settingsService.updateQuietHoursWindows(remaining)
+    }
+    
+    private func rangeDisplayRow(_ range: QuietHoursRange, windowIDs: [UUID]) -> some View {
         HStack(spacing: 12) {
             Toggle(isOn: Binding(
                 get: { range.isEnabled },
                 set: { newValue in
                     Task {
                         do {
-                            try await settingsService.toggleQuietHoursWindowEnabled(id: range.id)
+                            try await setEnabled(for: windowIDs, to: newValue)
                         } catch {
                             errorMessage = error.localizedDescription
                         }
@@ -555,17 +615,28 @@ struct QuietHoursInlineEditor: View {
             
             Spacer()
             
-            Button("Delete") {
-                Task {
-                    do {
-                        try await settingsService.removeQuietHoursWindow(id: range.id)
-                    } catch {
-                        errorMessage = error.localizedDescription
+            HStack(spacing: 8) {
+                Button("Edit") {
+                    editingRangeDraft = range
+                    editingWindowIDs = windowIDs
+                }
+                .font(.caption)
+                .foregroundColor(.accentColor)
+                .accessibilityIdentifier("quiet.hours.edit.\(range.id)")
+                
+                Button("Delete") {
+                    Task {
+                        do {
+                            try await remove(ids: windowIDs)
+                        } catch {
+                            errorMessage = error.localizedDescription
+                        }
                     }
                 }
+                .font(.caption)
+                .foregroundColor(.red)
+                .accessibilityIdentifier("quiet.hours.delete.\(range.id)")
             }
-            .font(.caption)
-            .foregroundColor(.red)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
@@ -574,7 +645,7 @@ struct QuietHoursInlineEditor: View {
         .accessibilityIdentifier("quiet.hours.range.\(range.id)")
     }
     
-    private func newRangeEditor(draft: Binding<QuietHoursRange?>) -> some View {
+    private func editor(draft: Binding<QuietHoursRange?>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -644,17 +715,18 @@ struct QuietHoursInlineEditor: View {
                 }
                 
                 VStack(spacing: 8) {
-                    Button("Add") {
+                    Button("Save") {
                         if let range = draft.wrappedValue {
                             Task {
                                 do {
-                                    // Convert the draft range into windows and normalize with existing
+                                    // Remove previous windows, then add replacement from updated range
+                                    if let ids = editingWindowIDs { try await remove(ids: ids) }
                                     let newWindows = range.windows
-                                    let existing = settingsService.settings.notificationSettings.quietHoursWindows
                                     let engine = QuietHoursEngine()
-                                    let updated = engine.normalize(windows: existing + newWindows)
+                                    let updated = engine.normalize(windows: windows + newWindows)
                                     try await settingsService.updateQuietHoursWindows(updated)
-                                    draft.wrappedValue = nil
+                                    editingRangeDraft = nil
+                                    editingWindowIDs = nil
                                 } catch {
                                     errorMessage = error.localizedDescription
                                 }
@@ -665,9 +737,12 @@ struct QuietHoursInlineEditor: View {
                     .font(.caption)
                     .disabled(draft.wrappedValue?.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
                     
-                    Button("Cancel") { draft.wrappedValue = nil }
-                        .buttonStyle(.bordered)
-                        .font(.caption)
+                    Button("Cancel") {
+                        editingRangeDraft = nil
+                        editingWindowIDs = nil
+                    }
+                    .buttonStyle(.bordered)
+                    .font(.caption)
                 }
             }
         }
@@ -681,6 +756,10 @@ struct QuietHoursInlineEditor: View {
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
         .accessibilityIdentifier("quiet.hours.new.container")
+    }
+    
+    private func newRangeEditor(draft: Binding<QuietHoursRange?>) -> some View {
+        editor(draft: draft)
     }
     
     @ViewBuilder
@@ -699,6 +778,8 @@ struct QuietHoursInlineEditor: View {
         .accessibilityIdentifier("quiet.hours.add.button")
     }
 }
+
+
 
 // MARK: - Preview
 #Preview {
