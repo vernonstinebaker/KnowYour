@@ -257,11 +257,12 @@ private struct TeamRowView: View {
                     .accessibilityIdentifier("team.row.edit.\(team.id)")
                     .accessibilityLabel("Edit Team")
                 
-                Button("Delete") { onDelete() }
-                    .font(.caption)
-                    .foregroundColor(.red)
-                    .accessibilityIdentifier("team.row.delete.\(team.id)")
-                    .accessibilityLabel("Delete Team")
+                Button(role: .destructive) { onDelete() } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("team.row.delete.\(team.id)")
+                .accessibilityLabel("Delete Team")
             }
         }
         .contentShape(Rectangle())

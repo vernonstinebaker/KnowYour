@@ -246,7 +246,7 @@ public struct ToolbarMaterialModifier: ViewModifier {
         if reduceTransparency {
             content.background(.background.secondary)
         } else {
-            content.background(.ultraThinMaterial.opacity(DesignTokens.Opacity.toolbarUltraThin))
+            content.background(.ultraThinMaterial)
         }
     }
 }
@@ -258,7 +258,7 @@ public struct BackgroundMaterialModifier: ViewModifier {
         if reduceTransparency {
             content.background(.background)
         } else {
-            content.background(.ultraThinMaterial.opacity(DesignTokens.Opacity.backgroundUltraThin))
+            content.background(.ultraThinMaterial)
         }
     }
 }

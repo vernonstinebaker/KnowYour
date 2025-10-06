@@ -474,43 +474,43 @@ struct QuietHoursInlineEditor: View {
     
     // Merge cross-midnight split windows back into a single display range
     private var displayRanges: [(range: QuietHoursRange, windowIDs: [UUID])] {
-        var results: [(QuietHoursRange, [UUID])] = []
-        var consumed = Set<UUID>()
-        func baseLabel(_ label: String) -> String {
+        func extractBaseLabel(_ label: String) -> String {
             if label.hasSuffix(" (Late)") { return String(label.dropLast(7)) }
             if label.hasSuffix(" (Early)") { return String(label.dropLast(8)) }
             return label
         }
-        let sorted = windows.sorted { $0.startMinutes < $1.startMinutes }
-        for w in sorted {
-            if consumed.contains(w.id) { continue }
-            // Try to pair Late [..,1440) with Early [0,..)
-            let isLate = w.endMinutes == 1440 && w.startMinutes > 0
-            if isLate {
-                let bLabel = baseLabel(w.label)
-                if let early = sorted.first(where: { !consumed.contains($0.id) && $0.startMinutes == 0 && baseLabel($0.label) == bLabel }) {
-                    let startHour = w.startMinutes / 60
-                    let startMinute = w.startMinutes % 60
+        
+        var results: [(QuietHoursRange, [UUID])] = []
+        let groupedByBaseLabel = Dictionary(grouping: windows) { extractBaseLabel($0.label) }
+        
+        for (baseLabel, group) in groupedByBaseLabel {
+            if group.count == 2 {
+                let sorted = group.sorted { $0.startMinutes < $1.startMinutes }
+                if sorted[0].startMinutes == 0 && sorted[1].endMinutes == 1440 && sorted[1].startMinutes > 0 {
+                    // Cross-midnight pair: early (0 to end) and late (start to 1440)
+                    let early = sorted[0]
+                    let late = sorted[1]
+                    let startHour = late.startMinutes / 60
+                    let startMinute = late.startMinutes % 60
                     let endHour = early.endMinutes / 60
                     let endMinute = early.endMinutes % 60
-                    let enabled = w.isEnabled && early.isEnabled
-                    let range = QuietHoursRange(id: w.id, startHour: startHour, startMinute: startMinute, endHour: endHour, endMinute: endMinute, isEnabled: enabled, label: bLabel)
-                    results.append((range, [w.id, early.id]))
-                    consumed.insert(w.id)
-                    consumed.insert(early.id)
+                    let enabled = late.isEnabled && early.isEnabled
+                    let range = QuietHoursRange(id: late.id, startHour: startHour, startMinute: startMinute, endHour: endHour, endMinute: endMinute, isEnabled: enabled, label: baseLabel)
+                    results.append((range, [late.id, early.id]))
                     continue
                 }
             }
-            // Fallback: single window
-            let startHour = w.startMinutes / 60
-            let startMinute = w.startMinutes % 60
-            let endHour = w.endMinutes / 60
-            let endMinute = w.endMinutes % 60
-            let range = QuietHoursRange(id: w.id, startHour: startHour, startMinute: startMinute, endHour: endHour, endMinute: endMinute, isEnabled: w.isEnabled, label: baseLabel(w.label))
-            results.append((range, [w.id]))
-            consumed.insert(w.id)
+            // Fallback: treat each window as separate range
+            for w in group {
+                let startHour = w.startMinutes / 60
+                let startMinute = w.startMinutes % 60
+                let endHour = w.endMinutes / 60
+                let endMinute = w.endMinutes % 60
+                let range = QuietHoursRange(id: w.id, startHour: startHour, startMinute: startMinute, endHour: endHour, endMinute: endMinute, isEnabled: w.isEnabled, label: extractBaseLabel(w.label))
+                results.append((range, [w.id]))
+            }
         }
-        return results
+        return results.sorted(by: { $0.0.id.uuidString < $1.0.id.uuidString })
     }
     
     var body: some View {
@@ -624,7 +624,7 @@ struct QuietHoursInlineEditor: View {
                 .foregroundColor(.accentColor)
                 .accessibilityIdentifier("quiet.hours.edit.\(range.id)")
                 
-                Button("Delete") {
+                Button(role: .destructive) {
                     Task {
                         do {
                             try await remove(ids: windowIDs)
@@ -632,15 +632,16 @@ struct QuietHoursInlineEditor: View {
                             errorMessage = error.localizedDescription
                         }
                     }
+                } label: {
+                    Image(systemName: "trash")
                 }
-                .font(.caption)
-                .foregroundColor(.red)
+                .buttonStyle(.borderless)
                 .accessibilityIdentifier("quiet.hours.delete.\(range.id)")
             }
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin), in: RoundedRectangle(cornerRadius: 8))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quiet.hours.range.\(range.id)")
     }
@@ -649,17 +650,6 @@ struct QuietHoursInlineEditor: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    TextField("Label", text: Binding(
-                        get: { draft.wrappedValue?.label ?? "Do Not Disturb" },
-                        set: { newValue in
-                            if draft.wrappedValue != nil {
-                                draft.wrappedValue!.label = newValue
-                            }
-                        }
-                    ))
-                    .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("quiet.hours.new.label")
-                    
                     HStack(spacing: 12) {
                         DatePicker(
                             "Start Time",
@@ -710,40 +700,38 @@ struct QuietHoursInlineEditor: View {
                             }
                         }
                     ))
-                    .toggleStyle(.switch)
-                    .accessibilityIdentifier("quiet.hours.new.enabled")
+                        .toggleStyle(.switch)
+                        .accessibilityIdentifier("quiet.hours.new.enabled")
                 }
                 
-                VStack(spacing: 8) {
-                    Button("Save") {
-                        if let range = draft.wrappedValue {
-                            Task {
-                                do {
-                                    // Remove previous windows, then add replacement from updated range
-                                    if let ids = editingWindowIDs { try await remove(ids: ids) }
-                                    let newWindows = range.windows
-                                    let engine = QuietHoursEngine()
-                                    let updated = engine.normalize(windows: windows + newWindows)
-                                    try await settingsService.updateQuietHoursWindows(updated)
-                                    editingRangeDraft = nil
-                                    editingWindowIDs = nil
-                                } catch {
-                                    errorMessage = error.localizedDescription
-                                }
+                Button(role: .destructive) {
+                    newRangeDraft = nil
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("quiet.hours.new.cancel")
+                
+                Button("Save") {
+                    if let range = draft.wrappedValue {
+                        Task {
+                            do {
+                                // Remove previous windows, then add replacement from updated range
+                                if let ids = editingWindowIDs { try await remove(ids: ids) }
+                                let newWindows = range.windows
+                                let engine = QuietHoursEngine()
+                                let updated = engine.normalize(windows: windows + newWindows)
+                                try await settingsService.updateQuietHoursWindows(updated)
+                                editingRangeDraft = nil
+                                editingWindowIDs = nil
+                            } catch {
+                                errorMessage = error.localizedDescription
                             }
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .font(.caption)
-                    .disabled(draft.wrappedValue?.label.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-                    
-                    Button("Cancel") {
-                        editingRangeDraft = nil
-                        editingWindowIDs = nil
-                    }
-                    .buttonStyle(.bordered)
-                    .font(.caption)
                 }
+                .buttonStyle(.borderedProminent)
+                .font(.caption)
             }
         }
         .padding(12)

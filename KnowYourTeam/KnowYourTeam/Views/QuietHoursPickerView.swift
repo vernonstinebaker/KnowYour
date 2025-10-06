@@ -243,7 +243,7 @@ private struct QuietHoursRangeRow: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.regularMaterial.opacity(DesignTokens.Opacity.interactiveRegularMin), in: RoundedRectangle(cornerRadius: 8))
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quiet.hours.range.\(range.id)")
         .onChange(of: range.isEnabled) { _, newValue in
