@@ -471,7 +471,7 @@ public struct ValidationBanner: View {
         .padding(.vertical, 12)
         .background(validationBackground)
         .overlay(validationBorder)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(accessibilityLabel)
         .accessibilityValue(accessibilityValue)
@@ -481,13 +481,13 @@ public struct ValidationBanner: View {
     private var validationBackground: some View {
         Group {
             if reduceTransparency {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                     .fill(severity.color.opacity(severity.backgroundOpacity * 2))
             } else {
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                     .fill(AnyShapeStyle(.regularMaterial))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8)
+                        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                             .fill(severity.color.opacity(severity.backgroundOpacity))
                     )
             }
@@ -498,7 +498,7 @@ public struct ValidationBanner: View {
     
 
     private var validationBorder: some View {
-        RoundedRectangle(cornerRadius: 8)
+        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
             .stroke(
                 severity.color.opacity(severity.borderOpacity),
                 lineWidth: 1

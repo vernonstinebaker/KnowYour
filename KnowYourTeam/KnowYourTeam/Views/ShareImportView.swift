@@ -125,9 +125,10 @@ struct ShareImportView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 12)
-                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+                .cardMaterial()
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                         .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 1)
                 )
             }

@@ -130,7 +130,7 @@ struct TeamPillView: View {
             // Unselected state with subtle team color hint
             let hintColor = team?.color.color ?? Color.accentColor
             Capsule()
-                .fill(.regularMaterial)
+                .glassCapsule()
                 .overlay(
                     Capsule()
                         #if os(macOS)
@@ -138,13 +138,6 @@ struct TeamPillView: View {
                         #else
                         .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintIOS))  // Slightly stronger iOS tint
                         #endif
-                )
-                .overlay(
-                    Capsule()
-                        .stroke(
-                            DesignTokens.Gradients.pillUnselectedStroke.opacity(DesignTokens.Opacity.pillUnselectedMaterial),
-                            lineWidth: 0.7
-                        )
                 )
         }
     }

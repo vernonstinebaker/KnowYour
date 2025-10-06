@@ -38,13 +38,6 @@ struct ShareExportView: View {
         DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
     }
     
-    private var backgroundStyle: some ShapeStyle {
-        #if os(macOS)
-        Color(nsColor: .windowBackgroundColor)
-        #else
-        .regularMaterial
-        #endif
-    }
     
     @ViewBuilder
     private var mainView: some View {
@@ -66,9 +59,7 @@ struct ShareExportView: View {
 #else
         NavigationStack {
             ZStack {
-                Rectangle()
-                    .fill(.regularMaterial)
-                    .ignoresSafeArea()
+                LiquidGlassSheetBackground()
                 
                 Form {
                     Section {
@@ -138,22 +129,22 @@ struct ShareExportView: View {
     
     @ViewBuilder
     private var content: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             scopePills
             settingsSection
             integritySection
             Spacer()
             actionButtons
         }
-        .padding(16)
+        .padding(DesignTokens.Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(backgroundStyle)
+        .cardMaterial()
         .animation(reduceMotion ? nil : .default, value: export?.peopleCount)
     }
     
     private var scopePills: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: DesignTokens.Spacing.s) {
                 TeamPillView(allTeams: selectedScope == .all) {
                     selectedScope = .all
                 }
@@ -163,7 +154,7 @@ struct ShareExportView: View {
                     }
                 }
             }
-            .padding(.horizontal, 4)
+            .padding(.horizontal, DesignTokens.Spacing.xs)
         }
         .accessibilityIdentifier("share.export.scope.pills")
     }

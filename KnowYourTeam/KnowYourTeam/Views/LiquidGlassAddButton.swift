@@ -13,7 +13,7 @@ struct GlassAddButtonStyle: ButtonStyle {
                 ZStack {
                     // Enhanced base glass material
                     Circle()
-                        .fill(.regularMaterial)
+                        .cardMaterial()
                     
                     // Enhanced gradient overlay for depth
                     Circle()

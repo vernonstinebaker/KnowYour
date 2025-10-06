@@ -41,11 +41,11 @@ struct PersonCard: View {
                         .resizable()
                         .aspectRatio(contentMode: .fill)
                         .frame(width: cardWidth, height: cardHeight)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
                 } else {
                     // Default placeholder with enhanced macOS design
-                    RoundedRectangle(cornerRadius: 12)
-                        .fill(.regularMaterial)
+                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                        .cardMaterial()
                         .frame(width: cardWidth, height: cardHeight)
                         .overlay(
                             Image(systemName: "person.fill")
@@ -59,7 +59,7 @@ struct PersonCard: View {
                 }
                 
                 // Gradient overlay for text readability
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                     .fill(
                         LinearGradient(
                             gradient: Gradient(colors: [
@@ -108,7 +108,7 @@ struct PersonCard: View {
                     }
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 12))
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
             #if os(iOS)
             // Apple Photos-level iOS shadows
             .shadow(
@@ -124,7 +124,7 @@ struct PersonCard: View {
                 y: 6
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                     .stroke(
                         LinearGradient(
                             gradient: Gradient(colors: [
@@ -159,7 +159,7 @@ struct PersonCard: View {
                 y: 1
             )
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                     .stroke(
                         LinearGradient(
                             gradient: Gradient(colors: [

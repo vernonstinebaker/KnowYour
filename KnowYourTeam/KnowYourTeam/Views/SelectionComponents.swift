@@ -100,11 +100,11 @@ struct SelectionActionButton: View {
     private var selectionButtonBackground: some View {
         ZStack {
             // Base material with Apple Photos-level opacity
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .fill(.thinMaterial)
             
             // Sophisticated gradient overlay with 4-color stops
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .fill(
                     LinearGradient(
                         gradient: Gradient(colors: [
@@ -119,7 +119,7 @@ struct SelectionActionButton: View {
                 )
             
             // Subtle color tint based on button type
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .fill(color.opacity(0.03))
         }
     }
@@ -127,11 +127,11 @@ struct SelectionActionButton: View {
     private func selectionButtonOverlay(color: Color) -> some View {
         ZStack {
             // Primary stroke with refined opacity
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .stroke(color.opacity(0.18), lineWidth: 0.5)
             
             // Inner highlight for depth
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
                 .padding(0.5)
         }

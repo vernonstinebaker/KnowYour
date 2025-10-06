@@ -22,15 +22,15 @@ struct PersonProfileView: View {
     }
     
     private func scaledTitleFont(weight: Font.Weight = .semibold) -> Font {
-        scaledFont(.title2, weight: weight)
+        DesignTokens.Typography.title2.weight(weight)
     }
     
     private func scaledBodyFont(weight: Font.Weight = .regular) -> Font {
-        scaledFont(.body, weight: weight)
+        DesignTokens.Typography.body.weight(weight)
     }
     
     private func scaledCaptionFont(weight: Font.Weight = .regular) -> Font {
-        scaledFont(.caption, weight: weight)
+        DesignTokens.Typography.caption.weight(weight)
     }
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
@@ -146,14 +146,11 @@ struct PersonProfileView: View {
             // Sidebar Column
             sidebarColumn
                 .frame(width: sidebarWidth)
-                .background(
-                    Rectangle()
-                        .fill(accessibleUltraThinMaterial)
-                        .overlay(
-                            Rectangle()
-                                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                        )
-                )
+        .toolbarMaterial()
+        .overlay(
+            Rectangle()
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        )
             
             // Main Content Column
             mainContentColumn(availableWidth: max(0, availableWidth - sidebarWidth))
@@ -261,14 +258,12 @@ Spacer()
                 Spacer()
             }
             .padding(.vertical, 12)
-            .padding(.horizontal, 16)
-            .background(
-                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(.regularMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                    )
+            .padding(.horizontal, DesignTokens.Spacing.l)
+            .cardMaterial()
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
+                    .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
             )
         }
         .buttonStyle(.plain)
@@ -277,7 +272,7 @@ Spacer()
     // MARK: - macOS Background
     private var macOSBackground: some View {
         Rectangle()
-            .fill(.regularMaterial)
+            .fill(.background)
             .ignoresSafeArea()
     }
     
@@ -294,19 +289,9 @@ Spacer()
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
                 // Dynamic background with gradient overlay
-                Rectangle()
-                    .fill(.ultraThinMaterial)
-                    .overlay(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.12),
-                                Color.white.opacity(0.04),
-                                Color.black.opacity(0.08)
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
+                Color.clear
+                    .toolbarMaterial()
+                    .overlay(DesignTokens.Gradients.pillBarOverlay)
                 
                 VStack(spacing: 20) {
                     HStack(alignment: .top, spacing: 24) {
@@ -340,10 +325,8 @@ HStack(alignment: .top, spacing: 16) {
                     .font(.caption)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                                    .background(
-                                        Capsule(style: .continuous)
-                                            .fill(.regularMaterial)
-                                    )
+                    .cardMaterial()
+                    .clipShape(Capsule(style: .continuous))
                     .overlay(
                         Capsule(style: .continuous)
                             .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -527,20 +510,17 @@ HStack(alignment: .top, spacing: 16) {
                             .frame(height: 2)
                             .frame(maxWidth: .infinity)
                     }
-                    .padding(.vertical, 12)
+        .padding(.vertical, DesignTokens.Spacing.m)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("profile.tab.\(tab.rawValue.lowercased())")
             }
         }
         .padding(.horizontal, 32)
-        .background(
+        .toolbarMaterial()
+        .overlay(
             Rectangle()
-                .fill(.ultraThinMaterial)
-                .overlay(
-                    Rectangle()
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                )
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
     }
     
@@ -717,10 +697,8 @@ HStack(alignment: .top, spacing: 16) {
              }
          }
           .padding(16)
-          .background(
-              RoundedRectangle(cornerRadius: 12, style: .continuous)
-                  .fill(.regularMaterial)
-          )
+          .cardMaterial()
+          .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
           .accessibilityIdentifier("profile.activity.editor")
      }
 
@@ -780,13 +758,11 @@ HStack(alignment: .top, spacing: 16) {
                      .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
              }
          }
-          .padding(12)
-          .background(
-              RoundedRectangle(cornerRadius: 12, style: .continuous)
-                  .fill(.regularMaterial)
-          )
+         .padding(12)
+         .cardMaterial()
+         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
          .overlay(
-             RoundedRectangle(cornerRadius: 12, style: .continuous)
+             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                  .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
          )
          .overlay(alignment: .topTrailing) {
@@ -795,10 +771,8 @@ HStack(alignment: .top, spacing: 16) {
                      .font(.caption2.weight(.semibold))
                      .foregroundColor(.red)
                      .padding(4)
-                     .background(
-                         Capsule(style: .continuous)
-                             .fill(Color.red.opacity(0.15))
-                     )
+                                    .cardMaterial()
+                                    .clipShape(Capsule(style: .continuous))
                      .padding(4)
              }
          }
@@ -956,10 +930,8 @@ HStack(alignment: .top, spacing: 16) {
                     }
                 }
                 .padding(20)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.regularMaterial)
-                )
+                .cardMaterial()
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 infoCard {
                     VStack(spacing: 16) {
@@ -998,7 +970,7 @@ HStack(alignment: .top, spacing: 16) {
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("profile.field.lastName")
                 .overlay(
-                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
                         .stroke(hasError ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1.5)
                 )
         }
@@ -1025,10 +997,8 @@ HStack(alignment: .top, spacing: 16) {
                     }
                 }
                 .padding(16)
-                .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(.regularMaterial)
-                )
+                .cardMaterial()
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 if person.interests.isEmpty {
                     emptyStateView(
@@ -1046,10 +1016,8 @@ HStack(alignment: .top, spacing: 16) {
                                     .font(.caption)
                                     .padding(.horizontal, 12)
                                     .padding(.vertical, 6)
-                                    .background(
-                                        Capsule(style: .continuous)
-                                            .fill(.regularMaterial)
-                                    )
+                                    .cardMaterial()
+                                    .clipShape(Capsule(style: .continuous))
                                     .overlay(
                                         Capsule(style: .continuous)
                                             .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1082,10 +1050,8 @@ HStack(alignment: .top, spacing: 16) {
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, 8)
                                     .padding(.vertical, 4)
-                                    .background(
-                                        Capsule(style: .continuous)
-                                            .fill(.regularMaterial)
-                                    )
+                                    .cardMaterial()
+                                    .clipShape(Capsule(style: .continuous))
                                     .overlay(
                                         Capsule(style: .continuous)
                                             .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1133,10 +1099,8 @@ HStack(alignment: .top, spacing: 16) {
             }
         }
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial)
-        )
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
     }
     
     private func relationshipEditRow(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
@@ -1155,7 +1119,7 @@ HStack(alignment: .top, spacing: 16) {
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
                         .overlay(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
                                 .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
                         )
                     
@@ -1179,12 +1143,10 @@ HStack(alignment: .top, spacing: 16) {
             }
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial)
-        )
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
     }
@@ -1239,7 +1201,7 @@ HStack(alignment: .top, spacing: 16) {
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.employment.company.name.\(draft.wrappedValue.id.uuidString)")
                         .overlay(
-                            RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
                                 .stroke(draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
                         )
                     HStack(spacing: 12) {
@@ -1311,12 +1273,10 @@ HStack(alignment: .top, spacing: 16) {
             }
         }
         .padding(12)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial)
-        )
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
         .accessibilityIdentifier("profile.employment.company.container.\(draft.wrappedValue.id.uuidString)")
@@ -1329,7 +1289,7 @@ HStack(alignment: .top, spacing: 16) {
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.employment.role.title.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
                     .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
                             .stroke(role.wrappedValue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
                     )
                 HStack(spacing: 12) {
@@ -1359,12 +1319,10 @@ HStack(alignment: .top, spacing: 16) {
                 .accessibilityIdentifier("profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
         }
         .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.regularMaterial)
-        )
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
         .accessibilityIdentifier("profile.employment.role.container.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
@@ -1471,10 +1429,8 @@ HStack(alignment: .top, spacing: 16) {
             }
         }
         .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial)
-        )
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .accessibilityIdentifier("profile.employment.editor")
     }
     
@@ -1485,7 +1441,7 @@ HStack(alignment: .top, spacing: 16) {
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.interest.name.\(draft.wrappedValue.id.uuidString)")
                     .overlay(
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
                             .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
                     )
                 TextField("Detail (optional)", text: draft.detail)
@@ -1501,12 +1457,10 @@ HStack(alignment: .top, spacing: 16) {
             .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
         }
         .padding(8)
-        .background(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                .fill(.regularMaterial)
-        )
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 8, style: .continuous)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
     }
@@ -1639,24 +1593,22 @@ HStack(alignment: .top, spacing: 16) {
     private func infoCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(24)
-            .background(
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(.regularMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .stroke(
-                                LinearGradient(
-                                    colors: [
-                                        Color.white.opacity(DesignTokens.Opacity.glassStroke),
-                                        Color.white.opacity(0.1),
-                                        Color.clear
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 0.5
-                            )
+            .padding(DesignTokens.Spacing.xxl)
+            .cardMaterial()
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
+                    .stroke(
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(DesignTokens.Opacity.glassStroke),
+                                Color.white.opacity(0.1),
+                                Color.clear
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 0.5
                     )
             )
             .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 8, x: 0, y: 4)
@@ -1700,8 +1652,8 @@ HStack(alignment: .top, spacing: 16) {
                         .aspectRatio(contentMode: .fill)
                 } else {
                     ZStack {
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
-                            .fill(.regularMaterial)
+                        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
+                            .cardMaterial()
                         Image(systemName: "person.fill")
                             .font(.system(size: size * 0.4))
                             .foregroundColor(.secondary)
@@ -1709,9 +1661,9 @@ HStack(alignment: .top, spacing: 16) {
                 }
             }
             .frame(width: size, height: size)
-            .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous))
             .overlay(
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
                     .stroke(
                         LinearGradient(
                             colors: [
@@ -1734,7 +1686,8 @@ HStack(alignment: .top, spacing: 16) {
                             Image(systemName: "pencil")
                                 .font(.caption.weight(.bold))
                                 .padding(6)
-                                .background(Capsule().fill(.regularMaterial))
+                                .cardMaterial()
+                                .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("profile.image.edit.button")
@@ -1745,7 +1698,8 @@ HStack(alignment: .top, spacing: 16) {
                                 Image(systemName: "trash")
                                     .font(.caption.weight(.bold))
                                     .padding(6)
-                                    .background(Capsule().fill(.regularMaterial))
+                                    .cardMaterial()
+                                    .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("profile.image.remove.button")
@@ -1788,7 +1742,7 @@ HStack(alignment: .top, spacing: 16) {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(.ultraThinMaterial)
+        .toolbarMaterial()
         .clipShape(Capsule())
         .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
         .padding(16)
@@ -1800,13 +1754,11 @@ HStack(alignment: .top, spacing: 16) {
                 .font(.system(size: 16, weight: .medium))
                 .foregroundColor(.primary)
                 .frame(width: 36, height: 36)
-                .background(
+                .cardMaterial()
+                .clipShape(Circle())
+                .overlay(
                     Circle()
-                        .fill(.regularMaterial)
-                        .overlay(
-                            Circle()
-                                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                        )
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
                 )
         }
         .buttonStyle(.plain)
@@ -1968,14 +1920,12 @@ HStack(alignment: .top, spacing: 16) {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity)
-        .padding(24)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.regularMaterial)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                )
+        .padding(DesignTokens.Spacing.xxl)
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
         .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 6, x: 0, y: 3)
     }

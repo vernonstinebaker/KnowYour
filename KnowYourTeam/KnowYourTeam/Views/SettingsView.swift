@@ -20,9 +20,7 @@ struct SettingsView: View {
                     .ignoresSafeArea()
                 #else
                 // Simple liquid glass background - following successful + button approach
-                Rectangle()
-                    .fill(.regularMaterial)
-                    .ignoresSafeArea()
+                LiquidGlassSheetBackground()
                 #endif
                 
                 Form {
@@ -362,9 +360,7 @@ struct NotificationSettingsDetailView: View {
             Color(.systemGroupedBackground)
                 .ignoresSafeArea()
             #else
-            Rectangle()
-                .fill(.regularMaterial)
-                .ignoresSafeArea()
+            LiquidGlassSheetBackground()
             #endif
             
             Form {
@@ -598,7 +594,8 @@ struct QuietHoursInlineEditor: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 8))
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quiet.hours.range.\(range.id)")
     }
@@ -695,11 +692,11 @@ struct QuietHoursInlineEditor: View {
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(.regularMaterial)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
+                .cardMaterial()
         )
         .overlay(
-            RoundedRectangle(cornerRadius: 12, style: .continuous)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
         .accessibilityIdentifier("quiet.hours.new.container")

@@ -71,11 +71,12 @@ struct TeamGridView: View {
     
     private var accessibleRegularMaterial: AnyShapeStyle {
         if reduceTransparency {
-            return AnyShapeStyle(.secondary)
+            return AnyShapeStyle(.background.secondary)
         } else {
             return AnyShapeStyle(.regularMaterial)
         }
     }
+    
     
     private var gridItems: [GridItem] {
         #if os(iOS)
@@ -460,8 +461,8 @@ struct TeamGridView: View {
     // MARK: - Visual Helpers
     private var regularGlassButtonBackground: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(accessibleRegularMaterial)
-            RoundedRectangle(cornerRadius: 8).fill(
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(accessibleRegularMaterial)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(
                 LinearGradient(
                     gradient: Gradient(colors: [
                         Color.white.opacity(0.1),
@@ -476,8 +477,8 @@ struct TeamGridView: View {
     }
     private var deleteGlassButtonBackground: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 8).fill(accessibleRegularMaterial)
-            RoundedRectangle(cornerRadius: 8).fill(
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(accessibleRegularMaterial)
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(
                 LinearGradient(
                     gradient: Gradient(colors: [
                         Color.white.opacity(0.1),

@@ -61,11 +61,11 @@ struct IOSShareView: View {
                         .background(
                             ZStack {
                                 // Base material with refined opacity
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(.thinMaterial)
                                 
                                 // Sophisticated gradient overlay
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(
                                         LinearGradient(
                                             gradient: Gradient(colors: [
@@ -80,18 +80,18 @@ struct IOSShareView: View {
                                     )
                                 
                                 // Subtle accent color tint
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(Color.accentColor.opacity(0.03))
                             }
                         )
                         .overlay(
                             ZStack {
                                 // Primary stroke with refined opacity
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
                                 
                                 // Inner highlight for depth
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
                                     .padding(0.5)
                             }
@@ -118,11 +118,11 @@ struct IOSShareView: View {
                         .background(
                             ZStack {
                                 // Base material with refined opacity
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(.thinMaterial)
                                 
                                 // Sophisticated gradient overlay
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(
                                         LinearGradient(
                                             gradient: Gradient(colors: [
@@ -137,18 +137,18 @@ struct IOSShareView: View {
                                     )
                                 
                                 // Subtle accent color tint
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(Color.accentColor.opacity(0.03))
                             }
                         )
                         .overlay(
                             ZStack {
                                 // Primary stroke with refined opacity
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
                                 
                                 // Inner highlight for depth
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
                                     .padding(0.5)
                             }
@@ -175,11 +175,11 @@ struct IOSShareView: View {
                         .background(
                             ZStack {
                                 // Base material with refined opacity
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(.thinMaterial)
                                 
                                 // Sophisticated gradient overlay
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(
                                         LinearGradient(
                                             gradient: Gradient(colors: [
@@ -194,18 +194,18 @@ struct IOSShareView: View {
                                     )
                                 
                                 // Subtle accent color tint
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .fill(Color.accentColor.opacity(0.03))
                             }
                         )
                         .overlay(
                             ZStack {
                                 // Primary stroke with refined opacity
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
                                 
                                 // Inner highlight for depth
-                                RoundedRectangle(cornerRadius: 12)
+                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                     .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
                                     .padding(0.5)
                             }
