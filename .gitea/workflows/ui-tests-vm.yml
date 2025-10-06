@@ -49,7 +49,7 @@ jobs:
           mkdir -p /tmp/vm-logs
            
           # Start VM in background with headless mode (no graphics takeover)
-          nohup tart run --dir /tmp/vm-logs:/tmp/vm-logs --headless tahoe-xcode > /tmp/tart-run.log 2>&1 &
+          nohup tart run --dir /tmp/vm-logs:/tmp/vm-logs tahoe-xcode > /tmp/tart-run.log 2>&1 &
           VM_PID=$!
           echo "✅ VM process launched in background (PID: $VM_PID)"
           
