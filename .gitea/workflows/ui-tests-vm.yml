@@ -13,7 +13,7 @@ jobs:
     steps:
       - run: echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
       - run: echo "🍎 Running on macOS ${{ runner.os }} with VM isolation"
-      - run: echo "🔎 Testing branch ${{ gitea.ref_name || github.ref_name }} from ${{ gitea.repository || github.repository }}"  # Fallback for local act
+      - run: echo "🔎 Testing branch ${{ gitea.ref_name || github.ref_name }} from ${{ gitea.repository || github.repository }}"
       
       - name: Check out repository code
         uses: actions/checkout@v4
@@ -34,14 +34,18 @@ jobs:
         run: |
           echo "📥 Pulling macOS Tahoe with Xcode VM..."
           # Pull latest macOS Tahoe with Xcode pre-installed (resolves to 26.1-beta)
+          # If Tahoe unstable, swap to: tart clone ghcr.io/cirruslabs/macos-sequoia-xcode:latest tahoe-xcode
           tart clone ghcr.io/cirruslabs/macos-tahoe-xcode:latest tahoe-xcode
           
-          # Configure VM with adequate resources for UI testing (bump if RAM crash)
+          # Configure VM with adequate resources for UI testing
           echo "⚙️ Configuring VM resources..."
           tart set tahoe-xcode --memory 16384 --cpu 4
           
       - name: Start VM and Run UI Tests
         timeout-minutes: 45
+        env:
+          SERVER_URL: ${{ gitea.server_url || github.server_url || 'http://orangepi:3000' }}
+          REPO: ${{ gitea.repository || github.repository || 'vds/KnowYour' }}
         run: |
           echo "🚀 Starting VM and running tests (no dir mount to avoid crash)..."
           
@@ -72,73 +76,80 @@ jobs:
           fi
           echo "✅ VM ready with Xcode"
           
-          # Run tests inside the running VM via exec (capture output directly)
+          # Generate test script via heredoc (avoids quote parsing issues)
+          cat << 'EOF' > /tmp/test-script.sh
+#!/bin/bash
+set -e
+
+SERVER_URL="$1"
+REPO="$2"
+shift 2
+
+# Clone the repository inside VM
+echo "📦 Cloning from $SERVER_URL/$REPO.git..."
+rm -rf /tmp/knowyour || true
+git clone "https://$SERVER_URL/$REPO.git" /tmp/knowyour
+cd /tmp/knowyour
+
+# Verify workspace structure
+echo "🔍 Verifying workspace structure..."
+ls -la
+ls -la KnowYourTeam.xcworkspace/ || echo "Workspace not found - check clone"
+
+# Create in-VM log dir
+mkdir -p /tmp/vm-logs
+
+# Run KnowYourCore unit tests first
+echo "🧪 Running KnowYourCore unit tests..."
+xcodebuild test \
+  -workspace KnowYourTeam.xcworkspace \
+  -scheme KnowYourCore \
+  -destination "platform=macOS" \
+  -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
+  | tee /tmp/vm-logs/core-test.log
+
+# Run KnowYourTeam unit tests  
+echo "🧪 Running KnowYourTeam unit tests..."
+xcodebuild test \
+  -workspace KnowYourTeam.xcworkspace \
+  -scheme KnowYourTeam \
+  -destination "platform=macOS" \
+  -only-testing:KnowYourTeamTests \
+  -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
+  | tee /tmp/vm-logs/team-test.log
+
+# Run UI tests last (may crash per Tart #702)
+echo "🖥️ Running KnowYourTeam UI tests..."
+xcodebuild test \
+  -workspace KnowYourTeam.xcworkspace \
+  -scheme KnowYourTeam \
+  -destination "platform=macOS" \
+  -only-testing:KnowYourTeamUITests \
+  -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
+  | tee /tmp/vm-logs/ui-test.log
+
+echo "✅ All tests completed - extracting logs..."
+
+# Output logs for host capture
+echo "=== CORE LOG ==="
+cat /tmp/vm-logs/core-test.log
+echo "=== TEAM LOG ==="
+cat /tmp/vm-logs/team-test.log
+echo "=== UI LOG ==="
+cat /tmp/vm-logs/ui-test.log
+
+# Optional: Summarize result bundles
+echo "=== CORE SUMMARY ==="
+xcrun xccreateoutput /tmp/vm-logs/core-test-results.xcresult /tmp/core-summary.json || echo "Summary failed"
+cat /tmp/core-summary.json || true
+# Repeat for others if desired
+EOF
+          
+          chmod +x /tmp/test-script.sh
+          
+          # Run tests inside the running VM via exec (pass env vars as args)
           echo "🧪 Executing tests..."
-          TEST_OUTPUT=$(tart exec tahoe-xcode -- bash -c '
-            set -e
-            
-            SERVER_URL="${{ gitea.server_url || github.server_url || "http://orangepi:3000" }}"
-            REPO="${{ gitea.repository || github.repository || "vds/KnowYour" }}"
-            
-            # Clone the repository inside VM
-            echo "📦 Cloning from $SERVER_URL/$REPO.git..."
-            rm -rf /tmp/knowyour || true
-            git clone "https://$SERVER_URL/$REPO.git" /tmp/knowyour
-            cd /tmp/knowyour
-            
-            # Verify workspace structure
-            echo "🔍 Verifying workspace structure..."
-            ls -la
-            ls -la KnowYourTeam.xcworkspace/ || echo "Workspace not found - check clone"
-            
-            # Create in-VM log dir
-            mkdir -p /tmp/vm-logs
-            
-            # Run KnowYourCore unit tests first
-            echo "🧪 Running KnowYourCore unit tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourCore \
-              -destination "platform=macOS" \
-              -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
-              | tee /tmp/vm-logs/core-test.log
-            
-            # Run KnowYourTeam unit tests  
-            echo "🧪 Running KnowYourTeam unit tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourTeam \
-              -destination "platform=macOS" \
-              -only-testing:KnowYourTeamTests \
-              -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
-              | tee /tmp/vm-logs/team-test.log
-            
-            # Run UI tests last (may crash per Tart #702)
-            echo "🖥️ Running KnowYourTeam UI tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourTeam \
-              -destination "platform=macOS" \
-              -only-testing:KnowYourTeamUITests \
-              -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
-              | tee /tmp/vm-logs/ui-test.log
-            
-            echo "✅ All tests completed - extracting logs..."
-            
-            # Output logs for host capture
-            echo "=== CORE LOG ==="
-            cat /tmp/vm-logs/core-test.log
-            echo "=== TEAM LOG ==="
-            cat /tmp/vm-logs/team-test.log
-            echo "=== UI LOG ==="
-            cat /tmp/vm-logs/ui-test.log
-            
-            # Optional: Summarize result bundles
-            echo "=== CORE SUMMARY ==="
-            xcrun xccreateoutput /tmp/vm-logs/core-test-results.xcresult /tmp/core-summary.json || echo "Summary failed"
-            cat /tmp/core-summary.json || true
-            # Repeat for others if desired
-          ' 2>&1 || echo "❌ Test exec failed - check Tart #702 for UI crash")
+          TEST_OUTPUT=$(tart exec tahoe-xcode -- /tmp/test-script.sh "$SERVER_URL" "$REPO" 2>&1 || echo "❌ Test exec failed - check Tart #702 for UI crash")
           
           echo "$TEST_OUTPUT"
           
