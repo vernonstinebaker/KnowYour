@@ -41,27 +41,22 @@ jobs:
           echo "⚙️ Configuring VM resources..."
           tart set tahoe-xcode --memory 8192 --cpu 4
           
-      - name: Start VM and Run UI Tests
-        timeout-minutes: 45
-        run: |
-          echo "🚀 Starting VM..."
-          # Start the VM in background
-          tart run tahoe-xcode &
-          VM_PID=$!
-          
-          # Wait for VM to be ready
-          echo "⏳ Waiting for VM to initialize..."
-          sleep 90
-          
-           echo "📋 Running comprehensive test suite..."
-           # Run tests inside the VM
-           tart exec tahoe-xcode -- bash -c '
+       - name: Start VM and Run UI Tests
+         timeout-minutes: 45
+         run: |
+           echo "🚀 Starting VM and running tests..."
+           
+           # Create directory for VM logs
+           mkdir -p /tmp/vm-logs
+           
+           # Run tests inside the VM with mounted logs directory
+           tart run tahoe-xcode --dir /tmp/vm-logs:/tmp/vm-logs --no-graphics -- bash -c '
             set -e
             
             # Clone the repository inside VM
             echo "📦 Cloning repository..."
             rm -rf /tmp/knowyour || true
-            git clone ${{ gitea.server_url }}/${{ gitea.repository }}.git /tmp/knowyour
+             git clone ${{ gitea.server_url }}/${{ gitea.repository }}.git /tmp/knowyour
             cd /tmp/knowyour
             
             # Verify workspace structure
@@ -71,56 +66,46 @@ jobs:
             
             # Run KnowYourCore unit tests first
             echo "🧪 Running KnowYourCore unit tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourCore \
-              -destination "platform=macOS" \
-              -resultBundlePath /tmp/core-test-results.xcresult \
-              | tee /tmp/core-test.log
+             xcodebuild test \
+               -workspace KnowYourTeam.xcworkspace \
+               -scheme KnowYourCore \
+               -destination "platform=macOS" \
+               -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
+               | tee /tmp/vm-logs/core-test.log
             
             # Run KnowYourTeam unit tests  
             echo "🧪 Running KnowYourTeam unit tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourTeam \
-              -destination "platform=macOS" \
-              -only-testing:KnowYourTeamTests \
-              -resultBundlePath /tmp/team-test-results.xcresult \
-              | tee /tmp/team-test.log
+             xcodebuild test \
+               -workspace KnowYourTeam.xcworkspace \
+               -scheme KnowYourTeam \
+               -destination "platform=macOS" \
+               -only-testing:KnowYourTeamTests \
+               -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
+               | tee /tmp/vm-logs/team-test.log
             
             # Run UI tests last (most likely to need isolation)
             echo "🖥️ Running KnowYourTeam UI tests..."
-            xcodebuild test \
-              -workspace KnowYourTeam.xcworkspace \
-              -scheme KnowYourTeam \
-              -destination "platform=macOS" \
-              -only-testing:KnowYourTeamUITests \
-              -resultBundlePath /tmp/ui-test-results.xcresult \
-              | tee /tmp/ui-test.log
+             xcodebuild test \
+               -workspace KnowYourTeam.xcworkspace \
+               -scheme KnowYourTeam \
+               -destination "platform=macOS" \
+               -only-testing:KnowYourTeamUITests \
+               -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
+               | tee /tmp/vm-logs/ui-test.log
             
-            echo "✅ All tests completed successfully"
-          '
-          
-          # Stop VM
-          echo "🛑 Stopping VM..."
-          kill $VM_PID 2>/dev/null || true
-          wait $VM_PID 2>/dev/null || true
-          
-      - name: Extract Test Results Summary
-        if: always()
-        run: |
-          echo "📊 Extracting test results..."
-           # Get basic test summary from VM if possible
-           tart exec tahoe-xcode -- bash -c '
-            echo "=== Core Test Summary ==="
-            [ -f /tmp/core-test.log ] && tail -20 /tmp/core-test.log || echo "No core test log found"
-            
-            echo "=== Team Test Summary ==="
-            [ -f /tmp/team-test.log ] && tail -20 /tmp/team-test.log || echo "No team test log found"
-            
-            echo "=== UI Test Summary ==="
-            [ -f /tmp/ui-test.log ] && tail -20 /tmp/ui-test.log || echo "No UI test log found"
-          ' || echo "Could not extract test summaries"
+             echo "✅ All tests completed successfully"
+           '
+           
+           echo "📊 Extracting test results..."
+           # Get basic test summary from logs on host
+           echo "=== Core Test Summary ==="
+           [ -f /tmp/vm-logs/core-test.log ] && tail -20 /tmp/vm-logs/core-test.log || echo "No core test log found"
+           
+           echo "=== Team Test Summary ==="
+           [ -f /tmp/vm-logs/team-test.log ] && tail -20 /tmp/vm-logs/team-test.log || echo "No team test log found"
+           
+           echo "=== UI Test Summary ==="
+           [ -f /tmp/vm-logs/ui-test.log ] && tail -20 /tmp/vm-logs/ui-test.log || echo "No UI test log found"
           
       - name: Cleanup VM
         if: always()
