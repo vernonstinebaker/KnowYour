@@ -5,33 +5,83 @@ public struct NotificationSettings: Sendable {
     public var isEnabled: Bool
     public var reminderDaysInAdvance: [NotificationCategory: Int]
     public var enabledCategories: Set<NotificationCategory>
-    public var quietHoursWindows: [QuietHoursWindow] // New normalized model
+    public var quietHoursRanges: [QuietHoursRange] // Primary storage as ranges to preserve cross-midnight
     public var perPersonOverrides: [UUID: PersonReminderSettings]
 
-    // Legacy for backward compatibility (deprecated)
-    public nonisolated var quietHoursRanges: [QuietHoursRange] {
+    // Computed property for evaluation (converts to windows)
+    public nonisolated var quietHoursWindows: [QuietHoursWindow] {
         get {
-            // Convert windows back to ranges (lossy for cross-midnight)
-            quietHoursWindows.compactMap { window in
-                let startHour = window.startMinutes / 60
-                let startMinute = window.startMinutes % 60
-                let endHour = window.endMinutes / 60
-                let endMinute = window.endMinutes % 60
-                return QuietHoursRange(
-                    id: window.id,
+            quietHoursRanges.flatMap { $0.windows }
+        }
+        set {
+            // Convert windows back to ranges, merging cross-midnight pairs
+            quietHoursRanges = NotificationSettings.rangesFromWindows(newValue)
+        }
+    }
+
+    /// Convert a list of windows back to ranges, merging cross-midnight pairs
+    public nonisolated static func rangesFromWindows(_ windows: [QuietHoursWindow]) -> [QuietHoursRange] {
+        let enabled = windows.filter { $0.isEnabled }
+        guard !enabled.isEmpty else { return [] }
+
+        // Group windows by base label (remove " (Late)" and " (Early)" suffixes)
+        var grouped: [String: [QuietHoursWindow]] = [:]
+        for window in enabled {
+            let baseLabel = window.label
+                .replacingOccurrences(of: " (Late)", with: "")
+                .replacingOccurrences(of: " (Early)", with: "")
+            grouped[baseLabel, default: []].append(window)
+        }
+
+        var ranges: [QuietHoursRange] = []
+
+        for (baseLabel, group) in grouped {
+            let sorted = group.sorted { $0.startMinutes < $1.startMinutes }
+
+            // Look for cross-midnight pairs: one ending at 1440, one starting at 0
+            if sorted.count == 2,
+               let late = sorted.first(where: { $0.endMinutes == 1440 }),
+               let early = sorted.first(where: { $0.startMinutes == 0 }),
+               late.label.hasSuffix(" (Late)"),
+               early.label.hasSuffix(" (Early)") {
+
+                // Merge into single range
+                let startHour = late.startMinutes / 60
+                let startMinute = late.startMinutes % 60
+                let endHour = early.endMinutes / 60
+                let endMinute = early.endMinutes % 60
+
+                ranges.append(QuietHoursRange(
+                    id: late.id, // Use late window's ID
                     startHour: startHour,
                     startMinute: startMinute,
                     endHour: endHour,
                     endMinute: endMinute,
-                    isEnabled: window.isEnabled,
-                    label: window.label
-                )
+                    isEnabled: true,
+                    label: baseLabel
+                ))
+            } else {
+                // Convert each window to a range (for same-day windows)
+                for window in sorted {
+                    let startHour = window.startMinutes / 60
+                    let startMinute = window.startMinutes % 60
+                    let endHour = window.endMinutes / 60
+                    let endMinute = window.endMinutes % 60
+
+                    ranges.append(QuietHoursRange(
+                        id: window.id,
+                        startHour: startHour,
+                        startMinute: startMinute,
+                        endHour: endHour,
+                        endMinute: endMinute,
+                        isEnabled: true,
+                        label: window.label
+                    ))
+                }
             }
         }
-        set {
-            // Convert ranges to windows
-            quietHoursWindows = newValue.flatMap { $0.windows }
-        }
+
+        return ranges
     }
 
     public nonisolated init(
@@ -42,16 +92,15 @@ public struct NotificationSettings: Sendable {
             .customEvents: 1
         ],
         enabledCategories: Set<NotificationCategory> = Set(NotificationCategory.allCases),
-        quietHoursWindows: [QuietHoursWindow] = [
-            QuietHoursWindow(startMinutes: 1320, endMinutes: 1440, label: "Late Night"), // 22:00 - 24:00
-            QuietHoursWindow(startMinutes: 0, endMinutes: 480, label: "Early Morning") // 00:00 - 08:00
+        quietHoursRanges: [QuietHoursRange] = [
+            QuietHoursRange(startHour: 22, endHour: 8, label: "Late Night") // 22:00 - 08:00
         ],
         perPersonOverrides: [UUID: PersonReminderSettings] = [:]
     ) {
         self.isEnabled = isEnabled
         self.reminderDaysInAdvance = reminderDaysInAdvance
         self.enabledCategories = enabledCategories
-        self.quietHoursWindows = quietHoursWindows
+        self.quietHoursRanges = quietHoursRanges
         self.perPersonOverrides = perPersonOverrides
     }
 }
@@ -95,21 +144,20 @@ extension NotificationSettings: Codable {
         self.enabledCategories = try container.decodeIfPresent(Set<NotificationCategory>.self, forKey: .enabledCategories) ?? Set(NotificationCategory.allCases)
 
         // Handle migration from legacy formats
-        if let quietHoursWindows = try container.decodeIfPresent([QuietHoursWindow].self, forKey: .quietHoursWindows) {
-            self.quietHoursWindows = quietHoursWindows
-        } else if let quietHoursRanges = try container.decodeIfPresent([QuietHoursRange].self, forKey: .quietHoursRanges) {
-            // Migrate from QuietHoursRange
-            self.quietHoursWindows = quietHoursRanges.flatMap { $0.windows }
+        if let quietHoursRanges = try container.decodeIfPresent([QuietHoursRange].self, forKey: .quietHoursRanges) {
+            self.quietHoursRanges = quietHoursRanges
+        } else if let quietHoursWindows = try container.decodeIfPresent([QuietHoursWindow].self, forKey: .quietHoursWindows) {
+            // Migrate from QuietHoursWindow
+            self.quietHoursRanges = NotificationSettings.rangesFromWindows(quietHoursWindows)
         } else if let legacyQuietHours = try container.decodeIfPresent([ClosedRange<Int>].self, forKey: .quietHours) {
             // Migrate from legacy hour ranges
-            self.quietHoursWindows = legacyQuietHours.flatMap { range in
-                QuietHoursRange.from(hourRange: range).windows
+            self.quietHoursRanges = legacyQuietHours.map { range in
+                QuietHoursRange.from(hourRange: range)
             }
         } else {
             // Defaults
-            self.quietHoursWindows = [
-                QuietHoursWindow(startMinutes: 1320, endMinutes: 1440, label: "Late Night"),
-                QuietHoursWindow(startMinutes: 0, endMinutes: 480, label: "Early Morning")
+            self.quietHoursRanges = [
+                QuietHoursRange(startHour: 22, endHour: 8, label: "Late Night")
             ]
         }
 

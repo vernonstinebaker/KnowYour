@@ -110,7 +110,7 @@ struct NotificationServiceTests {
         let mockSettings = AppSettings()
         var notificationSettings = mockSettings.notificationSettings
         notificationSettings.quietHoursRanges = [
-            QuietHoursRange(startHour: 22, endHour: 24, label: "Late Night", isEnabled: true)
+            QuietHoursRange(startHour: 22, endHour: 8, isEnabled: true, label: "Late Night")
         ]
         
         // The NotificationService doesn't directly use settings, but this tests the concept

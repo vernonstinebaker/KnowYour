@@ -145,45 +145,45 @@ public class SettingsService: ObservableObject {
         try await saveSettings()
     }
     
-    /// Update quiet hours windows
-    public func updateQuietHoursWindows(_ windows: [QuietHoursWindow]) async throws {
+    /// Update quiet hours ranges
+    public func updateQuietHoursRanges(_ ranges: [QuietHoursRange]) async throws {
         var notificationSettings = settings.notificationSettings
-        notificationSettings.quietHoursWindows = windows
+        notificationSettings.quietHoursRanges = ranges
         settings.notificationSettings = notificationSettings
         try await saveSettings()
     }
     
-    /// Add a quiet hours window
-    public func addQuietHoursWindow(_ window: QuietHoursWindow) async throws {
+    /// Add a quiet hours range
+    public func addQuietHoursRange(_ range: QuietHoursRange) async throws {
         var notificationSettings = settings.notificationSettings
-        notificationSettings.quietHoursWindows.append(window)
+        notificationSettings.quietHoursRanges.append(range)
         settings.notificationSettings = notificationSettings
         try await saveSettings()
     }
     
-    /// Remove a quiet hours window
-    public func removeQuietHoursWindow(id: UUID) async throws {
+    /// Remove a quiet hours range
+    public func removeQuietHoursRange(id: UUID) async throws {
         var notificationSettings = settings.notificationSettings
-        notificationSettings.quietHoursWindows.removeAll { $0.id == id }
+        notificationSettings.quietHoursRanges.removeAll { $0.id == id }
         settings.notificationSettings = notificationSettings
         try await saveSettings()
     }
     
-    /// Update a quiet hours window
-    public func updateQuietHoursWindow(_ window: QuietHoursWindow) async throws {
+    /// Update a quiet hours range
+    public func updateQuietHoursRange(_ range: QuietHoursRange) async throws {
         var notificationSettings = settings.notificationSettings
-        if let index = notificationSettings.quietHoursWindows.firstIndex(where: { $0.id == window.id }) {
-            notificationSettings.quietHoursWindows[index] = window
+        if let index = notificationSettings.quietHoursRanges.firstIndex(where: { $0.id == range.id }) {
+            notificationSettings.quietHoursRanges[index] = range
             settings.notificationSettings = notificationSettings
             try await saveSettings()
         }
     }
     
-    /// Toggle quiet hours window enabled/disabled
-    public func toggleQuietHoursWindowEnabled(id: UUID) async throws {
+    /// Toggle quiet hours range enabled/disabled
+    public func toggleQuietHoursRangeEnabled(id: UUID) async throws {
         var notificationSettings = settings.notificationSettings
-        if let index = notificationSettings.quietHoursWindows.firstIndex(where: { $0.id == id }) {
-            notificationSettings.quietHoursWindows[index].isEnabled.toggle()
+        if let index = notificationSettings.quietHoursRanges.firstIndex(where: { $0.id == id }) {
+            notificationSettings.quietHoursRanges[index].isEnabled.toggle()
             settings.notificationSettings = notificationSettings
             try await saveSettings()
         }
