@@ -202,7 +202,7 @@ struct SettingsView: View {
                         }
                         
                         // Permission status and manual request
-                        VStack(alignment: .leading, spacing: 8) {
+                        VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
                                 Text("Permission Status")
                                     .font(.subheadline)
@@ -240,7 +240,7 @@ struct SettingsView: View {
                                 
                                 Spacer()
                             }
-                            .padding(.vertical, 2)
+                            .padding(.vertical, DesignTokens.Spacing.xs)
                         }
                     } header: {
                         Text("Notifications & Reminders")
@@ -366,7 +366,7 @@ struct NotificationSettingsDetailView: View {
             Form {
                 Section {
                     ForEach(NotificationCategory.allCases, id: \ .self) { category in
-                        VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
                                 Image(systemName: iconForCategory(category))
                                     .font(.system(size: 16, weight: .medium))
@@ -414,7 +414,7 @@ struct NotificationSettingsDetailView: View {
                                     .pickerStyle(.menu)
                                     .frame(width: 120)
                                 }
-                                .padding(.leading, 24)
+                                .padding(.leading, DesignTokens.Spacing.xxl)
                             }
                         }
                     }
@@ -473,7 +473,7 @@ struct QuietHoursInlineEditor: View {
     }
     
     var body: some View {
-        VStack(spacing: 16) {
+        VStack(spacing: DesignTokens.Spacing.l) {
             if displayRanges.isEmpty && newRangeDraft == nil && editingRangeDraft == nil {
                 emptyStateView
             } else {
@@ -499,7 +499,7 @@ struct QuietHoursInlineEditor: View {
     
     @ViewBuilder
     private var emptyStateView: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: DesignTokens.Spacing.m) {
             Image(systemName: "moon.zzz")
                 .font(.system(size: 32))
                 .foregroundColor(.secondary)
@@ -514,12 +514,12 @@ struct QuietHoursInlineEditor: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 20)
+        .padding(.vertical, DesignTokens.Spacing.xl)
     }
     
     @ViewBuilder
     private var rangesList: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: DesignTokens.Spacing.m) {
             ForEach(displayRanges, id: \ .id) { range in
                 rangeDisplayRow(range)
             }
@@ -537,7 +537,7 @@ struct QuietHoursInlineEditor: View {
     }
     
     private func rangeDisplayRow(_ range: QuietHoursRange) -> some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DesignTokens.Spacing.m) {
             Toggle(isOn: Binding(
                 get: { range.isEnabled },
                 set: { newValue in
@@ -555,7 +555,7 @@ struct QuietHoursInlineEditor: View {
             .toggleStyle(.switch)
             .accessibilityLabel("Enable \(range.label)")
             
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                 Text(range.label)
                     .font(.subheadline)
                     .foregroundColor(range.isEnabled ? .primary : .secondary)
@@ -569,7 +569,7 @@ struct QuietHoursInlineEditor: View {
             
             Spacer()
             
-            HStack(spacing: 8) {
+            HStack(spacing: DesignTokens.Spacing.s) {
                 Button("Edit") {
                     editingRangeDraft = range
                 }
@@ -592,8 +592,8 @@ struct QuietHoursInlineEditor: View {
                 .accessibilityIdentifier("quiet.hours.delete.\(range.id)")
             }
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, DesignTokens.Spacing.m)
+        .padding(.vertical, DesignTokens.Spacing.s)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
         .accessibilityElement(children: .combine)
@@ -601,11 +601,11 @@ struct QuietHoursInlineEditor: View {
     }
     
     private func editor(draft: Binding<QuietHoursRange?>) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack(alignment: .top, spacing: 12) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+            HStack(alignment: .top, spacing: DesignTokens.Spacing.m) {
                 VStack(alignment: .leading, spacing: 8) {
 
-                    HStack(spacing: 12) {
+                    HStack(spacing: DesignTokens.Spacing.m) {
                         DatePicker(
                             "Start Time",
                             selection: Binding(
@@ -690,7 +690,7 @@ struct QuietHoursInlineEditor: View {
                 .font(.caption)
             }
         }
-        .padding(12)
+        .padding(DesignTokens.Spacing.m)
         .background(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                 .cardMaterial()
