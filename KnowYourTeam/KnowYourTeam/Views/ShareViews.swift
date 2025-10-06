@@ -22,8 +22,8 @@ struct IOSShareView: View {
     
     var body: some View {
         NavigationView {
-            VStack(spacing: 24) {
-                VStack(spacing: 8) {
+            VStack(spacing: DesignTokens.Spacing.xxl) {
+                VStack(spacing: DesignTokens.Spacing.s) {
                     Image(systemName: "square.and.arrow.up")
                         .font(.system(size: 48))
                         .foregroundColor(.accentColor)
@@ -40,12 +40,12 @@ struct IOSShareView: View {
                 }
                 .padding(.top)
                 
-                VStack(spacing: 16) {
+                VStack(spacing: DesignTokens.Spacing.l) {
                     // Save to Files button
                     Button {
                         showingDocumentPicker = true
                     } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: DesignTokens.Spacing.m) {
                             Image(systemName: "folder")
                                 .font(.title3)
                             Text("Save to Files")
@@ -56,8 +56,8 @@ struct IOSShareView: View {
                                 .foregroundColor(.secondary)
                         }
                         .foregroundColor(.primary)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
+                        .padding(.horizontal, DesignTokens.Spacing.xl)
+                        .padding(.vertical, DesignTokens.Spacing.l)
                         .background(
                             ZStack {
                                 // Base material with refined opacity
@@ -102,7 +102,7 @@ struct IOSShareView: View {
                     Button {
                         copyToClipboard()
                     } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: DesignTokens.Spacing.m) {
                             Image(systemName: "doc.on.doc")
                                 .font(.title3)
                             Text("Copy JSON")
@@ -113,8 +113,8 @@ struct IOSShareView: View {
                                 .foregroundColor(.secondary)
                         }
                         .foregroundColor(.primary)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
+                        .padding(.horizontal, DesignTokens.Spacing.xl)
+                        .padding(.vertical, DesignTokens.Spacing.l)
                         .background(
                             ZStack {
                                 // Base material with refined opacity
@@ -159,7 +159,7 @@ struct IOSShareView: View {
                     Button {
                         showingSystemShare = true
                     } label: {
-                        HStack(spacing: 12) {
+                        HStack(spacing: DesignTokens.Spacing.m) {
                             Image(systemName: "square.and.arrow.up")
                                 .font(.title3)
                             Text("Share via System")
@@ -170,8 +170,8 @@ struct IOSShareView: View {
                                 .foregroundColor(.secondary)
                         }
                         .foregroundColor(.primary)
-                        .padding(.horizontal, 20)
-                        .padding(.vertical, 16)
+                        .padding(.horizontal, DesignTokens.Spacing.xl)
+                        .padding(.vertical, DesignTokens.Spacing.l)
                         .background(
                             ZStack {
                                 // Base material with refined opacity
@@ -212,7 +212,7 @@ struct IOSShareView: View {
                         )
                     }
                 }
-                .padding(.horizontal, 24)
+                .padding(.horizontal, DesignTokens.Spacing.xxl)
                 
                 Spacer()
             }
@@ -275,7 +275,7 @@ struct MacShareView: View {
     @Environment(\.dismiss) private var dismiss
     
     var body: some View {
-        VStack(spacing: 20) {
+        VStack(spacing: DesignTokens.Spacing.xl) {
             Text("Share Team Data")
                 .font(.title2)
                 .fontWeight(.semibold)
@@ -359,8 +359,8 @@ struct ShareButtonStyle: ButtonStyle {
         configuration.label
             .font(.body.weight(.medium))
             .foregroundColor(prominent ? .white : .primary)
-            .padding(.horizontal, 20)
-            .padding(.vertical, 8)
+            .padding(.horizontal, DesignTokens.Spacing.xl)
+            .padding(.vertical, DesignTokens.Spacing.s)
             .background(backgroundView(isPressed: configuration.isPressed))
             .overlay(overlayView)
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
