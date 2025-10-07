@@ -12,6 +12,7 @@ struct TeamManagementSheet: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.colorScheme) private var colorScheme
     
     @State private var searchText = ""
     @State private var showingAddTeam = false
@@ -141,7 +142,7 @@ struct TeamManagementSheet: View {
                     .fontWeight(.semibold)
                 
                 Text("Create your first team to organize your team members and manage your organization structure.")
-                    .font(.body)
+                    .font(DesignTokens.Typography.body)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, DesignTokens.Spacing.xxxl)
@@ -175,7 +176,7 @@ struct TeamManagementSheet: View {
                     .fontWeight(.semibold)
                 
                 Text("No teams match '\(searchText)'")
-                    .font(.body)
+                    .font(DesignTokens.Typography.body)
                     .foregroundColor(.secondary)
                     .accessibilityLabel("No teams found matching \(searchText)")
             }
@@ -224,7 +225,7 @@ private struct TeamRowView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text(team.name)
-                        .font(.body)
+                        .font(DesignTokens.Typography.body)
                         .fontWeight(.medium)
                         .foregroundColor(.primary)
                     

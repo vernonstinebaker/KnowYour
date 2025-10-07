@@ -694,10 +694,10 @@ HStack(spacing: DesignTokens.Spacing.s) {
                  .buttonStyle(.borderedProminent)
                  .accessibilityIdentifier("profile.activity.add")
              }
-         }
+        }
         .padding(DesignTokens.Spacing.l)
-          .cardMaterial()
-          .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
           .accessibilityIdentifier("profile.activity.editor")
      }
 
@@ -756,14 +756,14 @@ HStack(spacing: DesignTokens.Spacing.s) {
                      .buttonStyle(.borderless)
                      .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
              }
-         }
-          .padding(DesignTokens.Spacing.m)
-         .cardMaterial()
-         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
-         .overlay(
-             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
-                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-         )
+        }
+        .padding(DesignTokens.Spacing.m)
+        .cardMaterial()
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        )
          .overlay(alignment: .topTrailing) {
               if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
                   Text("Date order invalid")
@@ -928,7 +928,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                         .accessibilityIdentifier("profile.field.birthday.toggle")
                     }
                 }
-                .padding(20)
+                .padding(DesignTokens.Spacing.xl)
                 .cardMaterial()
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
@@ -1094,7 +1094,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 .buttonStyle(.borderedProminent)
             }
         }
-        .padding(16)
+        .padding(DesignTokens.Spacing.l)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
     }
@@ -1136,7 +1136,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 .accessibilityIdentifier("profile.relationship.delete.\(draft.wrappedValue.id.uuidString)")
             }
         }
-        .padding(12)
+        .padding(DesignTokens.Spacing.m)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
@@ -1264,7 +1264,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 .accessibilityIdentifier("profile.employment.role.add.\(draft.wrappedValue.id.uuidString)")
             }
         }
-        .padding(12)
+        .padding(DesignTokens.Spacing.m)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
@@ -1418,7 +1418,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 .accessibilityIdentifier("profile.employment.company.add")
             }
         }
-        .padding(16)
+        .padding(DesignTokens.Spacing.l)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .accessibilityIdentifier("profile.employment.editor")
@@ -1567,10 +1567,18 @@ HStack(spacing: DesignTokens.Spacing.s) {
     }
     
     private func validationModifier(_ hasError: Bool) -> some ViewModifier {
-        if hasError {
-            return ValidationErrorModifier()
-        } else {
-            return EmptyModifier()
+        ValidationModifier(hasError: hasError)
+    }
+    
+    private struct ValidationModifier: ViewModifier {
+        let hasError: Bool
+        
+        func body(content: Content) -> some View {
+            if hasError {
+                content.modifier(ValidationErrorModifier())
+            } else {
+                content
+            }
         }
     }
     
@@ -1946,7 +1954,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 EmploymentCompany.self,
                 EmploymentRole.self,
                 Activity.self
-            ] as! [any PersistentModel.Type])
+            ]  )
             let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
             let container = try! ModelContainer(for: schema, configurations: [configuration])
             return container

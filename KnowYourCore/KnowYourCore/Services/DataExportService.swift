@@ -23,15 +23,17 @@ public class DataExportService {
     
     /// Creates a complete export of all team data
     public func createFullExport() async throws -> TeamDataExport {
-        let personDTOs = personService.people.map { PersonDTO(model: $0) }
-        let teamDTOs = teamService.teams.map { team in
+        let people = personService.people
+        let teams = teamService.teams
+
+        let personDTOs = people.map { PersonDTO(model: $0) }
+        let teamDTOs = teams.map { team in
             let memberIds = teamService.getTeamMembers(teamId: team.id)
             return TeamDTO(model: team, memberIds: memberIds)
         }
-        let settingsDTO = await MainActor.run {
-            AppSettingsDTO(model: settingsService.settings)
-        }
-        
+
+        let settingsDTO = AppSettingsDTO(model: settingsService.settings)
+
         return TeamDataExport(
             people: personDTOs,
             teams: teamDTOs,
@@ -130,22 +132,28 @@ public class DataExportService {
     
     // MARK: Unified Export Builder
     public func buildExport(options: ExportOptions) async throws -> TeamDataExport {
+        let people = personService.people
+        let teams = teamService.teams
+
+        let personDTOs = people.map { PersonDTO(model: $0) }
+        let teamDTOs = teams.map { team in
+            let memberIds = teamService.getTeamMembers(teamId: team.id)
+            return TeamDTO(model: team, memberIds: memberIds)
+        }
+
+        let settingsDTO = AppSettingsDTO(model: settingsService.settings)
+
         switch options.scope {
         case .all:
-            let full = try await createFullExport()
+            let full = TeamDataExport(people: personDTOs, teams: teamDTOs, settings: settingsDTO)
             if options.includeSettings { return full }
-            return TeamDataExport(people: full.people, teams: full.teams, settings: nil)
+            return TeamDataExport(people: personDTOs, teams: teamDTOs, settings: nil)
         case .team(let id):
-            // Legacy path: create export containing only specified team and its members
-            let memberIds = teamService.getTeamMembers(teamId: id)
-            guard let team = teamService.teams.first(where: { $0.id == id }) else {
-                throw DataExportError.teamNotFound
-            }
-            let people = personService.people.filter { memberIds.contains($0.id) }
-            let personDTOs = people.map { PersonDTO(model: $0) }
-            let teamDTO = TeamDTO(model: team, memberIds: memberIds)
-            let settingsDTO = options.includeSettings ? AppSettingsDTO(model: settingsService.settings) : nil
-            return TeamDataExport(people: personDTOs, teams: [teamDTO], settings: settingsDTO)
+            let memberIds = teamDTOs.first { $0.id == id }?.memberIds ?? []
+            let filteredPeople = personDTOs.filter { memberIds.contains($0.id) }
+            let filteredTeams = teamDTOs.filter { $0.id == id }
+            let settings = options.includeSettings ? settingsDTO : nil
+            return TeamDataExport(people: filteredPeople, teams: filteredTeams, settings: settings)
         }
     }
     
@@ -174,7 +182,7 @@ public class DataExportService {
     }
     
     /// Imports team data from JSON
-    public func importFromJSON(_ jsonData: Data) throws -> TeamDataExport {
+    public func importFromJSON(_ jsonData: Data) async throws -> TeamDataExport {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try decoder.decode(TeamDataExport.self, from: jsonData)

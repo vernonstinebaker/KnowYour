@@ -375,7 +375,7 @@ struct TeamGridView: View {
                 
                 let jsonData = try Data(contentsOf: url)
                 let dataExportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
-                let export = try dataExportService.importFromJSON(jsonData)
+                let export = try await dataExportService.importFromJSON(jsonData)
                 
                 await MainActor.run {
                     importData = export

@@ -115,7 +115,7 @@ private struct AddPersonShortcutSheet: View {
                     .disabled(firstName.isEmpty || lastName.isEmpty || title.isEmpty || isSaving)
             }
         }
-        .padding(20)
+        .padding(DesignTokens.Spacing.xxl)
         .frame(width: 320)
     }
 

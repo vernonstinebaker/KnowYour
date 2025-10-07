@@ -1,7 +1,7 @@
 import Foundation
 
 /// Codable data transfer object for Person to enable import/export functionality
-public struct PersonDTO: Codable, Identifiable {
+public struct PersonDTO: Codable, Identifiable, Sendable {
     public let id: UUID
     public let firstName: String
     public let lastName: String

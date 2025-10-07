@@ -3,7 +3,7 @@ import SwiftUI
 import CryptoKit
 
 /// Codable data transfer object for Team to enable import/export functionality
-public struct TeamDTO: Codable, Identifiable {
+public struct TeamDTO: Codable, Identifiable, Sendable {
     public let id: UUID
     public let name: String
     public let teamDescription: String
@@ -44,7 +44,7 @@ public struct TeamDTO: Codable, Identifiable {
 }
 
 /// Complete export structure containing all team data
-public struct TeamDataExport: Codable {
+public struct TeamDataExport: Codable, Sendable {
     public let exportDate: Date
     public let version: String
     public let people: [PersonDTO]

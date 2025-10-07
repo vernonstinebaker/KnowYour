@@ -8,6 +8,9 @@ struct SettingsView: View {
     @EnvironmentObject private var notificationService: NotificationService
      @Environment(\.dismiss) private var dismiss
      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+     @Environment(\.colorScheme) private var colorScheme
     
     @State private var showingPermissionAlert = false
     @State private var permissionAlertMessage = ""
@@ -32,8 +35,8 @@ struct SettingsView: View {
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
-                            Text("Show Birthday")
-                                .font(.body)
+                             Text("Show Birthday")
+                                 .font(DesignTokens.Typography.body)
                             
                             Spacer()
                             
@@ -56,8 +59,8 @@ struct SettingsView: View {
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
-                            Text("Show Age")
-                                .font(.body)
+                             Text("Show Age")
+                                 .font(DesignTokens.Typography.body)
                             
                             Spacer()
                             
@@ -80,8 +83,8 @@ struct SettingsView: View {
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
-                            Text("Show Onboard Date")
-                                .font(.body)
+                             Text("Show Onboard Date")
+                                 .font(DesignTokens.Typography.body)
                             
                             Spacer()
                             
@@ -104,8 +107,8 @@ struct SettingsView: View {
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
-                            Text("Show Years with Company")
-                                .font(.body)
+                             Text("Show Years with Company")
+                                 .font(DesignTokens.Typography.body)
                             
                             Spacer()
                             
@@ -128,8 +131,8 @@ struct SettingsView: View {
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
-                            Text("Show Relationships")
-                                .font(.body)
+                             Text("Show Relationships")
+                                 .font(DesignTokens.Typography.body)
                             
                             Spacer()
                             
@@ -152,8 +155,8 @@ struct SettingsView: View {
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
-                            Text("Show Custom Fields")
-                                .font(.body)
+                             Text("Show Custom Fields")
+                                 .font(DesignTokens.Typography.body)
                             
                             Spacer()
                             
@@ -180,8 +183,8 @@ struct SettingsView: View {
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
-                            Text("Enable Notifications")
-                                .font(.body)
+                             Text("Enable Notifications")
+                                 .font(DesignTokens.Typography.body)
                             
                             Spacer()
                             
@@ -205,25 +208,25 @@ struct SettingsView: View {
                         // Permission status and manual request
                         VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
-                                Text("Permission Status")
-                                    .font(.subheadline)
+                             Text("Permission Status")
+                                 .font(DesignTokens.Typography.subheadline)
                                     .foregroundColor(.secondary)
                                 
                                 Spacer()
                                 
-                                Text(permissionStatusText)
-                                    .font(.subheadline)
+                                 Text(permissionStatusText)
+                                     .font(DesignTokens.Typography.subheadline)
                                     .foregroundColor(permissionStatusColor)
                             }
                             
                             if !notificationService.isAuthorized {
-                                Button(action: {
-                                    Task {
-                                        await requestNotificationPermission()
-                                    }
-                                }) {
-                                    Text("Request Permission")
-                                        .font(.subheadline)
+                                 Button(action: {
+                                     Task {
+                                         await requestNotificationPermission()
+                                     }
+                                 }) {
+                                     Text("Request Permission")
+                                         .font(DesignTokens.Typography.subheadline)
                                         .foregroundColor(.accentColor)
                                 }
                             }
@@ -236,8 +239,8 @@ struct SettingsView: View {
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
                                 
-                                Text("Notification Settings")
-                                    .font(.body)
+                             Text("Notification Settings")
+                                 .font(DesignTokens.Typography.body)
                                 
                                 Spacer()
                             }
@@ -355,6 +358,9 @@ struct SettingsView: View {
 struct NotificationSettingsDetailView: View {
     @EnvironmentObject private var settingsService: SettingsService
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
         ZStack {
@@ -375,8 +381,8 @@ struct NotificationSettingsDetailView: View {
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
                                 
-                                Text(category.displayName)
-                                    .font(.body)
+                                 Text(category.displayName)
+                                     .font(DesignTokens.Typography.body)
                                 
                                 Spacer()
                                 
@@ -395,8 +401,8 @@ struct NotificationSettingsDetailView: View {
                             
                             if settingsService.settings.notificationSettings.enabledCategories.contains(category) {
                                 HStack {
-                                    Text("Remind me")
-                                        .font(.subheadline)
+                                 Text("Remind me")
+                                         .font(DesignTokens.Typography.subheadline)
                                         .foregroundColor(.secondary)
                                     
                                     Spacer()
@@ -456,6 +462,9 @@ struct NotificationSettingsDetailView: View {
 struct QuietHoursInlineEditor: View {
     @EnvironmentObject private var settingsService: SettingsService
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.colorScheme) private var colorScheme
     @State private var newRangeDraft: QuietHoursRange? = nil
     @State private var editingRangeDraft: QuietHoursRange? = nil
     @State private var errorMessage: String?
@@ -508,7 +517,7 @@ struct QuietHoursInlineEditor: View {
                  .foregroundColor(.secondary)
             
             Text("No quiet hours configured")
-                .font(.subheadline)
+                .font(DesignTokens.Typography.subheadline)
                 .foregroundColor(.secondary)
             
             Text("Add quiet hours to prevent notifications during specific times.")
@@ -560,7 +569,7 @@ struct QuietHoursInlineEditor: View {
             
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                 Text(range.label)
-                    .font(.subheadline)
+                    .font(DesignTokens.Typography.subheadline)
                     .foregroundColor(range.isEnabled ? .primary : .secondary)
                 
                 let startTime = String(format: "%02d:%02d", range.startHour, range.startMinute)
@@ -718,7 +727,7 @@ struct QuietHoursInlineEditor: View {
                 Image(systemName: "plus.circle.fill")
                 Text("Add Quiet Hours")
             }
-            .font(.subheadline)
+            .font(DesignTokens.Typography.subheadline)
             .foregroundColor(.accentColor)
         }
         .buttonStyle(.plain)

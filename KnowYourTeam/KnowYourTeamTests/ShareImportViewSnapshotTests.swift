@@ -40,7 +40,7 @@ struct ShareImportViewSnapshotTests {
         let sample = SampleDataProvider.createSampleDataExport()
         let sampleJSON = try DataExportService(personService: personService, teamService: teamService, settingsService: settingsService).exportAsJSON(sample)
         // Decode back using the import API to ensure compatibility path
-        let imported = try DataExportService(personService: personService, teamService: teamService, settingsService: settingsService).importFromJSON(sampleJSON)
+        let imported = try await DataExportService(personService: personService, teamService: teamService, settingsService: settingsService).importFromJSON(sampleJSON)
 
         let view = ShareImportView(preloadedImport: imported)
             .environmentObject(personService)

@@ -107,8 +107,8 @@ struct DataExportServiceTests {
         #expect(prettyString.contains("\n"))
         #expect(!compactString.contains("\n"))
         // Semantics must match after decoding
-        let decodedPretty = try exportService.importFromJSON(pretty)
-        let decodedCompact = try exportService.importFromJSON(compact)
+        let decodedPretty = try await exportService.importFromJSON(pretty)
+        let decodedCompact = try await exportService.importFromJSON(compact)
         #expect(decodedPretty.peopleCount == decodedCompact.peopleCount)
         #expect(decodedPretty.teamsCount == decodedCompact.teamsCount)
         #expect(decodedPretty.checksum == decodedCompact.checksum)
@@ -130,8 +130,8 @@ struct DataExportServiceTests {
         #expect(prettyContent.fileURL == nil)
         #expect(compactContent.fileURL == nil)
         // Decode both and compare integrity fields
-        let decodedPretty = try exportService.importFromJSON(prettyContent.jsonData)
-        let decodedCompact = try exportService.importFromJSON(compactContent.jsonData)
+        let decodedPretty = try await exportService.importFromJSON(prettyContent.jsonData)
+        let decodedCompact = try await exportService.importFromJSON(compactContent.jsonData)
         #expect(decodedPretty.peopleCount == decodedCompact.peopleCount)
         #expect(decodedPretty.teamsCount == decodedCompact.teamsCount)
         #expect(decodedPretty.checksum == decodedCompact.checksum)

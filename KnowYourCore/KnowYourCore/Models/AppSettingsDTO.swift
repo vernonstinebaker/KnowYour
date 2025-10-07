@@ -1,7 +1,7 @@
 import Foundation
 
 /// Codable data transfer object for AppSettings to avoid making the @Model directly Codable
-public struct AppSettingsDTO: Codable {
+public struct AppSettingsDTO: Codable, Sendable {
     public var id: UUID? // optional for backward compatibility with older exports
     public var biographicalDisplay: BiographicalDisplaySettings
     public var customFieldDefinitions: [CustomFieldDefinition]

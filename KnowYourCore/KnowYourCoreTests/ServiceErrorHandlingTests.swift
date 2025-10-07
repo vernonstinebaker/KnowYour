@@ -144,7 +144,7 @@ struct ServiceErrorHandlingTests {
         let invalidJSON = "invalid json".data(using: .utf8)!
         
         do {
-            _ = try service.importFromJSON(invalidJSON)
+            _ = try await service.importFromJSON(invalidJSON)
             Issue.record("Expected import error")
         } catch DataExportError.importFailed {
             // Expected
