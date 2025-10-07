@@ -35,6 +35,10 @@ public enum DesignTokens {
         public static let hoverShadowCyanInactive: Double = 0.03
         public static let hoverShadowBlack: Double = 0.25
         public static let hoverShadowBlackInactive: Double = 0.15
+        // Validation and error styling opacities
+        public static let errorBorder: Double = 0.5
+        public static let secondaryTextMuted: Double = 0.7
+        public static let backgroundSubtle: Double = 0.1
     }
     /// Layout spacing, sizing, and padding tokens ensuring consistency across devices.
     public enum Layout {
@@ -62,6 +66,7 @@ public enum DesignTokens {
         public static let cardSecondary = (color: Color.black.opacity(0.12), radius: CGFloat(6), x: CGFloat(0), y: CGFloat(3))
         public static let floating = (color: Color.black.opacity(0.1), radius: CGFloat(12), x: CGFloat(0), y: CGFloat(6))
         public static let elevated = (color: Color.black.opacity(0.2), radius: CGFloat(16), x: CGFloat(0), y: CGFloat(8))
+        public static let profile = (color: Color.black.opacity(0.2), radius: CGFloat(12), x: CGFloat(0), y: CGFloat(6))
     }
     /// Semantic colors for consistent theming across components.
     public enum Colors {
@@ -200,6 +205,17 @@ public enum DesignTokens {
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
+        )
+        // Profile view hero gradient
+        public static let profileHero = LinearGradient(
+            colors: [
+                DesignTokens.Colors.glassHighlight.opacity(0.1),
+                Color.clear,
+                DesignTokens.Colors.glassHighlight.opacity(0.4),
+                DesignTokens.Colors.glassHighlight.opacity(0.2)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
         )
     }
     // Spacing, corner radius, and typography tokens

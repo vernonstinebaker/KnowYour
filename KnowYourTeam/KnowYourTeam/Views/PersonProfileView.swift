@@ -176,9 +176,9 @@ struct PersonProfileView: View {
         VStack(spacing: 0) {
             // Profile Header
             VStack(spacing: 24) {
-                profileImageView(size: 120)
-                    .accessibilityIdentifier("profile.image.display")
-                    .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 6)
+                     profileImageView(size: 120)
+                         .accessibilityIdentifier("profile.image.display")
+                         .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 12, x: 0, y: 6)
                 
                  VStack(spacing: 8) {
                      Text(person.fullName)
@@ -291,14 +291,14 @@ Spacer()
                 // Dynamic background with gradient overlay
                 Color.clear
                     .toolbarMaterial()
-                    .overlay(DesignTokens.Gradients.pillBarOverlay)
+                    .overlay(DesignTokens.Gradients.profileHero)
                 
                 VStack(spacing: 20) {
                     HStack(alignment: .top, spacing: 24) {
                         // Profile Image
                         profileImageView(size: imageSize)
                             .accessibilityIdentifier("profile.image.display")
-                            .shadow(color: .black.opacity(0.2), radius: 12, x: 0, y: 6)
+                            .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 12, x: 0, y: 6)
                         
                         // Name & Info
                          VStack(alignment: .leading, spacing: 8) {
@@ -914,8 +914,8 @@ HStack(alignment: .top, spacing: 16) {
                             Text("Birthday")
                                 .foregroundColor(.secondary)
                             Spacer()
-                            Text("Not Set")
-                                .foregroundColor(Color.secondary.opacity(0.7))
+                             Text("Not Set")
+                                 .foregroundColor(Color.secondary.opacity(DesignTokens.Opacity.secondaryTextMuted))
                         }
                         
                         Button(session?.birthday == nil ? "Set" : "Clear") {
@@ -971,7 +971,7 @@ HStack(alignment: .top, spacing: 16) {
                 .accessibilityIdentifier("profile.field.lastName")
                 .overlay(
                     RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                        .stroke(hasError ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1.5)
+                        .stroke(hasError ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1.5)
                 )
         }
     }
@@ -1118,10 +1118,10 @@ HStack(alignment: .top, spacing: 16) {
                     TextField("Name", text: draft.name)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
-                        .overlay(
-                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                                .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
-                        )
+                         .overlay(
+                             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
+                                 .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
+                         )
                     
                     if draft.wrappedValue.type == .other {
                         TextField("Custom Label", text: draft.customLabel)
@@ -1200,10 +1200,10 @@ HStack(alignment: .top, spacing: 16) {
                     TextField("Company Name", text: draft.companyName)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.employment.company.name.\(draft.wrappedValue.id.uuidString)")
-                        .overlay(
-                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                                .stroke(draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
-                        )
+                         .overlay(
+                             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
+                                 .stroke(draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
+                         )
                     HStack(spacing: 12) {
                         DatePicker(
                             "Start",
@@ -1288,10 +1288,10 @@ HStack(alignment: .top, spacing: 16) {
                 TextField("Role Title", text: role.title)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.employment.role.title.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                            .stroke(role.wrappedValue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
-                    )
+                     .overlay(
+                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
+                             .stroke(role.wrappedValue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
+                     )
                 HStack(spacing: 12) {
                     DatePicker("Start", selection: role.startDate, displayedComponents: .date)
                         .labelsHidden()
@@ -1440,10 +1440,10 @@ HStack(alignment: .top, spacing: 16) {
                 TextField("Interest Name", text: draft.name)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.interest.name.\(draft.wrappedValue.id.uuidString)")
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                            .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(0.5) : Color.clear, lineWidth: 1)
-                    )
+                     .overlay(
+                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
+                             .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
+                     )
                 TextField("Detail (optional)", text: draft.detail)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.interest.detail.\(draft.wrappedValue.id.uuidString)")
@@ -1665,15 +1665,7 @@ HStack(alignment: .top, spacing: 16) {
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
                     .stroke(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.4),
-                                Color.white.opacity(0.2),
-                                Color.clear
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
+                        DesignTokens.Gradients.profileHero,
                         lineWidth: 2
                     )
             )
