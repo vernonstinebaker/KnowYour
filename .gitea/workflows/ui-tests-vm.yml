@@ -11,6 +11,15 @@ jobs:
   UI-Tests-VM:
     runs-on: macos-latest # This runner MUST be a native Gitea act_runner on macOS
     steps:
+      - name: Dump Gitea Context
+        run: |
+          echo "Event Name: ${{ gitea.event_name }}"
+          echo "Actor: ${{ gitea.actor }}"
+          echo "Repository: ${{ gitea.repository }}"
+          echo "Server URL: ${{ gitea.server_url }}"
+          echo "SHA: ${{ gitea.sha }}"
+          echo "Workspace: ${{ gitea.workspace }}"
+    steps:
       - name: Start Workflow
         run: |
           echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
