@@ -246,9 +246,9 @@ Spacer()
     private func quickActionRow(icon: String, title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 12) {
-                Image(systemName: icon)
-                    .font(.system(size: 16, weight: .medium))
-                    .foregroundColor(.primary)
+                 Image(systemName: icon)
+                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                     .foregroundColor(.primary)
                     .frame(width: 24)
                 
                 Text(title)
@@ -352,12 +352,12 @@ HStack(alignment: .top, spacing: 16) {
     
     private func statItem(count: Int, label: String) -> some View {
         VStack(spacing: 4) {
-            Text(label.uppercased())
-                .font(.caption.weight(.semibold))
-                .foregroundColor(.secondary)
-            Text("\(count)")
-                .font(.system(.title3, design: .default, weight: .semibold))
-                .foregroundColor(.primary)
+        Text(label.uppercased())
+            .font(DesignTokens.Typography.title3.weight(.semibold))
+            .foregroundColor(.secondary)
+        Text("\(count)")
+            .font(DesignTokens.Typography.title3.weight(.semibold))
+            .foregroundColor(.primary)
         }
     }
     
@@ -1654,9 +1654,9 @@ HStack(alignment: .top, spacing: 16) {
                     ZStack {
                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
                             .cardMaterial()
-                        Image(systemName: "person.fill")
-                            .font(.system(size: size * 0.4))
-                            .foregroundColor(.secondary)
+                     Image(systemName: "person.fill")
+                         .font(DesignTokens.Typography.scaledSystem(size: size * 0.4, weight: .regular, for: dynamicTypeSize))
+                         .foregroundColor(.secondary)
                     }
                 }
             }
@@ -1742,9 +1742,9 @@ HStack(alignment: .top, spacing: 16) {
     
     private func quickActionButton(icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon)
-                .font(.system(size: 16, weight: .medium))
-                .foregroundColor(.primary)
+             Image(systemName: icon)
+                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                 .foregroundColor(.primary)
                 .frame(width: 36, height: 36)
                 .cardMaterial()
                 .clipShape(Circle())
@@ -1899,9 +1899,9 @@ HStack(alignment: .top, spacing: 16) {
     // If more sophisticated styling is needed later, migrate to shared components.
     private func emptyStateView(icon: String, title: String, message: String) -> some View {
         VStack(spacing: 12) {
-            Image(systemName: icon)
-                .font(.system(size: 40, weight: .light))
-                .foregroundColor(.secondary)
+             Image(systemName: icon)
+                 .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .light, for: dynamicTypeSize))
+                 .foregroundColor(.secondary)
             Text(title)
                 .font(.headline.weight(.semibold))
                 .foregroundColor(.primary)

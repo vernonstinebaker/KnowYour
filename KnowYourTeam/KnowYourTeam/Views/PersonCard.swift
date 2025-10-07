@@ -7,9 +7,10 @@ import KnowYourCore
 struct PersonCard: View {
     let person: Person
     let isSelected: Bool
-    let onTap: () -> Void
-    
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+     let onTap: () -> Void
+     
+     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     #if os(macOS)
     @State private var isHovered = false
@@ -50,9 +51,9 @@ struct PersonCard: View {
                         .overlay(
                             Image(systemName: "person.fill")
                                 #if os(iOS)
-                                .font(.system(size: 40))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .regular, for: dynamicTypeSize))
                                 #else
-                                .font(.system(size: 50))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 50, weight: .regular, for: dynamicTypeSize))
                                 #endif
                                 .foregroundColor(.secondary)
                         )
@@ -76,13 +77,13 @@ struct PersonCard: View {
                     Spacer()
                     VStack(spacing: DesignTokens.Spacing.xs) {
                         Text("\(person.firstName) \(person.lastName)")
-                            .font(.system(.subheadline, weight: .semibold))
+                             .font(DesignTokens.Typography.subheadline.weight(.semibold))
                             .foregroundColor(.white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                         
                         Text(person.currentTitle)
-                            .font(.system(.caption))
+                             .font(DesignTokens.Typography.caption)
                             .foregroundColor(.white.opacity(DesignTokens.Opacity.secondaryText))
                             .lineLimit(2)
                             .multilineTextAlignment(.center)
@@ -98,7 +99,7 @@ struct PersonCard: View {
                         HStack {
                             Spacer()
                             Image(systemName: "checkmark.circle.fill")
-                                .font(.system(size: 20))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, for: dynamicTypeSize))
                                 .foregroundColor(.green)
                                 .background(Color.white, in: Circle())
                                 .padding(.trailing, 6)

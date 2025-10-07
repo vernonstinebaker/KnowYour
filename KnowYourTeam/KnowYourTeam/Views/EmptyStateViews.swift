@@ -4,16 +4,17 @@ import SwiftUI
 
 struct CombinedNoTeamsAndMembersEmptyState: View {
     @Binding var showingAddPerson: Bool
-    @Binding var showingAddTeam: Bool
-    let searchText: String
+     @Binding var showingAddTeam: Bool
+     let searchText: String
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
         VStack(spacing: 48) {
             // No Team Members Section
             VStack(spacing: 20) {
-                Image(systemName: "person.fill")
-                    .font(.system(size: 60))
-                    .foregroundColor(.secondary)
+                 Image(systemName: "person.fill")
+                     .font(DesignTokens.Typography.scaledSystem(size: 60, weight: .regular, for: dynamicTypeSize))
+                     .foregroundColor(.secondary)
                     .accessibilityHidden(true)
                 VStack(spacing: 8) {
                     Text("No Team Members")
@@ -36,9 +37,9 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
 
             // No Teams Section
             VStack(spacing: 20) {
-                Image(systemName: "person.3.fill")
-                    .font(.system(size: 60))
-                    .foregroundColor(.secondary)
+                 Image(systemName: "person.3.fill")
+                     .font(DesignTokens.Typography.scaledSystem(size: 60, weight: .regular, for: dynamicTypeSize))
+                     .foregroundColor(.secondary)
                     .accessibilityHidden(true)
                 VStack(spacing: 8) {
                     Text("No Teams")
@@ -63,14 +64,15 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
 }
 
 struct NoTeamMembersEmptyState: View {
-    @Binding var showingAddPerson: Bool
-    let searchText: String
+     @Binding var showingAddPerson: Bool
+     let searchText: String
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
         VStack(spacing: 20) {
-            Image(systemName: "person.fill")
-                .font(.system(size: 60))
-                .foregroundColor(.secondary)
+             Image(systemName: "person.fill")
+                 .font(DesignTokens.Typography.scaledSystem(size: 60, weight: .regular, for: dynamicTypeSize))
+                 .foregroundColor(.secondary)
                 .accessibilityHidden(true)
             
             VStack(spacing: 8) {

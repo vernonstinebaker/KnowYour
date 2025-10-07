@@ -6,7 +6,8 @@ import UserNotifications
 struct SettingsView: View {
     @EnvironmentObject private var settingsService: SettingsService
     @EnvironmentObject private var notificationService: NotificationService
-    @Environment(\.dismiss) private var dismiss
+     @Environment(\.dismiss) private var dismiss
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     @State private var showingPermissionAlert = false
     @State private var permissionAlertMessage = ""
@@ -26,9 +27,9 @@ struct SettingsView: View {
                 Form {
                     Section {
                         HStack {
-                            Image(systemName: "gift.fill")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "gift.fill")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
                             Text("Show Birthday")
@@ -50,9 +51,9 @@ struct SettingsView: View {
                         }
                         
                         HStack {
-                            Image(systemName: "calendar.badge.clock")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "calendar.badge.clock")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
                             Text("Show Age")
@@ -74,9 +75,9 @@ struct SettingsView: View {
                         }
                         
                         HStack {
-                            Image(systemName: "calendar.badge.plus")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "calendar.badge.plus")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
                             Text("Show Onboard Date")
@@ -98,9 +99,9 @@ struct SettingsView: View {
                         }
                         
                         HStack {
-                            Image(systemName: "building.2.fill")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "building.2.fill")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
                             Text("Show Years with Company")
@@ -122,9 +123,9 @@ struct SettingsView: View {
                         }
                         
                         HStack {
-                            Image(systemName: "person.2.fill")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "person.2.fill")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
                             Text("Show Relationships")
@@ -146,9 +147,9 @@ struct SettingsView: View {
                         }
                         
                         HStack {
-                            Image(systemName: "slider.horizontal.3")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "slider.horizontal.3")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
                             Text("Show Custom Fields")
@@ -174,9 +175,9 @@ struct SettingsView: View {
                     
                     Section {
                         HStack {
-                            Image(systemName: "bell.fill")
-                                .font(.system(size: 16, weight: .medium))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "bell.fill")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
                             Text("Enable Notifications")
@@ -230,9 +231,9 @@ struct SettingsView: View {
                         
                         NavigationLink(destination: NotificationSettingsDetailView()) {
                             HStack {
-                                Image(systemName: "bell.badge.fill")
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundColor(.accentColor)
+                                 Image(systemName: "bell.badge.fill")
+                                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                     .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
                                 
                                 Text("Notification Settings")
@@ -248,9 +249,9 @@ struct SettingsView: View {
                     
                     Section {
                         HStack {
-                            Image(systemName: "info.circle.fill")
-                                .font(.system(size: 16))
-                                .foregroundColor(.accentColor)
+                             Image(systemName: "info.circle.fill")
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .regular, for: dynamicTypeSize))
+                                 .foregroundColor(.accentColor)
                             
                             Text("Version")
                             
@@ -368,9 +369,9 @@ struct NotificationSettingsDetailView: View {
                     ForEach(NotificationCategory.allCases, id: \ .self) { category in
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
-                                Image(systemName: iconForCategory(category))
-                                    .font(.system(size: 16, weight: .medium))
-                                    .foregroundColor(.accentColor)
+                                 Image(systemName: iconForCategory(category))
+                                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                     .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
                                 
                                 Text(category.displayName)
@@ -500,9 +501,9 @@ struct QuietHoursInlineEditor: View {
     @ViewBuilder
     private var emptyStateView: some View {
         VStack(spacing: DesignTokens.Spacing.m) {
-            Image(systemName: "moon.zzz")
-                .font(.system(size: 32))
-                .foregroundColor(.secondary)
+             Image(systemName: "moon.zzz")
+                 .font(DesignTokens.Typography.scaledSystem(size: 32, weight: .regular, for: dynamicTypeSize))
+                 .foregroundColor(.secondary)
             
             Text("No quiet hours configured")
                 .font(.subheadline)

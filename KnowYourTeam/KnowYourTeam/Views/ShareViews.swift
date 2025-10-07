@@ -17,7 +17,8 @@ import AppKit
 struct IOSShareView: View {
     let shareContent: KnowYourCore.ShareContent
     @Environment(\.dismiss) private var dismiss
-    @State private var showingDocumentPicker = false
+     @State private var showingDocumentPicker = false
+     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingSystemShare = false
     
     var body: some View {
@@ -25,7 +26,7 @@ struct IOSShareView: View {
             VStack(spacing: DesignTokens.Spacing.xxl) {
                 VStack(spacing: DesignTokens.Spacing.s) {
                     Image(systemName: "square.and.arrow.up")
-                        .font(.system(size: 48))
+                         .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
                         .foregroundColor(.accentColor)
                     
                     Text("Share Team Data")
