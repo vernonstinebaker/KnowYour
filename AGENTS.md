@@ -284,12 +284,70 @@ Text(subtitle)
 
 Status Legend: [x] completed, [ ] pending
 
-#### Priority 1: Immediate (Next 1-2 Weeks)
+#### Priority 1: DesignTokens Migration (CRITICAL - Next 2-3 Weeks)
+**Rationale**: Eliminates 92+ hard-coded opacity values, 40+ font system calls, and 100+ spacing violations across the codebase. Establishes proper design system foundation for future development.
+
+**Current State Analysis**:
+- ✅ **What's Working Well**: Comprehensive token system exists in `KnowYourCore/Styles.swift`, semantic material helpers (`.toolbarMaterial()`, `.backgroundMaterial()`, `.cardMaterial()`), core styles (`GlassCapsuleStyle`, `LiquidGlassSheetBackground`, `ValidationBanner`)
+- ❌ **Major Issues Found**: 92+ hard-coded `.opacity()` values, 40+ `.font(.system(size:))` calls, 100+ hard-coded spacing/padding values, missing gradient/color tokens
+
+**Step-by-Step Migration Plan**:
+
+**Phase 1: Foundation Enhancement (Priority: CRITICAL)**
+- [ ] **Step 1.1: Expand DesignTokens Core Definitions**
+  - [ ] Add missing Color tokens (error, warning, success, info, glassHighlight, glassShadow, glassAccent)
+  - [ ] Add Animation tokens (quick, standard, slow)
+  - [ ] Add Shadow tokens (card, floating, elevated)
+- [ ] **Step 1.2: Create Gradient Token Library**
+  - [ ] Extract common gradients from ShareViews, PersonCard, TeamGridView, SelectionComponents
+  - [ ] Add to DesignTokens.Gradients: cardBackground, buttonPressed, interactiveGlass
+
+**Phase 2: Opacity Token Migration (Priority: HIGH)**
+- [ ] **Step 2.1: ShareViews.swift Cleanup** - Replace hard-coded opacity values (lines 72-75, 84, 91, 95, etc.)
+- [ ] **Step 2.2: PersonCard.swift Opacity Migration** - Replace gradient and text opacity values
+- [ ] **Step 2.3: PersonProfileView.swift Major Cleanup** - Replace validation error strokes, shadows, gradients
+- [ ] **Step 2.4: Component-Specific Opacity Migration** - TeamGridView, SelectionComponents, TeamPillView, LiquidGlassAddButton, LiquidGlassButton
+
+**Phase 3: Typography Token Migration (Priority: HIGH)**
+- [ ] **Step 3.1: Replace .font(.system(size:)) Calls** - ShareViews, SettingsView, PersonCard, PersonProfileView, EmptyStateViews
+- [ ] **Step 3.2: Create Icon Size Token System** - Add DesignTokens.IconSize (small, medium, large, xlarge, hero)
+
+**Phase 4: Spacing Token Migration (Priority: MEDIUM)**
+- [ ] **Step 4.1: Hard-coded Padding Migration** - PersonProfileView padding values (16→l, 12→m, 8→s, 4→xs)
+- [ ] **Step 4.2: Hard-coded Spacing Migration** - Replace 100+ spacing values (12→m, 16→l, 8→s, 24→xxl)
+
+**Phase 5: Advanced Token Integration (Priority: MEDIUM)**
+- [ ] **Step 5.1: Create Semantic Style Extensions** - Add .cardShadow(), .floatingShadow() modifiers
+- [ ] **Step 5.2: Create Validation Style Tokens** - Replace validation error styling with semantic modifiers
+
+**Phase 6: Quality Assurance & Testing (Priority: MEDIUM)**
+- [ ] **Step 6.1: Token Usage Verification** - Create audit script, add StyleInvariantTests
+- [ ] **Step 6.2: Performance & Accessibility Testing** - Test Dynamic Type, reduce transparency
+
+**Phase 7: Documentation & Guidelines (Priority: LOW)**
+- [ ] **Step 7.1: Update Usage Guidelines** - Update AGENTS.md with new token categories
+- [ ] **Step 7.2: Future-Proofing** - Prepare for Friends module theming
+
+**Execution Strategy**:
+- **Session 1-2**: Phase 1 (Foundation Enhancement)
+- **Session 3-4**: Phase 2.1-2.2 (ShareViews + PersonCard opacity)
+- **Session 5-6**: Phase 2.3 (PersonProfileView opacity)
+- **Session 7-8**: Phase 2.4 + Phase 3.1 (Component opacity + Typography)
+- **Session 9-10**: Phase 4 (Spacing migration)
+- **Session 11-12**: Phase 5 (Advanced integration)
+
+**Success Metrics**:
+- Zero hard-coded opacity values outside DesignTokens
+- Zero hard-coded .font(.system(size:)) calls
+- 90%+ reduction in hard-coded spacing/padding values
+- Visual consistency maintained across iOS/macOS
+
+#### Priority 2: Immediate (Next 1-2 Weeks)
 - [x] Snapshot/Hash Harness – textual view hierarchy hashing, baseline snapshots, CI integration
 - [x] Share Data Flow Redesign – unified export pipeline, native share sheets, integrity hash UI
 - [x] Validation Banners & Discard Summary – section-level error display, delta summary dialog
 
-#### Priority 2: Short Term (2-4 Weeks)  
+#### Priority 3: Short Term (2-4 Weeks)
 - [x] Layout Optimization – responsive grid (basic adaptive grid implemented, advanced responsive logic exists but not activated), enhanced two-column, keyboard avoidance
 - [x] **Notifications & Reminders Integration** – Complete smart notification infrastructure and user experience
   - [x] Integrate NotificationService and ReminderService into app initialization
@@ -297,9 +355,9 @@ Status Legend: [x] completed, [ ] pending
   - [x] ~~Implement contact app integration (phone calls, messaging)~~ **REMOVED** - Contact integration explicitly not wanted
   - [x] **Quiet Hours Cross-Midnight Storage Fix** – Preserve user-defined cross-midnight ranges across app restarts
 
-#### Priority 3: Medium Term (1-2 Months)
+#### Priority 4: Medium Term (1-2 Months)
 
-#### 3.1 Concurrency Phase 1 (Read De-isolation)
+#### 4.1 Concurrency Phase 1 (Read De-isolation)
 **Priority**: Medium  
 **Rationale**: Improves performance for large datasets  
 **Acceptance Criteria**:
@@ -309,7 +367,7 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Background import/export with progress indication
 - [ ] Maintained data integrity during concurrent operations
 
-#### 3.2 Enhanced Testing Infrastructure
+#### 4.2 Enhanced Testing Infrastructure
 **Priority**: Medium  
 **Rationale**: Maintains quality during rapid development  
 **Acceptance Criteria**:
@@ -320,7 +378,7 @@ Status Legend: [x] completed, [ ] pending
 - [x] Performance benchmark tests
 - [x] Visual regression test expansion
 
-#### 3.4 Test Coverage Enhancement
+#### 4.3 Test Coverage Enhancement
 **Priority**: Medium-High  
 **Rationale**: Ensures quality and prevents regressions during rapid development  
 **Status**: Phase 2 Complete (UI Component Coverage)  
@@ -365,18 +423,16 @@ Status Legend: [x] completed, [ ] pending
 - Success Metrics: Phase 1 (95%+ KnowYourCore), Phase 2 (80%+ KnowYourTeam components), Phase 3 (Cross-platform parity), Phase 4 (WCAG 2.1 AA, <100ms render), Phase 5 (100% error scenarios)
 - ROI: Prevents critical bugs, enables confident refactoring, supports App Store quality standards
 
-### Priority 4: Future/Exploratory (2+ Months)
+### Priority 6: Future/Exploratory (2+ Months)
 
-#### 4.1 Custom Biographical Fields
+#### 6.1 Custom Biographical Fields
 
 - [ ] Biographical Fields (BioField) – extensible field model, migration strategy, CRUD operations
 
-### Priority 5: Future/Exploratory (2+ Months)
-
-#### 5.2 Accessibility Audit
+#### 6.2 Accessibility Audit
 - [ ] Accessibility Audit – VoiceOver labels, high contrast, Dynamic Type, motion reduction
 
-#### 5.3 Dynamic Theming
+#### 6.3 Dynamic Theming
 **Priority**: Low  
 **Rationale**: Enables future product variants  
 **Acceptance Criteria**:
@@ -385,7 +441,7 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Token serialization for remote configuration
 - [ ] Backward compatibility maintained
 
-#### 5.4 Advanced Features
+#### 6.4 Advanced Features
 **Priority**: Exploratory  
 **Rationale**: Future product evolution  
 **Acceptance Criteria**:
@@ -396,7 +452,7 @@ Status Legend: [x] completed, [ ] pending
 - [ ] Proximity-based sharing (AirDrop, NFC, Bluetooth) for team data transfer
 - [ ] Build relationship building tools and suggestion engine
 
-#### 5.5 Proximity Sharing Enhancement
+#### 6.5 Proximity Sharing Enhancement
 **Priority**: Exploratory  
 **Rationale**: Enable direct device-to-device data sharing for improved user experience  
 **Acceptance Criteria**:
@@ -562,5 +618,7 @@ Status Legend: [x] completed, [ ] pending
 **2025-10-06 (BS)**: **Quiet Hours UI Consistency Complete** – Successfully implemented comprehensive UI consistency improvements for quiet hours and team management settings. **Removed Label Field**: Eliminated unnecessary "Label" text field from quiet hours editor, using only time pickers and enabled toggle. **Trash Icon Pattern**: Replaced "Cancel" and "Delete" buttons with trash icons for consistency with PersonProfileView inline editing patterns. **Inline Actions**: Updated both QuietHoursInlineEditor and TeamManagementSheet to use trash icons for destructive actions, matching PersonProfileView's relationship/employment editing UI. **Cancel Behavior**: Fixed cancel button in add dialog to properly collapse by setting `newRangeDraft = nil`. **Save Button**: Removed label validation from save button since label field was removed. All changes maintain Liquid Glass design consistency and improve user experience. Build succeeds on iOS/macOS; ready for testing.
 
 **2025-10-06 (BV)**: **Core Token Expansion** – Added `DesignTokens.Spacing`, `DesignTokens.CornerRadius`, and `DesignTokens.Typography` (with `scaledSystem` helper) in KnowYourCore. Updated Core Token Usage guidelines to standardize spacing, radii, and font usage across modules. No visual changes expected; enables consistent future UI work and accessibility scaling.
+
+**2025-10-07 (BW)**: **DesignTokens Migration Plan Added** – Comprehensive DesignTokens migration plan elevated to Priority 1 in Unified Work Tracker. Plan addresses 92+ hard-coded opacity values, 40+ font system calls, and 100+ spacing violations across the codebase. 7-phase migration strategy with detailed step-by-step implementation guide, execution timeline, and success metrics. All existing priorities shifted down accordingly. Ready for systematic design system cleanup and token standardization.
 
 *This document should be updated as the project evolves and new patterns or requirements emerge.*

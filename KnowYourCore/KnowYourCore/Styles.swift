@@ -47,6 +47,28 @@ public enum DesignTokens {
     /// Shadow colors for elevation; keep subtle to preserve glass effect.
     public enum Shadows {
         public static let floatingButton = Color.black.opacity(0.1)
+        public static let card = (color: Color.black.opacity(0.08), radius: CGFloat(8), x: CGFloat(0), y: CGFloat(4))
+        public static let floating = (color: Color.black.opacity(0.1), radius: CGFloat(12), x: CGFloat(0), y: CGFloat(6))
+        public static let elevated = (color: Color.black.opacity(0.2), radius: CGFloat(16), x: CGFloat(0), y: CGFloat(8))
+    }
+    /// Semantic colors for consistent theming across components.
+    public enum Colors {
+        // Semantic colors for consistent theming
+        public static let error = Color.red
+        public static let warning = Color.orange
+        public static let success = Color.green
+        public static let info = Color.blue
+        
+        // Glass effect colors (semantic opacity levels)
+        public static let glassHighlight = Color.white
+        public static let glassShadow = Color.black
+        public static let glassAccent = Color.accentColor
+    }
+    /// Animation tokens for consistent motion design.
+    public enum Animation {
+        public static let quick: SwiftUI.Animation = .easeInOut(duration: 0.2)
+        public static let standard: SwiftUI.Animation = .easeInOut(duration: 0.3)
+        public static let slow: SwiftUI.Animation = .easeInOut(duration: 0.5)
     }
     /// Error and validation styling tokens for consistent error presentation.
     public enum Validation {
