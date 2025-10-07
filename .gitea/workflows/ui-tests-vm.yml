@@ -84,8 +84,8 @@ jobs:
           
       - name: Upload Test Results Artifact
         if: always()
-        # *** THIS IS THE FIX: Use the Gitea-native Go action ***
-        uses: actions-go/upload-artifact@v1
+        # *** THIS IS THE FIX: Use the official Gitea-hosted action ***
+        uses: gitea.com/actions/upload-artifact@v3
         with:
           name: test-results
           path: ${{ gitea.workspace }}/build_artifacts
