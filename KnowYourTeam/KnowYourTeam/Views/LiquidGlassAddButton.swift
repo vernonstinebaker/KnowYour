@@ -7,7 +7,7 @@ struct GlassAddButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .opacity(configuration.isPressed ? 0.9 : 1.0)
+             .opacity(configuration.isPressed ? DesignTokens.Opacity.buttonPressed : 1.0)
             .animation(reduceMotion ? nil : .spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
             .background(
                 ZStack {
@@ -40,7 +40,7 @@ struct LiquidGlassAddButton: View {
         .buttonStyle(GlassAddButtonStyle())
         .frame(width: 56, height: 56)
         .clipShape(Circle())
-        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+         .shadow(color: .black.opacity(DesignTokens.Opacity.shadowBase), radius: 8, x: 0, y: 4)
         .accessibilityLabel("Add")
         .accessibilityHint("Double tap to add a new item")
         .accessibilityIdentifier("add.button")

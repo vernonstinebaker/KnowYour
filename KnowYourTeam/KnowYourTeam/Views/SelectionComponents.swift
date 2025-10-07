@@ -82,9 +82,9 @@ struct SelectionActionButton: View {
         .padding(.vertical, 8)
         .background(selectionButtonBackground)
         .overlay(selectionButtonOverlay(color: color))
-        .shadow(color: .black.opacity(0.05), radius: 2, x: 0, y: 1)
+         .shadow(color: .black.opacity(DesignTokens.Opacity.shadowSubtle), radius: 2, x: 0, y: 1)
         .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
-        .opacity(isPressed ? 0.9 : 1.0)
+         .opacity(isPressed ? DesignTokens.Opacity.buttonPressed : 1.0)
         .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
         .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
         .onHover { hovering in
@@ -106,21 +106,21 @@ struct SelectionActionButton: View {
             // Sophisticated gradient overlay with 4-color stops
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .fill(
-                    LinearGradient(
-                        gradient: Gradient(colors: [
-                            Color.white.opacity(0.15),
-                            Color.white.opacity(0.08),
-                            Color.clear,
-                            Color.black.opacity(0.04)
-                        ]),
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
+                     LinearGradient(
+                         gradient: Gradient(colors: [
+                             Color.white.opacity(DesignTokens.Opacity.gradientHighlightTop),
+                             Color.white.opacity(DesignTokens.Opacity.gradientHighlightMid),
+                             Color.clear,
+                             Color.black.opacity(DesignTokens.Opacity.gradientShadow)
+                         ]),
+                         startPoint: .topLeading,
+                         endPoint: .bottomTrailing
+                     )
                 )
             
             // Subtle color tint based on button type
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                .fill(color.opacity(0.03))
+             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
+                 .fill(color.opacity(DesignTokens.Opacity.colorTintSubtle))
         }
     }
     
@@ -128,11 +128,11 @@ struct SelectionActionButton: View {
         ZStack {
             // Primary stroke with refined opacity
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                .stroke(color.opacity(0.18), lineWidth: 0.5)
+                .stroke(color.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
             
             // Inner highlight for depth
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)
                 .padding(0.5)
         }
     }

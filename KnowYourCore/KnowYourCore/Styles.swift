@@ -35,10 +35,29 @@ public enum DesignTokens {
         public static let hoverShadowCyanInactive: Double = 0.03
         public static let hoverShadowBlack: Double = 0.25
         public static let hoverShadowBlackInactive: Double = 0.15
-        // Validation and error styling opacities
-        public static let errorBorder: Double = 0.5
-        public static let secondaryTextMuted: Double = 0.7
-        public static let backgroundSubtle: Double = 0.1
+         // Validation and error styling opacities
+         public static let errorBorder: Double = 0.5
+         public static let secondaryTextMuted: Double = 0.7
+         public static let backgroundSubtle: Double = 0.1
+         // Button interaction opacities
+         public static let buttonPressed: Double = 0.9
+         // Shadow opacities for different elevations
+         public static let shadowSubtle: Double = 0.05
+         public static let shadowBase: Double = 0.1
+         public static let shadowStrong: Double = 0.3
+         // Gradient component opacities
+         public static let gradientHighlightTop: Double = 0.15
+         public static let gradientHighlightMid: Double = 0.08
+         public static let gradientShadow: Double = 0.04
+         public static let colorTintSubtle: Double = 0.03
+         public static let strokePrimary: Double = 0.18
+         public static let strokeSecondary: Double = 0.15
+         // Text opacities
+         public static let textMuted: Double = 0.9
+         // Glass effect opacities
+         public static let glassHighlightTop: Double = 0.4
+         public static let glassHighlightMid: Double = 0.2
+         public static let glassShadow: Double = 0.1
     }
     /// Layout spacing, sizing, and padding tokens ensuring consistency across devices.
     public enum Layout {

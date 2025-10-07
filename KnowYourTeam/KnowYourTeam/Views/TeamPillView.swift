@@ -71,7 +71,7 @@ struct TeamPillView: View {
         .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
         .background(backgroundView)
         .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
-        .opacity(isPressed ? 0.9 : 1.0)
+         .opacity(isPressed ? DesignTokens.Opacity.buttonPressed : 1.0)
         .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
         .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
         .onHover { hovering in
@@ -94,7 +94,7 @@ struct TeamPillView: View {
             #if os(iOS)
             return .primary
             #else
-            return .white.opacity(0.9)
+             return .white.opacity(DesignTokens.Opacity.textMuted)
             #endif
         }
     }
@@ -115,17 +115,17 @@ struct TeamPillView: View {
                     Capsule()
                         .stroke(
                             LinearGradient(
-                                colors: [
-                                    Color.white.opacity(DesignTokens.Stroke.standardStrokeOpacity),
-                                    Color.white.opacity(0.15)
-                                ],
+                                 colors: [
+                                     Color.white.opacity(DesignTokens.Stroke.standardStrokeOpacity),
+                                     Color.white.opacity(DesignTokens.Opacity.strokeSecondary)
+                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
                             lineWidth: 0.8
                         )
                 )
-                .shadow(color: selectedColor.opacity(0.30), radius: 5, x: 0, y: 2)
+                 .shadow(color: selectedColor.opacity(DesignTokens.Opacity.shadowStrong), radius: 5, x: 0, y: 2)
         } else {
             // Unselected state with subtle team color hint
             let hintColor = team?.color.color ?? Color.accentColor
@@ -145,10 +145,10 @@ struct TeamPillView: View {
     private var glassGradient: LinearGradient {
         LinearGradient(
             gradient: Gradient(colors: [
-                Color.white.opacity(0.4),  // Maximum glass highlight
-                Color.white.opacity(0.2),
+                Color.white.opacity(DesignTokens.Opacity.glassHighlightTop),  // Maximum glass highlight
+                Color.white.opacity(DesignTokens.Opacity.glassHighlightMid),
                 Color.clear,
-                Color.black.opacity(0.1)
+                Color.black.opacity(DesignTokens.Opacity.glassShadow)
             ]),
             startPoint: .topLeading,
             endPoint: .bottomTrailing

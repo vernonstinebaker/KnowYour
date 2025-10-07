@@ -329,7 +329,7 @@ struct TeamGridView: View {
         .accessibilityIdentifier("add.person.button")
         .frame(width: 45, height: 45)
         .clipShape(Circle())
-        .shadow(color: .black.opacity(0.1), radius: 8, x: 0, y: 4)
+         .shadow(color: .black.opacity(DesignTokens.Opacity.shadowBase), radius: 8, x: 0, y: 4)
         .padding(DesignTokens.Spacing.l)
     }
     
@@ -463,15 +463,15 @@ struct TeamGridView: View {
         ZStack {
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(accessibleRegularMaterial)
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(0.1),
-                        Color.clear,
-                        Color.black.opacity(0.05)
-                    ]),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                     LinearGradient(
+                         gradient: Gradient(colors: [
+                             Color.white.opacity(DesignTokens.Opacity.gradientHighlightTop),
+                             Color.clear,
+                             Color.black.opacity(DesignTokens.Opacity.gradientShadow)
+                         ]),
+                         startPoint: .top,
+                         endPoint: .bottom
+                     )
             )
         }
     }
@@ -479,15 +479,15 @@ struct TeamGridView: View {
         ZStack {
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(accessibleRegularMaterial)
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(
-                LinearGradient(
-                    gradient: Gradient(colors: [
-                        Color.white.opacity(0.1),
-                        Color.clear,
-                        Color.red.opacity(0.05)
-                    ]),
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                     LinearGradient(
+                         gradient: Gradient(colors: [
+                             Color.white.opacity(DesignTokens.Opacity.gradientHighlightTop),
+                             Color.clear,
+                             Color.red.opacity(DesignTokens.Opacity.gradientShadow)
+                         ]),
+                         startPoint: .top,
+                         endPoint: .bottom
+                     )
             )
         }
     }
