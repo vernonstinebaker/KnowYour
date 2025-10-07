@@ -29,28 +29,28 @@ jobs:
       - name: Create Test Script
         working-directory: ${{ gitea.workspace }}
         run: |
-          # This script is now much simpler. It assumes the source code is already present.
           cat > run_tests.sh <<'EOF'
           #!/bin/bash
-          set -ex
+          # THIS IS THE FIX: 'pipefail' makes the script fail if xcodebuild fails.
+          set -ex -o pipefail
 
-          # The source code is mounted by Tart into this directory.
           SOURCE_DIR="/Volumes/My Shared Files/source"
           
           echo "--- Changing to source directory: $SOURCE_DIR"
           cd "$SOURCE_DIR"
           
-          # Create a directory for build artifacts INSIDE the shared source folder.
-          # This means they will instantly appear on the host machine.
           ARTIFACTS_DIR="$SOURCE_DIR/build_artifacts"
           mkdir -p "$ARTIFACTS_DIR"
           
           echo "--- Running KnowYourCore unit tests ---"
+          # THIS IS THE FIX: Added code signing flags to disable signing for tests.
           xcodebuild test \
             -workspace KnowYourTeam.xcworkspace \
             -scheme KnowYourCore \
             -destination "platform=macOS" \
             -resultBundlePath "$ARTIFACTS_DIR/core-test-results.xcresult" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
             | tee "$ARTIFACTS_DIR/core-test.log"
           
           echo "✅ All tests completed successfully"
@@ -60,9 +60,6 @@ jobs:
       - name: Start VM in Background
         working-directory: ${{ gitea.workspace }}
         run: |
-          # *** THIS IS THE KEY CHANGE ***
-          # We now share the entire Gitea workspace, which contains the checked-out code.
-          # We name the share "source".
           nohup tart run \
             --dir="source:${{ gitea.workspace }}" \
             --net-bridged=en0 \
@@ -90,18 +87,14 @@ jobs:
         working-directory: ${{ gitea.workspace }}
         timeout-minutes: 45
         run: |
-          # Create the script inside the VM using 'exec'
           SCRIPT_CONTENT=$(cat run_tests.sh)
           tart exec $VM_NAME /bin/bash -c "echo '$SCRIPT_CONTENT' > /tmp/run_tests.sh && chmod +x /tmp/run_tests.sh"
-
-          # Execute the script
           tart exec $VM_NAME /tmp/run_tests.sh
           
       - name: Analyze Test Results on Host
         if: always()
         working-directory: ${{ gitea.workspace }}
         run: |
-          # The logs are now directly available in the workspace in this new subdirectory.
           LOG_DIR="build_artifacts"
           echo "--- Core Test Summary ---"
           if [ -f "$LOG_DIR/core-test.log" ]; then
