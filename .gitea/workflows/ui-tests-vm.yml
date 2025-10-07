@@ -1,7 +1,7 @@
 name: UI Tests in Tart VM
 run-name: ${{ gitea.actor }} is running KnowYour UI tests in isolated VM 🚀
 
-on: 
+on:
   push:
     branches: [main]
   pull_request:
@@ -9,162 +9,145 @@ on:
 
 jobs:
   UI-Tests-VM:
-    runs-on: macos-latest
+    runs-on: macos-latest # This runner MUST be a native Gitea act_runner on macOS
     steps:
-      - run: echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
-      - run: echo "🍎 Running on macOS ${{ runner.os }} with VM isolation"
-      - run: echo "🔎 Testing branch ${{ gitea.ref_name || github.ref_name }} from ${{ gitea.repository || github.repository }}"
-      
+      - name: Start Workflow
+        run: |
+          echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
+          echo "🍎 Running on macOS ${{ runner.os }} with Gitea act_runner"
+
       - name: Check out repository code
         uses: actions/checkout@v4
-        
+
       - name: Setup Tart VM Environment
         run: |
-          # Set Tart home directory to external SSD
           export TART_HOME=/Volumes/ExtremePro/Workspace/tart/.tart
           echo "TART_HOME=$TART_HOME" >> $GITHUB_ENV
-          
-          # Ensure tart directory exists
           mkdir -p $TART_HOME
-          
-          # Verify tart is available
           which tart || (echo "❌ Tart not found in PATH" && exit 1)
-          
+          echo "Tart version: $(tart --version)"
+
       - name: Pull and Configure macOS VM
         run: |
           echo "📥 Pulling macOS Tahoe with Xcode VM..."
-          # Pull latest macOS Tahoe with Xcode pre-installed (resolves to 26.1-beta)
-          # If Tahoe unstable, swap to: tart clone ghcr.io/cirruslabs/macos-sequoia-xcode:latest tahoe-xcode
-          tart clone ghcr.io/cirruslabs/macos-tahoe-xcode:latest tahoe-xcode
-          
-          # Configure VM with adequate resources for UI testing
+          # Use a unique name for the VM to avoid conflicts
+          VM_NAME="tahoe-xcode-${{ gitea.run_id }}"
+          echo "VM_NAME=$VM_NAME" >> $GITHUB_ENV
+          tart clone ghcr.io/cirruslabs/macos-tahoe-xcode:latest $VM_NAME
           echo "⚙️ Configuring VM resources..."
-          tart set tahoe-xcode --memory 16384 --cpu 4
-          
-      - name: Start VM and Run UI Tests
-        timeout-minutes: 45
-        env:
-          SERVER_URL: ${{ gitea.server_url || github.server_url || 'http://orangepi:3000' }}
-          REPO: ${{ gitea.repository || github.repository || 'vds/KnowYour' }}
+          tart set $VM_NAME --memory 8192 --cpu 4
+
+      - name: Create Test Script
         run: |
-          echo "🚀 Starting VM and running tests (no dir mount to avoid crash)..."
-          
-          # Start VM in background (nohup & for detachment)
-          nohup tart run tahoe-xcode > /tmp/tart-run.log 2>&1 &
-          VM_PID=$!
-          echo "✅ VM process launched in background (PID: $VM_PID)"
-          
-          # Wait a bit for window to appear, then minimize it (no screen takeover)
-          sleep 10
-          osascript -e 'tell application "System Events" to tell process "Tart" to set miniaturized of first window to true' || echo "⚠️ Window minimize failed (OK if no window yet)"
-          
-          # Wait for VM to boot fully (Tahoe betas ~2-3 min)
-          sleep 180
-          echo "⏳ VM boot wait completed"
-          
-          # Debug: Tail startup log
-          if [ -f /tmp/tart-run.log ]; then
-            echo "🔍 Recent Tart startup log:"
-            tail -20 /tmp/tart-run.log
-          fi
-          
-          # Readiness check (guest agent + Xcode)
-          if ! tart exec tahoe-xcode -- /bin/bash -c 'echo "VM ready" && xcodebuild -version | head -1'; then
-            echo "❌ VM not ready - full log:"
-            cat /tmp/tart-run.log
-            exit 1
-          fi
-          echo "✅ VM ready with Xcode"
-          
-          # Generate test script via heredoc (avoids quote parsing issues)
-          cat << 'EOF' > /tmp/test-script.sh
-#!/bin/bash
-set -e
+          echo "📝 Creating test script to run inside the VM..."
+          cat > run_tests.sh <<'EOF'
+          #!/bin/bash
+          set -ex # Enable debug printing
 
-SERVER_URL="$1"
-REPO="$2"
-shift 2
-
-# Clone the repository inside VM
-echo "📦 Cloning from $SERVER_URL/$REPO.git..."
-rm -rf /tmp/knowyour || true
-git clone "https://$SERVER_URL/$REPO.git" /tmp/knowyour
-cd /tmp/knowyour
-
-# Verify workspace structure
-echo "🔍 Verifying workspace structure..."
-ls -la
-ls -la KnowYourTeam.xcworkspace/ || echo "Workspace not found - check clone"
-
-# Create in-VM log dir
-mkdir -p /tmp/vm-logs
-
-# Run KnowYourCore unit tests first
-echo "🧪 Running KnowYourCore unit tests..."
-xcodebuild test \
-  -workspace KnowYourTeam.xcworkspace \
-  -scheme KnowYourCore \
-  -destination "platform=macOS" \
-  -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
-  | tee /tmp/vm-logs/core-test.log
-
-# Run KnowYourTeam unit tests  
-echo "🧪 Running KnowYourTeam unit tests..."
-xcodebuild test \
-  -workspace KnowYourTeam.xcworkspace \
-  -scheme KnowYourTeam \
-  -destination "platform=macOS" \
-  -only-testing:KnowYourTeamTests \
-  -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
-  | tee /tmp/vm-logs/team-test.log
-
-# Run UI tests last (may crash per Tart #702)
-echo "🖥️ Running KnowYourTeam UI tests..."
-xcodebuild test \
-  -workspace KnowYourTeam.xcworkspace \
-  -scheme KnowYourTeam \
-  -destination "platform=macOS" \
-  -only-testing:KnowYourTeamUITests \
-  -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
-  | tee /tmp/vm-logs/ui-test.log
-
-echo "✅ All tests completed - extracting logs..."
-
-# Output logs for host capture
-echo "=== CORE LOG ==="
-cat /tmp/vm-logs/core-test.log
-echo "=== TEAM LOG ==="
-cat /tmp/vm-logs/team-test.log
-echo "=== UI LOG ==="
-cat /tmp/vm-logs/ui-test.log
-
-# Optional: Summarize result bundles
-echo "=== CORE SUMMARY ==="
-xcrun xccreateoutput /tmp/vm-logs/core-test-results.xcresult /tmp/core-summary.json || echo "Summary failed"
-cat /tmp/core-summary.json || true
-# Repeat for others if desired
-EOF
+          # --- Script runs INSIDE the VM ---
           
-          chmod +x /tmp/test-script.sh
+          # Clone the repository
+          echo "📦 Cloning repository..."
+          rm -rf /tmp/knowyour || true
+          # Note: Gitea variables are not available inside the VM, so we pass them in or hardcode.
+          # For a private repo, you would need to handle authentication here.
+          git clone "${{ gitea.server_url }}/${{ gitea.repository }}.git" /tmp/knowyour
+          cd /tmp/knowyour
+          git checkout "${{ gitea.sha }}"
           
-          # Run tests inside the running VM via exec (pass env vars as args)
-          echo "🧪 Executing tests..."
-          TEST_OUTPUT=$(tart exec tahoe-xcode -- /tmp/test-script.sh "$SERVER_URL" "$REPO" 2>&1 || echo "❌ Test exec failed - check Tart #702 for UI crash")
+          # Create log directory
+          mkdir -p /tmp/vm-logs
           
-          echo "$TEST_OUTPUT"
+          # Run KnowYourCore unit tests
+          echo "🧪 Running KnowYourCore unit tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourCore \
+            -destination "platform=macOS" \
+            -resultBundlePath /tmp/vm-logs/core-test-results.xcresult \
+            | tee /tmp/vm-logs/core-test.log
           
-      - name: Cleanup VM
+          # Run KnowYourTeam unit tests
+          echo "🧪 Running KnowYourTeam unit tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourTeam \
+            -destination "platform=macOS" \
+            -only-testing:KnowYourTeamTests \
+            -resultBundlePath /tmp/vm-logs/team-test-results.xcresult \
+            | tee /tmp/vm-logs/team-test.log
+          
+          # Run UI tests
+          echo "🖥️ Running KnowYourTeam UI tests..."
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourTeam \
+            -destination "platform=macOS" \
+            -only-testing:KnowYourTeamUITests \
+            -resultBundlePath /tmp/vm-logs/ui-test-results.xcresult \
+            | tee /tmp/vm-logs/ui-test.log
+          
+          echo "✅ All tests completed successfully"
+          EOF
+          chmod +x run_tests.sh
+          echo "✅ Test script created: run_tests.sh"
+
+      - name: Start VM in Background
+        run: |
+          echo "🚀 Starting VM in the background..."
+          mkdir -p /tmp/vm-logs-host # This is where logs will be copied back to
+          # Use nohup and & to run in the background
+          nohup tart run --dir /tmp/vm-logs-host:/tmp/vm-logs-host $VM_NAME > /tmp/tart-run.log 2>&1 &
+          echo "✅ VM process launched in background."
+          sleep 10 # Give the process a moment to initialize.
+
+      - name: Wait for VM to be Ready
+        run: |
+          echo "⏳ Waiting for VM to boot and become ready..."
+          for i in {1..30}; do
+            # Use `tart exec` with a simple command as a readiness probe
+            if tart exec $VM_NAME -- /bin/bash -c 'echo VM is responsive'; then
+              echo "✅ VM is ready for commands."
+              exit 0
+            fi
+            echo "Waiting... ($i/30)"
+            sleep 10
+          done
+          echo "❌ Timed out waiting for VM to become responsive."
+          exit 1
+          
+      - name: Copy and Execute Script in VM
+        timeout-minutes: 45
+        run: |
+          echo "📂 Copying 'run_tests.sh' script to VM..."
+          cat run_tests.sh | tart ssh $VM_NAME -- 'cat > /tmp/run_tests.sh && chmod +x /tmp/run_tests.sh'
+          
+          echo "🧪 Executing test script inside VM via tart exec..."
+          tart exec $VM_NAME -- /tmp/run_tests.sh
+          
+          echo "📊 Copying test logs back to host..."
+          tart exec $VM_NAME -- tar -czf - -C /tmp vm-logs | tar -xzf - -C /tmp/vm-logs-host
+          
+          echo "🏁 Script execution finished."
+          
+      - name: Analyze Test Results on Host
         if: always()
         run: |
-          echo "🧹 Cleaning up test VM..."
-          # Stop the background VM
-          kill $VM_PID || pkill -f "tahoe-xcode" || true
-          wait $VM_PID 2>/dev/null || true
+          echo "📊 Extracting test results from host..."
+          echo "=== Core Test Summary ==="
+          [ -f /tmp/vm-logs-host/vm-logs/core-test.log ] && tail -20 /tmp/vm-logs-host/vm-logs/core-test.log || echo "No core test log found"
+          echo "=== Team Test Summary ==="
+          [ -f /tmp/vm-logs-host/vm-logs/team-test.log ] && tail -20 /tmp/vm-logs-host/vm-logs/team-test.log || echo "No team test log found"
+          echo "=== UI Test Summary ==="
+          [ -f /tmp/vm-logs-host/vm-logs/ui-test.log ] && tail -20 /tmp/vm-logs-host/vm-logs/ui-test.log || echo "No UI test log found"
+
+      - name: Stop and Cleanup VM
+        if: always()
+        run: |
+          echo "🔎 Displaying VM startup log..."
+          cat /tmp/tart-run.log || echo "VM startup log not found."
+          echo "🧹 Stopping and cleaning up test VM..."
+          tart stop $VM_NAME || echo "VM was not running or could not be stopped."
           sleep 5
-          
-          # Delete the test VM
-          tart delete tahoe-xcode || true
-          
+          tart delete $VM_NAME || echo "VM could not be deleted."
           echo "✨ Cleanup completed"
-          
-      - run: echo "🎯 UI tests workflow completed"
