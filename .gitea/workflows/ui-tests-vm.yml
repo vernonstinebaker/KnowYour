@@ -34,15 +34,12 @@ jobs:
           set -ex -o pipefail
 
           SOURCE_DIR="/Volumes/My Shared Files/source"
-          
-          echo "--- Changing to source directory: $SOURCE_DIR"
           cd "$SOURCE_DIR"
           
           ARTIFACTS_DIR="$SOURCE_DIR/build_artifacts"
           mkdir -p "$ARTIFACTS_DIR"
           
           echo "--- Running KnowYourCore unit tests ---"
-          # *** THIS IS THE FIX: Use the ad-hoc signing identity "-" ***
           xcodebuild test \
             -workspace KnowYourTeam.xcworkspace \
             -scheme KnowYourCore \
@@ -64,7 +61,6 @@ jobs:
             --net-bridged=en0 \
             --no-graphics \
             $VM_NAME > /tmp/tart-run.log 2>&1 &
-
           echo "✅ VM process launched in background."
           sleep 10
 
@@ -72,15 +68,11 @@ jobs:
         run: |
           for i in {1..30}; do
             if tart exec $VM_NAME /bin/bash -c 'echo VM is responsive'; then
-              echo "✅ VM is ready for commands."
-              exit 0
+              echo "✅ VM is ready for commands."; exit 0;
             fi
-            echo "Waiting... ($i/30)"
-            sleep 10
+            echo "Waiting... ($i/30)"; sleep 10;
           done
-          echo "❌ Timed out waiting for VM."
-          cat /tmp/tart-run.log
-          exit 1
+          echo "❌ Timed out waiting for VM."; cat /tmp/tart-run.log; exit 1;
           
       - name: Execute Script in VM
         working-directory: ${{ gitea.workspace }}
@@ -89,25 +81,14 @@ jobs:
           SCRIPT_CONTENT=$(cat run_tests.sh)
           tart exec $VM_NAME /bin/bash -c "echo '$SCRIPT_CONTENT' > /tmp/run_tests.sh && chmod +x /tmp/run_tests.sh"
           tart exec $VM_NAME /tmp/run_tests.sh
-      
+          
       - name: Upload Test Results Artifact
-        if: always() # Run this step even if the tests fail
-        uses: actions/upload-artifact@v4
-        with:
-          name: test-results-${{ gitea.run_id }}
-          path: ${{ gitea.workspace }}/build_artifacts/
-
-      - name: Analyze Test Results on Host
         if: always()
-        working-directory: ${{ gitea.workspace }}
-        run: |
-          LOG_DIR="build_artifacts"
-          echo "--- Core Test Summary ---"
-          if [ -f "$LOG_DIR/core-test.log" ]; then
-            tail -20 "$LOG_DIR/core-test.log"
-          else
-            echo "No core test log found."
-          fi
+        # *** THIS IS THE FIX: Use v1 for Gitea compatibility ***
+        uses: actions/upload-artifact@v1
+        with:
+          name: test-results
+          path: ${{ gitea.workspace }}/build_artifacts
           
       - name: Stop and Cleanup VM
         if: always()
