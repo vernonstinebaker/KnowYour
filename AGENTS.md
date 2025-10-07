@@ -303,8 +303,8 @@ Status Legend: [x] completed, [ ] pending
   - [ ] Add to DesignTokens.Gradients: cardBackground, buttonPressed, interactiveGlass
 
 **Phase 2: Opacity Token Migration (Priority: HIGH)**
-- [ ] **Step 2.1: ShareViews.swift Cleanup** - Replace hard-coded opacity values (lines 72-75, 84, 91, 95, etc.)
-- [ ] **Step 2.2: PersonCard.swift Opacity Migration** - Replace gradient and text opacity values
+- [x] **Step 2.1: ShareViews.swift Cleanup** - Replace hard-coded opacity values (lines 72-75, 84, 91, 95, etc.)
+- [x] **Step 2.2: PersonCard.swift Opacity Migration** - Replace gradient and text opacity values
 - [ ] **Step 2.3: PersonProfileView.swift Major Cleanup** - Replace validation error strokes, shadows, gradients
 - [ ] **Step 2.4: Component-Specific Opacity Migration** - TeamGridView, SelectionComponents, TeamPillView, LiquidGlassAddButton, LiquidGlassButton
 
@@ -620,5 +620,9 @@ Status Legend: [x] completed, [ ] pending
 **2025-10-06 (BV)**: **Core Token Expansion** – Added `DesignTokens.Spacing`, `DesignTokens.CornerRadius`, and `DesignTokens.Typography` (with `scaledSystem` helper) in KnowYourCore. Updated Core Token Usage guidelines to standardize spacing, radii, and font usage across modules. No visual changes expected; enables consistent future UI work and accessibility scaling.
 
 **2025-10-07 (BW)**: **DesignTokens Migration Plan Added** – Comprehensive DesignTokens migration plan elevated to Priority 1 in Unified Work Tracker. Plan addresses 92+ hard-coded opacity values, 40+ font system calls, and 100+ spacing violations across the codebase. 7-phase migration strategy with detailed step-by-step implementation guide, execution timeline, and success metrics. All existing priorities shifted down accordingly. Ready for systematic design system cleanup and token standardization.
+
+**2025-10-07 (BX)**: **DesignTokens Migration Step 2.1 Complete** – Successfully completed ShareViews.swift opacity migration. Replaced all 3 instances of `Color.white.opacity(0.15)` with `DesignTokens.Opacity.strokeSecondary` in the IOSShareView button overlays. Build succeeds on iOS/macOS; all changes compile without errors. Ready to proceed with Step 2.2: PersonCard.swift Opacity Migration.
+
+**2025-10-07 (BY)**: **DesignTokens Migration Step 2.2 Complete** – Successfully completed PersonCard.swift opacity migration. Added new DesignTokens: `cardTextOverlay` (0.7), `secondaryText` (0.9), hover shadow opacities, `cardStroke` and `cardStrokeHover` gradients, and `cardSecondary` shadow. Replaced all hard-coded opacity values in PersonCard with semantic tokens. Build succeeds on iOS/macOS; visual consistency maintained. Ready to proceed with Step 2.3: PersonProfileView.swift Major Cleanup.
 
 *This document should be updated as the project evolves and new patterns or requirements emerge.*

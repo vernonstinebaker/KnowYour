@@ -41,176 +41,144 @@ struct IOSShareView: View {
                 .padding(.top)
                 
                 VStack(spacing: DesignTokens.Spacing.l) {
-                    // Save to Files button
-                    Button {
-                        showingDocumentPicker = true
-                    } label: {
-                        HStack(spacing: DesignTokens.Spacing.m) {
-                            Image(systemName: "folder")
-                                .font(.title3)
-                            Text("Save to Files")
-                                .font(.body.weight(.medium))
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, DesignTokens.Spacing.xl)
-                        .padding(.vertical, DesignTokens.Spacing.l)
-                        .background(
-                            ZStack {
-                                // Base material with refined opacity
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(.thinMaterial)
-                                
-                                // Sophisticated gradient overlay
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                Color.white.opacity(0.15),
-                                                Color.white.opacity(0.08),
-                                                Color.clear,
-                                                Color.black.opacity(0.04)
-                                            ]),
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                
-                                // Subtle accent color tint
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(Color.accentColor.opacity(0.03))
-                            }
-                        )
-                        .overlay(
-                            ZStack {
-                                // Primary stroke with refined opacity
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
-                                
-                                // Inner highlight for depth
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
-                                    .padding(0.5)
-                            }
-                        )
-                    }
+                      // Save to Files button
+                      Button {
+                          showingDocumentPicker = true
+                      } label: {
+                          HStack(spacing: DesignTokens.Spacing.m) {
+                              Image(systemName: "folder")
+                                  .font(.title3)
+
+                              Text("Save to Files")
+                                  .font(.body.weight(.medium))
+                              Spacer()
+                              Image(systemName: "chevron.right")
+                                  .font(.caption)
+                                  .foregroundColor(.secondary)
+                          }
+                          .foregroundColor(.primary)
+                          .padding(.horizontal, DesignTokens.Spacing.xl)
+                          .padding(.vertical, DesignTokens.Spacing.l)
+                          .background(
+                              ZStack {
+                                  // Base material with refined opacity
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(.thinMaterial)
+                                  
+                                  // Sophisticated gradient overlay
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(DesignTokens.Gradients.cardBackground)
+                                  
+                                  // Subtle accent color tint
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTint))
+                              }
+                          )
+                          .overlay(
+                              ZStack {
+                                  // Primary stroke with refined opacity
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .stroke(Color.white.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
+                                  
+                                  // Inner highlight for depth
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)
+                                      .padding(0.5)
+                              }
+                          )
+                      }
+                     
+                      // Copy JSON button
+                      Button {
+                          copyToClipboard()
+                      } label: {
+                          HStack(spacing: DesignTokens.Spacing.m) {
+                              Image(systemName: "doc.on.doc")
+                                  .font(.title3)
+                              Text("Copy JSON")
+                                  .font(.body.weight(.medium))
+                              Spacer()
+                              Image(systemName: "chevron.right")
+                                  .font(.caption)
+                                  .foregroundColor(.secondary)
+                          }
+                          .foregroundColor(.primary)
+                          .padding(.horizontal, DesignTokens.Spacing.xl)
+                          .padding(.vertical, DesignTokens.Spacing.l)
+                          .background(
+                              ZStack {
+                                  // Base material with refined opacity
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(.thinMaterial)
+                                  
+                                  // Sophisticated gradient overlay
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(DesignTokens.Gradients.cardBackground)
+                                  
+                                  // Subtle accent color tint
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTint))
+                              }
+                          )
+                          .overlay(
+                              ZStack {
+                                  // Primary stroke with refined opacity
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .stroke(Color.white.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
+                                  
+                                  // Inner highlight for depth
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)
+                                      .padding(0.5)
+                              }
+                          )
+                      }
                     
-                    // Copy JSON button
-                    Button {
-                        copyToClipboard()
-                    } label: {
-                        HStack(spacing: DesignTokens.Spacing.m) {
-                            Image(systemName: "doc.on.doc")
-                                .font(.title3)
-                            Text("Copy JSON")
-                                .font(.body.weight(.medium))
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, DesignTokens.Spacing.xl)
-                        .padding(.vertical, DesignTokens.Spacing.l)
-                        .background(
-                            ZStack {
-                                // Base material with refined opacity
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(.thinMaterial)
-                                
-                                // Sophisticated gradient overlay
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                Color.white.opacity(0.15),
-                                                Color.white.opacity(0.08),
-                                                Color.clear,
-                                                Color.black.opacity(0.04)
-                                            ]),
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                
-                                // Subtle accent color tint
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(Color.accentColor.opacity(0.03))
-                            }
-                        )
-                        .overlay(
-                            ZStack {
-                                // Primary stroke with refined opacity
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
-                                
-                                // Inner highlight for depth
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
-                                    .padding(0.5)
-                            }
-                        )
-                    }
-                    
-                    // Share via System button
-                    Button {
-                        showingSystemShare = true
-                    } label: {
-                        HStack(spacing: DesignTokens.Spacing.m) {
-                            Image(systemName: "square.and.arrow.up")
-                                .font(.title3)
-                            Text("Share via System")
-                                .font(.body.weight(.medium))
-                            Spacer()
-                            Image(systemName: "chevron.right")
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                        }
-                        .foregroundColor(.primary)
-                        .padding(.horizontal, DesignTokens.Spacing.xl)
-                        .padding(.vertical, DesignTokens.Spacing.l)
-                        .background(
-                            ZStack {
-                                // Base material with refined opacity
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(.thinMaterial)
-                                
-                                // Sophisticated gradient overlay
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(
-                                        LinearGradient(
-                                            gradient: Gradient(colors: [
-                                                Color.white.opacity(0.15),
-                                                Color.white.opacity(0.08),
-                                                Color.clear,
-                                                Color.black.opacity(0.04)
-                                            ]),
-                                            startPoint: .topLeading,
-                                            endPoint: .bottomTrailing
-                                        )
-                                    )
-                                
-                                // Subtle accent color tint
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .fill(Color.accentColor.opacity(0.03))
-                            }
-                        )
-                        .overlay(
-                            ZStack {
-                                // Primary stroke with refined opacity
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .stroke(Color.white.opacity(0.18), lineWidth: 0.5)
-                                
-                                // Inner highlight for depth
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .stroke(Color.white.opacity(0.15), lineWidth: 0.25)
-                                    .padding(0.5)
-                            }
-                        )
-                    }
+                      // Share via System button
+                      Button {
+                          showingSystemShare = true
+                      } label: {
+                          HStack(spacing: DesignTokens.Spacing.m) {
+                              Image(systemName: "square.and.arrow.up")
+                                  .font(.title3)
+                              Text("Share via System")
+                                  .font(.body.weight(.medium))
+                              Spacer()
+                              Image(systemName: "chevron.right")
+                                  .font(.caption)
+                                  .foregroundColor(.secondary)
+                          }
+                          .foregroundColor(.primary)
+                          .padding(.horizontal, DesignTokens.Spacing.xl)
+                          .padding(.vertical, DesignTokens.Spacing.l)
+                          .background(
+                              ZStack {
+                                  // Base material with refined opacity
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(.thinMaterial)
+                                  
+                                  // Sophisticated gradient overlay
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(DesignTokens.Gradients.cardBackground)
+                                  
+                                  // Subtle accent color tint
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTint))
+                              }
+                          )
+                          .overlay(
+                              ZStack {
+                                  // Primary stroke with refined opacity
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .stroke(Color.white.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
+                                  
+                                  // Inner highlight for depth
+                                  RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                                      .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)
+                                      .padding(0.5)
+                              }
+                          )
+                      }
                 }
                 .padding(.horizontal, DesignTokens.Spacing.xxl)
                 
@@ -382,18 +350,7 @@ struct ShareButtonStyle: ButtonStyle {
                 
                 // Sophisticated gradient for depth
                 Capsule()
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color.white.opacity(0.15),
-                                Color.white.opacity(0.05),
-                                Color.clear,
-                                Color.black.opacity(0.06)
-                            ]),
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    .fill(DesignTokens.Gradients.shareButtonGlass)
             }
         } else {
             ZStack {
@@ -403,18 +360,7 @@ struct ShareButtonStyle: ButtonStyle {
                 
                 // Sophisticated gradient overlay
                 Capsule()
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color.white.opacity(0.15),
-                                Color.white.opacity(0.08),
-                                Color.clear,
-                                Color.black.opacity(0.04)
-                            ]),
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
+                    .fill(DesignTokens.Gradients.cardBackground)
             }
         }
     }

@@ -24,6 +24,17 @@ public enum DesignTokens {
         // Aligned to design guideline cap (<= 0.30) per AGENTS.md
         public static let glassStroke: Double = 0.3
         public static let glassShadowBase: Double = 0.1
+        // Accent color tint for subtle overlays
+        public static let accentTint: Double = 0.03
+        // Card text overlay opacity for readability over images
+        public static let cardTextOverlay: Double = 0.7
+        // Secondary text opacity for hierarchy
+        public static let secondaryText: Double = 0.9
+        // Hover effect opacities for interactive elements
+        public static let hoverShadowCyan: Double = 0.15
+        public static let hoverShadowCyanInactive: Double = 0.03
+        public static let hoverShadowBlack: Double = 0.25
+        public static let hoverShadowBlackInactive: Double = 0.15
     }
     /// Layout spacing, sizing, and padding tokens ensuring consistency across devices.
     public enum Layout {
@@ -48,6 +59,7 @@ public enum DesignTokens {
     public enum Shadows {
         public static let floatingButton = Color.black.opacity(0.1)
         public static let card = (color: Color.black.opacity(0.08), radius: CGFloat(8), x: CGFloat(0), y: CGFloat(4))
+        public static let cardSecondary = (color: Color.black.opacity(0.12), radius: CGFloat(6), x: CGFloat(0), y: CGFloat(3))
         public static let floating = (color: Color.black.opacity(0.1), radius: CGFloat(12), x: CGFloat(0), y: CGFloat(6))
         public static let elevated = (color: Color.black.opacity(0.2), radius: CGFloat(16), x: CGFloat(0), y: CGFloat(8))
     }
@@ -165,6 +177,26 @@ public enum DesignTokens {
                 DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.glassShadowBase),
                 Color.clear,
                 DesignTokens.Colors.glassShadow.opacity(DesignTokens.Opacity.glassShadowBase * 1.5)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        // Card stroke gradient for subtle glass edges
+        public static let cardStroke = LinearGradient(
+            colors: [
+                DesignTokens.Colors.glassHighlight.opacity(0.25),
+                DesignTokens.Colors.glassHighlight.opacity(0.1),
+                Color.clear
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        // Card stroke gradient for macOS hover state
+        public static let cardStrokeHover = LinearGradient(
+            colors: [
+                DesignTokens.Colors.glassHighlight.opacity(0.5),
+                DesignTokens.Colors.glassAccent.opacity(0.25),
+                Color.clear
             ],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
