@@ -1,4 +1,5 @@
 import SwiftUI
+import KnowYourCore
 
 // MARK: - Empty State Views
 
@@ -9,15 +10,15 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
-        VStack(spacing: 48) {
-            // No Team Members Section
-            VStack(spacing: 20) {
+        VStack(spacing: DesignTokens.Spacing.xxxl) {
+             // No Team Members Section
+             VStack(spacing: DesignTokens.Spacing.l) {
                  Image(systemName: "person.fill")
                      .font(DesignTokens.Typography.scaledSystem(size: 60, weight: .regular, for: dynamicTypeSize))
                      .foregroundColor(.secondary)
                     .accessibilityHidden(true)
-                VStack(spacing: 8) {
-                    Text("No Team Members")
+                 VStack(spacing: DesignTokens.Spacing.s) {
+                     Text("No Team Members")
                         .font(.title2)
                         .fontWeight(.semibold)
                     Text(searchText.isEmpty ? "Add your first team member to get started" : "No members match your search")
@@ -35,14 +36,14 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("empty.state.no.members")
 
-            // No Teams Section
-            VStack(spacing: 20) {
+             // No Teams Section
+             VStack(spacing: DesignTokens.Spacing.l) {
                  Image(systemName: "person.3.fill")
                      .font(DesignTokens.Typography.scaledSystem(size: 60, weight: .regular, for: dynamicTypeSize))
                      .foregroundColor(.secondary)
                     .accessibilityHidden(true)
-                VStack(spacing: 8) {
-                    Text("No Teams")
+                 VStack(spacing: DesignTokens.Spacing.s) {
+                     Text("No Teams")
                         .font(.title2)
                         .fontWeight(.semibold)
                     Text("Create your first team to organize your team members")
@@ -59,7 +60,7 @@ struct CombinedNoTeamsAndMembersEmptyState: View {
             .accessibilityIdentifier("empty.state.no.teams")
             Spacer()
         }
-        .padding(.top, 40)
+        .padding(.top, DesignTokens.Spacing.profileTopPadding)
     }
 }
 
@@ -68,15 +69,15 @@ struct NoTeamMembersEmptyState: View {
      let searchText: String
      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
-    var body: some View {
-        VStack(spacing: 20) {
+     var body: some View {
+         VStack(spacing: DesignTokens.Spacing.l) {
              Image(systemName: "person.fill")
                  .font(DesignTokens.Typography.scaledSystem(size: 60, weight: .regular, for: dynamicTypeSize))
                  .foregroundColor(.secondary)
                 .accessibilityHidden(true)
             
-            VStack(spacing: 8) {
-                Text("No Team Members")
+             VStack(spacing: DesignTokens.Spacing.s) {
+                 Text("No Team Members")
                     .font(.title2)
                     .fontWeight(.semibold)
                 

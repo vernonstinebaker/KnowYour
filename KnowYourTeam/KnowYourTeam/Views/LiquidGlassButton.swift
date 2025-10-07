@@ -37,46 +37,48 @@ struct LiquidGlassButton: View {
     let title: String
     let systemImage: String
     let action: () -> Void
+    
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
         #if os(macOS)
         Button(action: action) {
             ZStack {
                 Image(systemName: systemImage)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .semibold, for: dynamicTypeSize))
                     .foregroundStyle(.primary)
                     .accessibilityHidden(true)
                 // Hidden accessibility anchor to stabilize snapshots without visual impact
                 Text(title)
-                    .font(.system(size: 1))
-                    .opacity(0.01)
+                    .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
+                    .opacity(DesignTokens.Opacity.accessibilityAnchor)
                     .accessibilityIdentifier("liquid.glass.button.title")
                     .accessibilityLabel(title)
             }
-            .frame(minWidth: 28, minHeight: 28)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, 8)
-        .padding(.vertical, 6)
-        .help(title)
-        .accessibilityLabel(title)
-        .accessibilityIdentifier(title)
-        #else
-        Button(action: action) {
-            ZStack {
-                Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
-                    .foregroundStyle(Color.accentColor)
-                    .accessibilityHidden(true)
-                // Hidden accessibility anchor to stabilize snapshots without visual impact
-                Text(title)
-                    .font(.system(size: 1))
-                    .opacity(0.01)
-                    .accessibilityIdentifier("liquid.glass.button.title")
-                    .accessibilityLabel(title)
-            }
-        }
+             .frame(minWidth: 28, minHeight: 28)
+             .contentShape(Rectangle())
+         }
+         .buttonStyle(.plain)
+         .padding(.horizontal, 8)
+         .padding(.vertical, 6)
+         .help(title)
+         .accessibilityLabel(title)
+         .accessibilityIdentifier(title)
+         #else
+         Button(action: action) {
+             ZStack {
+                 Image(systemName: systemImage)
+                     .font(DesignTokens.Typography.scaledSystem(size: 18, weight: .medium, for: dynamicTypeSize))
+                     .foregroundStyle(Color.accentColor)
+                     .accessibilityHidden(true)
+                 // Hidden accessibility anchor to stabilize snapshots without visual impact
+                 Text(title)
+                     .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
+                     .opacity(DesignTokens.Opacity.accessibilityAnchor)
+                     .accessibilityIdentifier("liquid.glass.button.title")
+                     .accessibilityLabel(title)
+             }
+         }
         .buttonStyle(.plain)
         .frame(width: 32, height: 32)
         .accessibilityLabel(title)
@@ -89,6 +91,8 @@ struct LiquidGlassMenuButton<Content: View>: View {
     let title: String
     let systemImage: String
     let content: Content
+    
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     init(title: String, systemImage: String, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -103,13 +107,13 @@ struct LiquidGlassMenuButton<Content: View>: View {
         } label: {
             ZStack {
                 Image(systemName: systemImage)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .semibold, for: dynamicTypeSize))
                     .foregroundStyle(.primary)
                     .accessibilityHidden(true)
                 // Hidden accessibility anchor to stabilize snapshots without visual impact
                 Text(title)
-                    .font(.system(size: 1))
-                    .opacity(0.01)
+                    .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
+                    .opacity(DesignTokens.Opacity.accessibilityAnchor)
                     .accessibilityIdentifier("liquid.glass.menu.title")
                     .accessibilityLabel(title)
             }
@@ -129,13 +133,13 @@ struct LiquidGlassMenuButton<Content: View>: View {
         } label: {
             ZStack {
                 Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
+                    .font(DesignTokens.Typography.scaledSystem(size: 18, weight: .medium, for: dynamicTypeSize))
                     .foregroundStyle(Color.accentColor)
                     .accessibilityHidden(true)
                 // Hidden accessibility anchor to stabilize snapshots without visual impact
                 Text(title)
-                    .font(.system(size: 1))
-                    .opacity(0.01)
+                    .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
+                    .opacity(DesignTokens.Opacity.accessibilityAnchor)
                     .accessibilityIdentifier("liquid.glass.menu.title")
                     .accessibilityLabel(title)
             }

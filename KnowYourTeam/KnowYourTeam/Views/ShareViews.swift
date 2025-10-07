@@ -269,7 +269,7 @@ struct MacShareView: View {
                 .buttonStyle(ShareButtonStyle(prominent: false))
             }
         }
-        .padding(24)
+        .padding(DesignTokens.Spacing.xxl)
         .frame(minWidth: 300)
     }
     
@@ -345,9 +345,9 @@ struct ShareButtonStyle: ButtonStyle {
                 Capsule()
                     .fill(.thinMaterial)
                 
-                // Accent color overlay
-                Capsule()
-                    .fill(Color.accentColor.opacity(0.8))
+                 // Accent color overlay
+                 Capsule()
+                     .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTintProminent))
                 
                 // Sophisticated gradient for depth
                 Capsule()
@@ -371,8 +371,8 @@ struct ShareButtonStyle: ButtonStyle {
             .stroke(
                 LinearGradient(
                     gradient: Gradient(colors: [
-                        Color.white.opacity(0.25),
-                        Color.white.opacity(0.1),
+                        Color.white.opacity(DesignTokens.Opacity.gradientHighlightTop),
+                        Color.white.opacity(DesignTokens.Opacity.gradientHighlightBottom),
                         Color.clear
                     ]),
                     startPoint: .topLeading,

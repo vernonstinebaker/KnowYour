@@ -24,8 +24,9 @@ public enum DesignTokens {
         // Aligned to design guideline cap (<= 0.30) per AGENTS.md
         public static let glassStroke: Double = 0.3
         public static let glassShadowBase: Double = 0.1
-        // Accent color tint for subtle overlays
-        public static let accentTint: Double = 0.03
+         // Accent color tint for subtle overlays
+         public static let accentTint: Double = 0.03
+         public static let accentTintProminent: Double = 0.8
         // Card text overlay opacity for readability over images
         public static let cardTextOverlay: Double = 0.7
         // Secondary text opacity for hierarchy
@@ -45,15 +46,16 @@ public enum DesignTokens {
          public static let shadowSubtle: Double = 0.05
          public static let shadowBase: Double = 0.1
          public static let shadowStrong: Double = 0.3
-         // Gradient component opacities
-         public static let gradientHighlightTop: Double = 0.15
-         public static let gradientHighlightMid: Double = 0.08
-         public static let gradientShadow: Double = 0.04
+          public static let gradientHighlightTop: Double = 0.25
+          public static let gradientHighlightBottom: Double = 0.1
+          public static let gradientShadow: Double = 0.04
          public static let colorTintSubtle: Double = 0.03
          public static let strokePrimary: Double = 0.18
          public static let strokeSecondary: Double = 0.15
-         // Text opacities
-         public static let textMuted: Double = 0.9
+          // Placeholder opacities
+          public static let placeholderBackground: Double = 0.2
+          // Divider opacities
+          public static let divider: Double = 0.1
          // Glass effect opacities
          public static let glassHighlightTop: Double = 0.4
          public static let glassHighlightMid: Double = 0.2
@@ -245,10 +247,14 @@ public enum DesignTokens {
         public static let l: CGFloat = 16
         public static let xl: CGFloat = 20
         public static let xxl: CGFloat = 24
+        public static let xxxl: CGFloat = 32
         // Semantic paddings for common containers
         public static let cardPadding: CGFloat = 16
         public static let sectionPadding: CGFloat = 20
         public static let toolbarPadding: CGFloat = 12
+        // Profile-specific spacings
+        public static let profileTopPadding: CGFloat = 40
+        public static let profileHeroPadding: CGFloat = 56
     }
     
     public enum CornerRadius {
@@ -415,6 +421,26 @@ public extension View {
     func cardMaterial() -> some View {
         modifier(CardMaterialModifier())
     }
+    
+    /// Semantic card shadow for elevated content containers
+    func cardShadow() -> some View {
+        modifier(CardShadowModifier())
+    }
+    
+    /// Semantic floating shadow for interactive elements
+    func floatingShadow() -> some View {
+        modifier(FloatingShadowModifier())
+    }
+    
+    /// Semantic validation error styling
+    func validationError() -> some View {
+        modifier(ValidationErrorModifier())
+    }
+    
+    /// Semantic validation warning styling
+    func validationWarning() -> some View {
+        modifier(ValidationWarningModifier())
+    }
 }
 
 // MARK: - Material Modifiers
@@ -452,6 +478,60 @@ public struct CardMaterialModifier: ViewModifier {
         } else {
             content.background(.regularMaterial)
         }
+    }
+}
+
+// MARK: - Shadow Modifiers
+
+public struct CardShadowModifier: ViewModifier {
+    public func body(content: Content) -> some View {
+        content.shadow(
+            color: DesignTokens.Shadows.card.color,
+            radius: DesignTokens.Shadows.card.radius,
+            x: DesignTokens.Shadows.card.x,
+            y: DesignTokens.Shadows.card.y
+        )
+    }
+}
+
+public struct FloatingShadowModifier: ViewModifier {
+    public func body(content: Content) -> some View {
+        content.shadow(
+            color: DesignTokens.Shadows.floating.color,
+            radius: DesignTokens.Shadows.floating.radius,
+            x: DesignTokens.Shadows.floating.x,
+            y: DesignTokens.Shadows.floating.y
+        )
+    }
+}
+
+// MARK: - Validation Style Modifiers
+
+public struct ValidationErrorModifier: ViewModifier {
+    public func body(content: Content) -> some View {
+        content
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small)
+                    .stroke(DesignTokens.Colors.error.opacity(DesignTokens.Opacity.errorBorder), lineWidth: 1.5)
+            )
+    }
+}
+
+public struct ValidationWarningModifier: ViewModifier {
+    public func body(content: Content) -> some View {
+        content
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small)
+                    .stroke(DesignTokens.Colors.warning.opacity(DesignTokens.Validation.warningBorderOpacity), lineWidth: 1.5)
+            )
+    }
+}
+
+// MARK: - Utility Modifiers
+
+public struct EmptyModifier: ViewModifier {
+    public func body(content: Content) -> some View {
+        content
     }
 }
 

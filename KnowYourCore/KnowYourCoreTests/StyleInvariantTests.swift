@@ -57,17 +57,102 @@ struct StyleInvariantTests {
         #expect((0.0...1.0).contains(DesignTokens.Opacity.interactiveRegularMax))
     }
 
-    @Test @MainActor func testTeamAvatarBaselineSizes() async throws {
-        // Validate avatar view size and stroke behavior
-        let team = Team(name: "Design", color: .blue)
-        _ = TeamAvatarView(team: team)
-        // We cannot render snapshot here, but we can assert public init defaults
-        // (If defaults change these expectations should be updated with rationale)
-        // Using Mirror to inspect private stored properties would break encapsulation - avoid.
-        // Instead, rely on future snapshot tests for visual regression.
-        #expect(team.name == "Design")
-        // Basic sanity: initial letter extraction should remain deterministic
-        let initial = String(team.name.prefix(1).uppercased())
-        #expect(initial == "D")
+    @Test @MainActor func testDesignTokensTypographyCompleteness() async throws {
+        // Validate all typography tokens are properly defined and accessible
+        let _ = DesignTokens.Typography.title1
+        let _ = DesignTokens.Typography.title2
+        let _ = DesignTokens.Typography.title3
+        let _ = DesignTokens.Typography.headline
+        let _ = DesignTokens.Typography.body
+        let _ = DesignTokens.Typography.callout
+        let _ = DesignTokens.Typography.subheadline
+        let _ = DesignTokens.Typography.footnote
+        let _ = DesignTokens.Typography.caption
+        let _ = DesignTokens.Typography.caption2
+        // Test scaledSystem helper
+        let scaled = DesignTokens.Typography.scaledSystem(size: 14, weight: .regular, for: .large)
+        #expect(scaled != nil)
+    }
+
+    @Test @MainActor func testDesignTokensSpacingCompleteness() async throws {
+        // Validate all spacing tokens are properly defined
+        let _ = DesignTokens.Spacing.xxs
+        let _ = DesignTokens.Spacing.xs
+        let _ = DesignTokens.Spacing.s
+        let _ = DesignTokens.Spacing.m
+        let _ = DesignTokens.Spacing.l
+        let _ = DesignTokens.Spacing.xl
+        let _ = DesignTokens.Spacing.xxl
+        let _ = DesignTokens.Spacing.xxxl
+        // Validate semantic spacings
+        let _ = DesignTokens.Spacing.cardPadding
+        let _ = DesignTokens.Spacing.sectionPadding
+        let _ = DesignTokens.Spacing.toolbarPadding
+        let _ = DesignTokens.Spacing.profileTopPadding
+        let _ = DesignTokens.Spacing.profileHeroPadding
+    }
+
+    @Test @MainActor func testDesignTokensCornerRadiusCompleteness() async throws {
+        // Validate all corner radius tokens are properly defined
+        let _ = DesignTokens.CornerRadius.small
+        let _ = DesignTokens.CornerRadius.standard
+        let _ = DesignTokens.CornerRadius.card
+        let _ = DesignTokens.CornerRadius.profile
+        // Validate they are reasonable values
+        #expect(DesignTokens.CornerRadius.small > 0)
+        #expect(DesignTokens.CornerRadius.standard >= DesignTokens.CornerRadius.small)
+        #expect(DesignTokens.CornerRadius.card >= DesignTokens.CornerRadius.standard)
+        #expect(DesignTokens.CornerRadius.profile >= DesignTokens.CornerRadius.card)
+    }
+
+    @Test @MainActor func testDesignTokensShadowsCompleteness() async throws {
+        // Validate all shadow tokens are properly defined
+        let _ = DesignTokens.Shadows.floatingButton
+        let _ = DesignTokens.Shadows.card
+        let _ = DesignTokens.Shadows.cardSecondary
+        let _ = DesignTokens.Shadows.floating
+        let _ = DesignTokens.Shadows.elevated
+        let _ = DesignTokens.Shadows.profile
+        // Validate shadow opacity bounds
+        #expect(DesignTokens.Shadows.card.color.opacity >= 0.0)
+        #expect(DesignTokens.Shadows.card.color.opacity <= 1.0)
+    }
+
+    @Test @MainActor func testDesignTokensGradientsCompleteness() async throws {
+        // Validate all gradient tokens are properly defined
+        let _ = DesignTokens.Gradients.cardBackground
+        let _ = DesignTokens.Gradients.buttonPressed
+        let _ = DesignTokens.Gradients.interactiveGlass
+        let _ = DesignTokens.Gradients.profileHero
+        let _ = DesignTokens.Gradients.addButtonGlass
+        let _ = DesignTokens.Gradients.pillBarOverlay
+        let _ = DesignTokens.Gradients.pillSelectedGlass
+        let _ = DesignTokens.Gradients.unselectedStroke
+        let _ = DesignTokens.Gradients.toolbarRadial
+        // Test that gradients have at least one color
+        #expect(!DesignTokens.Gradients.cardBackground.isEmpty)
+    }
+
+    @Test @MainActor func testDesignTokensValidationCompleteness() async throws {
+        // Validate validation tokens are properly defined
+        let _ = DesignTokens.Validation.errorBorderOpacity
+        let _ = DesignTokens.Validation.warningBorderOpacity
+        let _ = DesignTokens.Validation.errorColor
+        let _ = DesignTokens.Validation.warningColor
+        // Validate opacity bounds
+        #expect(DesignTokens.Validation.errorBorderOpacity > 0.0)
+        #expect(DesignTokens.Validation.errorBorderOpacity <= 1.0)
+        #expect(DesignTokens.Validation.warningBorderOpacity > 0.0)
+        #expect(DesignTokens.Validation.warningBorderOpacity <= 1.0)
+    }
+
+    @Test @MainActor func testDesignTokensSemanticConsistency() async throws {
+        // Test that semantic relationships hold
+        // Error should be more prominent than warning
+        #expect(DesignTokens.Validation.errorBorderOpacity >= DesignTokens.Validation.warningBorderOpacity)
+        // Glass stroke should be subtle
+        #expect(DesignTokens.Opacity.glassStroke <= 0.5)
+        // Toolbar should be more opaque than background for layering
+        #expect(DesignTokens.Opacity.toolbarUltraThin > DesignTokens.Opacity.backgroundUltraThin)
     }
 }

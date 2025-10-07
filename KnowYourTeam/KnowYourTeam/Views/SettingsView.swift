@@ -354,6 +354,7 @@ struct SettingsView: View {
 
 struct NotificationSettingsDetailView: View {
     @EnvironmentObject private var settingsService: SettingsService
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
         ZStack {
@@ -454,6 +455,7 @@ struct NotificationSettingsDetailView: View {
 /// Inline editor for quiet hours ranges, consistent with profile editing patterns
 struct QuietHoursInlineEditor: View {
     @EnvironmentObject private var settingsService: SettingsService
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var newRangeDraft: QuietHoursRange? = nil
     @State private var editingRangeDraft: QuietHoursRange? = nil
     @State private var errorMessage: String?

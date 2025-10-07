@@ -102,6 +102,8 @@ private struct ColorSelectionView: View {
     let isSelected: Bool
     let onTap: () -> Void
     
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    
     var body: some View {
         Button(action: onTap) {
             VStack(spacing: 4) {
@@ -112,7 +114,7 @@ private struct ColorSelectionView: View {
                     
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(.system(size: 16, weight: .bold))
+                            .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .bold, for: dynamicTypeSize))
                             .foregroundColor(.white)
                     }
                 }

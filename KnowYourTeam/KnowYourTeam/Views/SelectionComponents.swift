@@ -65,12 +65,13 @@ struct SelectionActionButton: View {
     @State private var isHovered = false
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 18, weight: .medium))
+                    .font(DesignTokens.Typography.scaledSystem(size: 18, weight: .medium, for: dynamicTypeSize))
                     .foregroundColor(color)
                 Text(title)
                     .font(.caption2)
@@ -78,8 +79,8 @@ struct SelectionActionButton: View {
             }
         }
         .buttonStyle(PlainButtonStyle())
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
+        .padding(.horizontal, DesignTokens.Spacing.m)
+        .padding(.vertical, DesignTokens.Spacing.s)
         .background(selectionButtonBackground)
         .overlay(selectionButtonOverlay(color: color))
          .shadow(color: .black.opacity(DesignTokens.Opacity.shadowSubtle), radius: 2, x: 0, y: 1)

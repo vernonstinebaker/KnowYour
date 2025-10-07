@@ -60,7 +60,7 @@ struct TeamManagementSheet: View {
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button(action: { showingAddTeam = true }) {
                         Image(systemName: "plus")
-                            .font(.system(size: 16, weight: .medium))
+                            .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
                             .foregroundColor(.accentColor)
                     }
                     .accessibilityLabel("Add Team")
@@ -132,7 +132,7 @@ struct TeamManagementSheet: View {
             Spacer()
             
             Image(systemName: "person.3.fill")
-                .font(.system(size: 64))
+                .font(DesignTokens.Typography.scaledSystem(size: 64, weight: .regular, for: dynamicTypeSize))
                 .foregroundColor(.secondary)
             
             VStack(spacing: 8) {  // S spacing for related elements
@@ -166,7 +166,7 @@ struct TeamManagementSheet: View {
             Spacer()
             
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 48))
+                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
                 .foregroundColor(.secondary)
             
             VStack(spacing: 8) {  // S spacing for related elements

@@ -12,6 +12,7 @@ struct SelectionActionBar: View {
     let showDeleteConfirmation: () -> Void
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     private var canShowActions: Bool { isSelectionMode && !selectedPeople.isEmpty }
 
@@ -48,7 +49,7 @@ struct SelectionActionBar: View {
             HStack(spacing: 6) {
                 Button { showAddToTeamSheet() } label: {
                     Image(systemName: "person.3.sequence.fill")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(DesignTokens.Typography.scaledSystem(size: 15, weight: .medium, for: dynamicTypeSize))
                         .foregroundColor(.accentColor)
                         .accessibilityLabel("Add selected to team")
                         .opacity(revealProgress)
@@ -58,7 +59,7 @@ struct SelectionActionBar: View {
 
                 Button { showDeleteConfirmation() } label: {
                     Image(systemName: "trash")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(DesignTokens.Typography.scaledSystem(size: 15, weight: .medium, for: dynamicTypeSize))
                         .foregroundColor(.red)
                         .accessibilityLabel("Delete selected people")
                         .opacity(revealProgress)
@@ -81,7 +82,7 @@ struct SelectionActionBar: View {
                 HStack(spacing: 6) {
                     Button { showAddToTeamSheet() } label: {
                         Image(systemName: "person.3.sequence.fill")
-                            .font(.system(size: 15, weight: .medium))
+                            .font(DesignTokens.Typography.scaledSystem(size: 15, weight: .medium, for: dynamicTypeSize))
                             .foregroundColor(.accentColor)
                             .accessibilityLabel("Add selected to team")
                     }
@@ -89,7 +90,7 @@ struct SelectionActionBar: View {
 
                     Button { showDeleteConfirmation() } label: {
                         Image(systemName: "trash")
-                            .font(.system(size: 15, weight: .medium))
+                            .font(DesignTokens.Typography.scaledSystem(size: 15, weight: .medium, for: dynamicTypeSize))
                             .foregroundColor(.red)
                             .accessibilityLabel("Delete selected people")
                     }

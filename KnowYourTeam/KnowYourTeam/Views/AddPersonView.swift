@@ -51,6 +51,7 @@ struct AddPersonView: View {
     
     @Environment(\.dismiss) private var dismiss
     @Environment(\.profileImageSelector) private var imageSelector
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var firstName = ""
     @State private var lastName = ""
     @State private var currentTitle = ""
@@ -89,11 +90,11 @@ struct AddPersonView: View {
         } else {
             ZStack {
                 Circle()
-                    .fill(Color.gray.opacity(0.2))
+                    .fill(Color.gray.opacity(DesignTokens.Opacity.placeholderBackground))
                     .frame(width: 80, height: 80)
                 
                 Image(systemName: "person.fill")
-                    .font(.system(size: 30))
+                    .font(DesignTokens.Typography.scaledSystem(size: 30, weight: .regular, for: dynamicTypeSize))
                     .foregroundColor(.secondary)
             }
         }
@@ -211,7 +212,7 @@ struct AddPersonView: View {
                 Text(saveError)
                     .font(.footnote)
                     .foregroundColor(.red)
-                    .padding(8)
+                    .padding(DesignTokens.Spacing.s)
                     .background(.thinMaterial, in: Capsule())
                     .padding()
                     .transition(.move(edge: .bottom).combined(with: .opacity))

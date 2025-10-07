@@ -175,12 +175,12 @@ struct PersonProfileView: View {
     private var sidebarColumn: some View {
         VStack(spacing: 0) {
             // Profile Header
-            VStack(spacing: 24) {
+            VStack(spacing: DesignTokens.Spacing.xxl) {
                      profileImageView(size: 120)
                          .accessibilityIdentifier("profile.image.display")
-                         .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 12, x: 0, y: 6)
+                .floatingShadow()
                 
-                 VStack(spacing: 8) {
+                VStack(spacing: DesignTokens.Spacing.s) {
                      Text(person.fullName)
                          .font(scaledTitleFont())
                          .foregroundColor(.primary)
@@ -194,8 +194,8 @@ struct PersonProfileView: View {
                      }
                  }
                 
-                    // Inline Team List + Quick Stats (tenure)
-                    VStack(spacing: 8) {
+                     // Inline Team List + Quick Stats (tenure)
+                     VStack(spacing: DesignTokens.Spacing.s) {
                         if !teamService.teams(for: person.id).isEmpty {
                             let teams = teamService.teams(for: person.id)
                             let teamNames = teams.map { $0.name }.sorted { $0.lowercased() < $1.lowercased() }
@@ -206,26 +206,26 @@ struct PersonProfileView: View {
                                 .lineLimit(2)
                                 .accessibilityIdentifier("profile.header.teams")
                         }
-                        HStack(spacing: 32) {
+                         HStack(spacing: DesignTokens.Spacing.xxxl) {
                             tenureStat
                         }
                     }
-                    .padding(.top, 8)
+                    .padding(.top, DesignTokens.Spacing.s)
             }
-            .padding(.horizontal, 24)
-            .padding(.top, 40)
-            .padding(.bottom, 32)
+            .padding(.horizontal, DesignTokens.Spacing.xxl)
+            .padding(.top, DesignTokens.Spacing.profileTopPadding)
+            .padding(.bottom, DesignTokens.Spacing.xxxl)
             
             Divider()
             
-            // Quick Actions
-            VStack(spacing: 16) {
+             // Quick Actions
+             VStack(spacing: DesignTokens.Spacing.l) {
                 quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile)
                 quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
                 quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
             }
-            .padding(.horizontal, 24)
-            .padding(.vertical, 24)
+            .padding(.horizontal, DesignTokens.Spacing.xxl)
+            .padding(.vertical, DesignTokens.Spacing.xxl)
             
 Spacer()
         }
@@ -245,7 +245,7 @@ Spacer()
     // MARK: - Quick Action Row
     private func quickActionRow(icon: String, title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            HStack(spacing: 12) {
+            HStack(spacing: DesignTokens.Spacing.m) {
                  Image(systemName: icon)
                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
                      .foregroundColor(.primary)
@@ -257,7 +257,7 @@ Spacer()
                 
                 Spacer()
             }
-            .padding(.vertical, 12)
+            .padding(.vertical, DesignTokens.Spacing.m)
             .padding(.horizontal, DesignTokens.Spacing.l)
             .cardMaterial()
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
@@ -293,15 +293,15 @@ Spacer()
                     .toolbarMaterial()
                     .overlay(DesignTokens.Gradients.profileHero)
                 
-                VStack(spacing: 20) {
+                VStack(spacing: DesignTokens.Spacing.l) {
                     HStack(alignment: .top, spacing: 24) {
-                        // Profile Image
-                        profileImageView(size: imageSize)
-                            .accessibilityIdentifier("profile.image.display")
-                            .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 12, x: 0, y: 6)
+                         // Profile Image
+                         profileImageView(size: imageSize)
+                             .accessibilityIdentifier("profile.image.display")
+                             .floatingShadow()
                         
-                        // Name & Info
-                         VStack(alignment: .leading, spacing: 8) {
+                         // Name & Info
+                          VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                              Text(person.fullName)
                                  .font(scaledTitleFont())
                                  .foregroundColor(.primary)
@@ -316,15 +316,15 @@ Spacer()
                             // Quick Stats & Teams
 let teams = teamService.teams(for: person.id)
 let teamNames = teams.map { $0.name }.sorted { $0.lowercased() < $1.lowercased() }
-HStack(alignment: .top, spacing: 16) {
+                    HStack(alignment: .top, spacing: DesignTokens.Spacing.l) {
     tenureStat
     if !teamNames.isEmpty {
-        HStack(spacing: 8) {
-            ForEach(teamNames, id: \.self) { name in
-                Text(name)
-                    .font(.caption)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+HStack(spacing: DesignTokens.Spacing.s) {
+                             ForEach(teamNames, id: \.self) { name in
+                                 Text(name)
+                                     .font(.caption)
+                                     .padding(.horizontal, 8)
+                                     .padding(.vertical, 4)
                     .cardMaterial()
                     .clipShape(Capsule(style: .continuous))
                     .overlay(
@@ -334,17 +334,16 @@ HStack(alignment: .top, spacing: 16) {
             }
         }
         .accessibilityIdentifier("profile.header.teams")
-    }
-}
-.padding(.top, 8)
                         }
-                        
-                        Spacer()
                     }
-                    .padding(.horizontal, 32)
-                    .padding(.top, 56)
-                    .padding(.bottom, 24)
+                    .padding(.top, DesignTokens.Spacing.s)
+                    .padding(.horizontal, DesignTokens.Spacing.xxxl)
+                    .padding(.top, DesignTokens.Spacing.profileHeroPadding)
+                    .padding(.bottom, DesignTokens.Spacing.xxl)
                 }
+            }
+            .frame(height: max(200, imageSize + 120))
+        }
             }
             .frame(height: max(200, imageSize + 120))
         }
@@ -500,7 +499,7 @@ HStack(alignment: .top, spacing: 16) {
         HStack(spacing: 0) {
             ForEach(ProfileTab.allCases, id: \.self) { tab in
                 Button(action: { selectedTab = tab }) {
-                    VStack(spacing: 8) {
+                     VStack(spacing: DesignTokens.Spacing.s) {
                         Text(tab.rawValue)
                             .font(scaledFont(.subheadline, weight: .medium))
                             .foregroundColor(selectedTab == tab ? .primary : .secondary)
@@ -541,7 +540,7 @@ HStack(alignment: .top, spacing: 16) {
                 
                 Spacer(minLength: 100)
             }
-            .padding(.horizontal, 32)
+        .padding(.horizontal, DesignTokens.Spacing.xxxl)
             .padding(.top, 32)
             .padding(.bottom, 48)
         }
@@ -549,7 +548,7 @@ HStack(alignment: .top, spacing: 16) {
     
     // MARK: - Overview Tab
     private func overviewTabContent(availableWidth: CGFloat) -> some View {
-        VStack(spacing: 32) {
+        VStack(spacing: DesignTokens.Spacing.xxxl) {
             if isEditing, let session {
                 let errors = session.errorsForSection(.overview)
                 if !errors.isEmpty {
@@ -593,7 +592,7 @@ HStack(alignment: .top, spacing: 16) {
     
     // MARK: - Employment Tab
     private func employmentTabContent(availableWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 32) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxxl) {
             sectionHeader("Employment History")
             if isEditing, let session {
                 let errors = session.errorsForSection(.employment)
@@ -617,7 +616,7 @@ HStack(alignment: .top, spacing: 16) {
     
       // MARK: - Activity Tab
       private func activityTabContent(availableWidth: CGFloat) -> some View {
-          VStack(alignment: .leading, spacing: 24) {
+          VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
               sectionHeader("Recent Activity")
               if isEditing, let session {
                   let errors = session.errorsForSection(.activity)
@@ -650,8 +649,8 @@ HStack(alignment: .top, spacing: 16) {
                  )
                  .accessibilityIdentifier("profile.activity.empty")
              } else {
-                 infoCard {
-                     VStack(alignment: .leading, spacing: 16) {
+                  infoCard {
+                      VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
                         let activities = person.activities.sorted { $0.startDate > $1.startDate }
                         ForEach(activities) { act in
                             activityDisplayRow(act)
@@ -663,8 +662,8 @@ HStack(alignment: .top, spacing: 16) {
          }
      }
 
-     private func activityDisplayRow(_ activity: Activity) -> some View {
-         VStack(alignment: .leading, spacing: 6) {
+      private func activityDisplayRow(_ activity: Activity) -> some View {
+          VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
              HStack(alignment: .firstTextBaseline, spacing: 8) {
                  Text(dateRangeString(start: activity.startDate, end: activity.endDate))
                      .font(.caption.weight(.semibold))
@@ -680,8 +679,8 @@ HStack(alignment: .top, spacing: 16) {
      }
 
      // MARK: - Activity (Edit Mode)
-     private var activityDraftsEditor: some View {
-         VStack(spacing: 16) {
+      private var activityDraftsEditor: some View {
+          VStack(spacing: DesignTokens.Spacing.l) {
              if let drafts = session?.activityDrafts {
                  ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
                      if let binding = bindingForActivityDraft(at: idx), !binding.wrappedValue.isDeleted {
@@ -696,17 +695,17 @@ HStack(alignment: .top, spacing: 16) {
                  .accessibilityIdentifier("profile.activity.add")
              }
          }
-          .padding(16)
+        .padding(DesignTokens.Spacing.l)
           .cardMaterial()
           .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
           .accessibilityIdentifier("profile.activity.editor")
      }
 
-     private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
-         VStack(alignment: .leading, spacing: 12) {
-             HStack(alignment: .top, spacing: 12) {
-                 VStack(alignment: .leading, spacing: 8) {
-                      HStack(spacing: 12) {
+      private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
+          VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+              HStack(alignment: .top, spacing: DesignTokens.Spacing.m) {
+                  VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
+            HStack(spacing: DesignTokens.Spacing.m) {
                           // Start Date/Time
                           DatePicker(
                               "Start",
@@ -758,7 +757,7 @@ HStack(alignment: .top, spacing: 16) {
                      .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
              }
          }
-         .padding(12)
+          .padding(DesignTokens.Spacing.m)
          .cardMaterial()
          .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
          .overlay(
@@ -766,15 +765,15 @@ HStack(alignment: .top, spacing: 16) {
                  .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
          )
          .overlay(alignment: .topTrailing) {
-             if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
-                 Text("Date order invalid")
-                     .font(.caption2.weight(.semibold))
-                     .foregroundColor(.red)
-                     .padding(4)
-                                    .cardMaterial()
-                                    .clipShape(Capsule(style: .continuous))
-                     .padding(4)
-             }
+              if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
+                  Text("Date order invalid")
+                      .font(.caption2.weight(.semibold))
+                      .foregroundColor(.red)
+                      .padding(DesignTokens.Spacing.xs)
+                                     .cardMaterial()
+                                     .clipShape(Capsule(style: .continuous))
+                      .padding(DesignTokens.Spacing.xs)
+              }
          }
          .accessibilityIdentifier("profile.activity.container.\(draft.wrappedValue.id.uuidString)")
      }
@@ -812,13 +811,13 @@ HStack(alignment: .top, spacing: 16) {
     
     // MARK: - Basic Info Section
     private func basicInfoSection(availableWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             sectionHeader("Basic Information")
             
-            if isEditing {
-                VStack(spacing: 16) {
-                    HStack(spacing: 16) {
-                        editableTextField(
+             if isEditing {
+                 VStack(spacing: DesignTokens.Spacing.l) {
+                     HStack(spacing: DesignTokens.Spacing.l) {
+                         editableTextField(
                             label: "First Name",
                             value: Binding(get: { session?.firstName ?? person.firstName }, set: { session?.firstName = $0 }),
                             id: "firstName"
@@ -835,8 +834,8 @@ HStack(alignment: .top, spacing: 16) {
                         .id(Field.middleName)
                     }
                     
-                    HStack(spacing: 16) {
-                        lastNameField
+                     HStack(spacing: DesignTokens.Spacing.l) {
+                         lastNameField
                             .focused($focusedField, equals: .lastName)
                             .id(Field.lastName)
                         
@@ -857,9 +856,9 @@ HStack(alignment: .top, spacing: 16) {
                     .focused($focusedField, equals: .currentTitle)
                     .id(Field.currentTitle)
                 }
-            } else {
-                infoCard {
-                    VStack(spacing: 16) {
+             } else {
+                 infoCard {
+                     VStack(spacing: DesignTokens.Spacing.l) {
                         HStack {
                             infoRow(label: "First Name", value: person.firstName)
                             Divider().frame(height: 40)
@@ -886,11 +885,11 @@ HStack(alignment: .top, spacing: 16) {
     
     // MARK: - Dates Section
     private func datesSection(availableWidth: CGFloat) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             sectionHeader("Important Dates")
             
             if isEditing {
-                VStack(spacing: 16) {
+                VStack(spacing: DesignTokens.Spacing.l) {
                     DatePicker(
                         "Onboard Date",
                         selection: Binding(get: { session?.onboardDate ?? person.onboardDate }, set: { session?.onboardDate = $0 }),
@@ -914,8 +913,8 @@ HStack(alignment: .top, spacing: 16) {
                             Text("Birthday")
                                 .foregroundColor(.secondary)
                             Spacer()
-                             Text("Not Set")
-                                 .foregroundColor(Color.secondary.opacity(DesignTokens.Opacity.secondaryTextMuted))
+                              Text("Not Set")
+                                  .foregroundColor(Color.secondary.opacity(DesignTokens.Opacity.secondaryTextMuted))
                         }
                         
                         Button(session?.birthday == nil ? "Set" : "Clear") {
@@ -934,7 +933,7 @@ HStack(alignment: .top, spacing: 16) {
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 infoCard {
-                    VStack(spacing: 16) {
+                    VStack(spacing: DesignTokens.Spacing.l) {
                         infoRow(
                             label: "Onboard Date",
                             value: DateFormatter.localizedString(from: person.onboardDate, dateStyle: .medium, timeStyle: .none)
@@ -969,10 +968,7 @@ HStack(alignment: .top, spacing: 16) {
             TextField("Last Name", text: binding)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("profile.field.lastName")
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                        .stroke(hasError ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1.5)
-                )
+                .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
         }
     }
     
@@ -981,7 +977,7 @@ HStack(alignment: .top, spacing: 16) {
         VStack(alignment: .leading, spacing: 20) {
             sectionHeader("Interests")
             if isEditing {
-                VStack(spacing: 12) {
+                 VStack(spacing: DesignTokens.Spacing.m) {
                     if let drafts = session?.interestDrafts {
                         ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
                             if let binding = bindingForInterestDraft(at: idx), !binding.wrappedValue.isDeleted {
@@ -996,7 +992,7 @@ HStack(alignment: .top, spacing: 16) {
                         .buttonStyle(.borderedProminent)
                     }
                 }
-                .padding(16)
+          .padding(DesignTokens.Spacing.l)
                 .cardMaterial()
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
@@ -1009,13 +1005,13 @@ HStack(alignment: .top, spacing: 16) {
                     .accessibilityIdentifier("profile.interests.empty")
                 } else {
                     infoCard {
-                        let columns = [GridItem(.adaptive(minimum: 80), spacing: 8)]
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: 8) {
+                         let columns = [GridItem(.adaptive(minimum: 80), spacing: DesignTokens.Spacing.s)]
+                        LazyVGrid(columns: columns, alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             ForEach(person.interests.sorted { $0.name.lowercased() < $1.name.lowercased() }) { interest in
                                 Text(interest.name)
                                     .font(.caption)
-                                    .padding(.horizontal, 12)
-                                    .padding(.vertical, 6)
+                                    .padding(.horizontal, DesignTokens.Spacing.m)
+                                    .padding(.vertical, DesignTokens.Spacing.xs)
                                     .cardMaterial()
                                     .clipShape(Capsule(style: .continuous))
                                     .overlay(
@@ -1043,13 +1039,13 @@ HStack(alignment: .top, spacing: 16) {
                 .accessibilityIdentifier("profile.relationships.empty")
             } else {
                 infoCard {
-                    VStack(alignment: .leading, spacing: 12) {
+         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
                         ForEach(person.orderedRelationships) { rel in
-                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+              HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.s) {
                                 Text(rel.displayLabel)
                                     .font(.caption.weight(.semibold))
-                                    .padding(.horizontal, 8)
-                                    .padding(.vertical, 4)
+                                    .padding(.horizontal, DesignTokens.Spacing.s)
+                                    .padding(.vertical, DesignTokens.Spacing.xs)
                                     .cardMaterial()
                                     .clipShape(Capsule(style: .continuous))
                                     .overlay(
@@ -1115,13 +1111,11 @@ HStack(alignment: .top, spacing: 16) {
                     .pickerStyle(.menu)
                     .accessibilityIdentifier("profile.relationship.type.\(draft.wrappedValue.id.uuidString)")
                     
+                    let hasError = draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     TextField("Name", text: draft.name)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
-                         .overlay(
-                             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                                 .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
-                         )
+                         .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
                     
                     if draft.wrappedValue.type == .other {
                         TextField("Custom Label", text: draft.customLabel)
@@ -1197,13 +1191,11 @@ HStack(alignment: .top, spacing: 16) {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
+                    let hasError = draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     TextField("Company Name", text: draft.companyName)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.employment.company.name.\(draft.wrappedValue.id.uuidString)")
-                         .overlay(
-                             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                                 .stroke(draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
-                         )
+                         .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
                     HStack(spacing: 12) {
                         DatePicker(
                             "Start",
@@ -1285,13 +1277,11 @@ HStack(alignment: .top, spacing: 16) {
     private func employmentRoleEditRow(role: Binding<PersonEditSession.EmploymentRoleDraft>, companyId: UUID) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
+                let hasError = role.wrappedValue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 TextField("Role Title", text: role.title)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.employment.role.title.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
-                     .overlay(
-                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                             .stroke(role.wrappedValue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
-                     )
+                     .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
                 HStack(spacing: 12) {
                     DatePicker("Start", selection: role.startDate, displayedComponents: .date)
                         .labelsHidden()
@@ -1318,7 +1308,7 @@ HStack(alignment: .top, spacing: 16) {
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
         }
-        .padding(8)
+        .padding(DesignTokens.Spacing.s)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
@@ -1395,7 +1385,7 @@ HStack(alignment: .top, spacing: 16) {
             if !company.roles.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(company.roles.sorted { $0.startDate > $1.startDate }) { role in
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                             HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.s) {
                             Text(role.title)
                                 .font(.body)
                             Spacer()
@@ -1437,13 +1427,11 @@ HStack(alignment: .top, spacing: 16) {
     private func interestEditRow(draft: Binding<PersonEditSession.InterestDraft>) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
+                let hasError = draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 TextField("Interest Name", text: draft.name)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.interest.name.\(draft.wrappedValue.id.uuidString)")
-                     .overlay(
-                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small, style: .continuous)
-                             .stroke(draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? Color.red.opacity(DesignTokens.Opacity.errorBorder) : Color.clear, lineWidth: 1)
-                     )
+                    .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
                 TextField("Detail (optional)", text: draft.detail)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.interest.detail.\(draft.wrappedValue.id.uuidString)")
@@ -1456,7 +1444,7 @@ HStack(alignment: .top, spacing: 16) {
             .buttonStyle(.borderless)
             .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
         }
-        .padding(8)
+        .padding(DesignTokens.Spacing.s)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
@@ -1585,7 +1573,7 @@ HStack(alignment: .top, spacing: 16) {
                 .foregroundColor(.primary)
                 .kerning(0.5)
             Rectangle()
-                .fill(Color.primary.opacity(0.1))
+                .fill(Color.primary.opacity(DesignTokens.Opacity.divider))
                 .frame(height: 1)
         }
     }
@@ -1602,7 +1590,7 @@ HStack(alignment: .top, spacing: 16) {
                         LinearGradient(
                             colors: [
                                 Color.white.opacity(DesignTokens.Opacity.glassStroke),
-                                Color.white.opacity(0.1),
+                                Color.white.opacity(DesignTokens.Opacity.gradientHighlightBottom),
                                 Color.clear
                             ],
                             startPoint: .topLeading,
@@ -1611,7 +1599,7 @@ HStack(alignment: .top, spacing: 16) {
                         lineWidth: 0.5
                     )
             )
-            .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 8, x: 0, y: 4)
+            .cardShadow()
     }
     
     private func infoRow(label: String, value: String) -> some View {
@@ -1723,7 +1711,7 @@ HStack(alignment: .top, spacing: 16) {
     }
     
     @ViewBuilder private var toolbarButtonCluster: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: DesignTokens.Spacing.m) {
             if isEditing {
                 cancelButton
                 saveButton
@@ -1732,12 +1720,12 @@ HStack(alignment: .top, spacing: 16) {
                 editButton
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.horizontal, DesignTokens.Spacing.l)
+        .padding(.vertical, DesignTokens.Spacing.m)
         .toolbarMaterial()
         .clipShape(Capsule())
         .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
-        .padding(16)
+        .padding(DesignTokens.Spacing.l)
     }
     
     private func quickActionButton(icon: String, action: @escaping () -> Void) -> some View {
@@ -1898,7 +1886,7 @@ HStack(alignment: .top, spacing: 16) {
     // These helper implementations unblock compilation after extracting PersonProfileView.
     // If more sophisticated styling is needed later, migrate to shared components.
     private func emptyStateView(icon: String, title: String, message: String) -> some View {
-        VStack(spacing: 12) {
+        VStack(spacing: DesignTokens.Spacing.m) {
              Image(systemName: icon)
                  .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .light, for: dynamicTypeSize))
                  .foregroundColor(.secondary)
@@ -1919,7 +1907,7 @@ HStack(alignment: .top, spacing: 16) {
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
-        .shadow(color: .black.opacity(DesignTokens.Opacity.glassShadowBase), radius: 6, x: 0, y: 3)
+        .cardShadow()
     }
 
 
