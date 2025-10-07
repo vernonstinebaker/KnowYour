@@ -137,6 +137,38 @@ public enum DesignTokens {
             startRadius: 6,
             endRadius: 35
         )
+        // Common card background gradient used across ShareViews, SelectionComponents
+        public static let cardBackground = LinearGradient(
+            colors: [
+                DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.thinOverlay),
+                DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.backgroundUltraThin),
+                Color.clear,
+                DesignTokens.Colors.glassShadow.opacity(DesignTokens.Opacity.glassShadowBase)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        // Button pressed state gradient used in TeamGridView
+        public static let buttonPressed = LinearGradient(
+            colors: [
+                DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.backgroundUltraThin),
+                Color.clear,
+                DesignTokens.Colors.glassShadow.opacity(DesignTokens.Opacity.glassShadowBase)
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
+        // Share button gradient used in ShareViews ShareButtonStyle
+        public static let shareButtonGlass = LinearGradient(
+            colors: [
+                DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.thinOverlay),
+                DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.glassShadowBase),
+                Color.clear,
+                DesignTokens.Colors.glassShadow.opacity(DesignTokens.Opacity.glassShadowBase * 1.5)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
     }
     // Spacing, corner radius, and typography tokens
     public enum Spacing {
