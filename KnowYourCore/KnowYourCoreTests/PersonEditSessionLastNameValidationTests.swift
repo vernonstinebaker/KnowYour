@@ -3,7 +3,7 @@ import Foundation
 @testable import KnowYourCore
 
 struct PersonEditSessionLastNameValidationTests {
-    @Test func testSaveBlockedOnlyWhenLastNameEmpty() async throws {
+    @Test @MainActor func testSaveBlockedOnlyWhenLastNameEmpty() async throws {
         let original = Person(firstName: "First", lastName: "Original", currentTitle: "Title", onboardDate: Date(), onboardTitle: "Title")
         var session = PersonEditSession(person: original)
         // Clear last name -> validation error expected

@@ -6,19 +6,18 @@ import SwiftData
 @MainActor
 struct DataExportServiceTests {
     // Helper to build service graph with empty state
-    private func makeServices() throws -> (PersonService, TeamService, SettingsService, DataExportService) {
-        let container = try TestModelContainerFactory.make()
-        let persistence = SwiftDataPersistenceService(container: container)
-        let personService = PersonService(persistenceService: persistence)
-        // TeamService uses its own container (for Team) already provided in make(); reuse the same container for simplicity
+    private func makeServices() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
+        let container = try await TestModelContainerFactory.make()
+        let persistence = await SwiftDataPersistenceService(container: container)
+        let personService = await PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = SettingsService(persistenceService: persistence)
+        let settingsService = await SettingsService(persistenceService: persistence)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         return (personService, teamService, settingsService, exportService)
     }
 
     @Test func testFullExportEmptyState() async throws {
-        let (personService, teamService, settingsService, exportService) = try makeServices()
+        let (personService, teamService, _, exportService) = try await makeServices()
         #expect(personService.people.isEmpty)
         #expect(teamService.teams.isEmpty)
         let export = try await exportService.createFullExport()
@@ -31,7 +30,7 @@ struct DataExportServiceTests {
     }
 
     @Test func testFullExportWithPeopleAndTeams() async throws {
-        let (personService, teamService, _, exportService) = try makeServices()
+        let (personService, teamService, _, exportService) = try await makeServices()
         // Create people
         let p1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
         let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
@@ -50,7 +49,7 @@ struct DataExportServiceTests {
     }
 
     @Test func testTeamExportSuccess() async throws {
-        let (personService, teamService, _, exportService) = try makeServices()
+        let (personService, teamService, _, exportService) = try await makeServices()
         let p1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
         let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
         try await personService.savePerson(p1)
@@ -69,14 +68,14 @@ struct DataExportServiceTests {
     }
 
     @Test func testTeamExportTeamNotFound() async throws {
-        let (_, _, _, exportService) = try makeServices()
+        let (_, _, _, exportService) = try await makeServices()
         await #expect(throws: DataExportError.teamNotFound) {
             _ = try exportService.createTeamExport(teamId: UUID())
         }
     }
 
     @Test func testShareContentFileNameFormat() async throws {
-        let (personService, teamService, _, exportService) = try makeServices()
+        let (personService, teamService, _, exportService) = try await makeServices()
         try await personService.savePerson(PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer"))
         let team = TeamFactory.make(name: "Ops", color: .green)
         teamService.addTeam(team)
@@ -92,7 +91,7 @@ struct DataExportServiceTests {
     }
 
     @Test func testExportAsJSONPrettyPrintedVsCompactSemantics() async throws {
-        let (personService, teamService, _, exportService) = try makeServices()
+        let (personService, teamService, _, exportService) = try await makeServices()
         // Seed a little data for deterministic non-empty JSON
         let p = PersonFactory.make(first: "Eve", last: "Quartz", title: "PM")
         try await personService.savePerson(p)
@@ -117,7 +116,7 @@ struct DataExportServiceTests {
     }
 
     @Test func testCreateShareContentPrettyPrintedSemanticsPreserved() async throws {
-        let (personService, teamService, _, exportService) = try makeServices()
+        let (personService, teamService, _, exportService) = try await makeServices()
         let p1 = PersonFactory.make(first: "Ian", last: "Rose", title: "QA")
         let p2 = PersonFactory.make(first: "Joan", last: "Pink", title: "SRE")
         try await personService.savePerson(p1)

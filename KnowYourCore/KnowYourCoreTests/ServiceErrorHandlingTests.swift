@@ -109,11 +109,14 @@ struct ServiceErrorHandlingTests {
     
     // MARK: - Service Error Scenarios
     
-    @Test("DataExportService handles team not found error")
+    @Test("DataExportService handles team not found error") @MainActor
     func testDataExportServiceTeamNotFound() async throws {
-        let container = try TestModelContainerFactory.make()
-        let persistence = SwiftDataPersistenceService(container: container)
-        let service = DataExportService(persistenceService: persistence)
+        let container = try await TestModelContainerFactory.make()
+        let persistence = await SwiftDataPersistenceService(container: container)
+        let personService = await PersonService(persistenceService: persistence)
+        let teamService = await TeamService(persistenceService: persistence)
+        let settingsService = await SettingsService(persistenceService: persistence)
+        let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
         // Try to export a non-existent team
         let nonExistentTeamId = UUID()
@@ -128,11 +131,14 @@ struct ServiceErrorHandlingTests {
         }
     }
     
-    @Test("DataExportService handles invalid JSON import")
+    @Test("DataExportService handles invalid JSON import") @MainActor
     func testDataExportServiceInvalidJSONImport() async throws {
-        let container = try TestModelContainerFactory.make()
-        let persistence = SwiftDataPersistenceService(container: container)
-        let service = DataExportService(persistenceService: persistence)
+        let container = try await TestModelContainerFactory.make()
+        let persistence = await SwiftDataPersistenceService(container: container)
+        let personService = await PersonService(persistenceService: persistence)
+        let teamService = await TeamService(persistenceService: persistence)
+        let settingsService = await SettingsService(persistenceService: persistence)
+        let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
         // Try to import invalid JSON
         let invalidJSON = "invalid json".data(using: .utf8)!
@@ -147,11 +153,14 @@ struct ServiceErrorHandlingTests {
         }
     }
     
-    @Test("DataExportService handles temporary file creation failure")
+    @Test("DataExportService handles temporary file creation failure") @MainActor
     func testDataExportServiceTemporaryFileFailure() async throws {
-        let container = try TestModelContainerFactory.make()
-        let persistence = SwiftDataPersistenceService(container: container)
-        let service = DataExportService(persistenceService: persistence)
+        let container = try await TestModelContainerFactory.make()
+        let persistence = await SwiftDataPersistenceService(container: container)
+        let personService = await PersonService(persistenceService: persistence)
+        let teamService = await TeamService(persistenceService: persistence)
+        let settingsService = await SettingsService(persistenceService: persistence)
+        let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
         // Create export data
         let export = try await service.createFullExport()
@@ -167,12 +176,12 @@ struct ServiceErrorHandlingTests {
         }
     }
     
-    @Test("NotificationService handles authorization failure")
+    @Test("NotificationService handles authorization failure") @MainActor
     func testNotificationServiceAuthorizationFailure() async throws {
         // Create a mock notification service that simulates denial
         // Note: In real scenarios, this would require mocking UNUserNotificationCenter
         
-        let service = NotificationService()
+        let service = await NotificationService()
         
         // Test that the error type exists and has proper description
         let error = NotificationError.notAuthorized
@@ -180,11 +189,11 @@ struct ServiceErrorHandlingTests {
         #expect(error.errorDescription!.contains("authorization"))
     }
     
-    @Test("SwiftDataPersistenceService handles model context errors")
+    @Test("SwiftDataPersistenceService handles model context errors") @MainActor
     func testPersistenceServiceModelContextErrors() async throws {
         // Create a container with invalid configuration to test error handling
-        let container = try TestModelContainerFactory.make()
-        let persistence = SwiftDataPersistenceService(container: container)
+        let container = try await TestModelContainerFactory.make()
+        let persistence = await SwiftDataPersistenceService(container: container)
         
         // Test with invalid person data that might cause encoding issues
         let person = Person(
@@ -207,11 +216,11 @@ struct ServiceErrorHandlingTests {
         }
     }
     
-    @Test("SettingsService handles persistence errors")
+    @Test("SettingsService handles persistence errors") @MainActor
     func testSettingsServicePersistenceErrors() async throws {
-        let container = try TestModelContainerFactory.make()
-        let persistence = SwiftDataPersistenceService(container: container)
-        let service = SettingsService(persistenceService: persistence)
+        let container = try await TestModelContainerFactory.make()
+        let persistence = await SwiftDataPersistenceService(container: container)
+        let service = await SettingsService(persistenceService: persistence)
         
         // Test loading settings when none exist (should return defaults)
         do {
@@ -226,7 +235,9 @@ struct ServiceErrorHandlingTests {
         // Test saving settings
         do {
             // Modify the settings
-            service.settings.biographicalDisplay.showBirthday = false
+            await service.updateSettings { settings in
+                settings.biographicalDisplay.showBirthday = false
+            }
             try await service.saveSettings()
             
             // Verify it was saved by loading again

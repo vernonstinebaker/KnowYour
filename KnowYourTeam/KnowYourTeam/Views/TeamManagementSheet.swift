@@ -144,7 +144,7 @@ struct TeamManagementSheet: View {
                     .font(.body)
                     .foregroundColor(.secondary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
+                    .padding(.horizontal, DesignTokens.Spacing.xxxl)
             }
             
             Button("Create Team") {
@@ -157,7 +157,7 @@ struct TeamManagementSheet: View {
             
             Spacer()
         }
-        .padding(.horizontal, 16)  // M spacing for section padding
+        .padding(.horizontal, DesignTokens.Spacing.l)  // M spacing for section padding
     }
     
     @ViewBuilder
@@ -182,7 +182,7 @@ struct TeamManagementSheet: View {
             
             Spacer()
         }
-        .padding(.horizontal, 16)  // M spacing for section padding
+        .padding(.horizontal, DesignTokens.Spacing.l)  // M spacing for section padding
     }
     
     // MARK: - Helper Functions
@@ -317,7 +317,7 @@ private struct EditTeamView: View {
                                 .accessibilityAddTraits(selectedColor == color ? .isSelected : [])
                         }
                     }
-                    .padding(.vertical, 8)  // S spacing for tight component spacing
+                    .padding(.vertical, DesignTokens.Spacing.s)  // S spacing for tight component spacing
                 }
             }
             .navigationTitle("Edit Team")

@@ -13,7 +13,7 @@ import Foundation
     }
 
     @Test func testValidationOnlyLastNameRequired() async throws {
-        var person = Person(firstName: "A", lastName: "B", currentTitle: "C", onboardDate: Date(), onboardTitle: "C")
+        let person = Person(firstName: "A", lastName: "B", currentTitle: "C", onboardDate: Date(), onboardTitle: "C")
         var session = PersonEditSession(person: person)
         session.firstName = "  \n " // now allowed
         session.lastName = "\t" // invalid

@@ -94,7 +94,7 @@ struct TeamPillView: View {
             #if os(iOS)
             return .primary
             #else
-             return .white.opacity(DesignTokens.Opacity.textMuted)
+              return .white.opacity(DesignTokens.Opacity.secondaryText)
             #endif
         }
     }

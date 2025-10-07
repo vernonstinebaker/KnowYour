@@ -968,7 +968,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
             TextField("Last Name", text: binding)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("profile.field.lastName")
-                .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
+                .modifier(validationModifier(hasError))
         }
     }
     
@@ -1115,7 +1115,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                     TextField("Name", text: draft.name)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
-                         .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
+                        .modifier(validationModifier(hasError))
                     
                     if draft.wrappedValue.type == .other {
                         TextField("Custom Label", text: draft.customLabel)
@@ -1195,7 +1195,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                     TextField("Company Name", text: draft.companyName)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.employment.company.name.\(draft.wrappedValue.id.uuidString)")
-                         .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
+                        .modifier(validationModifier(hasError))
                     HStack(spacing: 12) {
                         DatePicker(
                             "Start",
@@ -1281,7 +1281,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 TextField("Role Title", text: role.title)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.employment.role.title.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
-                     .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
+                    .modifier(validationModifier(hasError))
                 HStack(spacing: 12) {
                     DatePicker("Start", selection: role.startDate, displayedComponents: .date)
                         .labelsHidden()
@@ -1431,7 +1431,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 TextField("Interest Name", text: draft.name)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.interest.name.\(draft.wrappedValue.id.uuidString)")
-                    .modifier(hasError ? ValidationErrorModifier() : EmptyModifier())
+                    .modifier(validationModifier(hasError))
                 TextField("Detail (optional)", text: draft.detail)
                     .textFieldStyle(.roundedBorder)
                     .accessibilityIdentifier("profile.interest.detail.\(draft.wrappedValue.id.uuidString)")
@@ -1563,6 +1563,14 @@ HStack(spacing: DesignTokens.Spacing.s) {
             TextField(label, text: value)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("profile.field.\(id)")
+        }
+    }
+    
+    private func validationModifier(_ hasError: Bool) -> some ViewModifier {
+        if hasError {
+            return ValidationErrorModifier()
+        } else {
+            return EmptyModifier()
         }
     }
     

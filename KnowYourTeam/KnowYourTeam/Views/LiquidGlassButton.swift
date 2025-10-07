@@ -51,7 +51,7 @@ struct LiquidGlassButton: View {
                 // Hidden accessibility anchor to stabilize snapshots without visual impact
                 Text(title)
                     .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
-                    .opacity(DesignTokens.Opacity.accessibilityAnchor)
+                    .opacity(DesignTokens.Opacity.strokeSecondary)
                     .accessibilityIdentifier("liquid.glass.button.title")
                     .accessibilityLabel(title)
             }
@@ -74,7 +74,7 @@ struct LiquidGlassButton: View {
                  // Hidden accessibility anchor to stabilize snapshots without visual impact
                  Text(title)
                      .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
-                     .opacity(DesignTokens.Opacity.accessibilityAnchor)
+                     .opacity(DesignTokens.Opacity.strokeSecondary)
                      .accessibilityIdentifier("liquid.glass.button.title")
                      .accessibilityLabel(title)
              }
@@ -113,7 +113,7 @@ struct LiquidGlassMenuButton<Content: View>: View {
                 // Hidden accessibility anchor to stabilize snapshots without visual impact
                 Text(title)
                     .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
-                    .opacity(DesignTokens.Opacity.accessibilityAnchor)
+                    .opacity(DesignTokens.Opacity.strokeSecondary)
                     .accessibilityIdentifier("liquid.glass.menu.title")
                     .accessibilityLabel(title)
             }
@@ -139,7 +139,7 @@ struct LiquidGlassMenuButton<Content: View>: View {
                 // Hidden accessibility anchor to stabilize snapshots without visual impact
                 Text(title)
                     .font(DesignTokens.Typography.scaledSystem(size: 1, weight: .regular, for: dynamicTypeSize))
-                    .opacity(DesignTokens.Opacity.accessibilityAnchor)
+                    .opacity(DesignTokens.Opacity.strokeSecondary)
                     .accessibilityIdentifier("liquid.glass.menu.title")
                     .accessibilityLabel(title)
             }

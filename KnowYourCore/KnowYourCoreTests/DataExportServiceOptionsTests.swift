@@ -9,8 +9,8 @@ struct DataExportServiceOptionsTests {
         // Setup services: in-memory persistence for people/settings, SwiftData in-memory container for teams
         let persistence = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistence)
-        let settingsService = SettingsService(persistenceService: persistence)
-        let container = try TestModelContainerFactory.make()
+        let settingsService = await SettingsService(persistenceService: persistence)
+        let container = try await TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
@@ -48,8 +48,8 @@ struct DataExportServiceOptionsTests {
     @Test func testAllScopeIncludesAllPeopleAndTeams() async throws {
         let persistence = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistence)
-        let settingsService = SettingsService(persistenceService: persistence)
-        let container = try TestModelContainerFactory.make()
+        let settingsService = await SettingsService(persistenceService: persistence)
+        let container = try await TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
@@ -74,8 +74,8 @@ struct DataExportServiceOptionsTests {
     @Test func testIncludeSettingsFalseOmitsSettingsPreservesIntegrity() async throws {
         let persistence = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistence)
-        let settingsService = SettingsService(persistenceService: persistence)
-        let container = try TestModelContainerFactory.make()
+        let settingsService = await SettingsService(persistenceService: persistence)
+        let container = try await TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         

@@ -3,8 +3,8 @@ import Foundation
 @testable import KnowYourCore
 
 struct ExportIntegrityTests {
-    @Test func testExportIncludesIntegrityMetadata() async throws {
-        let people = [
+    @Test @MainActor func testExportIncludesIntegrityMetadata() async throws {
+        let people = await [
             PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer"),
             PersonDTO(id: UUID(), firstName: "John", lastName: "Smith", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Manager")
         ]
@@ -20,7 +20,7 @@ struct ExportIntegrityTests {
         #expect(!export.checksum!.isEmpty)
     }
     
-    @Test func testIntegrityValidationPassesForValidExport() async throws {
+    @Test @MainActor func testIntegrityValidationPassesForValidExport() async throws {
         let people = [
             PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
         ]
@@ -32,14 +32,14 @@ struct ExportIntegrityTests {
         #expect(export.validateIntegrity())
     }
     
-    @Test func testIntegrityValidationDetectsModifiedPeople() async throws {
+    @Test @MainActor func testIntegrityValidationDetectsModifiedPeople() async throws {
         let person1 = PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
         let person2 = PersonDTO(id: UUID(), firstName: "John", lastName: "Smith", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Manager")
         
         let export = TeamDataExport(people: [person1], teams: [])
         
         // Manually create a modified export (simulating tampering)
-        var modifiedExport = export
+        let modifiedExport = export
         // We can't directly modify because of let properties, so we'll test the checksum logic
         
         // Instead, test that different data produces different checksums
@@ -47,7 +47,7 @@ struct ExportIntegrityTests {
         #expect(export.checksum != export2.checksum)
     }
     
-    @Test func testBackwardCompatibilityWithLegacyExports() async throws {
+    @Test @MainActor func testBackwardCompatibilityWithLegacyExports() async throws {
         // Simulate legacy export without integrity metadata by decoding from JSON
         let legacyJSON = """
         {

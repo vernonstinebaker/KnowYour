@@ -110,7 +110,7 @@ struct SelectionActionButton: View {
                      LinearGradient(
                          gradient: Gradient(colors: [
                              Color.white.opacity(DesignTokens.Opacity.gradientHighlightTop),
-                             Color.white.opacity(DesignTokens.Opacity.gradientHighlightMid),
+                              Color.white.opacity(DesignTokens.Opacity.gradientHighlightBottom),
                              Color.clear,
                              Color.black.opacity(DesignTokens.Opacity.gradientShadow)
                          ]),

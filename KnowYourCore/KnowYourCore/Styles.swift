@@ -508,6 +508,7 @@ public struct FloatingShadowModifier: ViewModifier {
 // MARK: - Validation Style Modifiers
 
 public struct ValidationErrorModifier: ViewModifier {
+    public init() {}
     public func body(content: Content) -> some View {
         content
             .overlay(
@@ -530,6 +531,7 @@ public struct ValidationWarningModifier: ViewModifier {
 // MARK: - Utility Modifiers
 
 public struct EmptyModifier: ViewModifier {
+    public init() {}
     public func body(content: Content) -> some View {
         content
     }
@@ -647,7 +649,7 @@ public struct ValidationBanner: View {
         HStack(alignment: .top, spacing: 12) {
             Image.safeSystemName(severity.iconName)
                 .foregroundColor(severity.color.opacity(severity.textOpacity))
-                .font(.system(size: scaledIconSize, weight: .semibold))
+                .font(DesignTokens.Typography.scaledSystem(size: scaledIconSize, weight: .semibold, for: dynamicTypeSize))
                 .accessibilityHidden(true)
             
             VStack(alignment: .leading, spacing: 8) {
@@ -797,7 +799,7 @@ public struct DiscardChangesDialog: View {
             // Header
             VStack(spacing: DesignTokens.Spacing.s) {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(.system(size: 32, weight: .light))
+                    .font(DesignTokens.Typography.scaledSystem(size: 32, weight: .light, for: dynamicTypeSize))
                     .foregroundColor(.secondary)
                     .accessibilityHidden(true)
                 
