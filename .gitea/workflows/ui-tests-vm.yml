@@ -19,7 +19,7 @@ jobs:
           echo "Server URL: ${{ gitea.server_url }}"
           echo "SHA: ${{ gitea.sha }}"
           echo "Workspace: ${{ gitea.workspace }}"
-    steps:
+
       - name: Start Workflow
         run: |
           echo "🎉 Starting UI tests in Tart VM for ${{ gitea.event_name }} event"
