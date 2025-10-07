@@ -75,7 +75,7 @@ jobs:
           echo "❌ Timed out waiting for VM."; cat /tmp/tart-run.log; exit 1;
           
       - name: Execute Script in VM
-        working-directory: ${{ gitea.workspace }}
+        working--directory: ${{ gitea.workspace }}
         timeout-minutes: 45
         run: |
           SCRIPT_CONTENT=$(cat run_tests.sh)
@@ -84,8 +84,8 @@ jobs:
           
       - name: Upload Test Results Artifact
         if: always()
-        # *** THIS IS THE FIX: Use the official Gitea-hosted action ***
-        uses: gitea.com/actions/upload-artifact@v3
+        # *** THIS IS THE FIX: Use the official action at the last known compatible version ***
+        uses: actions/upload-artifact@v3
         with:
           name: test-results
           path: ${{ gitea.workspace }}/build_artifacts
