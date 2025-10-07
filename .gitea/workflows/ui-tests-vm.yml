@@ -31,7 +31,6 @@ jobs:
         run: |
           cat > run_tests.sh <<'EOF'
           #!/bin/bash
-          # THIS IS THE FIX: 'pipefail' makes the script fail if xcodebuild fails.
           set -ex -o pipefail
 
           SOURCE_DIR="/Volumes/My Shared Files/source"
@@ -43,13 +42,13 @@ jobs:
           mkdir -p "$ARTIFACTS_DIR"
           
           echo "--- Running KnowYourCore unit tests ---"
-          # THIS IS THE FIX: Added code signing flags to disable signing for tests.
+          # *** THIS IS THE FIX: Use the ad-hoc signing identity "-" ***
           xcodebuild test \
             -workspace KnowYourTeam.xcworkspace \
             -scheme KnowYourCore \
             -destination "platform=macOS" \
             -resultBundlePath "$ARTIFACTS_DIR/core-test-results.xcresult" \
-            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             | tee "$ARTIFACTS_DIR/core-test.log"
           
