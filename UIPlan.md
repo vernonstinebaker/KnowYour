@@ -23,6 +23,16 @@ First, we will create a centralized set of reusable styling components.
 
 ## Phase 2: Refactor `MenuBarContent` for Native macOS Feel (COMPLETED)
 
+## Profile View Layout Unification (COMPLETED)
+
+Successfully eliminated layout inconsistency between menubar and person card profile access by consolidating navigation patterns:
+
+- **Navigation Consolidation**: Removed sheet-based profile presentation from TeamGridView, ensuring all profile access uses unified `navigationDestination` pattern
+- **Responsive Enhancement**: Improved `shouldUseTwoColumnLayout` with content-aware breakpoints (720px minimum for comfortable two-column layout)
+- **Code Cleanup**: Simplified navigation state management with binding-based person selection
+
+**Result**: All profile access now provides consistent responsive layout behavior across platforms, with better space utilization and improved user experience consistency.
+
 The goal was to create a native-feeling macOS menubar extra with proper structure and functionality.
 
 - [x] **Adopt Clean VStack Structure:**
