@@ -7,20 +7,20 @@ import UniformTypeIdentifiers
 /// Main view displaying the team members in a grid layout
 struct TeamGridView: View {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamGridView")
-    
+
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
-    
+
     // Accessibility environment variables
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
-    
+
     #if os(iOS)
     // Used to align grid item width with PersonCard size
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
-    
+
     // Data export service
     private var dataExportService: DataExportService {
         DataExportService(
@@ -29,7 +29,7 @@ struct TeamGridView: View {
             settingsService: settingsService
         )
     }
-    
+
     // Selection management service
     private var selectionManager: SelectionManager {
         SelectionManager(
@@ -37,8 +37,9 @@ struct TeamGridView: View {
             teamService: teamService
         )
     }
-    
-    @State private var selectedPerson: Person?
+
+    // Person selection binding for navigation
+    @Binding var selectedPerson: Person?
     @State private var showingAddPerson = false
     @State private var showingAddTeam = false
     @State private var showingSettings = false
@@ -169,10 +170,7 @@ struct TeamGridView: View {
                 }
             }
             .sheet(isPresented: $showingSettings) { SettingsView() }
-            .sheet(isPresented: $showingTeamManagement) { TeamManagementSheet() }
-            .sheet(item: $selectedPerson) { person in
-                PersonProfileView(person: person)
-            }
+             .sheet(isPresented: $showingTeamManagement) { TeamManagementSheet() }
             .sheet(isPresented: $showingAddToTeamSheet) {
                 AddToTeamSheet(
                     selectedPeople: Array(selectedPeople),
@@ -279,20 +277,20 @@ struct TeamGridView: View {
                     spacing: gridSpacing
                 ) {
                     ForEach(filteredPeople) { person in
-                        PersonCard(
-                            person: person,
-                            isSelected: selectedPeople.contains(person.id)
-                        ) {
-                            if isSelectionMode {
-                                if selectedPeople.contains(person.id) {
-                                    selectedPeople.remove(person.id)
-                                } else {
-                                    selectedPeople.insert(person.id)
-                                }
-                            } else {
-                                selectedPerson = person
-                            }
-                        }
+                         PersonCard(
+                             person: person,
+                             isSelected: selectedPeople.contains(person.id)
+                         ) {
+                             if isSelectionMode {
+                                 if selectedPeople.contains(person.id) {
+                                     selectedPeople.remove(person.id)
+                                 } else {
+                                     selectedPeople.insert(person.id)
+                                 }
+                             } else {
+                                 selectedPerson = person
+                             }
+                         }
                     }
                 }
             }
@@ -506,13 +504,13 @@ struct TeamGridView: View {
     ] as! [any PersistentModel.Type])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
-    
+
     let persistenceService = InMemoryPersistenceService()
     let personService = PersonService(persistenceService: persistenceService)
     let teamService = TeamService(container: container)
     let settingsService = SettingsService(persistenceService: persistenceService)
-    
-    TeamGridView()
+
+    TeamGridView(selectedPerson: .constant(nil))
         .environmentObject(personService)
         .environmentObject(teamService)
         .environmentObject(settingsService)

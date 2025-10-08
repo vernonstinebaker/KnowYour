@@ -1,6 +1,7 @@
 import XCTest
 import SwiftUI
 @testable import KnowYourTeam
+import KnowYourCore
 
 final class AddTeamShortcutSheetTests: XCTestCase {
     

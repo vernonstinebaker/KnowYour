@@ -18,7 +18,7 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
-            TeamGridView()
+            TeamGridView(selectedPerson: $selectedPerson)
                 .navigationDestination(item: $selectedPerson) { person in
                     PersonProfileView(person: person)
                 }
@@ -43,7 +43,7 @@ struct ContentView: View {
             // Listen for notifications from menubar
             NotificationCenter.default.addObserver(forName: NSNotification.Name("OpenPersonProfile"), object: nil, queue: .main) { notification in
                 if let personId = notification.object as? UUID {
-                    Task {
+                    Task { @MainActor in
                         if let person = try? await personService.getPerson(withId: personId) {
                             selectedPerson = person
                         }
