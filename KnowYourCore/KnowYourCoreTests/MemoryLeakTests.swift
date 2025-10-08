@@ -7,11 +7,11 @@ import SwiftData
 struct MemoryLeakTests {
     // Helper to build service graph
     private func makeServices() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let settingsService = SettingsService(persistenceService: persistence)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         return (personService, teamService, settingsService, exportService)
     }
@@ -47,11 +47,11 @@ struct MemoryLeakTests {
         weak var weakContainer: ModelContainer?
 
         do {
-            let container = try await TestModelContainerFactory.make()
+            let container = try TestModelContainerFactory.make()
             weakContainer = container
 
-            let persistence = await SwiftDataPersistenceService(container: container)
-            let personService = await PersonService(persistenceService: persistence)
+            let persistence = SwiftDataPersistenceService(container: container)
+            let personService = PersonService(persistenceService: persistence)
 
             // Use the container
             let person = PersonFactory.make(first: "Test", last: "User", title: "Tester")
@@ -64,14 +64,12 @@ struct MemoryLeakTests {
 
     @Test func testViewModelDeallocation() async throws {
         // Test that view models don't retain services unnecessarily
-        weak var weakPersistence: SwiftDataPersistenceService?
 
         do {
-            let container = try await TestModelContainerFactory.make()
-            let persistence = await SwiftDataPersistenceService(container: container)
-            weakPersistence = persistence
+            let container = try TestModelContainerFactory.make()
+            let persistence = SwiftDataPersistenceService(container: container)
 
-            let personService = await PersonService(persistenceService: persistence)
+            let personService = PersonService(persistenceService: persistence)
             // Simulate view model usage
             _ = await personService.people
         }

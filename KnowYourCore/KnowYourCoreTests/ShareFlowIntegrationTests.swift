@@ -101,7 +101,7 @@ struct ShareFlowIntegrationTests {
         #expect(teamExport.validateIntegrity())
 
         // Create share content and get JSON
-        let shareContent = try exportService.createShareContent(export: teamExport)
+        _ = try exportService.createShareContent(export: teamExport)
         let jsonData = try exportService.exportAsJSON(teamExport)
 
         // Simulate import from JSON (merge strategy)
@@ -118,7 +118,7 @@ struct ShareFlowIntegrationTests {
     }
 
     @Test func testShareContentIntegrityValidation() async throws {
-        let (personService, teamService, _, exportService) = try await makeServicesWithData()
+        let (_, _, _, exportService) = try await makeServicesWithData()
 
         let export = try await exportService.buildExport(options: .init(scope: .all))
         let shareContent = try exportService.createShareContent(export: export)
@@ -138,7 +138,7 @@ struct ShareFlowIntegrationTests {
     }
 
     @Test func testCrossPlatformJSONCompatibility() async throws {
-        let (personService, teamService, _, exportService) = try await makeServicesWithData()
+        let (_, _, _, exportService) = try await makeServicesWithData()
 
         let export = try await exportService.buildExport(options: .init(scope: .all))
 
@@ -158,12 +158,12 @@ struct ShareFlowIntegrationTests {
     }
 
     @Test func testImportWithSettingsIncluded() async throws {
-        let (personService, teamService, settingsService, exportService) = try await makeServicesWithData()
+        let (_, _, settingsService, exportService) = try await makeServicesWithData()
 
         // Modify settings
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
-        await settingsService.saveSettings()
+        try await settingsService.saveSettings()
 
         // Export with settings
         let export = try await exportService.buildExport(options: .init(scope: .all))
@@ -175,7 +175,7 @@ struct ShareFlowIntegrationTests {
         // Import with replace to test settings restoration
         try await exportService.importAndApplyData(importedExport, mergeStrategy: .replace)
 
-        let restoredSettings = await settingsService.settings
+        let restoredSettings = settingsService.settings
         #expect(restoredSettings.notificationSettings.isEnabled == true)
     }
 }

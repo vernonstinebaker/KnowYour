@@ -4,7 +4,7 @@ import Foundation
 
 struct ExportIntegrityTests {
     @Test @MainActor func testExportIncludesIntegrityMetadata() async throws {
-        let people = await [
+        let people = [
             PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer"),
             PersonDTO(id: UUID(), firstName: "John", lastName: "Smith", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Manager")
         ]
