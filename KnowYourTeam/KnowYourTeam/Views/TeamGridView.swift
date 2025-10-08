@@ -153,12 +153,7 @@ struct TeamGridView: View {
             #endif
             .searchable(text: $searchText, prompt: "Search names or titles")
             .toolbar { toolbarContent }
-            #if os(iOS)
-            .toolbarColorScheme(.dark, for: .navigationBar)
-            .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-            #else
-            .toolbarBackground(.ultraThinMaterial, for: .windowToolbar)
-            #endif
+            .toolbarMaterial()
             .sheet(isPresented: $showingAddPerson) {
                 AddPersonView { person in
                     Task { try await personService.savePerson(person) }
