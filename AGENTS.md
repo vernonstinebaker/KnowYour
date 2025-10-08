@@ -222,6 +222,12 @@ type(scope): description
 - Provide explicit guardrails (opacity caps, stroke limits) for consistent aesthetic
 - Simplify refactors by decoupling views from raw material / gradient values
 
+### Key Learnings from "+" Button Implementation
+- **Fuzziness Issue**: Applying opacity directly to materials (e.g., `.regularMaterial.opacity(0.6)`) can cause rendering artifacts and border fuzziness, even if visually appealing.
+- **Compliance Fix**: Use pure system materials (`.regularMaterial`) without opacity modifiers, then apply depth through gradient overlays on colors.
+- **Visual Balance**: The final implementation uses `.regularMaterial` with a linear gradient overlay (white/clear/black opacities) and a subtle white stroke (0.4 opacity, 0.5 lineWidth) to achieve crisp, glassy appearance while passing App Store review.
+- **Testing**: Always verify on actual devices/simulators; screenshots may not reveal rendering issues like fuzziness.
+
 ### Token & Shared Style Groups (Current)
 - Opacity: toolbar, interactive surfaces, pill selected/unselected, strokes, gradients
 - Layout: consistent spacing, capsule/pill heights, grid spacing, paddings
