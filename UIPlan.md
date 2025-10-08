@@ -9,10 +9,10 @@ First, we will create a centralized set of reusable styling components.
 - [x] **Create `GlassCardBackground` Style:**
     -   Create a `ViewModifier` or `View.background()` extension that applies the core "Liquid Glass" card aesthetic: `.cardMaterial()`, a consistent corner radius, and the subtle gradient stroke. This will be the building block for all card-like interfaces.
 
-- [ ] **Create `SectionHeader` View:**
+- [x] **Create `SectionHeader` View:**
     -   Extract the `sectionHeader` from `PersonProfileView` into a reusable `View`. It will take a `title` and be used to style headers in `Form`, `List`, and custom `ScrollView` layouts.
 
-- [ ] **Create `FloatingToolbar` View:**
+- [x] **Create `FloatingToolbar` View:**
     -   Create a reusable view that replicates the floating, capsule-shaped toolbar from `PersonProfileView`. It will accept a `@ViewBuilder` for its content, allowing us to place any combination of buttons within it.
 
 ## Phase 2: Refactor `MenuBarContent` for Native macOS Feel
