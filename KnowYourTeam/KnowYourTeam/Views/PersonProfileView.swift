@@ -137,12 +137,7 @@ struct PersonProfileView: View {
             }
         }
         .toolbar { toolbarContent }
-        #if os(iOS)
-        .toolbarColorScheme(.dark, for: .navigationBar)
-        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
-        #else
-        .toolbarBackground(.ultraThinMaterial, for: .windowToolbar)
-        #endif
+        .toolbarMaterial()
         #if os(macOS)
         .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
         #endif
@@ -1785,40 +1780,68 @@ HStack(spacing: DesignTokens.Spacing.s) {
         .buttonStyle(.plain)
     }
     
-    private var doneButton: some View { Button("Done") { dismiss() } }
-    private var editButton: some View { Button("Edit") { beginEditing() }.accessibilityIdentifier("profile.edit.button") }
-    private var cancelButton: some View { Button("Cancel") { cancelEdits(discardConfirmed: false) }.accessibilityIdentifier("profile.edit.cancel") }
-    private var saveButton: some View { Button(action: performSave) { Group { if isSaving { ProgressView() } else { Text("Save") } } }.disabled(!canSave).accessibilityIdentifier("profile.edit.save") }
+    private var doneButton: some View {
+        Button(action: { dismiss() }) {
+            Image(systemName: "checkmark")
+        }
+        .accessibilityLabel("Done")
+    }
+
+    private var editButton: some View {
+        Button(action: beginEditing) {
+            Image(systemName: "pencil")
+        }
+        .accessibilityLabel("Edit")
+        .accessibilityIdentifier("profile.edit.button")
+    }
+
+    private var cancelButton: some View {
+        Button(action: { cancelEdits(discardConfirmed: false) }) {
+            Image(systemName: "xmark")
+        }
+        .accessibilityLabel("Cancel")
+        .accessibilityIdentifier("profile.edit.cancel")
+    }
+
+    private var saveButton: some View {
+        Button(action: performSave) {
+            if isSaving {
+                ProgressView()
+            } else {
+                Image(systemName: "checkmark")
+            }
+        }
+        .disabled(!canSave)
+        .accessibilityLabel("Save")
+        .accessibilityIdentifier("profile.edit.save")
+    }
 
     // MARK: - Liquid Glass Toolbar Button Style
     private struct LiquidGlassToolbarButtonStyle: ButtonStyle {
         let isProminent: Bool
 
-        @Environment(\.colorScheme) private var colorScheme
-
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
-                .font(.system(size: 13, weight: isProminent ? .semibold : .regular))
+                .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(isProminent ? .white : .primary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
+                .frame(width: 28, height: 28)
                 .background {
                     if isProminent {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        Circle()
                             .fill(Color.accentColor)
                             .shadow(color: Color.black.opacity(0.2), radius: 2, x: 0, y: 1)
                     } else {
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        Circle()
                             .fill(.ultraThinMaterial)
                             .overlay(
-                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                Circle()
                                     .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
                             )
                             .shadow(color: Color.black.opacity(0.1), radius: 1, x: 0, y: 1)
                     }
                 }
                 .opacity(configuration.isPressed ? 0.8 : 1.0)
-                .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+                .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
                 .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
         }
     }

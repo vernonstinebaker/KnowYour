@@ -22,11 +22,21 @@ struct MenuBarContent: View {
         VStack(alignment: .leading, spacing: 8) {
             // Profile editing actions (shown when editing)
             if isEditingProfile {
-                Button("Done") { finishEditing() }
+                HStack(spacing: 8) {
+                    Button(action: finishEditing) {
+                        Image(systemName: "checkmark")
+                            .frame(width: 16, height: 16)
+                    }
                     .buttonStyle(.plain)
-                    .font(.system(size: 14, weight: .semibold))
-                Button("Cancel") { cancelEditing() }
+                    .help("Done")
+
+                    Button(action: cancelEditing) {
+                        Image(systemName: "xmark")
+                            .frame(width: 16, height: 16)
+                    }
                     .buttonStyle(.plain)
+                    .help("Cancel")
+                }
                 Divider()
             }
 
@@ -51,13 +61,28 @@ struct MenuBarContent: View {
                 }
                 Divider()
             }
-            Button("Add Person…") { addPerson() }
+            HStack(spacing: 8) {
+                Button(action: addPerson) {
+                    Image(systemName: "person.badge.plus")
+                        .frame(width: 16, height: 16)
+                }
                 .buttonStyle(.plain)
-            Button("Add Team…") { addTeam() }
+                .help("Add Person")
+
+                Button(action: addTeam) {
+                    Image(systemName: "person.3.sequence")
+                        .frame(width: 16, height: 16)
+                }
                 .buttonStyle(.plain)
+                .help("Add Team")
+            }
             Divider()
-            Button("Quit KnowYourTeam") { quitApp() }
-                .buttonStyle(.plain)
+            Button(action: quitApp) {
+                Image(systemName: "power")
+                    .frame(width: 16, height: 16)
+            }
+            .buttonStyle(.plain)
+            .help("Quit KnowYourTeam")
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 10)
