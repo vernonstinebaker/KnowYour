@@ -99,4 +99,9 @@ public final class EmploymentCompany: Identifiable, Codable, Hashable {
     }
     
     public var hasOpenRole: Bool { roles.contains { $0.endDate == nil } }
+    
+    /// The title of the current or most recent role
+    public var roleTitle: String {
+        roles.first(where: { $0.isCurrent })?.title ?? roles.last?.title ?? ""
+    }
 }

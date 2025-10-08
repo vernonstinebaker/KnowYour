@@ -19,6 +19,8 @@ struct TeamManagementSheet: View {
     @State private var teamToDelete: Team?
     @State private var showingDeleteConfirmation = false
     @State private var teamToEdit: Team?
+    @State private var teamToManage: Team?
+    @State private var isEditing = false
     
     // Filtered teams based on search
     private var filteredTeams: [Team] {
@@ -53,36 +55,33 @@ struct TeamManagementSheet: View {
             .searchable(text: $searchText, prompt: "Search teams...")
             .toolbar {
                 #if os(iOS)
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    HStack(spacing: DesignTokens.Spacing.m) {
-                        Button(action: { showingAddTeam = true }) {
-                            Image(systemName: "plus")
-                                .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
-                                .foregroundColor(.accentColor)
-                        }
-                        .accessibilityLabel("Add Team")
-                        
-                        Button("Done") {
-                            dismiss()
-                        }
-                        .font(DesignTokens.Typography.body)
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button("Done") {
+                        dismiss()
                     }
+                    .font(DesignTokens.Typography.body)
+                }
+                
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button(isEditing ? "Done" : "Edit") {
+                        isEditing.toggle()
+                    }
+                    .font(DesignTokens.Typography.body)
                 }
                 #else
-                ToolbarItem(placement: .automatic) {
-                    HStack(spacing: DesignTokens.Spacing.s) {
-                        Button(action: { showingAddTeam = true }) {
-                            Image(systemName: "plus")
-                                .accessibilityLabel("Add Team")
-                        }
-                        .buttonStyle(.plain)
-                        
-                        Button("Done") {
-                            dismiss()
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.small)
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Done") {
+                        dismiss()
                     }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+                
+                ToolbarItem(placement: .primaryAction) {
+                    Button(isEditing ? "Done" : "Edit") {
+                        isEditing.toggle()
+                    }
+                    .buttonStyle(.plain)
                 }
                 #endif
             }
@@ -94,6 +93,11 @@ struct TeamManagementSheet: View {
         }
         .sheet(item: $teamToEdit) { team in
             EditTeamView(team: team)
+        }
+        .sheet(item: $teamToManage) { team in
+            TeamMembershipView(team: team)
+                .environmentObject(teamService)
+                .environmentObject(personService)
         }
         .confirmationDialog(
             "Delete Team",
@@ -123,9 +127,22 @@ struct TeamManagementSheet: View {
                 TeamRowView(
                     team: team,
                     memberCount: memberCount(for: team),
+                    isEditing: isEditing,
                     onEdit: { editTeam(team) },
-                    onDelete: { confirmDelete(team) }
+                    onDelete: { confirmDelete(team) },
+                    onManageMembers: { manageTeamMembers(team) }
                 )
+            }
+            
+            // Add Team button - shown only when editing, inline with the list
+            if isEditing {
+                Button(action: { showingAddTeam = true }) {
+                    Label("Add Team", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("team.management.add")
+                .listRowBackground(Color.clear)
             }
         }
         #if os(iOS)
@@ -206,6 +223,10 @@ struct TeamManagementSheet: View {
         teamToEdit = team
     }
     
+    private func manageTeamMembers(_ team: Team) {
+        teamToManage = team
+    }
+    
     private func confirmDelete(_ team: Team) {
         teamToDelete = team
         showingDeleteConfirmation = true
@@ -221,8 +242,10 @@ struct TeamManagementSheet: View {
 private struct TeamRowView: View {
     let team: Team
     let memberCount: Int
+    let isEditing: Bool
     let onEdit: () -> Void
     let onDelete: () -> Void
+    let onManageMembers: () -> Void
     
     var body: some View {
         HStack(spacing: 12) {
@@ -259,23 +282,31 @@ private struct TeamRowView: View {
             
             Spacer()
             
-            // Inline actions for consistency with Quiet Hours editor
-            HStack(spacing: 8) {
-                Button("Edit") { onEdit() }
-                    .font(.caption)
-                    .foregroundColor(.accentColor)
+            // Show actions only when editing
+            if isEditing {
+                HStack(spacing: DesignTokens.Spacing.s) {
+                    Button { onEdit() } label: {
+                        Image(systemName: "pencil")
+                    }
+                    .buttonStyle(.borderless)
                     .accessibilityIdentifier("team.row.edit.\(team.id)")
                     .accessibilityLabel("Edit Team")
-                
-                Button(role: .destructive) { onDelete() } label: {
-                    Image(systemName: "trash")
+                    
+                    Button(role: .destructive) { onDelete() } label: {
+                        Image(systemName: "trash")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityIdentifier("team.row.delete.\(team.id)")
+                    .accessibilityLabel("Delete Team")
                 }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("team.row.delete.\(team.id)")
-                .accessibilityLabel("Delete Team")
             }
         }
         .contentShape(Rectangle())
+        .onTapGesture {
+            if isEditing {
+                onManageMembers()
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Team: \(team.name). \(memberCount) members. \(team.teamDescription ?? "")")
     }

@@ -263,6 +263,18 @@ public extension Person {
         guard let birthday = birthday else { return nil }
         return Calendar.current.dateComponents([.year], from: birthday, to: Date()).year
     }
+
+    /// Initials from first and last name
+    var initials: String {
+        let firstInitial = firstName.first?.uppercased() ?? ""
+        let lastInitial = lastName.first?.uppercased() ?? ""
+        return firstInitial + lastInitial
+    }
+
+    /// Current employment (companies where isCurrent == true)
+    var currentEmployment: [EmploymentCompany] {
+        employmentHistory.filter { $0.isCurrent }
+    }
 }
 
 // MARK: - Mutating Methods

@@ -251,6 +251,7 @@ struct SettingsView: View {
                                     .foregroundColor(.secondary)
                             }
                             .padding(.vertical, DesignTokens.Spacing.xs)
+                            .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
                     } header: {
