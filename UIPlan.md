@@ -21,14 +21,23 @@ First, we will create a centralized set of reusable styling components.
 - [x] **Create `FloatingToolbar` View:**
     -   Create a reusable view that replicates the floating, capsule-shaped toolbar from `PersonProfileView`. It will accept a `@ViewBuilder` for its content, allowing us to place any combination of buttons within it.
 
-## Phase 2: Refactor `MenuBarContent` for Native macOS Feel
+## Phase 2: Refactor `MenuBarContent` for Native macOS Feel (COMPLETED)
 
-The goal is to replace the custom `VStack` of buttons with a standard `Menu` structure to feel more like a native `MenuBarExtra`.
+The goal was to create a native-feeling macOS menubar extra with proper structure and functionality.
 
-- [ ] **Adopt `Menu` Structure:**
-    -   The root of the menu bar content should be a standard SwiftUI `Menu`.
-    -   "Recent People" should be a `Section` within the `Menu`, with each person represented by a `Button` inside that section.
-    -   Use `Divider()` between logical groups of actions (e.g., between "Recent People" and "Add Person", and between "Open" and "Quit").
+- [x] **Adopt Clean VStack Structure:**
+    -   Use `VStack` with `Button`s styled with `.buttonStyle(.plain)` for native text appearance.
+    -   "Recent People" section displays profile images, names, and titles in a clean layout.
+    -   Use `Divider()` between logical groups of actions.
+
+- [x] **Implement Quick Add Functionality:**
+    -   Add "Add Person" and "Add Team" buttons that open sheets in the main app window.
+    -   Include color selection for team creation with visual picker.
+    -   Use notification-based communication between menubar and main app.
+
+- [x] **Add Profile Navigation:**
+    -   Clicking recent people opens `PersonProfileView` via notifications.
+    -   Maintains app navigation state and provides direct access to detailed views.
     -   Actions like "Add Person…", "Open KnowYourTeam", and "Quit" should be standard `Button`s within the `Menu`.
 
 - [ ] **Leverage System Icons and Keyboard Shortcuts:**
