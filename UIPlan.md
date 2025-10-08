@@ -44,6 +44,17 @@ Implemented macOS-native editing UX by adding Done/Cancel buttons to the menubar
 
 **Result**: Primary editing actions are always accessible in macOS menubar, providing native UX that follows platform conventions.
 
+## Window Toolbar Done/Edit Actions (COMPLETED)
+
+Moved Done/Edit buttons from content overlay to proper window toolbar placement:
+
+- **Toolbar Integration**: Replaced floating overlay with standard `.confirmationAction` and `.cancellationAction` toolbar items
+- **Window Titlebar**: Buttons now appear in the window's titlebar area alongside 'KnowYourTeam' title
+- **macOS Native**: Follows macOS HIG for window toolbar actions instead of content overlays
+- **Cross-Platform**: iOS maintains existing toolbar buttons while macOS uses native window toolbar
+
+**Result**: Provides expected macOS behavior where primary actions appear in window chrome, not content area.
+
 The goal was to create a native-feeling macOS menubar extra with proper structure and functionality.
 
 - [x] **Adopt Clean VStack Structure:**
