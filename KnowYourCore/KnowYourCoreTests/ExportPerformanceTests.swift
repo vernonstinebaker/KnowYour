@@ -51,7 +51,7 @@ struct ExportPerformanceTests {
 
         // Measure export time
         let startTime = Date()
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
         let exportTime = Date().timeIntervalSince(startTime)
 
         #expect(export.people.count == 1000, "Should export all people")
@@ -65,7 +65,7 @@ struct ExportPerformanceTests {
         // Create large dataset
         try await createLargeDataset(personService: personService, teamService: teamService, peopleCount: 1000)
 
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
 
         // Measure JSON serialization time
         let startTime = Date()
@@ -81,7 +81,7 @@ struct ExportPerformanceTests {
 
         // Create and export large dataset
         try await createLargeDataset(personService: personService, teamService: teamService, peopleCount: 500)
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
         let jsonData = try exportService.exportAsJSON(export, prettyPrinted: false)
 
         // Clear data
@@ -105,7 +105,7 @@ struct ExportPerformanceTests {
         // Measure background export
         let startTime = Date()
         let export = try await Task.detached {
-            try await exportService.createFullExport()
+            try await exportService.buildExport(options: .init(scope: .all))
         }.value
         let exportTime = Date().timeIntervalSince(startTime)
 
@@ -120,7 +120,7 @@ struct ExportPerformanceTests {
         try await createLargeDataset(personService: personService, teamService: teamService, peopleCount: 1000)
 
         // Export and check memory (in practice, we'd use Instruments, but here we just ensure it completes)
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
         let jsonData = try exportService.exportAsJSON(export, prettyPrinted: false)
 
         #expect(jsonData.count > 100000, "Large JSON should be generated without memory issues")

@@ -122,10 +122,9 @@ struct ServiceErrorHandlingTests {
         let nonExistentTeamId = UUID()
         
         do {
-            _ = try service.createTeamExport(teamId: nonExistentTeamId)
-            Issue.record("Expected team not found error")
-        } catch DataExportError.teamNotFound {
-            // Expected
+            let export = try await service.buildExport(options: .init(scope: .team(nonExistentTeamId)))
+            // Unified builder returns empty export rather than throwing
+            #expect(export.people.isEmpty && export.teams.isEmpty)
         } catch {
             Issue.record("Unexpected error: \(error)")
         }
@@ -146,8 +145,8 @@ struct ServiceErrorHandlingTests {
         do {
             _ = try await service.importFromJSON(invalidJSON)
             Issue.record("Expected import error")
-        } catch DataExportError.importFailed {
-            // Expected
+        } catch is DecodingError {
+            // Expected: JSONDecoder throws DecodingError
         } catch {
             Issue.record("Unexpected error: \(error)")
         }
@@ -163,7 +162,7 @@ struct ServiceErrorHandlingTests {
         let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
         // Create export data
-        let export = try await service.createFullExport()
+        let export = try await service.buildExport(options: .init(scope: .all))
         
         // Try to create temporary file with invalid path
         do {

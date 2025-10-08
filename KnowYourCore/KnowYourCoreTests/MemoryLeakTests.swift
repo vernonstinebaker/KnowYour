@@ -32,7 +32,7 @@ struct MemoryLeakTests {
             // Perform some operations
             let person = PersonFactory.make(first: "Test", last: "User", title: "Tester")
             try await personService.savePerson(person)
-            let export = try await exportService.createFullExport()
+            let export = try await exportService.buildExport(options: .init(scope: .all))
             #expect(export.people.count == 1)
         }
 
@@ -96,7 +96,7 @@ struct MemoryLeakTests {
         // Export and clear references
         var export: TeamDataExport?
         do {
-            export = try await exportService.createFullExport()
+            export = try await exportService.buildExport(options: .init(scope: .all))
             #expect(export!.people.count == 100)
         }
 
@@ -104,7 +104,7 @@ struct MemoryLeakTests {
         export = nil
 
         // Force garbage collection (not guaranteed, but test that operations still work)
-        let newExport = try await exportService.createFullExport()
+        let newExport = try await exportService.buildExport(options: .init(scope: .all))
         #expect(newExport.people.count == 100, "Data should persist after cleanup")
     }
 
@@ -120,7 +120,7 @@ struct MemoryLeakTests {
 
         var export: TeamDataExport?
         do {
-            export = try await exportService.createFullExport()
+            export = try await exportService.buildExport(options: .init(scope: .all))
         }
 
         // Clear export

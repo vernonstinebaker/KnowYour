@@ -20,7 +20,7 @@ struct DataExportServiceTests {
         let (personService, teamService, _, exportService) = try await makeServices()
         #expect(personService.people.isEmpty)
         #expect(teamService.teams.isEmpty)
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
         #expect(export.people.isEmpty)
         #expect(export.teams.isEmpty)
         #expect(export.settings != nil)
@@ -39,7 +39,7 @@ struct DataExportServiceTests {
         // Create team with members
         let team = TeamFactory.make(name: "Design", color: .blue, members: [p1.id, p2.id])
         teamService.addTeam(team)
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
         #expect(export.people.count == 2)
         #expect(export.teams.count == 1)
         let exportedTeam = try #require(export.teams.first)
@@ -56,22 +56,22 @@ struct DataExportServiceTests {
         try await personService.savePerson(p2)
         let team = TeamFactory.make(name: "Core", color: .purple, members: [p1.id])
         teamService.addTeam(team)
-        var export = try exportService.createTeamExport(teamId: team.id)
+        var export = try await exportService.buildExport(options: .init(scope: .team(team.id)))
         #expect(export.people.count == 1)
         #expect(export.people.first?.id == p1.id)
         // Add second member then re-export
         teamService.addPersonToTeam(personId: p2.id, teamId: team.id)
-        export = try exportService.createTeamExport(teamId: team.id)
+        export = try await exportService.buildExport(options: .init(scope: .team(team.id)))
         #expect(export.people.count == 2)
         let json = try exportService.exportAsJSON(export)
         ExportVerifier.assertSortedKeys(jsonData: json)
     }
 
-    @Test func testTeamExportTeamNotFound() async throws {
+    @Test func testTeamExportTeamNotFoundYieldsEmptyExport() async throws {
         let (_, _, _, exportService) = try await makeServices()
-        await #expect(throws: DataExportError.teamNotFound) {
-            _ = try exportService.createTeamExport(teamId: UUID())
-        }
+        let export = try await exportService.buildExport(options: .init(scope: .team(UUID())))
+        #expect(export.people.isEmpty)
+        #expect(export.teams.isEmpty)
     }
 
     @Test func testShareContentFileNameFormat() async throws {
@@ -79,7 +79,7 @@ struct DataExportServiceTests {
         try await personService.savePerson(PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer"))
         let team = TeamFactory.make(name: "Ops", color: .green)
         teamService.addTeam(team)
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
         let content = try exportService.createShareContent(export: export)
         #expect(content.fileName.hasPrefix("KnowYourTeam-Export-"))
         #expect(content.fileName.hasSuffix(".json"))
@@ -97,7 +97,7 @@ struct DataExportServiceTests {
         try await personService.savePerson(p)
         let t = TeamFactory.make(name: "PMO", color: .orange, members: [p.id])
         teamService.addTeam(t)
-        let export = try await exportService.createFullExport()
+        let export = try await exportService.buildExport(options: .init(scope: .all))
 
         let pretty = try exportService.exportAsJSON(export, prettyPrinted: true)
         let compact = try exportService.exportAsJSON(export, prettyPrinted: false)
@@ -128,10 +128,35 @@ struct DataExportServiceTests {
         
         // Run export on background thread
         let export = try await Task.detached {
-            try await exportService.createFullExport()
+            try await exportService.buildExport(options: .init(scope: .all))
         }.value
         
         #expect(export.people.count == 2)
         #expect(export.teams.count == 1)
+    }
+    
+    @Test func testExportExcludeSettingsOmitsSettingsButKeepsIntegrity() async throws {
+        let (personService, teamService, settingsService, exportService) = try await makeServices()
+        // Seed a bit of data
+        let p = PersonFactory.make(first: "Ivy", last: "Neon", title: "Lead")
+        try await personService.savePerson(p)
+        let t = TeamFactory.make(name: "Leads", color: .pink, members: [p.id])
+        teamService.addTeam(t)
+        
+        // Ensure there are non-default settings to prove omission
+        try await settingsService.updateNotificationSettings(NotificationSettings(enabledCategories: [.birthdays], quietHours: QuietHours(ranges: [])))
+        
+        let include = try await exportService.buildExport(options: .init(scope: .all, includeSettings: true))
+        let exclude = try await exportService.buildExport(options: .init(scope: .all, includeSettings: false))
+        
+        #expect(include.settings != nil)
+        #expect(exclude.settings == nil)
+        #expect(include.people.count == exclude.people.count)
+        #expect(include.teams.count == exclude.teams.count)
+        #expect(include.peopleCount == exclude.peopleCount)
+        #expect(include.teamsCount == exclude.teamsCount)
+        #expect(include.checksum != exclude.checksum) // Settings affect checksum when included
+        #expect(include.validateIntegrity())
+        #expect(exclude.validateIntegrity())
     }
 }

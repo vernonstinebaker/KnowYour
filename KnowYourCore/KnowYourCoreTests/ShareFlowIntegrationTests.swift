@@ -95,7 +95,7 @@ struct ShareFlowIntegrationTests {
         let engineeringTeam = try #require(teamService.teams.first { $0.name == "Engineering" })
 
         // Export team data
-        let teamExport = try exportService.createTeamExport(teamId: engineeringTeam.id)
+        let teamExport = try await exportService.buildExport(options: .init(scope: .team(engineeringTeam.id)))
         #expect(teamExport.people.count == 2) // Alice and Bob
         #expect(teamExport.teams.count == 1) // Engineering team
         #expect(teamExport.validateIntegrity())

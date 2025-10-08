@@ -21,6 +21,7 @@ public class DataExportService {
     }()
     
     /// Creates a complete export of all team data
+    @available(*, deprecated, message: "Use buildExport(options:) instead")
     public func createFullExport() async throws -> TeamDataExport {
         let people = personService.people
         let teams = teamService.teams
@@ -59,6 +60,7 @@ public class DataExportService {
     }
     
     /// Legacy method retained until call sites migrated; prefer buildExport(options:)
+    @available(*, deprecated, message: "Use buildExport(options:) with .team scope instead")
     public func createTeamExport(teamId: UUID) throws -> TeamDataExport {
         let memberIds = teamService.getTeamMembers(teamId: teamId)
         let teamMembers = personService.people.filter { memberIds.contains($0.id) }
