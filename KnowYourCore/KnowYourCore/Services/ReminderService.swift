@@ -151,9 +151,9 @@ public class ReminderService: ObservableObject {
     private func calculateReminderDate(for eventDate: Date, daysInAdvance: Int) -> Date? {
         let calendar = Calendar.current
         
-        // Get this year's occurrence of the event
+        // Get this year's occurrence of the event, preserving time-of-day
         let now = Date()
-        var eventComponents = calendar.dateComponents([.month, .day], from: eventDate)
+        var eventComponents = calendar.dateComponents([.month, .day, .hour, .minute, .second, .nanosecond], from: eventDate)
         eventComponents.year = calendar.component(.year, from: now)
         
         guard var thisYearEvent = calendar.date(from: eventComponents) else { return nil }
@@ -165,7 +165,7 @@ public class ReminderService: ObservableObject {
             thisYearEvent = nextYearEvent
         }
         
-        // Calculate reminder date
+        // Calculate reminder date by subtracting whole days, keeping the event time
         guard let reminderDate = calendar.date(byAdding: .day, value: -daysInAdvance, to: thisYearEvent) else {
             return nil
         }

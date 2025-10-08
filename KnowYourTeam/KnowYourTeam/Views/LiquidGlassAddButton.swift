@@ -11,9 +11,12 @@ struct GlassAddButtonStyle: ButtonStyle {
             .animation(reduceMotion ? nil : .spring(response: 0.2, dampingFraction: 0.8), value: configuration.isPressed)
             .background(
                 ZStack {
-                    // Enhanced base glass material
+                    // Use a more translucent material for the floating button
                     Circle()
-                        .cardMaterial()
+                        .fill(.ultraThinMaterial)
+                        .overlay(
+                            Circle().fill(Color.accentColor.opacity(DesignTokens.Opacity.colorTintSubtle))
+                        )
                     
                     // Enhanced gradient overlay for depth
                     Circle()
