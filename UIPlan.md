@@ -2,6 +2,12 @@
 
 This plan outlines a holistic refactoring of the application's UI to create a consistent "Liquid Glass" aesthetic, while maximizing the use of standard, idiomatic SwiftUI components for better performance, accessibility, and maintainability. It incorporates feedback to review and refactor `MenuBarContent`, `PersonProfileView`, and `TeamGridView` alongside the original targets.
 
+## Liquid Glass Compliance Notes
+- **Material Usage**: Always use pure system materials (`.ultraThinMaterial`, `.regularMaterial`) without `.opacity()` modifiers to ensure App Store review compliance.
+- **Depth Effects**: Apply gradients and overlays on colors, not materials, to achieve visual depth.
+- **Testing**: Verify on devices/simulators for rendering artifacts; screenshots may hide issues like border fuzziness.
+- **Key Learning**: From add button implementation - opacity on materials causes fuzziness; use pure materials + color overlays for crisp, compliant results.
+
 ## Phase 1: Foundational Styling Components
 
 First, we will create a centralized set of reusable styling components.
