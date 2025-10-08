@@ -1729,19 +1729,15 @@ HStack(spacing: DesignTokens.Spacing.s) {
         ToolbarItem(placement: .confirmationAction) {
             if isEditing {
                 saveButton
-                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: true))
             } else {
                 doneButton
-                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: false))
             }
         }
         ToolbarItem(placement: .cancellationAction) {
             if isEditing {
                 cancelButton
-                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: false))
             } else {
                 editButton
-                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: false))
             }
         }
     }
