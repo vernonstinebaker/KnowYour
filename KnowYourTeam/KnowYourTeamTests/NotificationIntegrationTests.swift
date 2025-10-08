@@ -8,6 +8,19 @@ import UserNotifications
 @MainActor
 struct NotificationIntegrationTests {
 
+    // Helper: next occurrence of a month/day from a base date (today)
+    private func nextOccurrence(of eventDate: Date, from now: Date = Date()) -> Date {
+        let calendar = Calendar.current
+        var comps = calendar.dateComponents([.month, .day], from: eventDate)
+        comps.year = calendar.component(.year, from: now)
+        var next = calendar.date(from: comps) ?? eventDate
+        if next < now {
+            comps.year = (calendar.component(.year, from: now) + 1)
+            next = calendar.date(from: comps) ?? next
+        }
+        return next
+    }
+
     // Helper to create services with test data
     private func makeServicesWithData() async throws -> (PersonService, SettingsService, NotificationService, ReminderService) {
         let container = try TestModelContainerFactory.make()
@@ -28,10 +41,10 @@ struct NotificationIntegrationTests {
 
         // Set birthdays and work anniversaries
         person1.birthday = Calendar.current.date(byAdding: .day, value: 7, to: Date()) // 7 days from now
-        person1.employmentStartDate = Calendar.current.date(byAdding: .month, value: -1, to: Date()) // 1 month ago
+        person1.onboardDate = try #require(Calendar.current.date(byAdding: .month, value: -1, to: Date())) // 1 month ago
 
         person2.birthday = Calendar.current.date(byAdding: .day, value: 14, to: Date()) // 14 days from now
-        person2.employmentStartDate = Calendar.current.date(byAdding: .year, value: -2, to: Date()) // 2 years ago
+        person2.onboardDate = try #require(Calendar.current.date(byAdding: .year, value: -2, to: Date())) // 2 years ago
 
         try await personService.savePerson(person1)
         try await personService.savePerson(person2)
@@ -89,11 +102,11 @@ struct NotificationIntegrationTests {
         #expect(reminderService.upcomingReminders.count > 0)
 
         // Check for birthday reminders
-        let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthdays }
+        let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthday }
         #expect(birthdayReminders.count >= 1) // At least Alice's birthday
 
         // Check for work anniversary reminders
-        let anniversaryReminders = reminderService.upcomingReminders.filter { $0.type == .workAnniversaries }
+        let anniversaryReminders = reminderService.upcomingReminders.filter { $0.type == .workAnniversary }
         #expect(anniversaryReminders.count >= 1) // At least Bob's anniversary
     }
 
@@ -109,8 +122,8 @@ struct NotificationIntegrationTests {
         await reminderService.refreshReminders()
 
         // Should only have birthday reminders
-        let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthdays }
-        let anniversaryReminders = reminderService.upcomingReminders.filter { $0.type == .workAnniversaries }
+        let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthday }
+        let anniversaryReminders = reminderService.upcomingReminders.filter { $0.type == .workAnniversary }
 
         #expect(birthdayReminders.count >= 1)
         #expect(anniversaryReminders.isEmpty)
@@ -129,9 +142,13 @@ struct NotificationIntegrationTests {
         await reminderService.refreshReminders()
 
         // Verify reminders are scheduled 1 week before events
-        for reminder in reminderService.upcomingReminders where reminder.type == .birthdays {
+        for reminder in reminderService.upcomingReminders where reminder.type == .birthday {
             let daysUntilReminder = Calendar.current.dateComponents([.day], from: Date(), to: reminder.date).day ?? 0
-            let daysUntilEvent = Calendar.current.dateComponents([.day], from: Date(), to: reminder.eventDate).day ?? 0
+            // Compute next occurrence of the person's birthday
+            let people = try await personService.getAllPeople()
+            let person = try #require(people.first { $0.id == reminder.personId })
+            let eventDate = nextOccurrence(of: try #require(person.birthday))
+            let daysUntilEvent = Calendar.current.dateComponents([.day], from: Date(), to: eventDate).day ?? 0
             #expect(daysUntilEvent - daysUntilReminder == 7) // Reminder should be 7 days before event
         }
     }
@@ -179,7 +196,7 @@ struct NotificationIntegrationTests {
 
         // Should not have birthday reminder for Alice
         let aliceBirthdayReminders = reminderService.upcomingReminders.filter {
-            $0.personId == alice.id && $0.type == .birthdays
+            $0.personId == alice.id && $0.type == .birthday
         }
         #expect(aliceBirthdayReminders.isEmpty)
 
@@ -218,8 +235,8 @@ struct NotificationIntegrationTests {
         await reminderService.refreshReminders()
 
         // Should have reminders for all enabled categories
-        let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthdays }
-        let anniversaryReminders = reminderService.upcomingReminders.filter { $0.type == .workAnniversaries }
+        let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthday }
+        let anniversaryReminders = reminderService.upcomingReminders.filter { $0.type == .workAnniversary }
 
         #expect(birthdayReminders.count >= 1)
         #expect(anniversaryReminders.count >= 1)

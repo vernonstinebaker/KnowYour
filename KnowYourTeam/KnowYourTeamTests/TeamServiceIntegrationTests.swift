@@ -24,8 +24,8 @@ struct TeamServiceIntegrationTests {
         // Create a team
         let team = Team(
             name: "Engineering",
-            color: .blue,
-            description: "Software development team"
+            teamDescription: "Software development team",
+            color: .blue
         )
 
         teamService.addTeam(team)
