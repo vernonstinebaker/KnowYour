@@ -8,7 +8,6 @@ struct MenuBarContent: View {
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
     @State private var searchQuery = ""
-    @State private var isEditingProfile = false
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "MenuBar")
 
     private var recentPeople: [Person] {
@@ -20,37 +19,6 @@ struct MenuBarContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Profile editing actions (shown when editing)
-            if isEditingProfile {
-                HStack(spacing: 0) {
-                    Button(action: finishEditing) {
-                        Image(systemName: "checkmark")
-                            .frame(width: 16, height: 16)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Done")
-
-                    Divider()
-                        .frame(height: 12)
-
-                    Button(action: cancelEditing) {
-                        Image(systemName: "xmark")
-                            .frame(width: 16, height: 16)
-                    }
-                    .buttonStyle(.plain)
-                    .help("Cancel")
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(.ultraThinMaterial)
-                .clipShape(Capsule())
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
-                )
-                Divider()
-            }
-
             if !recentPeople.isEmpty {
                 Text("Recent People")
                     .font(.caption)
@@ -72,61 +40,18 @@ struct MenuBarContent: View {
                 }
                 Divider()
             }
-            HStack(spacing: 0) {
-                Button(action: addPerson) {
-                    Image(systemName: "person.badge.plus")
-                        .frame(width: 16, height: 16)
-                }
+            Button("Add Person…") { addPerson() }
                 .buttonStyle(.plain)
-                .help("Add Person")
-
-                Divider()
-                    .frame(height: 12)
-
-                Button(action: addTeam) {
-                    Image(systemName: "person.3.sequence")
-                        .frame(width: 16, height: 16)
-                }
+            Button("Add Team…") { addTeam() }
                 .buttonStyle(.plain)
-                .help("Add Team")
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(.ultraThinMaterial)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
-            )
             Divider()
-            Button(action: quitApp) {
-                Image(systemName: "power")
-                    .frame(width: 16, height: 16)
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, 8)
-            .padding(.vertical, 4)
-            .background(.ultraThinMaterial)
-            .clipShape(Capsule())
-            .overlay(
-                Capsule()
-                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
-            )
-            .help("Quit KnowYourTeam")
+            Button("Quit KnowYourTeam") { quitApp() }
+                .buttonStyle(.plain)
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 10)
         .frame(minWidth: 220)
         .task { await loadPeopleIfNeeded() }
-        .onAppear {
-            // Listen for profile editing state changes
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("ProfileEditingStarted"), object: nil, queue: .main) { _ in
-                isEditingProfile = true
-            }
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("ProfileEditingFinished"), object: nil, queue: .main) { _ in
-                isEditingProfile = false
-            }
-        }
     }
 
     private func loadPeopleIfNeeded() async {
@@ -159,18 +84,6 @@ struct MenuBarContent: View {
 
     private func quitApp() {
         NSApp.terminate(nil)
-    }
-
-    private func finishEditing() {
-        // Post notification to finish editing in the main app
-        NotificationCenter.default.post(name: NSNotification.Name("FinishProfileEditing"), object: nil)
-        activateMainAppWindow()
-    }
-
-    private func cancelEditing() {
-        // Post notification to cancel editing in the main app
-        NotificationCenter.default.post(name: NSNotification.Name("CancelProfileEditing"), object: nil)
-        activateMainAppWindow()
     }
 }
 
