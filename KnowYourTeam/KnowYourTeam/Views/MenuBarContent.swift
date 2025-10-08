@@ -7,7 +7,6 @@ struct MenuBarContent: View {
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
-    @State private var isAddingPerson = false
     @State private var searchQuery = ""
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "MenuBar")
 
@@ -19,36 +18,40 @@ struct MenuBarContent: View {
     }
 
     var body: some View {
-        Group {
+        VStack(alignment: .leading, spacing: 8) {
             if !recentPeople.isEmpty {
                 Text("Recent People")
                     .font(.caption)
                     .foregroundStyle(.secondary)
-                    .padding(.horizontal, 10)
-
                 ForEach(recentPeople) { person in
-                    Button(person.displayName) { openPerson(person) }
+                    Button(action: { openPerson(person) }) {
+                        HStack {
+                            if let img = person.profileImage {
+                                img.resizable().scaledToFill().frame(width: 20, height: 20).clipShape(Circle())
+                            } else {
+                                Circle().fill(.quaternary).frame(width: 20, height: 20)
+                            }
+                            Text(person.displayName)
+                            Spacer()
+                            Text(person.currentTitle).foregroundStyle(.secondary).font(.caption2)
+                        }
+                    }
+                    .buttonStyle(.plain)
                 }
                 Divider()
             }
-
-            Button("Add Person…") { isAddingPerson = true }
-                .keyboardShortcut("n", modifiers: .command)
-
-            Button("Open KnowYourTeam") { activateMainAppWindow() }
-                .keyboardShortcut("o", modifiers: [.command, .shift])
-
+            Button("Add Person…") { addPerson() }
+                .buttonStyle(.plain)
+            Button("Add Team…") { addTeam() }
+                .buttonStyle(.plain)
             Divider()
-
             Button("Quit KnowYourTeam") { quitApp() }
-                .keyboardShortcut("q", modifiers: .command)
+                .buttonStyle(.plain)
         }
+        .padding(.vertical, 6)
+        .padding(.horizontal, 10)
+        .frame(minWidth: 220)
         .task { await loadPeopleIfNeeded() }
-        .sheet(isPresented: $isAddingPerson) {
-            AddPersonShortcutSheet(isPresented: $isAddingPerson)
-                .environmentObject(personService)
-                .environmentObject(teamService)
-        }
     }
 
     private func loadPeopleIfNeeded() async {
@@ -58,7 +61,20 @@ struct MenuBarContent: View {
     }
 
     private func openPerson(_ person: Person) {
-        // Placeholder: could post a notification or use deep-link routing.
+        // Post notification to open the person profile in the main app
+        NotificationCenter.default.post(name: NSNotification.Name("OpenPersonProfile"), object: person.id)
+        activateMainAppWindow()
+    }
+
+    private func addPerson() {
+        // Post notification to show add person sheet in main app
+        NotificationCenter.default.post(name: NSNotification.Name("AddPerson"), object: nil)
+        activateMainAppWindow()
+    }
+
+    private func addTeam() {
+        // Post notification to add a new team in the main app
+        NotificationCenter.default.post(name: NSNotification.Name("AddTeam"), object: nil)
         activateMainAppWindow()
     }
 
@@ -87,10 +103,10 @@ private struct AddPersonShortcutSheet: View {
             TextField("First Name", text: $firstName)
             TextField("Last Name", text: $lastName)
             TextField("Title", text: $title)
-            if let errorMessage = errorMessage { 
+            if let errorMessage = errorMessage {
                 Text(errorMessage)
                     .foregroundStyle(.red)
-                    .font(.caption) 
+                    .font(.caption)
             }
             HStack {
                 Spacer()
@@ -108,6 +124,63 @@ private struct AddPersonShortcutSheet: View {
         isSaving = true
         do {
             _ = try await personService.addPerson(firstName: firstName, lastName: lastName, title: title, onboardDate: Date())
+            isPresented = false
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        isSaving = false
+    }
+}
+
+// Minimal add team placeholder for quick entry; matches add person functionality.
+private struct AddTeamShortcutSheet: View {
+    @Binding var isPresented: Bool
+    @EnvironmentObject private var teamService: TeamService
+    @State private var teamName = ""
+    @State private var selectedColor: TeamColor = .blue
+    @State private var isSaving = false
+    @State private var errorMessage: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Quick Add Team").font(.headline).textCase(.none)
+            TextField("Team Name", text: $teamName)
+            HStack(spacing: 8) {
+                ForEach(TeamColor.allCases, id: \.self) { color in
+                    Button(action: { selectedColor = color }) {
+                        Circle()
+                            .fill(color.color)
+                            .frame(width: 20, height: 20)
+                            .overlay(
+                                Circle()
+                                    .stroke(selectedColor == color ? Color.primary : Color.clear, lineWidth: 2)
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            if let errorMessage = errorMessage {
+                Text(errorMessage)
+                    .foregroundStyle(.red)
+                    .font(.caption)
+            }
+            HStack {
+                Spacer()
+                Button("Cancel") { isPresented = false }
+                Button("Save") { Task { await save() } }
+                    .disabled(teamName.isEmpty || isSaving)
+            }
+        }
+        .padding(DesignTokens.Spacing.xxl)
+        .frame(width: 320)
+    }
+
+    private func save() async {
+        guard !isSaving else { return }
+        isSaving = true
+        do {
+            let team = Team(name: teamName, color: selectedColor)
+            teamService.addTeam(team)
             isPresented = false
         } catch {
             errorMessage = error.localizedDescription

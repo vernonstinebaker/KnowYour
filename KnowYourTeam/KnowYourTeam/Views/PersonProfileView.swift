@@ -496,31 +496,12 @@ HStack(spacing: DesignTokens.Spacing.s) {
     
     // MARK: - Tab Navigation Bar
     private var tabNavigationBar: some View {
-        HStack(spacing: 0) {
+        Picker("", selection: $selectedTab) {
             ForEach(ProfileTab.allCases, id: \.self) { tab in
-                Button(action: { selectedTab = tab }) {
-                     VStack(spacing: DesignTokens.Spacing.s) {
-                        Text(tab.rawValue)
-                            .font(scaledFont(.subheadline, weight: .medium))
-                            .foregroundColor(selectedTab == tab ? .primary : .secondary)
-                        
-                        Rectangle()
-                            .fill(selectedTab == tab ? Color.primary : Color.clear)
-                            .frame(height: 2)
-                            .frame(maxWidth: .infinity)
-                    }
-        .padding(.vertical, DesignTokens.Spacing.m)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("profile.tab.\(tab.rawValue.lowercased())")
+                Text(tab.rawValue).tag(tab)
             }
         }
-        .padding(.horizontal, 32)
-        .toolbarMaterial()
-        .overlay(
-            Rectangle()
-                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-        )
+        .pickerStyle(.segmented)
     }
     
     // MARK: - Tab Content

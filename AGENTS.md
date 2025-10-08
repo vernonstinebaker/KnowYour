@@ -410,6 +410,27 @@ Status Legend: [x] completed, [ ] pending
 
 **Status**: **DESIGNTOKENS MIGRATION COMPLETE** ✅ All phases completed successfully. Code builds cleanly with zero errors/warnings. Ready for next roadmap priority.
 
+#### Priority 5: Menubar Enhancement (COMPLETED)
+**Rationale**: Provides quick access to core app functions and recent contacts via macOS menubar extra.
+**Acceptance Criteria**:
+- [x] Menubar displays recent people with profile images, names, and titles
+- [x] Quick add buttons for Person and Team with color selection
+- [x] Clicking recent people opens PersonProfileView
+- [x] Sheets presented in main app window for stability
+- [x] Proper notification-based communication between menubar and main app
+- [x] Consistent Liquid Glass styling and accessibility
+- [x] Comprehensive test coverage for new functionality
+
+**Implementation Details**:
+- MenuBarContent uses VStack with Buttons for clean, standard menubar appearance
+- Recent people section shows profile images and contact info
+- Add Person/Team post notifications to open sheets in main ContentView
+- AddTeamShortcutSheet includes inline color picker with visual selection
+- NavigationStack in ContentView handles profile opening from menubar
+- All interactions maintain macOS menubar conventions
+
+**Status**: **MENUBAR ENHANCEMENT COMPLETE** ✅ Provides seamless quick access to app functions while maintaining native macOS UX patterns.
+
 #### Priority 2: Immediate (Next 1-2 Weeks)
 - [x] Snapshot/Hash Harness – textual view hierarchy hashing, baseline snapshots, CI integration
 - [x] Share Data Flow Redesign – unified export pipeline, native share sheets, integrity hash UI
