@@ -131,10 +131,19 @@ struct PersonProfileView: View {
     
     // MARK: - Layout Detection
     private func shouldUseTwoColumnLayout(size: CGSize) -> Bool {
+        // Minimum width needed for comfortable two-column layout:
+        // - Sidebar: 280px minimum
+        // - Main content: 400px minimum for editing
+        // - Spacing and margins: ~40px
+        // Total: ~720px
+        let minTwoColumnWidth: CGFloat = 720
+
         #if os(macOS)
-        return size.width > 1000
+        // macOS: Use two-column when window is wide enough
+        return size.width >= minTwoColumnWidth
         #else
-        return UIDevice.current.userInterfaceIdiom == .pad && size.width > 800
+        // iOS: Only iPad in landscape or larger orientations
+        return UIDevice.current.userInterfaceIdiom == .pad && size.width >= minTwoColumnWidth
         #endif
     }
     
