@@ -308,17 +308,21 @@ struct TeamGridView: View {
     
     private var addMenuButton: some View {
         Button(action: { showingAddMenu = true }) {
-            LiquidGlassAddButton()
+            Image(systemName: "plus")
+                .font(.title3.weight(.medium))
+                .foregroundStyle(.primary)
+                .frame(width: 40, height: 40)
+                .background(Circle().fill(.ultraThinMaterial))
                 .accessibilityIdentifier("add.button")
         }
         .buttonStyle(.plain)
         .popover(isPresented: $showingAddMenu) {
             VStack(spacing: 0) {
                 Button {
-                    showingAddPerson = true
+                    showingAddTeam = true
                     showingAddMenu = false
                 } label: {
-                    Label("Add Person", systemImage: "person.fill.badge.plus")
+                    Label("Add Team", systemImage: "person.3.sequence.fill")
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal)
@@ -327,10 +331,10 @@ struct TeamGridView: View {
                 Divider()
                 
                 Button {
-                    showingAddTeam = true
+                    showingAddPerson = true
                     showingAddMenu = false
                 } label: {
-                    Label("Add Team", systemImage: "person.3.sequence.fill")
+                    Label("Add Person", systemImage: "person.fill.badge.plus")
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal)
