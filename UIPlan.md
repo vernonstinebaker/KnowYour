@@ -1,0 +1,83 @@
+# Comprehensive UI Refactoring Plan (v2)
+
+This plan outlines a holistic refactoring of the application's UI to create a consistent "Liquid Glass" aesthetic, while maximizing the use of standard, idiomatic SwiftUI components for better performance, accessibility, and maintainability. It incorporates feedback to review and refactor `MenuBarContent`, `PersonProfileView`, and `TeamGridView` alongside the original targets.
+
+## Phase 1: Foundational Styling Components
+
+First, we will create a centralized set of reusable styling components.
+
+- [ ] **Create `GlassCardBackground` Style:**
+    -   Create a `ViewModifier` or `View.background()` extension that applies the core "Liquid Glass" card aesthetic: `.cardMaterial()`, a consistent corner radius, and the subtle gradient stroke. This will be the building block for all card-like interfaces.
+
+- [ ] **Create `SectionHeader` View:**
+    -   Extract the `sectionHeader` from `PersonProfileView` into a reusable `View`. It will take a `title` and be used to style headers in `Form`, `List`, and custom `ScrollView` layouts.
+
+- [ ] **Create `FloatingToolbar` View:**
+    -   Create a reusable view that replicates the floating, capsule-shaped toolbar from `PersonProfileView`. It will accept a `@ViewBuilder` for its content, allowing us to place any combination of buttons within it.
+
+## Phase 2: Refactor `MenuBarContent` for Native macOS Feel
+
+The goal is to replace the custom `VStack` of buttons with a standard `Menu` structure to feel more like a native `MenuBarExtra`.
+
+- [ ] **Adopt `Menu` Structure:**
+    -   The root of the menu bar content should be a standard SwiftUI `Menu`.
+    -   "Recent People" should be a `Section` within the `Menu`, with each person represented by a `Button` inside that section.
+    -   Use `Divider()` between logical groups of actions (e.g., between "Recent People" and "Add Person", and between "Open" and "Quit").
+    -   Actions like "Add Person…", "Open KnowYourTeam", and "Quit" should be standard `Button`s within the `Menu`.
+
+- [ ] **Leverage System Icons and Keyboard Shortcuts:**
+    -   Where appropriate, add `Image(systemName:)` to the menu items.
+    -   Assign standard keyboard shortcuts using `.keyboardShortcut()`, for example, for "Add Person" (`.keyboardShortcut("n", modifiers: .command)`).
+
+## Phase 3: Refactor `PersonProfileView` with Standard Components
+
+Instead of a fully custom layout, we will refactor this view to use a styled `Form` or `List`, which is more idiomatic for displaying and editing detailed information.
+
+- [ ] **Replace Custom Tab Bar with `Picker`:**
+    -   The custom tab bar at the top should be replaced with a SwiftUI `Picker`.
+    -   Style the picker using `.pickerStyle(.segmented)` or a custom style to achieve the desired visual effect while retaining the accessibility benefits of a standard control.
+
+- [ ] **Migrate Content Sections to a `Form`:**
+    -   The main `ScrollView` and `VStack` containing the profile details should be replaced with a `Form`.
+    -   Each tab's content (Overview, Relationships, etc.) will be a `Section` within the `Form`.
+    -   Use the reusable `SectionHeader` view for the section headers.
+
+- [ ] **Style Read-Only and Edit States:**
+    -   **Read-Only:** Display information using standard `Text` views within the `Form` sections. Apply the `GlassCardBackground` to rows or sections to achieve the card-like appearance.
+    -   **Editing:** When in edit mode, the `Form` will naturally display `TextField`, `DatePicker`, and other controls. This aligns perfectly with SwiftUI's intended use. The validation banners and other UI elements will fit naturally within this structure.
+
+- [ ] **Standardize Toolbar:**
+    -   Use the new `FloatingToolbar` component to house the "Done", "Edit", "Cancel", and "Save" buttons, ensuring it's presented as an overlay.
+
+## Phase 4: Refactor `TeamGridView` for Visual Consistency
+
+This view already uses `LazyVGrid`, which is great. The focus here is on standardizing the surrounding chrome and background.
+
+- [ ] **Standardize the Background:**
+    -   Ensure the `ZStack` and background match the pattern used in the refactored `PersonProfileView` and other sheets. The `ScrollView` should use `.scrollContentBackground(.hidden)`.
+
+- [ ] **Refine the `TeamPillView` Bar:**
+    -   The horizontal `ScrollView` of `TeamPillView`s is a custom component. Ensure its background material and styling are consistent with the `FloatingToolbar`.
+
+- [ ] **Style `PersonCard`:**
+    -   The `PersonCard` view is the item within the grid. Apply the `GlassCardBackground` style to it so that each card in the grid has the exact same visual treatment as cards in `PersonProfileView` or `SettingsView`.
+
+- [ ] **Standardize Toolbar and Menus:**
+    -   Replace the custom `LiquidGlassMenuButton` and `LiquidGlassButton` with standard SwiftUI `Menu` and `Button` components placed in the `.toolbar`. They can be styled to fit the aesthetic without being custom types. This improves accessibility and predictability.
+
+## Phase 5: Refactor `SettingsView` and `TeamManagementSheet`
+
+With the foundational components and patterns established, these views can be updated efficiently.
+
+- [ ] **Refactor `SettingsView`:**
+    -   Convert the view to use a `Form`.
+    -   Apply the `ZStack` background and `.scrollContentBackground(.hidden)` pattern.
+    -   Use the `SectionHeader` for section titles.
+    -   Use the `FloatingToolbar` for the "Done" button.
+
+- [ ] **Refactor `TeamManagementSheet`:**
+    -   Convert the view to use a `List` with `.listStyle(.plain)`.
+    -   Apply the `ZStack` background and `.scrollContentBackground(.hidden)`.
+    -   Modify `TeamRowView` so that its content is wrapped in the `GlassCardBackground`, and apply `.listRowBackground(Color.clear)` in the `List` to create the floating card effect.
+    -   Use the `FloatingToolbar` for the "Done" and "Add Team" buttons.
+    -   Refactor the modal `EditTeamView` to be a styled `Form`, removing the old `Form` and rebuilding its content with `Section`s and `SectionHeader`s to match the editing UI of `PersonProfileView`.

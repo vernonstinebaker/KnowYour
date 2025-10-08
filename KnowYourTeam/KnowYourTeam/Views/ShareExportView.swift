@@ -19,9 +19,9 @@ struct ShareExportView: View {
     
     let onDismiss: () -> Void
     
-    private let personService: PersonService
-    private let teamService: TeamService
-    private let settingsService: SettingsService
+    let personService: PersonService
+    let teamService: TeamService
+    let settingsService: SettingsService
     
     init(personService: PersonService, teamService: TeamService, settingsService: SettingsService, onDismiss: @escaping () -> Void = {}, initialScope: ExportScope = .all, preloadedExport: TeamDataExport? = nil) {
         self.personService = personService
@@ -262,4 +262,5 @@ struct ShareExportView: View {
     let settingsService = SettingsService(persistenceService: persistence)
     ShareExportView(personService: personService, teamService: teamService, settingsService: settingsService, onDismiss: {})
 }
+
 

@@ -115,26 +115,23 @@ struct DataExportServiceTests {
         #expect(decodedPretty.validateIntegrity() && decodedCompact.validateIntegrity())
     }
 
-    @Test func testCreateShareContentPrettyPrintedSemanticsPreserved() async throws {
+    @Test func testExportOffMainThread() async throws {
         let (personService, teamService, _, exportService) = try await makeServices()
-        let p1 = PersonFactory.make(first: "Ian", last: "Rose", title: "QA")
-        let p2 = PersonFactory.make(first: "Joan", last: "Pink", title: "SRE")
+        
+        // Create some data
+        let p1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
+        let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
         try await personService.savePerson(p1)
         try await personService.savePerson(p2)
-        let team = TeamFactory.make(name: "Eng", color: .blue, members: [p1.id, p2.id])
+        let team = TeamFactory.make(name: "Design", color: .blue, members: [p1.id, p2.id])
         teamService.addTeam(team)
-        let export = try await exportService.createFullExport()
-
-        let prettyContent = try exportService.createShareContent(export: export, useTemporaryFile: false, prettyPrinted: true)
-        let compactContent = try exportService.createShareContent(export: export, useTemporaryFile: false, prettyPrinted: false)
-        #expect(prettyContent.fileURL == nil)
-        #expect(compactContent.fileURL == nil)
-        // Decode both and compare integrity fields
-        let decodedPretty = try await exportService.importFromJSON(prettyContent.jsonData)
-        let decodedCompact = try await exportService.importFromJSON(compactContent.jsonData)
-        #expect(decodedPretty.peopleCount == decodedCompact.peopleCount)
-        #expect(decodedPretty.teamsCount == decodedCompact.teamsCount)
-        #expect(decodedPretty.checksum == decodedCompact.checksum)
-        #expect(decodedPretty.validateIntegrity() && decodedCompact.validateIntegrity())
+        
+        // Run export on background thread
+        let export = try await Task.detached {
+            try await exportService.createFullExport()
+        }.value
+        
+        #expect(export.people.count == 2)
+        #expect(export.teams.count == 1)
     }
 }

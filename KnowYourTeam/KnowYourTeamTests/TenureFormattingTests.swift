@@ -3,6 +3,7 @@ import Foundation
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
+@MainActor
 struct TenureFormattingTests {
     // Helper to build a person with specific dates & employment
     private func makePerson(onboardOffsetDays: Int, employment: [(startOffset: Int, endOffset: Int?, isCurrent: Bool)]) -> Person {

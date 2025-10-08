@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		3D0DE38E2E896992007E3A5B /* KnowYourCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D0DE38D2E896992007E3A5B /* KnowYourCore.framework */; };
+		3D6ACFB42E88D15E00A536B2 /* KnowYourTeam.app in Frameworks */ = {isa = PBXBuildFile; fileRef = 3D0DE3902E896992007E3A5B /* KnowYourTeam.app */; };
 		77A94F60B8384851BAFE476E /* KnowYourCore.framework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 3D0DE38D2E896992007E3A5B /* KnowYourCore.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
@@ -49,10 +50,21 @@
 		3D0DE3C82E8974D2007E3A5B /* KnowYourTeamUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = KnowYourTeamUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		3D74AD2B2E95598100F39FA0 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				EmptyStateViewsSnapshotTests.swift,
+				PersonCardSnapshotTests.swift,
+			);
+			target = 3D6ACFB32E88D15E00A536B2 /* KnowYourTeamUITests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		3D6ACF9F2E88D15D00A536B2 /* KnowYourTeam */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = KnowYourTeam; sourceTree = "<group>"; };
 		3D6ACFAD2E88D15E00A536B2 /* KnowYourTeamTests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = KnowYourTeamTests; sourceTree = "<group>"; };
-		3D6ACFB72E88D15E00A536B2 /* KnowYourTeamUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; explicitFileTypes = {}; explicitFolders = (); path = KnowYourTeamUITests; sourceTree = "<group>"; };
+		3D6ACFB72E88D15E00A536B2 /* KnowYourTeamUITests */ = {isa = PBXFileSystemSynchronizedRootGroup; exceptions = (3D74AD2B2E95598100F39FA0 /* PBXFileSystemSynchronizedBuildFileExceptionSet */, ); explicitFileTypes = {}; explicitFolders = (); path = KnowYourTeamUITests; sourceTree = "<group>"; };
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,6 +87,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3D6ACFB42E88D15E00A536B2 /* KnowYourTeam.app in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

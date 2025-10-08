@@ -2,7 +2,6 @@ import Foundation
 import SwiftUI
 
 /// Service for exporting and sharing team data
-@MainActor
 public class DataExportService {
     private let personService: PersonService
     private let teamService: TeamService

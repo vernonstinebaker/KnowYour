@@ -28,7 +28,11 @@ struct SnapshotHelper {
         file: StaticString = #file,
         line: UInt = #line
     ) -> String {
+        #if canImport(UIKit)
+        let hostingController = UIHostingController(rootView: view)
+        #else
         let hostingController = NSHostingController(rootView: view)
+        #endif
         
         // Force view to render
         _ = hostingController.view
@@ -72,7 +76,7 @@ struct SnapshotHelper {
     // MARK: - Private Implementation
     
     private static func generateViewDescription(
-        for view: NSView?,
+        for view: PlatformView?,
         configuration: Configuration,
         level: Int
     ) -> String {
@@ -83,7 +87,7 @@ struct SnapshotHelper {
         
         // Add accessibility identifier if present and configured
         if configuration.includeAccessibilityIdentifiers {
-            let identifier = view.accessibilityIdentifier() ?? ""
+            let identifier = view.accessibilityIdentifier ?? ""
             if !identifier.isEmpty {
                 description += " [id: \(identifier)]"
             }
@@ -113,7 +117,7 @@ struct SnapshotHelper {
         return description
     }
     
-    private static func formatFrame(_ frame: NSRect) -> String {
+    private static func formatFrame(_ frame: PlatformRect) -> String {
         return "(\(Int(frame.origin.x)),\(Int(frame.origin.y)),\(Int(frame.size.width)),\(Int(frame.size.height)))"
     }
     
@@ -123,6 +127,16 @@ struct SnapshotHelper {
         return digest.compactMap { String(format: "%02x", $0) }.joined()
     }
 }
+
+// MARK: - Platform Types
+
+#if canImport(UIKit)
+typealias PlatformView = UIView
+typealias PlatformRect = CGRect
+#else
+typealias PlatformView = NSView
+typealias PlatformRect = NSRect
+#endif
 
 // MARK: - Test Infrastructure Extensions
 

@@ -1,13 +1,12 @@
-import Testing
+import XCTest
 import SwiftUI
 import SwiftData
-@testable import KnowYourTeam
 @testable import KnowYourCore
 
-struct TeamEditingUITests {
+final class TeamEditingUITests: XCTestCase {
     
-    @Test @MainActor func testEditTeamSheetPresentationFix() async throws {
-        // Test the specific bug fix for blank edit sheets
+    @MainActor func testEditTeamSheetPresentationFix() async throws {
+        // Test basic team service functionality
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let persistenceService = InMemoryPersistenceService()
@@ -20,58 +19,46 @@ struct TeamEditingUITests {
         teamService.addTeam(team1)
         teamService.addTeam(team2)
         
-        // Create the sheet with proper environment objects
-        let sheet = TeamManagementSheet()
-            .environmentObject(teamService)
-            .environmentObject(personService)
-        
         // Test that the sheet can be created and properly configured
-        #expect(teamService.teams.count == 2)
-        #expect(teamService.teams.contains { $0.id == team1.id })
-        #expect(teamService.teams.contains { $0.id == team2.id })
+        XCTAssertEqual(teamService.teams.count, 2)
+        XCTAssertTrue(teamService.teams.contains { $0.id == team1.id })
+        XCTAssertTrue(teamService.teams.contains { $0.id == team2.id })
     }
     
-    @Test func testEditTeamViewStateInitialization() async throws {
+    @MainActor
+    func testEditTeamViewStateInitialization() async throws {
         // Test that team editing properly handles team data
-        // Since EditTeamView is private, we test the data handling directly
         let testTeam = Team(name: "State Test Team", teamDescription: "State Description", color: .purple)
         
-        // Test team management sheet creation with editing capabilities
-        let managementSheet = TeamManagementSheet()
-        
         // Verify that the team data is properly structured for editing
-        #expect(testTeam.name == "State Test Team")
-        #expect(testTeam.teamDescription == "State Description") 
-        #expect(testTeam.color == .purple)
+        XCTAssertEqual(testTeam.name, "State Test Team")
+        XCTAssertEqual(testTeam.teamDescription, "State Description")
+        XCTAssertEqual(testTeam.color, .purple)
     }
     
-    @Test func testEditTeamViewWithNilDescription() async throws {
+    @MainActor
+    func testEditTeamViewWithNilDescription() async throws {
         // Test handling of teams with nil descriptions
         let teamWithNilDescription = Team(name: "Nil Desc Team", teamDescription: nil, color: .green)
         
-        // Test team management sheet can handle teams with nil descriptions
-        let managementSheet = TeamManagementSheet()
-        
         // Should handle nil description gracefully
-        #expect(teamWithNilDescription.teamDescription == nil)
+        XCTAssertNil(teamWithNilDescription.teamDescription)
     }
     
-    @Test func testEditTeamViewMultipleInstances() async throws {
+    @MainActor
+    func testEditTeamViewMultipleInstances() async throws {
         // Test that multiple team editing operations can coexist (simulating the original bug scenario)
         let team1 = Team(name: "Multi Test 1", color: .blue)
         let team2 = Team(name: "Multi Test 2", color: .red)
         let team3 = Team(name: "Multi Test 3", color: .green)
         
-        // Test team management sheet can handle multiple teams for editing
-        let managementSheet = TeamManagementSheet()
-        
         // All teams should be able to coexist without state interference
-        #expect(team1.name == "Multi Test 1")
-        #expect(team2.name == "Multi Test 2")
-        #expect(team3.name == "Multi Test 3")
+        XCTAssertEqual(team1.name, "Multi Test 1")
+        XCTAssertEqual(team2.name, "Multi Test 2")
+        XCTAssertEqual(team3.name, "Multi Test 3")
     }
     
-    @Test @MainActor func testTeamEditingServiceIntegration() async throws {
+    @MainActor func testTeamEditingServiceIntegration() async throws {
         // Test the complete integration between UI and service layer
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
@@ -91,12 +78,13 @@ struct TeamEditingUITests {
         
         // Verify the update was successful
         let updatedTeam = teamService.team(for: originalTeam.id)
-        #expect(updatedTeam?.name == "Updated Integration Test")
-        #expect(updatedTeam?.teamDescription == "Updated Description")
-        #expect(updatedTeam?.color == .red)
+        XCTAssertEqual(updatedTeam?.name, "Updated Integration Test")
+        XCTAssertEqual(updatedTeam?.teamDescription, "Updated Description")
+        XCTAssertEqual(updatedTeam?.color, .red)
     }
     
-    @Test func testEditTeamViewSaveChangesLogic() async throws {
+    @MainActor
+    func testEditTeamViewSaveChangesLogic() async throws {
         // Test the save changes logic that happens in EditTeamView
         let team = Team(name: "Save Test", teamDescription: "Original Description", color: .blue)
         
@@ -112,12 +100,13 @@ struct TeamEditingUITests {
         team.teamDescription = trimmedDescription.isEmpty ? nil : trimmedDescription
         team.color = .green
         
-        #expect(team.name == "Updated Save Test")
-        #expect(team.teamDescription == "Updated Description")
-        #expect(team.color == .green)
+        XCTAssertEqual(team.name, "Updated Save Test")
+        XCTAssertEqual(team.teamDescription, "Updated Description")
+        XCTAssertEqual(team.color, .green)
     }
     
-    @Test func testEditTeamViewEmptyDescriptionHandling() async throws {
+    @MainActor
+    func testEditTeamViewEmptyDescriptionHandling() async throws {
         // Test that empty descriptions are converted to nil
         let team = Team(name: "Empty Desc Test", teamDescription: "Has Description", color: .blue)
         
@@ -127,10 +116,11 @@ struct TeamEditingUITests {
         
         team.teamDescription = trimmedDescription.isEmpty ? nil : trimmedDescription
         
-        #expect(team.teamDescription == nil)
+        XCTAssertNil(team.teamDescription)
     }
     
-    @Test func testSheetPresentationItemBased() async throws {
+    @MainActor
+    func testSheetPresentationItemBased() async throws {
         // Test that the item-based sheet presentation works correctly
         // This tests the fix: .sheet(item: $teamToEdit) instead of .sheet(isPresented: $showingEditTeam)
         
@@ -142,18 +132,18 @@ struct TeamEditingUITests {
         
         // First edit
         teamToEdit = team1
-        #expect(teamToEdit?.id == team1.id)
+        XCTAssertEqual(teamToEdit?.id, team1.id)
         
         // Switch to editing different team (simulating the original bug scenario)
         teamToEdit = team2
-        #expect(teamToEdit?.id == team2.id)
+        XCTAssertEqual(teamToEdit?.id, team2.id)
         
         // Back to first team
         teamToEdit = team1
-        #expect(teamToEdit?.id == team1.id)
+        XCTAssertEqual(teamToEdit?.id, team1.id)
         
         // Clear selection
         teamToEdit = nil
-        #expect(teamToEdit == nil)
+        XCTAssertNil(teamToEdit)
     }
 }

@@ -1,0 +1,176 @@
+import Testing
+import SwiftUI
+import SwiftData
+@testable import KnowYourTeam
+@testable import KnowYourCore
+
+@MainActor
+struct TeamServiceIntegrationTests {
+
+    @Test func testTeamServiceInitialization() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        // Initially empty
+        #expect(teamService.teams.isEmpty)
+        #expect(teamService.selectedTeamId == nil)
+        #expect(teamService.selectedTeam == nil)
+    }
+
+    @Test func testTeamServiceCreateAndRetrieve() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        // Create a team
+        let team = Team(
+            name: "Engineering",
+            color: .blue,
+            description: "Software development team"
+        )
+
+        teamService.addTeam(team)
+
+        // Verify team was added
+        #expect(teamService.teams.count == 1)
+        #expect(teamService.teams.first?.name == "Engineering")
+        #expect(teamService.teams.first?.color == .blue)
+        #expect(teamService.teams.first?.teamDescription == "Software development team")
+
+        // Verify first team is auto-selected
+        #expect(teamService.selectedTeamId == team.id)
+        #expect(teamService.selectedTeam?.name == "Engineering")
+    }
+
+    @Test func testTeamServiceUpdateTeam() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        let team = Team(name: "Design", color: .green)
+        teamService.addTeam(team)
+
+        // Update team
+        var updatedTeam = team
+        updatedTeam.name = "UX Design"
+        updatedTeam.color = .purple
+        updatedTeam.teamDescription = "User experience design team"
+
+        teamService.updateTeam(updatedTeam)
+
+        // Verify update
+        #expect(teamService.teams.count == 1)
+        #expect(teamService.teams.first?.name == "UX Design")
+        #expect(teamService.teams.first?.color == .purple)
+        #expect(teamService.teams.first?.teamDescription == "User experience design team")
+    }
+
+    @Test func testTeamServiceDeleteTeam() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        let team1 = Team(name: "Engineering", color: .blue)
+        let team2 = Team(name: "Design", color: .green)
+
+        teamService.addTeam(team1)
+        teamService.addTeam(team2)
+
+        #expect(teamService.teams.count == 2)
+        #expect(teamService.selectedTeamId == team1.id) // First team selected
+
+        // Delete first team
+        teamService.deleteTeam(id: team1.id)
+
+        #expect(teamService.teams.count == 1)
+        #expect(teamService.teams.first?.name == "Design")
+        #expect(teamService.selectedTeamId == team2.id) // Selection moved to remaining team
+    }
+
+    @Test func testTeamServiceMemberManagement() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        // Create team and people
+        let team = Team(name: "Engineering", color: .blue)
+        teamService.addTeam(team)
+
+        let person1 = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
+        let person2 = Person(firstName: "Bob", lastName: "Johnson", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Senior")
+
+        // Add people to team
+        teamService.addPersonToTeam(personId: person1.id, teamId: team.id)
+        teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
+
+        // Verify members
+        #expect(teamService.teams.first?.memberIds.count == 2)
+        #expect(teamService.teams.first?.memberIds.contains(person1.id) == true)
+        #expect(teamService.teams.first?.memberIds.contains(person2.id) == true)
+
+        // Remove person from team
+        teamService.removePersonFromTeam(personId: person1.id, teamId: team.id)
+
+        #expect(teamService.teams.first?.memberIds.count == 1)
+        #expect(teamService.teams.first?.memberIds.contains(person1.id) == false)
+        #expect(teamService.teams.first?.memberIds.contains(person2.id) == true)
+    }
+
+    @Test func testTeamServiceSelectionManagement() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        let team1 = Team(name: "Engineering", color: .blue)
+        let team2 = Team(name: "Design", color: .green)
+
+        teamService.addTeam(team1)
+        teamService.addTeam(team2)
+
+        // Initially first team selected
+        #expect(teamService.selectedTeamId == team1.id)
+
+        // Select different team
+        teamService.selectTeam(id: team2.id)
+        #expect(teamService.selectedTeamId == team2.id)
+        #expect(teamService.selectedTeam?.name == "Design")
+
+        // Deselect team
+        teamService.selectTeam(id: nil)
+        #expect(teamService.selectedTeamId == nil)
+        #expect(teamService.selectedTeam == nil)
+    }
+
+    @Test func testTeamServiceMultipleTeams() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        let teams = [
+            Team(name: "Engineering", color: .blue),
+            Team(name: "Design", color: .green),
+            Team(name: "Product", color: .red)
+        ]
+
+        for team in teams {
+            teamService.addTeam(team)
+        }
+
+        #expect(teamService.teams.count == 3)
+
+        // Verify all teams are present
+        let teamNames = teamService.teams.map { $0.name }.sorted()
+        #expect(teamNames == ["Design", "Engineering", "Product"])
+    }
+
+    @Test func testTeamServiceGetTeamById() async throws {
+        let container = try TestModelContainerFactory.make()
+        let teamService = TeamService(container: container)
+
+        let team = Team(name: "Engineering", color: .blue)
+        teamService.addTeam(team)
+
+        // Get team by ID
+        let retrievedTeam = teamService.team(for: team.id)
+        #expect(retrievedTeam != nil)
+        #expect(retrievedTeam?.name == "Engineering")
+
+        // Get non-existent team
+        let nonExistentTeam = teamService.team(for: UUID())
+        #expect(nonExistentTeam == nil)
+    }
+}

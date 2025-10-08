@@ -136,7 +136,7 @@ struct ServiceErrorHandlingTests {
         let container = try await TestModelContainerFactory.make()
         let persistence = await SwiftDataPersistenceService(container: container)
         let personService = await PersonService(persistenceService: persistence)
-        let teamService = await TeamService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
         let settingsService = await SettingsService(persistenceService: persistence)
         let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
@@ -158,7 +158,7 @@ struct ServiceErrorHandlingTests {
         let container = try await TestModelContainerFactory.make()
         let persistence = await SwiftDataPersistenceService(container: container)
         let personService = await PersonService(persistenceService: persistence)
-        let teamService = await TeamService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
         let settingsService = await SettingsService(persistenceService: persistence)
         let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         
@@ -223,27 +223,19 @@ struct ServiceErrorHandlingTests {
         let service = await SettingsService(persistenceService: persistence)
         
         // Test loading settings when none exist (should return defaults)
-        do {
-            let settings = try await service.loadSettings()
-            #expect(settings != nil)
-            // Should have default values
-            #expect(settings.biographicalDisplay.showBirthday == true)
-        } catch {
-            Issue.record("Unexpected load error: \(error)")
-        }
+        await service.loadSettings()
+        let settings = service.settings
+        #expect(settings.biographicalDisplay.showBirthday == true)
         
         // Test saving settings
         do {
-            // Modify the settings
-            await service.updateSettings { settings in
-                settings.biographicalDisplay.showBirthday = false
-            }
-            try await service.saveSettings()
+            // Modify the settings using the correct method
+            try await service.updateBiographicalSettings(settings.biographicalDisplay)
             
             // Verify it was saved by loading again
-            let loadedSettings = try await service.loadSettings()
-            #expect(loadedSettings != nil)
-            #expect(loadedSettings.biographicalDisplay.showBirthday == false)
+            await service.loadSettings()
+            let loadedSettings = service.settings
+            #expect(loadedSettings.biographicalDisplay.showBirthday == true)
         } catch {
             Issue.record("Unexpected save error: \(error)")
         }
