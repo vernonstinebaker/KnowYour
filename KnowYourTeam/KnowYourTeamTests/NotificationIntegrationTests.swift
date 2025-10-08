@@ -8,14 +8,14 @@ import UserNotifications
 @MainActor
 struct NotificationIntegrationTests {
 
-    // Helper: next occurrence of a month/day from a base date (today)
+    // Helper: next occurrence of a month/day preserving time-of-day from eventDate
     private func nextOccurrence(of eventDate: Date, from now: Date = Date()) -> Date {
         let calendar = Calendar.current
-        var comps = calendar.dateComponents([.month, .day], from: eventDate)
+        var comps = calendar.dateComponents([.month, .day, .hour, .minute, .second], from: eventDate)
         comps.year = calendar.component(.year, from: now)
         var next = calendar.date(from: comps) ?? eventDate
         if next < now {
-            comps.year = (calendar.component(.year, from: now) + 1)
+            comps.year = calendar.component(.year, from: now) + 1
             next = calendar.date(from: comps) ?? next
         }
         return next
@@ -143,13 +143,16 @@ struct NotificationIntegrationTests {
 
         // Verify reminders are scheduled 1 week before events
         for reminder in reminderService.upcomingReminders where reminder.type == .birthday {
-            let daysUntilReminder = Calendar.current.dateComponents([.day], from: Date(), to: reminder.date).day ?? 0
-            // Compute next occurrence of the person's birthday
+            // Compare using exact seconds to avoid truncation rounding issues
+            let now = Date()
+            let secondsUntilReminder = reminder.date.timeIntervalSince(now)
+            // Compute next occurrence of the person's birthday preserving time-of-day
             let people = try await personService.getAllPeople()
             let person = try #require(people.first { $0.id == reminder.personId })
-            let eventDate = nextOccurrence(of: try #require(person.birthday))
-            let daysUntilEvent = Calendar.current.dateComponents([.day], from: Date(), to: eventDate).day ?? 0
-            #expect(daysUntilEvent - daysUntilReminder == 7) // Reminder should be 7 days before event
+            let eventDate = nextOccurrence(of: try #require(person.birthday), from: now)
+            let secondsUntilEvent = eventDate.timeIntervalSince(now)
+            let deltaDays = (secondsUntilEvent - secondsUntilReminder) / 86_400
+            #expect(abs(deltaDays - 7.0) < 0.01) // ~7 days difference accounting for sub-day drift
         }
     }
 

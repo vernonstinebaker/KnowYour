@@ -22,6 +22,7 @@ final class ColorContrastTests: XCTestCase {
         let addButton = app.buttons["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible")
         XCTAssertTrue(addButton.isHittable, "Add button should have sufficient contrast")
+        XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button has accessible label for contrast checks")
     }
 
     @MainActor
@@ -34,6 +35,7 @@ final class ColorContrastTests: XCTestCase {
         let addButton = app.buttons["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible in dark mode")
         XCTAssertTrue(addButton.isHittable, "Add button should maintain contrast in dark mode")
+        XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button has accessible label in dark mode")
 
         // Test text visibility
         let personCard = app.otherElements["person.card"].firstMatch
@@ -52,9 +54,9 @@ final class ColorContrastTests: XCTestCase {
         // Verify that UI is still usable without red color cues
         let addButton = app.buttons["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "UI should be usable in color blindness simulation")
-
+        
         // Test that buttons are distinguishable by shape/label, not just color
-        XCTAssertNotNil(addButton.label, "Buttons should have labels for color-blind users")
+        XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Buttons should have clear labels for color-blind users")
     }
 
     @MainActor
@@ -66,9 +68,10 @@ final class ColorContrastTests: XCTestCase {
         // Test that elements maintain visibility in high contrast
         let addButton = app.buttons["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible in high contrast")
-
+        
         // Verify borders and text are enhanced
         XCTAssertTrue(addButton.isEnabled, "Button should remain functional in high contrast")
+        XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button retains accessible label in high contrast")
     }
 
     @MainActor
