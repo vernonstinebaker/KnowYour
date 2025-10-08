@@ -403,7 +403,7 @@ struct TeamGridView: View {
         }
         ToolbarItemGroup(placement: .navigationBarTrailing) {
             HStack(spacing: DesignTokens.Spacing.m) {
-                LiquidGlassMenuButton(title: "More", systemImage: "ellipsis.circle") {
+                Menu {
                     Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
                     Divider()
                     Button { sortField = .firstName } label: {
@@ -421,7 +421,11 @@ struct TeamGridView: View {
                         showingShareExport = true
                     } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
                     Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
+                } label: {
+                    Image(systemName: "ellipsis.circle")
+                        .frame(width: 16, height: 16)
                 }
+                .menuStyle(.borderedButton)
                 .accessibilityLabel("More actions menu")
 
                 LiquidGlassButton(title: "Settings", systemImage: "gearshape.fill") {
