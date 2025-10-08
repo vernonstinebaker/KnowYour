@@ -8,6 +8,7 @@ struct MenuBarContent: View {
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
     @State private var searchQuery = ""
+    @State private var isEditingProfile = false
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "MenuBar")
 
     private var recentPeople: [Person] {
@@ -19,6 +20,16 @@ struct MenuBarContent: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
+            // Profile editing actions (shown when editing)
+            if isEditingProfile {
+                Button("Done") { finishEditing() }
+                    .buttonStyle(.plain)
+                    .font(.system(size: 14, weight: .semibold))
+                Button("Cancel") { cancelEditing() }
+                    .buttonStyle(.plain)
+                Divider()
+            }
+
             if !recentPeople.isEmpty {
                 Text("Recent People")
                     .font(.caption)
@@ -52,6 +63,15 @@ struct MenuBarContent: View {
         .padding(.horizontal, 10)
         .frame(minWidth: 220)
         .task { await loadPeopleIfNeeded() }
+        .onAppear {
+            // Listen for profile editing state changes
+            NotificationCenter.default.addObserver(forName: NSNotification.Name("ProfileEditingStarted"), object: nil, queue: .main) { _ in
+                isEditingProfile = true
+            }
+            NotificationCenter.default.addObserver(forName: NSNotification.Name("ProfileEditingFinished"), object: nil, queue: .main) { _ in
+                isEditingProfile = false
+            }
+        }
     }
 
     private func loadPeopleIfNeeded() async {
@@ -84,6 +104,18 @@ struct MenuBarContent: View {
 
     private func quitApp() {
         NSApp.terminate(nil)
+    }
+
+    private func finishEditing() {
+        // Post notification to finish editing in the main app
+        NotificationCenter.default.post(name: NSNotification.Name("FinishProfileEditing"), object: nil)
+        activateMainAppWindow()
+    }
+
+    private func cancelEditing() {
+        // Post notification to cancel editing in the main app
+        NotificationCenter.default.post(name: NSNotification.Name("CancelProfileEditing"), object: nil)
+        activateMainAppWindow()
     }
 }
 

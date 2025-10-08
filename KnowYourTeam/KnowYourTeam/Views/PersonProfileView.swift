@@ -107,6 +107,19 @@ struct PersonProfileView: View {
         .onChange(of: session) { oldValue, newValue in
             announceValidationErrorsIfNeeded()
         }
+        .onAppear {
+            // Listen for menubar actions
+            NotificationCenter.default.addObserver(forName: NSNotification.Name("FinishProfileEditing"), object: nil, queue: .main) { _ in
+                if isEditing {
+                    performSave()
+                }
+            }
+            NotificationCenter.default.addObserver(forName: NSNotification.Name("CancelProfileEditing"), object: nil, queue: .main) { _ in
+                if isEditing {
+                    cancelEdits(discardConfirmed: false)
+                }
+            }
+        }
         .alert("Save Failed", isPresented: $showSaveErrorAlert) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -1763,27 +1776,23 @@ HStack(spacing: DesignTokens.Spacing.s) {
     // MARK: - Editing Actions
     private func beginEditing() {
         session = PersonEditSession(person: person)
-        previousValidationErrorCount = 0 // Reset error count when starting edit
-        if reduceMotion {
-            isEditing = true
-        } else {
-            withAnimation { isEditing = true }
-        }
+        isEditing = true
+        // Notify menubar that editing started
+        NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingStarted"), object: nil)
         #if os(iOS)
         UIAccessibility.post(notification: .announcement, argument: "Editing profile")
         #endif
     }
     private func cancelEdits(discardConfirmed: Bool) {
-        guard let session, session.isDirty(comparedTo: person), !discardConfirmed else {
-            self.session = nil
-            if reduceMotion {
-                isEditing = false
-            } else {
-                withAnimation { isEditing = false }
-            }
-            return
+        if discardConfirmed || !(session?.isDirty(comparedTo: person) ?? false) {
+            session = nil
+            isEditing = false
+            // Notify menubar that editing finished
+            NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingFinished"), object: nil)
+            withAnimation { isEditing = false }
+        } else {
+            showDiscardDialog = true
         }
-        showDiscardDialog = true
     }
     
     // MARK: - Accessibility Helpers
@@ -1868,6 +1877,8 @@ HStack(spacing: DesignTokens.Spacing.s) {
             } else {
                 withAnimation { isEditing = false }
             }
+            // Notify menubar that editing finished
+            NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingFinished"), object: nil)
             return
         }
         isSaving = true
@@ -1881,6 +1892,8 @@ HStack(spacing: DesignTokens.Spacing.s) {
                 } else {
                     withAnimation { isEditing = false }
                 }
+                // Notify menubar that editing finished
+                NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingFinished"), object: nil)
             } catch {
                 showSaveErrorAlert = true
             }

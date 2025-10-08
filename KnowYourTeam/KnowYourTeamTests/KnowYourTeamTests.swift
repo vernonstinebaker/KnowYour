@@ -62,7 +62,7 @@ struct KnowYourTeamTests {
     }
     
     @Test @MainActor func testTeamGridViewCreation() async throws {
-        let teamGridView = TeamGridView()
+        let teamGridView = TeamGridView(selectedPerson: .constant(nil))
         
         // Test that the view can be created without crashing
         _ = teamGridView
