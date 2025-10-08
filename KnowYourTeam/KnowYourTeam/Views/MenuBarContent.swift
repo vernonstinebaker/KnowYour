@@ -19,46 +19,30 @@ struct MenuBarContent: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        Group {
             if !recentPeople.isEmpty {
                 Text("Recent People")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                    .padding(.horizontal, 10)
+
                 ForEach(recentPeople) { person in
-                    Button(action: { openPerson(person) }) {
-                        HStack {
-                            if let img = person.profileImage {
-                                img.resizable().scaledToFill().frame(width: 20, height: 20).clipShape(Circle())
-                            } else {
-                                Circle()
-                                    .fill(.ultraThinMaterial)
-                                    .overlay(
-                                        Circle().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                                    )
-                                    .frame(width: 20, height: 20)
-                            }
-                            Text(person.displayName)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            Text(person.currentTitle)
-                                .foregroundStyle(.secondary)
-                                .font(.caption2)
-                        }
-                    }
-                    .buttonStyle(.plain)
+                    Button(person.displayName) { openPerson(person) }
                 }
-            Divider()
-                .overlay(Color.white.opacity(DesignTokens.Opacity.backgroundUltraThin))
+                Divider()
             }
+
             Button("Add Person…") { isAddingPerson = true }
+                .keyboardShortcut("n", modifiers: .command)
+
             Button("Open KnowYourTeam") { activateMainAppWindow() }
+                .keyboardShortcut("o", modifiers: [.command, .shift])
+
             Divider()
-                .overlay(Color.white.opacity(DesignTokens.Opacity.backgroundUltraThin))
+
             Button("Quit KnowYourTeam") { quitApp() }
+                .keyboardShortcut("q", modifiers: .command)
         }
-        .padding(.vertical, 6)
-        .padding(.horizontal, 10)
-        .frame(minWidth: 220)
         .task { await loadPeopleIfNeeded() }
         .sheet(isPresented: $isAddingPerson) {
             AddPersonShortcutSheet(isPresented: $isAddingPerson)
