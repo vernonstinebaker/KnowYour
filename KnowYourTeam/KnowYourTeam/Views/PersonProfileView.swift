@@ -1779,6 +1779,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
     private var doneButton: some View {
         Button(action: { dismiss() }) {
             Image(systemName: "checkmark")
+                .frame(width: 16, height: 16)
         }
         .accessibilityLabel("Done")
     }
@@ -1786,6 +1787,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
     private var editButton: some View {
         Button(action: beginEditing) {
             Image(systemName: "pencil")
+                .frame(width: 16, height: 16)
         }
         .accessibilityLabel("Edit")
         .accessibilityIdentifier("profile.edit.button")
@@ -1794,6 +1796,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
     private var cancelButton: some View {
         Button(action: { cancelEdits(discardConfirmed: false) }) {
             Image(systemName: "xmark")
+                .frame(width: 16, height: 16)
         }
         .accessibilityLabel("Cancel")
         .accessibilityIdentifier("profile.edit.cancel")
@@ -1803,8 +1806,10 @@ HStack(spacing: DesignTokens.Spacing.s) {
         Button(action: performSave) {
             if isSaving {
                 ProgressView()
+                    .frame(width: 16, height: 16)
             } else {
                 Image(systemName: "checkmark")
+                    .frame(width: 16, height: 16)
             }
         }
         .disabled(!canSave)
