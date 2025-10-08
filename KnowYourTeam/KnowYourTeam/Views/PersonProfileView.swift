@@ -1728,15 +1728,19 @@ HStack(spacing: DesignTokens.Spacing.s) {
         ToolbarItem(placement: .confirmationAction) {
             if isEditing {
                 saveButton
+                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: true))
             } else {
                 doneButton
+                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: false))
             }
         }
         ToolbarItem(placement: .cancellationAction) {
             if isEditing {
                 cancelButton
+                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: false))
             } else {
                 editButton
+                    .buttonStyle(LiquidGlassToolbarButtonStyle(isProminent: false))
             }
         }
     }
@@ -1779,6 +1783,39 @@ HStack(spacing: DesignTokens.Spacing.s) {
     private var editButton: some View { Button("Edit") { beginEditing() }.accessibilityIdentifier("profile.edit.button") }
     private var cancelButton: some View { Button("Cancel") { cancelEdits(discardConfirmed: false) }.accessibilityIdentifier("profile.edit.cancel") }
     private var saveButton: some View { Button(action: performSave) { Group { if isSaving { ProgressView() } else { Text("Save") } } }.disabled(!canSave).accessibilityIdentifier("profile.edit.save") }
+
+    // MARK: - Liquid Glass Toolbar Button Style
+    private struct LiquidGlassToolbarButtonStyle: ButtonStyle {
+        let isProminent: Bool
+
+        @Environment(\.colorScheme) private var colorScheme
+
+        func makeBody(configuration: Configuration) -> some View {
+            configuration.label
+                .font(.system(size: 13, weight: isProminent ? .semibold : .regular))
+                .foregroundStyle(isProminent ? .white : .primary)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+                .background {
+                    if isProminent {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(Color.accentColor)
+                            .shadow(color: Color.black.opacity(0.2), radius: 2, x: 0, y: 1)
+                    } else {
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(.ultraThinMaterial)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6, style: .continuous)
+                                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                            )
+                            .shadow(color: Color.black.opacity(0.1), radius: 1, x: 0, y: 1)
+                    }
+                }
+                .opacity(configuration.isPressed ? 0.8 : 1.0)
+                .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+                .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+        }
+    }
     // MARK: - Validation & Save Logic
     private var canSave: Bool {
         guard let session else { return false }
