@@ -1729,15 +1729,19 @@ HStack(spacing: DesignTokens.Spacing.s) {
         ToolbarItemGroup(placement: .confirmationAction) {
             if isEditing {
                 saveButton
+                    .accessibilityAddTraits(.isButton)
             } else {
                 doneButton
+                    .accessibilityAddTraits(.isButton)
             }
         }
         ToolbarItemGroup(placement: .cancellationAction) {
             if isEditing {
                 cancelButton
+                    .accessibilityAddTraits(.isButton)
             } else {
                 editButton
+                    .accessibilityAddTraits(.isButton)
             }
         }
     }

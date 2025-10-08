@@ -395,6 +395,7 @@ struct TeamGridView: View {
                 showDeleteConfirmation: { showDeleteConfirmation() }
             )
             .padding(.leading, 8)
+            .accessibilityAddTraits(.isButton)
         }
         ToolbarItemGroup(placement: .navigationBarTrailing) {
             HStack(spacing: DesignTokens.Spacing.m) {
@@ -422,11 +423,13 @@ struct TeamGridView: View {
                 }
                 .menuStyle(.borderedButton)
                 .accessibilityLabel("More actions menu")
+                .accessibilityAddTraits(.isButton)
 
                 LiquidGlassButton(title: "Settings", systemImage: "gearshape.fill") {
                     showingSettings = true
                 }
                 .accessibilityLabel("Settings")
+                .accessibilityAddTraits(.isButton)
             }
             .padding(.trailing, 8)
         }
