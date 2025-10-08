@@ -53,27 +53,36 @@ struct TeamManagementSheet: View {
             .searchable(text: $searchText, prompt: "Search teams...")
             .toolbar {
                 #if os(iOS)
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Done") {
-                        dismiss()
-                    }
-                }
                 ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: { showingAddTeam = true }) {
-                        Image(systemName: "plus")
-                            .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
-                            .foregroundColor(.accentColor)
+                    HStack(spacing: DesignTokens.Spacing.m) {
+                        Button(action: { showingAddTeam = true }) {
+                            Image(systemName: "plus")
+                                .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                .foregroundColor(.accentColor)
+                        }
+                        .accessibilityLabel("Add Team")
+                        
+                        Button("Done") {
+                            dismiss()
+                        }
+                        .font(DesignTokens.Typography.body)
                     }
-                    .accessibilityLabel("Add Team")
                 }
                 #else
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") {
-                        dismiss()
+                ToolbarItem(placement: .automatic) {
+                    HStack(spacing: DesignTokens.Spacing.s) {
+                        Button(action: { showingAddTeam = true }) {
+                            Image(systemName: "plus")
+                                .accessibilityLabel("Add Team")
+                        }
+                        .buttonStyle(.plain)
+                        
+                        Button("Done") {
+                            dismiss()
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.small)
                     }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Add Team", action: { showingAddTeam = true })
                 }
                 #endif
             }

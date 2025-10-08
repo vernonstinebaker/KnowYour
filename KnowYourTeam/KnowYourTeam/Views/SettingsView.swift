@@ -14,6 +14,7 @@ struct SettingsView: View {
     
     @State private var showingPermissionAlert = false
     @State private var permissionAlertMessage = ""
+    @State private var showingNotificationSettings = false
     
     var body: some View {
         NavigationStack {
@@ -232,7 +233,7 @@ struct SettingsView: View {
                             }
                         }
                         
-                        NavigationLink(destination: NotificationSettingsDetailView()) {
+                        Button(action: { showingNotificationSettings = true }) {
                             HStack {
                                  Image(systemName: "bell.badge.fill")
                                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
@@ -241,11 +242,17 @@ struct SettingsView: View {
                                 
                              Text("Notification Settings")
                                  .font(DesignTokens.Typography.body)
+                                 .foregroundColor(.primary)
                                 
                                 Spacer()
+                                
+                                Image(systemName: "chevron.right")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
                             }
                             .padding(.vertical, DesignTokens.Spacing.xs)
                         }
+                        .buttonStyle(.plain)
                     } header: {
                         Text("Notifications & Reminders")
                     }
@@ -298,6 +305,9 @@ struct SettingsView: View {
             } message: {
                 Text(permissionAlertMessage)
             }
+        }
+        .sheet(isPresented: $showingNotificationSettings) {
+            NotificationSettingsDetailView()
         }
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 580)
@@ -357,21 +367,23 @@ struct SettingsView: View {
 
 struct NotificationSettingsDetailView: View {
     @EnvironmentObject private var settingsService: SettingsService
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
     
     var body: some View {
-        ZStack {
-            #if os(iOS)
-            Color(.systemGroupedBackground)
-                .ignoresSafeArea()
-            #else
-            LiquidGlassSheetBackground()
-            #endif
-            
-            Form {
+        NavigationStack {
+            ZStack {
+                #if os(iOS)
+                Color(.systemGroupedBackground)
+                    .ignoresSafeArea()
+                #else
+                LiquidGlassSheetBackground()
+                #endif
+                
+                Form {
                 Section {
                     ForEach(NotificationCategory.allCases, id: \ .self) { category in
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
@@ -438,12 +450,33 @@ struct NotificationSettingsDetailView: View {
                     Text("Quiet Hours")
                 }
             }
-            #if os(macOS)
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
+                #if os(macOS)
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                #endif
+            }
+            .navigationTitle("Notification Settings")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .navigationBarTrailing) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                }
+            }
+            #else
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Done") {
+                        dismiss()
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.small)
+                }
+            }
             #endif
         }
-        .navigationTitle("Notification Settings")
         #if os(macOS)
         .frame(minWidth: 480, minHeight: 580)
         #endif
