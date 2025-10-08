@@ -66,4 +66,54 @@ final class ContentViewTests: XCTestCase {
         // Basic assertion: test completes without crashes
         XCTAssertTrue(true)
     }
+
+    #if os(macOS)
+    func testMenuBarContentStability() {
+        // Test that menubar content remains stable and doesn't change unexpectedly
+        // This serves as a snapshot test to prevent accidental menubar modifications
+
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let teamService = TeamService(container: try! ModelContainer(for: [Person.self, Team.self]))
+        let settingsService = SettingsService(persistenceService: persistenceService)
+
+        // Create test data
+        let testPerson = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Developer",
+            onboardDate: Date().addingTimeInterval(-86400), // Yesterday
+            onboardTitle: "Developer"
+        )
+
+        // Add test person
+        Task {
+            try? await personService.savePerson(testPerson)
+        }
+
+        // Create menubar content
+        let menuBarContent = MenuBarContent()
+            .environmentObject(personService)
+            .environmentObject(teamService)
+            .environmentObject(settingsService)
+
+        // Test that we can create the menubar without crashes
+        // In a full snapshot test, we'd capture the visual output
+        // For now, this ensures the menubar structure remains stable
+        XCTAssertNotNil(menuBarContent)
+
+        // Test accessibility elements to ensure UI structure is consistent
+        let elements = AccessibilityProbe.elements(of: menuBarContent, size: CGSize(width: 250, height: 300))
+
+        // Verify expected accessibility structure
+        // This will fail if the menubar UI changes unexpectedly
+        XCTAssertFalse(elements.isEmpty, "MenuBar should have accessibility elements")
+
+        // Check for expected button labels (this will catch if buttons are renamed or removed)
+        let labels = elements.compactMap { $0.label }
+        XCTAssertTrue(labels.contains("Add Person…"), "Should contain Add Person button")
+        XCTAssertTrue(labels.contains("Add Team…"), "Should contain Add Team button")
+        XCTAssertTrue(labels.contains("Quit KnowYourTeam"), "Should contain Quit button")
+    }
+    #endif
 }

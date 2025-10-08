@@ -33,16 +33,21 @@ Successfully eliminated layout inconsistency between menubar and person card pro
 
 **Result**: All profile access now provides consistent responsive layout behavior across platforms, with better space utilization and improved user experience consistency.
 
-## Menubar Done/Edit Actions (COMPLETED)
+## macOS Menubar Stability (ESTABLISHED)
 
-Implemented macOS-native editing UX by adding Done/Cancel buttons to the menubar during profile editing:
+The macOS menubar implementation is working as expected and should not be changed unless there is specific instruction to do so.
 
-- **Notification System**: Bidirectional communication between PersonProfileView and MenuBarContent using NSNotificationCenter
-- **State Tracking**: MenuBarContent dynamically shows Done/Cancel buttons when editing profiles
-- **Cross-Platform**: iOS maintains existing toolbar buttons while macOS gets menubar actions following HIG
-- **Accessibility**: Fixed platform-specific accessibility APIs and proper session state management
+**Current Implementation:**
+- Simple text-based buttons: "Add Person…", "Add Team…", "Quit KnowYourTeam"
+- Recent people display with profile images and titles
+- Clean, minimal design following Apple's menubar conventions
 
-**Result**: Primary editing actions are always accessible in macOS menubar, providing native UX that follows platform conventions.
+**Stability Requirements:**
+- Any changes to menubar appearance, functionality, or behavior require explicit approval
+- Consider adding snapshot tests to prevent accidental UI changes
+- Maintains current simple, functional design without unnecessary complexity
+
+**Result**: Stable, working menubar that provides essential quick-access functionality without visual clutter.
 
 ## Window Toolbar Done/Edit Actions (COMPLETED)
 

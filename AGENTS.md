@@ -736,4 +736,6 @@ Status Legend: [x] completed, [ ] pending
 
 **2025-10-08 (CJ)**: **Window Toolbar Done/Edit Actions Complete** – Successfully moved Done/Edit buttons from content overlay to proper window toolbar placement for macOS-native UX. **Toolbar Integration**: Replaced floating overlay with standard `.confirmationAction` and `.cancellationAction` toolbar items. **Window Titlebar**: Buttons now appear in the window's titlebar area alongside 'KnowYourTeam' title, following macOS HIG. **Cross-Platform**: iOS maintains existing toolbar buttons while macOS uses native window toolbar positioning. **User Experience**: Provides expected macOS behavior where primary actions are accessible in the window chrome, not content overlays.
 
+**2025-10-08 (CL)**: **macOS Menubar Stability Established** – The macOS menubar implementation is working as expected and should not be changed unless there is specific instruction to do so. **Current State**: Simple text-based buttons (Add Person…, Add Team…, Quit) with recent people display. **Stability Requirement**: Any changes to menubar appearance, functionality, or behavior require explicit approval. **Testing Recommendation**: Consider adding snapshot tests to prevent accidental changes to the menubar UI.
+
 *This document should be updated as the project evolves and new patterns or requirements emerge.*
