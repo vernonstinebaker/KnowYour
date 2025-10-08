@@ -136,7 +136,7 @@ struct PersonProfileView: View {
                 .presentationDetents([.medium])
             }
         }
-        .overlay(alignment: .topTrailing) { toolbarButtonCluster }
+        .toolbar { toolbarContent }
         #if os(macOS)
         .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
         #endif
@@ -1724,9 +1724,21 @@ HStack(spacing: DesignTokens.Spacing.s) {
     
     // MARK: - Toolbar
     @ToolbarContentBuilder
-    private var toolbarContent: some ToolbarContent { EmptyToolbarContent() }
-    private struct EmptyToolbarContent: ToolbarContent {
-        var body: some ToolbarContent { ToolbarItem(placement: .automatic) { EmptyView() } }
+    private var toolbarContent: some ToolbarContent {
+        ToolbarItem(placement: .confirmationAction) {
+            if isEditing {
+                saveButton
+            } else {
+                doneButton
+            }
+        }
+        ToolbarItem(placement: .cancellationAction) {
+            if isEditing {
+                cancelButton
+            } else {
+                editButton
+            }
+        }
     }
     
     @ViewBuilder private var toolbarButtonCluster: some View {
