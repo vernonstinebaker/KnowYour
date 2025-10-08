@@ -40,11 +40,11 @@ struct CrossPlatformConsistencyTests {
 
     // Helper to create services for testing
     private func makeServices() async throws -> (PersonService, TeamService, SettingsService) {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let settingsService = SettingsService(persistenceService: persistence)
 
         return (personService, teamService, settingsService)
     }

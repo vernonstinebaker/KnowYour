@@ -7,11 +7,11 @@ import SwiftData
 struct ShareFlowIntegrationTests {
     // Helper to build service graph with seeded data
     private func makeServicesWithData() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let settingsService = SettingsService(persistenceService: persistence)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
 
         // Seed with test data
@@ -44,7 +44,7 @@ struct ShareFlowIntegrationTests {
         #expect(export.validateIntegrity())
 
         // Create share content and get JSON
-        let shareContent = try exportService.createShareContent(export: export)
+        _ = try exportService.createShareContent(export: export)
         let jsonData = try exportService.exportAsJSON(export)
 
         // Simulate import from JSON (merge strategy)
@@ -73,7 +73,7 @@ struct ShareFlowIntegrationTests {
         #expect(export.teams.count == 2)
 
         // Create share content and get JSON
-        let shareContent = try exportService.createShareContent(export: export)
+        _ = try exportService.createShareContent(export: export)
         let jsonData = try exportService.exportAsJSON(export)
 
         // Simulate import from JSON (replace strategy)

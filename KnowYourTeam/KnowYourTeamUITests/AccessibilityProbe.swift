@@ -25,7 +25,7 @@ enum AccessibilityProbe {
         let controller = UIHostingController(rootView: view)
         controller.view.frame = CGRect(origin: .zero, size: size)
 
-        let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+        let window = UIWindow(frame: CGRect(origin: .zero, size: size)) // swiftlint:disable:next deprecated_api_usage
         window.rootViewController = controller
         window.makeKeyAndVisible()
 
@@ -113,7 +113,7 @@ enum AccessibilityProbe {
                 for index in 0..<count {
                     let selector = NSSelectorFromString("accessibilityElementAtIndex:")
                     if container.responds(to: selector),
-                       let anyChild = container.perform(selector, with: index)?.takeUnretainedValue() as? NSObject {
+                       let anyChild = container.perform(selector, with: index)?.takeUnretainedValue() {
                         if visited.insert(ObjectIdentifier(anyChild)).inserted {
                             elements.append(contentsOf: collect(object: anyChild, visited: &visited))
                         }

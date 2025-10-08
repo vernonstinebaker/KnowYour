@@ -407,21 +407,15 @@ struct SettingsServiceTests {
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
         
-        // Verify default quiet hours ranges
+        // Verify default quiet hours ranges (single cross-midnight range)
         let ranges = settingsService.settings.notificationSettings.quietHoursRanges
-        #expect(ranges.count == 2)
+        #expect(ranges.count == 1)
         
-        let lateNightRange = ranges.first { $0.label == "Late Night" }
-        #expect(lateNightRange != nil)
-        #expect(lateNightRange?.startHour == 22)
-        #expect(lateNightRange?.endHour == 24)
-        #expect(lateNightRange?.isEnabled == true)
-        
-        let earlyMorningRange = ranges.first { $0.label == "Early Morning" }
-        #expect(earlyMorningRange != nil)
-        #expect(earlyMorningRange?.startHour == 0)
-        #expect(earlyMorningRange?.endHour == 8)
-        #expect(earlyMorningRange?.isEnabled == true)
+        let range = ranges.first!
+        #expect(range.label == "Late Night")
+        #expect(range.startHour == 22)
+        #expect(range.endHour == 8)
+        #expect(range.isEnabled == true)
     }
     
     @Test func testAddQuietHoursRange() async throws {
@@ -545,28 +539,43 @@ struct SettingsServiceTests {
     }
     
     @Test func testQuietHoursLegacyCompatibility() async throws {
-        let container = try TestModelContainerFactory.make()
-        let persistenceService = SwiftDataPersistenceService(container: container)
-        let settingsService = SettingsService(persistenceService: persistenceService)
+        // Validate legacy JSON coding keys for quiet hours
+        // Encoding should include legacy fields; decoding should map them back
+        var settings = NotificationSettings(
+            quietHoursRanges: [QuietHoursRange(startHour: 22, endHour: 8, label: "Late Night")]
+        )
         
-        // Test that legacy quietHours property works
-        let settings = settingsService.settings.notificationSettings
+        // Encode to DTO then JSON (NotificationSettings is Codable directly)
+        let encoder = JSONEncoder()
+        let data = try encoder.encode(settings)
         
-        // Default ranges should convert to legacy format
-        let legacyHours = settings.quietHours
-        #expect(legacyHours.count == 2)
-        #expect(legacyHours.contains { $0 == 22...24 })
-        #expect(legacyHours.contains { $0 == 0...8 })
+        // Decode back via NotificationSettings to ensure fallback keys are honored
+        let decoder = JSONDecoder()
+        let decoded = try decoder.decode(NotificationSettings.self, from: data)
         
-        // Test setting legacy format
-        let newLegacyHours = [20...22, 2...6]
-        var updatedSettings = settings
-        updatedSettings.quietHours = newLegacyHours
+        // Since encoder writes quietHoursWindows and also legacy quietHoursRanges/quietHours,
+        // decoding should restore the same single cross‑midnight range
+        #expect(decoded.quietHoursRanges.count == 1)
+        let range = decoded.quietHoursRanges[0]
+        #expect(range.startHour == 22)
+        #expect(range.endHour == 8)
+        #expect(range.label == "Late Night")
         
-        #expect(updatedSettings.quietHoursRanges.count == 2)
-        let ranges = updatedSettings.quietHoursRanges
-        #expect(ranges.contains { $0.startHour == 20 && $0.endHour == 22 })
-        #expect(ranges.contains { $0.startHour == 2 && $0.endHour == 6 })
+        // Also verify decoding from legacy hour ranges only
+        let legacyOnlyJson = try JSONSerialization.jsonObject(with: data) as! [String: Any]
+        var trimmed = legacyOnlyJson
+        // Keep only legacy "quietHours" and required fields for decode
+        trimmed.removeValue(forKey: "quietHoursWindows")
+        trimmed.removeValue(forKey: "quietHoursRanges")
+        // Construct explicit legacy hours array matching split windows (22..24, 0..8)
+        trimmed["quietHours"] = [
+            ["lowerBound": 22, "upperBound": 24],
+            ["lowerBound": 0, "upperBound": 8]
+        ]
+        let legacyData = try JSONSerialization.data(withJSONObject: trimmed)
+        let decodedLegacy = try decoder.decode(NotificationSettings.self, from: legacyData)
+        #expect(decodedLegacy.quietHoursRanges.count >= 1)
+        #expect(decodedLegacy.quietHoursRanges.contains { $0.startHour == 22 && $0.endHour == 8 })
     }
     
     @Test func testQuietHoursRangeCodable() async throws {

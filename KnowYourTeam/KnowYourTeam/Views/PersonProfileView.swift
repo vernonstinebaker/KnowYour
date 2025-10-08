@@ -137,6 +137,12 @@ struct PersonProfileView: View {
             }
         }
         .toolbar { toolbarContent }
+        #if os(iOS)
+        .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(.ultraThinMaterial, for: .navigationBar)
+        #else
+        .toolbarBackground(.ultraThinMaterial, for: .windowToolbar)
+        #endif
         #if os(macOS)
         .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
         #endif

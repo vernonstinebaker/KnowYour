@@ -165,7 +165,7 @@ struct KnowYourTeamTests {
     @Test @MainActor func testTeamEditingSheetPresentation() async throws {
         // Test that TeamManagementSheet can handle team editing through public interface
         // Since EditTeamView is private, we test the functionality indirectly
-        let managementSheet = TeamManagementSheet()
+        _ = TeamManagementSheet()
         
         // Verify the sheet initializes correctly and can handle editing
         #expect(true) // View creation test - if we reach here, initialization succeeded
@@ -174,7 +174,7 @@ struct KnowYourTeamTests {
     @Test @MainActor func testEditTeamViewInitialization() async throws {
         // Test TeamManagementSheet initialization with editing capabilities
         // Since EditTeamView is private, we test through the public interface
-        let managementSheet = TeamManagementSheet()
+        _ = TeamManagementSheet()
         
         // Test that the sheet can be created without issues
         #expect(true) // Basic creation test
@@ -183,7 +183,7 @@ struct KnowYourTeamTests {
     @Test @MainActor func testEditTeamViewWithEmptyDescription() async throws {
         // Test TeamManagementSheet can handle teams without descriptions
         // Since EditTeamView is private, we test through the public interface
-        let managementSheet = TeamManagementSheet()
+        _ = TeamManagementSheet()
         
         #expect(true) // Should handle nil description gracefully
     }
@@ -193,8 +193,8 @@ struct KnowYourTeamTests {
         let allColors: [TeamColor] = TeamColor.allCases
         
         for color in allColors {
-            let team = Team(name: "Team \(color.rawValue)", color: color)
-            let managementSheet = TeamManagementSheet()
+            _ = Team(name: "Team \(color.rawValue)", color: color)
+            _ = TeamManagementSheet()
             
             // Should be able to create management sheet with teams of any valid color
             #expect(true)

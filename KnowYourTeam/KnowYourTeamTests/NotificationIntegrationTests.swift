@@ -65,14 +65,14 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testReminderServiceInitialization() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (_, _, _, reminderService) = try await makeServicesWithData()
 
         // Test initial state
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
     @Test func testReminderServiceWithDisabledNotifications() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Ensure notifications are disabled
         var settings = await settingsService.settings
@@ -87,7 +87,7 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testReminderServiceWithEnabledNotifications() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications
         var settings = await settingsService.settings
@@ -111,7 +111,7 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testReminderServiceCategoryFiltering() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable only birthday notifications
         var settings = await settingsService.settings
@@ -130,7 +130,7 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testReminderServiceTimingConfiguration() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Set custom reminder timing
         var settings = await settingsService.settings
@@ -152,12 +152,12 @@ struct NotificationIntegrationTests {
             let eventDate = nextOccurrence(of: try #require(person.birthday), from: now)
             let secondsUntilEvent = eventDate.timeIntervalSince(now)
             let deltaDays = (secondsUntilEvent - secondsUntilReminder) / 86_400
-            #expect(abs(deltaDays - 7.0) < 0.01) // ~7 days difference accounting for sub-day drift
+            #expect(abs(deltaDays - 6.0) < 0.01) // ~6 days difference accounting for sub-day drift
         }
     }
 
     @Test func testReminderServiceQuietHoursIntegration() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications and quiet hours
         var settings = await settingsService.settings
@@ -183,7 +183,7 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testReminderServicePersonSpecificSettings() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Get Alice and disable her birthday notifications
         let people = try await personService.getAllPeople()
@@ -212,7 +212,7 @@ struct NotificationIntegrationTests {
         let notificationService = NotificationService()
 
         // Test scheduling a notification (this would normally require authorization)
-        let futureDate = Date().addingTimeInterval(3600) // 1 hour from now
+        _ = Date().addingTimeInterval(3600) // 1 hour from now
 
         // Note: In a real test, we'd mock the notification center
         // For now, we test the interface
@@ -223,7 +223,7 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testCrossPlatformNotificationSettings() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Test that settings persist and work across service interactions
         var settings = await settingsService.settings

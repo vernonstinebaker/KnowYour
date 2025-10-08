@@ -144,7 +144,7 @@ struct DataExportServiceTests {
         teamService.addTeam(t)
         
         // Ensure there are non-default settings to prove omission
-        try await settingsService.updateNotificationSettings(NotificationSettings(enabledCategories: [.birthdays], quietHours: QuietHours(ranges: [])))
+        try await settingsService.updateNotificationSettings(NotificationSettings(enabledCategories: [.birthdays], quietHoursRanges: []))
         
         let include = try await exportService.buildExport(options: .init(scope: .all, includeSettings: true))
         let exclude = try await exportService.buildExport(options: .init(scope: .all, includeSettings: false))
