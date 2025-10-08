@@ -325,9 +325,6 @@ struct TeamGridView: View {
         }
         .buttonStyle(GlassAddButtonStyle())
         .accessibilityIdentifier("add.person.button")
-        .frame(width: 45, height: 45)
-        .clipShape(Circle())
-         .shadow(color: .black.opacity(DesignTokens.Opacity.shadowBase), radius: 8, x: 0, y: 4)
         .padding(DesignTokens.Spacing.l)
     }
     
@@ -394,7 +391,7 @@ struct TeamGridView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
-        ToolbarItem(placement: .navigationBarLeading) {
+        ToolbarItemGroup(placement: .navigationBarLeading) {
             SelectionActionBar(
                 isSelectionMode: $isSelectionMode,
                 selectedPeople: $selectedPeople,
@@ -402,8 +399,9 @@ struct TeamGridView: View {
                 showAddToTeamSheet: { showAddToTeamSheet() },
                 showDeleteConfirmation: { showDeleteConfirmation() }
             )
+            .padding(.leading, 8)
         }
-        ToolbarItem(placement: .navigationBarTrailing) {
+        ToolbarItemGroup(placement: .navigationBarTrailing) {
             HStack(spacing: DesignTokens.Spacing.m) {
                 LiquidGlassMenuButton(title: "More", systemImage: "ellipsis.circle") {
                     Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
@@ -417,7 +415,7 @@ struct TeamGridView: View {
                     Button { sortAscending.toggle() } label: {
                         Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "arrow.up.arrow.down")
                     }
-                    
+
                     Divider()
                     Button {
                         showingShareExport = true
@@ -425,12 +423,13 @@ struct TeamGridView: View {
                     Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
                 }
                 .accessibilityLabel("More actions menu")
-                
+
                 LiquidGlassButton(title: "Settings", systemImage: "gearshape.fill") {
                     showingSettings = true
                 }
                 .accessibilityLabel("Settings")
             }
+            .padding(.trailing, 8)
         }
         #else
         ToolbarItem(placement: .principal) {

@@ -1726,14 +1726,14 @@ HStack(spacing: DesignTokens.Spacing.s) {
     // MARK: - Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItem(placement: .confirmationAction) {
+        ToolbarItemGroup(placement: .confirmationAction) {
             if isEditing {
                 saveButton
             } else {
                 doneButton
             }
         }
-        ToolbarItem(placement: .cancellationAction) {
+        ToolbarItemGroup(placement: .cancellationAction) {
             if isEditing {
                 cancelButton
             } else {
