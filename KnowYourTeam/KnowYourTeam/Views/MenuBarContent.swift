@@ -22,13 +22,16 @@ struct MenuBarContent: View {
         VStack(alignment: .leading, spacing: 8) {
             // Profile editing actions (shown when editing)
             if isEditingProfile {
-                HStack(spacing: 8) {
+                HStack(spacing: 0) {
                     Button(action: finishEditing) {
                         Image(systemName: "checkmark")
                             .frame(width: 16, height: 16)
                     }
                     .buttonStyle(.plain)
                     .help("Done")
+
+                    Divider()
+                        .frame(height: 12)
 
                     Button(action: cancelEditing) {
                         Image(systemName: "xmark")
@@ -37,6 +40,14 @@ struct MenuBarContent: View {
                     .buttonStyle(.plain)
                     .help("Cancel")
                 }
+                .padding(.horizontal, 8)
+                .padding(.vertical, 4)
+                .background(.ultraThinMaterial)
+                .clipShape(Capsule())
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+                )
                 Divider()
             }
 
@@ -61,13 +72,16 @@ struct MenuBarContent: View {
                 }
                 Divider()
             }
-            HStack(spacing: 8) {
+            HStack(spacing: 0) {
                 Button(action: addPerson) {
                     Image(systemName: "person.badge.plus")
                         .frame(width: 16, height: 16)
                 }
                 .buttonStyle(.plain)
                 .help("Add Person")
+
+                Divider()
+                    .frame(height: 12)
 
                 Button(action: addTeam) {
                     Image(systemName: "person.3.sequence")
@@ -76,12 +90,28 @@ struct MenuBarContent: View {
                 .buttonStyle(.plain)
                 .help("Add Team")
             }
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(.ultraThinMaterial)
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+            )
             Divider()
             Button(action: quitApp) {
                 Image(systemName: "power")
                     .frame(width: 16, height: 16)
             }
             .buttonStyle(.plain)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 4)
+            .background(.ultraThinMaterial)
+            .clipShape(Capsule())
+            .overlay(
+                Capsule()
+                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
+            )
             .help("Quit KnowYourTeam")
         }
         .padding(.vertical, 6)
