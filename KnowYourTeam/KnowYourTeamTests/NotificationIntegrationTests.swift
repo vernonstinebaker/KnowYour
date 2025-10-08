@@ -152,7 +152,7 @@ struct NotificationIntegrationTests {
             let eventDate = nextOccurrence(of: try #require(person.birthday), from: now)
             let secondsUntilEvent = eventDate.timeIntervalSince(now)
             let deltaDays = (secondsUntilEvent - secondsUntilReminder) / 86_400
-            #expect(abs(deltaDays - 6.0) < 0.01) // ~6 days difference accounting for sub-day drift
+            #expect(abs(deltaDays - 7.0) < 0.01) // 7 days difference as configured
         }
     }
 

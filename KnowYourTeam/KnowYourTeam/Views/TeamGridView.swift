@@ -421,7 +421,7 @@ struct TeamGridView: View {
                     Image(systemName: "ellipsis.circle")
                         .frame(width: 16, height: 16)
                 }
-                .menuStyle(.borderedButton)
+                .menuStyle(.borderlessButton)
                 .accessibilityLabel("More actions menu")
                 .accessibilityAddTraits(.isButton)
 

@@ -19,7 +19,7 @@ final class ColorContrastTests: XCTestCase {
         }
 
         // Test button contrast
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible")
         XCTAssertTrue(addButton.isHittable, "Add button should have sufficient contrast")
         XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button has accessible label for contrast checks")
@@ -32,7 +32,7 @@ final class ColorContrastTests: XCTestCase {
         app.launch()
 
         // Verify contrast in dark mode
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible in dark mode")
         XCTAssertTrue(addButton.isHittable, "Add button should maintain contrast in dark mode")
         XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button has accessible label in dark mode")

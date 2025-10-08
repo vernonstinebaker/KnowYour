@@ -17,7 +17,7 @@ struct SelectionActionBar: View {
     private var canShowActions: Bool { isSelectionMode && !selectedPeople.isEmpty }
 
     #if os(macOS)
-    private var actionsWidth: CGFloat { 54 } // 24 + 6 + 24 reserved space for two action icons
+    private var actionsWidth: CGFloat { 60 } // Increased to prevent clipping: 24 + 6 + 24 + 6 padding
     @State private var revealProgress: CGFloat = 0 // 0 -> 1 controls mask width
     #endif
 

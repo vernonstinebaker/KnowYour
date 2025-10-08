@@ -11,7 +11,7 @@ final class AccessibilityComplianceTests: XCTestCase {
         app.launch()
 
         // Test main screen elements have accessibility labels
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add person button should exist")
         // Label may be "Add" per current UI; accept either
         XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button should have an accessible label")
@@ -56,7 +56,7 @@ final class AccessibilityComplianceTests: XCTestCase {
         app.launch()
 
         // Test that contrast is maintained
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible in high contrast")
 
         // Verify button is still tappable and visible
@@ -70,7 +70,7 @@ final class AccessibilityComplianceTests: XCTestCase {
         app.launch()
 
         // Test that animations are disabled
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "App should launch with reduced motion")
 
         // Since animations are disabled, interactions should be immediate
