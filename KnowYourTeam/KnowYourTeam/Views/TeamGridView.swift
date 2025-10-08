@@ -14,6 +14,7 @@ struct TeamGridView: View {
 
     // Accessibility environment variables
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     #if os(iOS)
@@ -54,6 +55,7 @@ struct TeamGridView: View {
 
     @State private var showingTeamManagement = false
     @State private var showingShareExport = false
+    @State private var showingAddMenu = false
     @State private var showingShareImport = false
     @State private var showingFilePicker = false
     @State private var importData: TeamDataExport?
@@ -215,7 +217,7 @@ struct TeamGridView: View {
                 }
             }
         }
-    }
+        }
     
     // MARK: - Layout Constants
     private var pillBarHeight: CGFloat { DesignTokens.Layout.pillBarHeight }
@@ -305,21 +307,40 @@ struct TeamGridView: View {
     }
     
     private var addMenuButton: some View {
-        Menu {
-            Button { showingAddPerson = true } label: {
-                Label("Add Person", systemImage: "person.fill.badge.plus")
-            }
-            Button { showingAddTeam = true } label: {
-                Label("Add Team", systemImage: "person.3.sequence.fill")
-            }
-        } label: {
-            Image(systemName: "plus")
-                .font(.title3.weight(.medium))
-                .foregroundStyle(.primary)
-                .frame(width: 40, height: 40)
+        Button(action: { showingAddMenu = true }) {
+            LiquidGlassAddButton()
+                .accessibilityIdentifier("add.button")
         }
-        .buttonStyle(GlassAddButtonStyle())
-        .accessibilityIdentifier("add.person.button")
+        .buttonStyle(.plain)
+        .popover(isPresented: $showingAddMenu) {
+            VStack(spacing: 0) {
+                Button {
+                    showingAddPerson = true
+                    showingAddMenu = false
+                } label: {
+                    Label("Add Person", systemImage: "person.fill.badge.plus")
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+                
+                Divider()
+                
+                Button {
+                    showingAddTeam = true
+                    showingAddMenu = false
+                } label: {
+                    Label("Add Team", systemImage: "person.3.sequence.fill")
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal)
+                .padding(.vertical, 8)
+            }
+            .padding(8)
+            .background(.ultraThinMaterial)
+            .cornerRadius(8)
+            .shadow(radius: 4)
+        }
         .padding(DesignTokens.Spacing.l)
     }
     
@@ -398,97 +419,65 @@ struct TeamGridView: View {
             .accessibilityAddTraits(.isButton)
         }
         ToolbarItemGroup(placement: .navigationBarTrailing) {
-            HStack(spacing: DesignTokens.Spacing.m) {
-                Menu {
-                    Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
-                    Divider()
-                    Button { sortField = .firstName } label: {
-                        Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
-                    }
-                    Button { sortField = .lastName } label: {
-                        Label("Sort by Last Name", systemImage: sortField == .lastName ? "checkmark" : "")
-                    }
-                    Button { sortAscending.toggle() } label: {
-                        Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "arrow.up.arrow.down")
-                    }
+             HStack(spacing: DesignTokens.Spacing.m) {
+                 Menu {
+                        Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
+                        Divider()
+                        Button { sortField = .firstName } label: {
+                            Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
+                        }
+                        Button { sortField = .lastName } label: {
+                            Label("Sort by Last Name", systemImage: sortField == .lastName ? "checkmark" : "")
+                        }
+                        Button { sortAscending.toggle() } label: {
+                            Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "arrow.up.arrow.down")
+                        }
 
-                    Divider()
-                    Button {
-                        showingShareExport = true
-                    } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
-                    Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
-                } label: {
-                    Image(systemName: "ellipsis.circle")
-                        .frame(width: 16, height: 16)
-                }
-                .menuStyle(.borderlessButton)
-                .accessibilityLabel("More actions menu")
-                .accessibilityAddTraits(.isButton)
+                        Divider()
+                        Button {
+                            showingShareExport = true
+                        } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
+                        Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
+                    } label: {
+                        Image(systemName: "ellipsis.circle")
+                            .frame(width: 16, height: 16)
+                    }
+                     .menuStyle(.borderlessButton)
+                     .accessibilityLabel("More actions menu")
+                     .accessibilityAddTraits(.isButton)
 
-                LiquidGlassButton(title: "Settings", systemImage: "gearshape.fill") {
-                    showingSettings = true
-                }
-                .accessibilityLabel("Settings")
-                .accessibilityAddTraits(.isButton)
-            }
-            .padding(.trailing, 8)
-        }
-        #else
-        ToolbarItem(placement: .principal) {
-            SelectionActionBar(
-                isSelectionMode: $isSelectionMode,
-                selectedPeople: $selectedPeople,
-                filteredPeople: filteredPeople,
-                showAddToTeamSheet: { showAddToTeamSheet() },
-                showDeleteConfirmation: { showDeleteConfirmation() }
-            )
-        }
-        ToolbarItem(placement: .automatic) {
-                TeamGridToolbar(
-                    showingSettings: $showingSettings,
-                    showingTeamManagement: $showingTeamManagement,
-                    sortField: $sortField,
-                    sortAscending: $sortAscending,
-                    selectedTeam: selectedTeam,
-                    openShareExport: { showingShareExport = true },
-                    showImportDialog: showImportDialog
-                )
-        }
+             Button {
+                 showingSettings = true
+             } label: {
+                 Image(systemName: "gearshape.fill")
+                     .accessibilityLabel("Settings")
+             }
+             .buttonStyle(.plain)
+             .padding(.trailing, 8)
+             }
+         }
+         #else
+          ToolbarItemGroup(placement: .automatic) {
+               SelectionActionBar(
+                   isSelectionMode: $isSelectionMode,
+                   selectedPeople: $selectedPeople,
+                   filteredPeople: filteredPeople,
+                   showAddToTeamSheet: { showAddToTeamSheet() },
+                   showDeleteConfirmation: { showDeleteConfirmation() }
+               )
+          }
+          ToolbarItemGroup(placement: .automatic) {
+               TeamGridToolbar(
+                   showingSettings: $showingSettings,
+                   showingTeamManagement: $showingTeamManagement,
+                   sortField: $sortField,
+                   sortAscending: $sortAscending,
+                   selectedTeam: selectedTeam,
+                   openShareExport: { showingShareExport = true },
+                   showImportDialog: showImportDialog
+               )
+          }
         #endif
-    }
-    
-    // MARK: - Visual Helpers
-    private var regularGlassButtonBackground: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(accessibleRegularMaterial)
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(
-                     LinearGradient(
-                         gradient: Gradient(colors: [
-                             Color.white.opacity(DesignTokens.Opacity.gradientHighlightTop),
-                             Color.clear,
-                             Color.black.opacity(DesignTokens.Opacity.gradientShadow)
-                         ]),
-                         startPoint: .top,
-                         endPoint: .bottom
-                     )
-            )
-        }
-    }
-    private var deleteGlassButtonBackground: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(accessibleRegularMaterial)
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard).fill(
-                     LinearGradient(
-                         gradient: Gradient(colors: [
-                             Color.white.opacity(DesignTokens.Opacity.gradientHighlightTop),
-                             Color.clear,
-                             Color.red.opacity(DesignTokens.Opacity.gradientShadow)
-                         ]),
-                         startPoint: .top,
-                         endPoint: .bottom
-                     )
-            )
-        }
     }
 }
 

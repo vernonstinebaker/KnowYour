@@ -1,5 +1,8 @@
 import Testing
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#endif
 @testable import KnowYourCore
 
 @Suite("Sample Data Provider Tests")
@@ -85,7 +88,7 @@ struct SampleDataProviderTests {
     @Test("Creates correct number of sample teams")
     func testCreateSampleTeamsCount() async throws {
         #if DEBUG
-        let teams = SampleDataProvider.createSampleTeams()
+        let teams = await SampleDataProvider.createSampleTeams()
         #expect(teams.count == 5)
         #endif
     }
@@ -103,7 +106,7 @@ struct SampleDataProviderTests {
             #expect(team.name == expectedTeams[index])
             
             // Verify description exists
-            #expect(!team.teamDescription.isEmpty)
+            #expect(team.teamDescription?.isEmpty == false)
             
             // Verify color
             #expect(team.color == expectedColors[index])
@@ -208,8 +211,8 @@ struct SampleDataProviderTests {
             #expect(p1.onboardTitle == p2.onboardTitle)
         }
         
-        let teams1 = SampleDataProvider.createSampleTeams()
-        let teams2 = SampleDataProvider.createSampleTeams()
+        let teams1 = await SampleDataProvider.createSampleTeams()
+        let teams2 = await SampleDataProvider.createSampleTeams()
         
         #expect(teams1.count == teams2.count)
         
@@ -233,7 +236,7 @@ struct SampleDataProviderTests {
             onboardTitle: "Junior Tester"
         )
         
-        let placeholderData = SampleDataProvider.createProfilePlaceholder(for: testPerson)
+        let placeholderData = await SampleDataProvider.createProfilePlaceholder(for: testPerson)
         #expect(placeholderData != nil)
         #expect(!placeholderData!.isEmpty)
         

@@ -114,7 +114,7 @@ struct ServiceErrorHandlingTests {
         let container = try await TestModelContainerFactory.make()
         let persistence = await SwiftDataPersistenceService(container: container)
         let personService = await PersonService(persistenceService: persistence)
-        let teamService = await TeamService(persistenceService: persistence)
+        let teamService = await TeamService(container: container)
         let settingsService = await SettingsService(persistenceService: persistence)
         let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         

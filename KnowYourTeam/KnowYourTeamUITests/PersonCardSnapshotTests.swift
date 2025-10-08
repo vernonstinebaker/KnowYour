@@ -71,7 +71,6 @@ final class PersonCardSnapshotTests: XCTestCase {
     func testPersonCardButtonStyleSnapshot() {
         let person = makePerson(first: "David", last: "Wilson", title: "DevOps Engineer")
         let card = PersonCard(person: person, isSelected: false, onTap: {})
-            .buttonStyle(PersonCardButtonStyle())
 
         let identifiers = AccessibilityProbe.identifiers(of: card)
         XCTAssertTrue(identifiers.contains("person.card.\(person.id)"))

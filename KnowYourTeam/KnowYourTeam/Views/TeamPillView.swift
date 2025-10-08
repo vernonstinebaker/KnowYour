@@ -45,46 +45,39 @@ struct TeamPillView: View {
     }
     
     var body: some View {
-        HStack(spacing: 8) {
-            // Optional icon
-            if let iconName = icon {
-                Image(systemName: iconName)
-                    .font(.caption.weight(.medium))
+        Button(action: { onTap?() }) {
+            HStack(spacing: 8) {
+                // Optional icon
+                if let iconName = icon {
+                    Image(systemName: iconName)
+                        .font(.caption.weight(.medium))
+                        .foregroundColor(textColor)
+                }
+                
+                // Display name
+                Text(team?.name ?? "All Teams")
+                    .font(.subheadline.weight(.medium))
                     .foregroundColor(textColor)
+                    .lineLimit(1)
+                
+                // Accessibility: Add checkmark for selected state when color differentiation is disabled
+                if isSelected && differentiateWithoutColor {
+                    Image(systemName: "checkmark")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(textColor)
+                }
             }
-            
-            // Display name
-            Text(team?.name ?? "All Teams")
-                .font(.subheadline.weight(.medium))
-                .foregroundColor(textColor)
-                .lineLimit(1)
-            
-            // Accessibility: Add checkmark for selected state when color differentiation is disabled
-            if isSelected && differentiateWithoutColor {
-                Image(systemName: "checkmark")
-                    .font(.caption.weight(.bold))
-                    .foregroundColor(textColor)
+            .contentShape(Rectangle())
+            .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
+            .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
+            .background(backgroundView)
+            .scaleEffect(isHovered ? 1.02 : 1.0)
+            .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+            .onHover { hovering in
+                isHovered = hovering
             }
         }
-        .contentShape(Rectangle())
-        .padding(.horizontal, DesignTokens.Layout.pillHorizontalPadding)
-        .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
-        .background(backgroundView)
-        .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
-         .opacity(isPressed ? DesignTokens.Opacity.buttonPressed : 1.0)
-        .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
-        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
-        .onHover { hovering in
-            isHovered = hovering
-        }
-        .onTapGesture {
-            onTap?()
-        }
-        .onLongPressGesture(minimumDuration: 0, maximumDistance: 50, pressing: { pressing in
-            if isPressed != pressing {
-                isPressed = pressing
-            }
-        }, perform: {})
+        .buttonStyle(.plain)
     }
     
     private var textColor: Color {

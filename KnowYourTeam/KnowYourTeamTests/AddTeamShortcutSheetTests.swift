@@ -18,7 +18,7 @@ final class AddTeamShortcutSheetTests: XCTestCase {
     
     func testTeamColorEnum() {
         // Test that all team colors are available
-        XCTAssertEqual(TeamColor.allCases.count, 12) // Based on the enum definition
+        XCTAssertEqual(TeamColor.allCases.count, 10) // Based on the enum definition
         
         // Test a specific color
         let blueColor = TeamColor.blue

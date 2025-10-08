@@ -182,28 +182,6 @@ struct ReminderServiceTests {
         // Should have no reminders since birthdays are disabled
         #expect(reminderService.upcomingReminders.isEmpty)
     }
-    }
-    
-    @Test func testDisabledCategory() async throws {
-        // Disable birthday reminders
-        try await settingsService.toggleNotificationCategory(.birthdays, isEnabled: false)
-        
-        // Create person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 2, to: Date())!
-        let person = Person(
-            firstName: "Test",
-            lastName: "User",
-            currentTitle: "Engineer",
-            onboardDate: Date(),
-            onboardTitle: "Engineer",
-            birthday: birthday
-        )
-        
-        let reminders = reminderService.calculateReminders(for: person)
-        
-        // Should have no reminders since birthdays are disabled
-        #expect(reminders.isEmpty)
-    }
     
     @Test func testPerPersonOverride() async throws {
         // Set per-person override to disable reminders

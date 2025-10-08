@@ -69,16 +69,6 @@ struct CrossPlatformConsistencyTests {
         #expect(true)
     }
 
-    @Test func testLiquidGlassButtonInstantiation() async throws {
-        // Updated API: no style parameter
-        _ = LiquidGlassButton(
-            title: "Test Button",
-            systemImage: "plus",
-            action: {}
-        )
-        #expect(true)
-    }
-
     @Test func testShareViewsSmoke() async throws {
         let (personService, teamService, settingsService) = try await makeServices()
 
