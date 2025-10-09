@@ -6,6 +6,8 @@ import UniformTypeIdentifiers
 
 /// Main view displaying the team members in a grid layout
 struct TeamGridView: View {
+    @Binding var selectedPerson: Person?
+    let openManageTeams: () -> Void
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamGridView")
 
     @EnvironmentObject private var personService: PersonService
@@ -22,14 +24,6 @@ struct TeamGridView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
-    // Data export service
-    private var dataExportService: DataExportService {
-        DataExportService(
-            personService: personService,
-            teamService: teamService,
-            settingsService: settingsService
-        )
-    }
 
     // Selection management service
     private var selectionManager: SelectionManager {
@@ -39,8 +33,7 @@ struct TeamGridView: View {
         )
     }
 
-    // Person selection binding for navigation
-    @Binding var selectedPerson: Person?
+
     @State private var showingAddPerson = false
     @State private var showingAddTeam = false
     @State private var showingSettings = false
@@ -62,24 +55,6 @@ struct TeamGridView: View {
     @State private var isImportProcessing = false
     @State private var importErrorMessage: String?
     @State private var importSuccessMessage: String?
-    
-    // MARK: - Accessibility-Aware Materials
-    private var accessibleUltraThinMaterial: AnyShapeStyle {
-        if reduceTransparency {
-            return AnyShapeStyle(.background)
-        } else {
-            return AnyShapeStyle(.ultraThinMaterial)
-        }
-    }
-    
-    private var accessibleRegularMaterial: AnyShapeStyle {
-        if reduceTransparency {
-            return AnyShapeStyle(.background.secondary)
-        } else {
-            return AnyShapeStyle(.regularMaterial)
-        }
-    }
-    
     
     private var gridItems: [GridItem] {
         #if os(iOS)
@@ -127,97 +102,92 @@ struct TeamGridView: View {
     }
     
     var body: some View {
-        NavigationStack {
-            // Root ZStack to allow content under translucent pill bar
-            ZStack(alignment: .top) {
-                
-                // Scroll/grid content now starts at top so blur samples it
-                mainContentView
-                
-                // Pill bar overlay with ultra-thin material
-                teamSelectorView
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, topOverlayPadding)
-                    .zIndex(10)
-                
-                // Floating add button
-                VStack {
+        // Root ZStack to allow content under translucent pill bar
+        ZStack(alignment: .top) {
+            // Scroll/grid content now starts at top so blur samples it
+            mainContentView
+            
+            // Pill bar overlay with ultra-thin material
+            teamSelectorView
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, topOverlayPadding)
+                .zIndex(10)
+            
+            // Floating add button
+            VStack {
+                Spacer()
+                HStack {
                     Spacer()
-                    HStack {
-                        Spacer()
-                        addMenuButton
-                    }
-                }
-            }
-            .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
-            #endif
-            .searchable(text: $searchText, prompt: "Search names or titles")
-            .toolbar { toolbarContent }
-            .toolbarMaterial()
-            .sheet(isPresented: $showingAddPerson) {
-                AddPersonView { person in
-                    Task { try await personService.savePerson(person) }
-                }
-            }
-            .sheet(isPresented: $showingAddTeam) {
-                AddTeamView { team in
-                    Task { try await teamService.saveTeam(team) }
-                }
-            }
-            .sheet(isPresented: $showingSettings) { SettingsView() }
- 
-            .sheet(isPresented: $showingAddToTeamSheet) {
-                AddToTeamSheet(
-                    selectedPeople: Array(selectedPeople),
-                    teams: teamService.teams,
-                    onAssignToTeam: { teamId in
-                        Task { await assignSelectedPeopleToTeam(teamId) }
-                    }
-                )
-            }
-            .alert("Delete Selected People", isPresented: $showingDeleteConfirmation) {
-                Button("Cancel", role: .cancel) { }
-                Button("Delete", role: .destructive) {
-                    Task { await deleteSelectedPeople() }
-                }
-            } message: {
-                Text("Are you sure you want to delete \(selectedPeople.count) selected people? This action cannot be undone.")
-            }
-            .sheet(isPresented: $showingShareExport) {
-                ShareExportView(
-                    personService: personService,
-                    teamService: teamService,
-                    settingsService: settingsService,
-                    onDismiss: { showingShareExport = false },
-                    initialScope: selectedTeam.map { .team($0.id) } ?? .all
-                )
-            }
-
-            .sheet(isPresented: $showingShareImport) {
-                ShareImportView(preloadedImport: importData)
-                    .environmentObject(personService)
-                    .environmentObject(teamService)
-                    .environmentObject(settingsService)
-            }
-            .fileImporter(
-                isPresented: $showingFilePicker,
-                allowedContentTypes: [.json],
-                allowsMultipleSelection: false
-            ) { result in
-                handleFileSelection(result)
-            }
-            .task {
-                do {
-                    _ = try await personService.getAllPeople()
-                    logger.info("Loaded \(personService.people.count) people")
-                } catch {
-                    logger.error("Failed to load people: \(error.localizedDescription)")
+                    addMenuButton
                 }
             }
         }
+        .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.large)
+        #endif
+        .searchable(text: $searchText, prompt: "Search names or titles")
+        .toolbar { toolbarContent }
+        .toolbarMaterial()
+        .sheet(isPresented: $showingAddPerson) {
+            AddPersonView { person in
+                Task { try await personService.savePerson(person) }
+            }
         }
+        .sheet(isPresented: $showingAddTeam) {
+            AddTeamView { team in
+                Task { try await teamService.saveTeam(team) }
+            }
+        }
+        .sheet(isPresented: $showingSettings) { SettingsView() }
+        .sheet(isPresented: $showingAddToTeamSheet) {
+            AddToTeamSheet(
+                selectedPeople: Array(selectedPeople),
+                teams: teamService.teams,
+                onAssignToTeam: { teamId in
+                    Task { await assignSelectedPeopleToTeam(teamId) }
+                }
+            )
+        }
+        .alert("Delete Selected People", isPresented: $showingDeleteConfirmation) {
+            Button("Cancel", role: .cancel) { }
+            Button("Delete", role: .destructive) {
+                Task { await deleteSelectedPeople() }
+            }
+        } message: {
+            Text("Are you sure you want to delete \(selectedPeople.count) selected people? This action cannot be undone.")
+        }
+        .sheet(isPresented: $showingShareExport) {
+            ShareExportView(
+                personService: personService,
+                teamService: teamService,
+                settingsService: settingsService,
+                onDismiss: { showingShareExport = false },
+                initialScope: selectedTeam.map { .team($0.id) } ?? .all
+            )
+        }
+        .sheet(isPresented: $showingShareImport) {
+            ShareImportView(preloadedImport: importData)
+                .environmentObject(personService)
+                .environmentObject(teamService)
+                .environmentObject(settingsService)
+        }
+        .fileImporter(
+            isPresented: $showingFilePicker,
+            allowedContentTypes: [.json],
+            allowsMultipleSelection: false
+        ) { result in
+            handleFileSelection(result)
+        }
+        .task {
+            do {
+                _ = try await personService.getAllPeople()
+                logger.info("Loaded \(personService.people.count) people")
+            } catch {
+                logger.error("Failed to load people: \(error.localizedDescription)")
+            }
+        }
+    }
     
     // MARK: - Layout Constants
     private var pillBarHeight: CGFloat { DesignTokens.Layout.pillBarHeight }
@@ -425,7 +395,7 @@ struct TeamGridView: View {
         ToolbarItemGroup(placement: .navigationBarTrailing) {
              HStack(spacing: DesignTokens.Spacing.m) {
                  Menu {
-                         Button("Manage Teams") { showingManageTeams = true }
+                         Button("Manage Teams") { openManageTeams() }
                         Divider()
                         Button { sortField = .firstName } label: {
                             Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
@@ -471,15 +441,15 @@ struct TeamGridView: View {
                )
           }
           ToolbarItemGroup(placement: .automatic) {
-               TeamGridToolbar(
-                   showingSettings: $showingSettings,
-                   showingTeamManagement: $showingTeamManagement,
-                   sortField: $sortField,
-                   sortAscending: $sortAscending,
-                   selectedTeam: selectedTeam,
-                   openShareExport: { showingShareExport = true },
-                   showImportDialog: showImportDialog
-               )
+                    TeamGridToolbar(
+                        showingSettings: $showingSettings,
+                        sortField: $sortField,
+                        sortAscending: $sortAscending,
+                        selectedTeam: selectedTeam,
+                        openShareExport: { showingShareExport = true },
+                        showImportDialog: showImportDialog,
+                        openManageTeams: { openManageTeams() }
+                    )
           }
         #endif
     }
@@ -504,7 +474,7 @@ struct TeamGridView: View {
     let teamService = TeamService(container: container)
     let settingsService = SettingsService(persistenceService: persistenceService)
 
-    TeamGridView(selectedPerson: .constant(nil))
+    TeamGridView(selectedPerson: .constant(nil), openManageTeams: {})
         .environmentObject(personService)
         .environmentObject(teamService)
         .environmentObject(settingsService)

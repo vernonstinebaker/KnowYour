@@ -55,6 +55,8 @@ struct TeamManagementView: View {
     
     var body: some View {
         NavigationStack {
+            // Root identifier for UI tests
+            Color.clear.accessibilityIdentifier("team.management.root")
             ScrollView {
                 ViewThatFits(in: .horizontal) {
                     if horizontalSizeClass == .regular {
