@@ -166,7 +166,7 @@ struct AddPersonView: View {
                         .textContentType(.jobTitle)
                 }
             }
-            .padding(.horizontal, DesignTokens.Spacing.l)
+            .padding(DesignTokens.Spacing.xxl)
             .navigationTitle("Add Team Member")
 #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

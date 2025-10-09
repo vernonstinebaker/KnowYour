@@ -45,7 +45,7 @@ struct AddTeamView: View {
                     .padding(.vertical, 8)
                 }
             }
-            .padding(.horizontal, DesignTokens.Spacing.l)
+            .padding(DesignTokens.Spacing.xxl)
             .navigationTitle("Add Team")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
