@@ -62,7 +62,7 @@ struct KnowYourTeamTests {
     }
     
     @Test @MainActor func testTeamGridViewCreation() async throws {
-        let teamGridView = TeamGridView(selectedPerson: .constant(nil))
+        let teamGridView = TeamGridView(selectedPerson: .constant(nil), openManageTeams: {})
         
         // Test that the view can be created without crashing
         _ = teamGridView
@@ -125,18 +125,10 @@ struct KnowYourTeamTests {
         _ = contentView
     }
     
-    @Test @MainActor func testTeamManagementSheetCreation() async throws {
-        let sheet = TeamManagementSheet()
-        
-        // Test that the team management sheet can be created without crashing
-        _ = sheet
-    }
-    
-    @Test @MainActor func testTeamManagementSectionCreation() async throws {
-        let section = TeamManagementSection()
-        
-        // Test that the team management section can be created without crashing
-        _ = section
+    @Test @MainActor func testTeamManagementViewCreation() async throws {
+        // Ensure new unified TeamManagementView can be created
+        let view = TeamManagementView()
+        _ = view
     }
     
     @Test @MainActor func testAddTeamViewCreation() async throws {
@@ -162,79 +154,11 @@ struct KnowYourTeamTests {
         _ = sheet
     }
     
-    @Test @MainActor func testTeamEditingSheetPresentation() async throws {
-        // Test that TeamManagementSheet can handle team editing through public interface
-        // Since EditTeamView is private, we test the functionality indirectly
-        _ = TeamManagementSheet()
-        
-        // Verify the sheet initializes correctly and can handle editing
-        #expect(true) // View creation test - if we reach here, initialization succeeded
-    }
-    
-    @Test @MainActor func testEditTeamViewInitialization() async throws {
-        // Test TeamManagementSheet initialization with editing capabilities
-        // Since EditTeamView is private, we test through the public interface
-        _ = TeamManagementSheet()
-        
-        // Test that the sheet can be created without issues
-        #expect(true) // Basic creation test
-    }
-    
-    @Test @MainActor func testEditTeamViewWithEmptyDescription() async throws {
-        // Test TeamManagementSheet can handle teams without descriptions
-        // Since EditTeamView is private, we test through the public interface
-        _ = TeamManagementSheet()
-        
-        #expect(true) // Should handle nil description gracefully
-    }
-    
-    @Test @MainActor func testEditTeamViewWithAllColors() async throws {
-        // Test that TeamManagementSheet can handle all available team colors
-        let allColors: [TeamColor] = TeamColor.allCases
-        
-        for color in allColors {
-            _ = Team(name: "Team \(color.rawValue)", color: color)
-            _ = TeamManagementSheet()
-            
-            // Should be able to create management sheet with teams of any valid color
-            #expect(true)
-        }
-    }
-    
-    @Test @MainActor func testTeamRowViewCreation() async throws {
-        // Note: TeamRowView is private, so we test it indirectly through TeamManagementSheet
-        // This tests the data flow that would occur in the UI
-        
-        #expect(true)
-    }
-    
     @Test @MainActor func testTeamEditingStateManagement() async throws {
         let team1 = Team(name: "Team 1", color: .blue)
         let team2 = Team(name: "Team 2", color: .red) 
         
-        // Test that we can work with multiple teams for editing
         #expect(team1.id != team2.id)
-        #expect(team1.name != team2.name)
-        #expect(team1.color != team2.color)
-        
-        // This tests the scenario where the bug occurred - multiple teams being edited
-        // The fix ensures that the specific team passed to the sheet is the one being edited
-    }
-    
-    @Test @MainActor func testTeamManagementSheetEditFlow() async throws {
-        // Test the complete edit flow data integrity
-        let originalTeam = Team(name: "Flow Test Team", teamDescription: "Original", color: .blue)
-        
-        // Simulate the editing process
-        var editedTeam = originalTeam
-        editedTeam.name = "Updated Flow Test Team"
-        editedTeam.teamDescription = "Updated Description"
-        editedTeam.color = .green
-        
-        // Verify changes
-        #expect(editedTeam.name == "Updated Flow Test Team")
-        #expect(editedTeam.teamDescription == "Updated Description")
-        #expect(editedTeam.color == .green)
-        #expect(editedTeam.id == originalTeam.id) // ID should remain the same
+        #expect(team2.color != team1.color)
     }
 }

@@ -75,7 +75,8 @@ public class DataExportService {
         
         return TeamDataExport(
             people: personDTOs,
-            teams: [teamDTO]
+            teams: [teamDTO],
+            settings: nil
         )
     }
     

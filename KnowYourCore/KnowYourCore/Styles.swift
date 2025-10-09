@@ -60,6 +60,9 @@ public enum DesignTokens {
          public static let glassHighlightTop: Double = 0.4
          public static let glassHighlightMid: Double = 0.2
          public static let glassShadow: Double = 0.1
+         // Selection specific opacities (strokes must remain <= 0.30)
+         public static let selectionStroke: Double = 0.28
+         public static let selectionGlow: Double = 0.15
     }
     /// Layout spacing, sizing, and padding tokens ensuring consistency across devices.
     public enum Layout {
@@ -302,7 +305,55 @@ public enum DesignTokens {
             return .system(size: scaledSize, weight: weight, design: design)
         }
     }
+    
+    // Responsive layout breakpoints (content width based, not device class)
+    public enum Breakpoints {
+        public static let sm: CGFloat = 576
+        public static let md: CGFloat = 768
+        public static let lg: CGFloat = 992
+        public static let xl: CGFloat = 1200
+    }
+    
+    // Presence / status semantic colors (future real-time integration)
+    public enum StatusColors {
+        public static let online = Color.green
+        public static let away = Color.orange
+        public static let offline = Color.gray
+        public static let unknown = Color.secondary
+    }
+    
+    // Dashboard / management specific gradients (scaffold for future polish)
+    public enum DashboardGradients {
+        public static let backgroundBlobPrimary = RadialGradient(
+            gradient: Gradient(colors: [
+                DesignTokens.Colors.glassAccent.opacity(0.18),
+                Color.clear
+            ]),
+            center: .topLeading,
+            startRadius: 80,
+            endRadius: 400
+        )
+        public static let backgroundBlobSecondary = RadialGradient(
+            gradient: Gradient(colors: [
+                DesignTokens.Colors.glassHighlight.opacity(0.12),
+                Color.clear
+            ]),
+            center: .bottomTrailing,
+            startRadius: 60,
+            endRadius: 360
+        )
+        public static let statCardOverlay = LinearGradient(
+            colors: [
+                DesignTokens.Colors.glassHighlight.opacity(0.18),
+                Color.clear,
+                DesignTokens.Colors.glassShadow.opacity(0.12)
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
 }
+
 
 // MARK: - Glass Capsule Style (Promoted from KnowYourTeam)
 public struct GlassCapsuleStyle: ViewModifier {

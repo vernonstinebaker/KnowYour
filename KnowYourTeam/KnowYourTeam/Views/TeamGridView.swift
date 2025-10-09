@@ -3,6 +3,9 @@ import SwiftData
 import KnowYourCore
 import os.log
 import UniformTypeIdentifiers
+#if os(iOS)
+import UIKit
+#endif
 
 /// Main view displaying the team members in a grid layout
 struct TeamGridView: View {
@@ -106,13 +109,13 @@ struct TeamGridView: View {
         ZStack(alignment: .top) {
             // Scroll/grid content now starts at top so blur samples it
             mainContentView
-            
+
             // Pill bar overlay with ultra-thin material
             teamSelectorView
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, topOverlayPadding)
                 .zIndex(10)
-            
+
             // Floating add button
             VStack {
                 Spacer()
@@ -277,44 +280,22 @@ struct TeamGridView: View {
     }
     
     private var addMenuButton: some View {
-        Button(action: { showingAddMenu = true }) {
+        Menu {
+            Button { showingAddPerson = true } label: {
+                Label("Add Person", systemImage: "person.fill.badge.plus")
+            }
+            Button { showingAddTeam = true } label: {
+                Label("Add Team", systemImage: "person.3.sequence.fill")
+            }
+        } label: {
             Image(systemName: "plus")
                 .font(.title3.weight(.medium))
                 .foregroundStyle(.primary)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(.ultraThinMaterial))
-                .accessibilityIdentifier("add.button")
+                .accessibilityIdentifier("add.person.button")
         }
         .buttonStyle(.plain)
-        .popover(isPresented: $showingAddMenu) {
-            VStack(spacing: 0) {
-                Button {
-                    showingAddTeam = true
-                    showingAddMenu = false
-                } label: {
-                    Label("Add Team", systemImage: "person.3.sequence.fill")
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-                
-                Divider()
-                
-                Button {
-                    showingAddPerson = true
-                    showingAddMenu = false
-                } label: {
-                    Label("Add Person", systemImage: "person.fill.badge.plus")
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal)
-                .padding(.vertical, 8)
-            }
-            .padding(8)
-            .background(.ultraThinMaterial)
-            .cornerRadius(8)
-            .shadow(radius: 4)
-        }
         .padding(DesignTokens.Spacing.l)
     }
     

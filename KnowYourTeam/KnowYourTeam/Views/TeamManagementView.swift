@@ -1,14 +1,14 @@
 import SwiftUI
 import SwiftData
 import KnowYourCore
+import os.log
 #if canImport(UIKit)
 import UIKit
 #elseif canImport(AppKit)
 import AppKit
 #endif
 
-/// New full-screen team management view with adaptive layout.
-/// Replaces TeamManagementSheet/Section for better screen utilization on macOS/iPadOS.
+/// Team management view with split layout - team listing/editing left, member management right
 struct TeamManagementView: View {
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var personService: PersonService
@@ -24,17 +24,120 @@ struct TeamManagementView: View {
     // State
     @State private var searchText = ""
     @State private var selectedTeam: Team?
-    @State private var selectedMember: Person?
-    @State private var showingAddTeam = false
-    @State private var showingAddMember = false
-    @State private var isEditing = false
+    @State private var isEditingTeam: Bool = false
     @State private var isLoading = true
     @State private var errorMessages: [String] = []
     @State private var teamNameDraft = ""
     @State private var teamDescriptionDraft = ""
     @State private var teamColorDraft: Color = .blue
+    @State private var showingAddTeamSheet = false
+    @State private var showingAddMemberSheet = false
+    @State private var showingDeleteTeamAlert = false
     
-    // Computed
+    // Multi-select state for member management
+    @State private var isSelectionMode = false
+    @State private var selectedMemberIds: Set<UUID> = []
+    @State private var showingRemoveMembersAlert = false
+    
+    private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamManagementView")
+    
+    var body: some View {
+        Group {
+            #if os(iOS)
+            if horizontalSizeClass == .compact {
+                // iOS compact - use scrolling layout
+                NavigationStack {
+                    iOSCompatibileLayout
+                }
+            } else {
+                // iOS regular - can use split view on iPad
+                NavigationSplitView {
+                    teamManagementSidebar
+                } detail: {
+                    memberManagementDetail
+                }
+            }
+            #else
+            // macOS - use split view
+            NavigationSplitView {
+                teamManagementSidebar
+            } detail: {
+                memberManagementDetail
+            }
+            #endif
+        }
+        .navigationTitle("Manage Teams")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.large)
+        #endif
+        .searchable(text: $searchText, prompt: "Search teams or members...")
+        .toolbar {
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }
+            }
+        }
+        .sheet(isPresented: $showingAddTeamSheet) {
+            AddTeamView { newTeam in
+                teamService.addTeam(newTeam)
+                selectedTeam = newTeam
+            }
+        }
+        .sheet(isPresented: $showingAddMemberSheet) {
+            if let team = selectedTeam {
+                AddPersonView { person in
+                    teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+                }
+            } else {
+                Text("Select a team first")
+            }
+        }
+        .onAppear { 
+            isLoading = false 
+            logger.info("📊 TeamManagementView appeared")
+        }
+        .onChange(of: selectedTeam) { _, newValue in
+            if let newTeam = newValue {
+                isEditingTeam = false
+                teamNameDraft = newTeam.name
+                teamDescriptionDraft = newTeam.teamDescription ?? ""
+                teamColorDraft = newTeam.color.color
+                selectedMemberIds.removeAll()
+                isSelectionMode = false
+                logger.info("🎯 Selected team: \(newTeam.name)")
+            }
+        }
+        .alert("Delete Team", isPresented: $showingDeleteTeamAlert) {
+            Button("Cancel", role: .cancel) { }
+            Button("Delete", role: .destructive) {
+                if let team = selectedTeam {
+                    teamService.deleteTeam(id: team.id)
+                    selectedTeam = nil
+                }
+            }
+        } message: {
+            Text("Are you sure you want to delete this team? This will remove all members and cannot be undone.")
+        }
+        .alert("Remove Members", isPresented: $showingRemoveMembersAlert) {
+            Button("Cancel", role: .cancel) { }
+            Button("Remove", role: .destructive) {
+                removeSelectedMembers()
+            }
+        } message: {
+            Text("Are you sure you want to remove \(selectedMemberIds.count) member\(selectedMemberIds.count == 1 ? "" : "s") from this team?")
+        }
+        .overlay(alignment: .center) {
+            if isLoading { ProgressView("Loading teams...").progressViewStyle(.circular) }
+        }
+        .alert("Error", isPresented: .constant(!errorMessages.isEmpty)) {
+            Button("OK") { errorMessages = [] }
+        } message: { Text(errorMessages.joined(separator: "\n")) }
+        .task { 
+            teamService.loadTeams()
+            logger.info("🔄 Loading teams for team management")
+        }
+    }
+    
+    // MARK: - Computed Properties
     private var filteredTeams: [Team] {
         if searchText.isEmpty {
             return teamService.teams.sorted { $0.name < $1.name }
@@ -45,7 +148,8 @@ struct TeamManagementView: View {
     
     private var filteredMembers: [Person] {
         guard let team = selectedTeam else { return [] }
-        let members = personService.people.filter { $0.teamId == team.id }
+        let memberIds = teamService.getTeamMembers(teamId: team.id)
+        let members = personService.people.filter { memberIds.contains($0.id) }
         if searchText.isEmpty {
             return members
         } else {
@@ -53,367 +157,420 @@ struct TeamManagementView: View {
         }
     }
     
-    var body: some View {
-        NavigationStack {
-            // Root identifier for UI tests
-            Color.clear.accessibilityIdentifier("team.management.root")
-            ScrollView {
-                ViewThatFits(in: .horizontal) {
-                    if horizontalSizeClass == .regular {
-                        leftRightLayout
-                    } else {
-                        scrollingLayout
-                    }
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
-            .navigationTitle("Manage Teams")
-            #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
-            #endif
-            .searchable(text: $searchText, prompt: "Search teams or members...")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    Button(isEditing ? "Done" : "Edit") {
-                        isEditing.toggle()
-                    }
-                }
-                #if os(iOS)
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    if selectedTeam == nil && !isEditing {
-                        Button("Add Team") {
-                            showingAddTeam = true
-                        }
-                    } else if selectedTeam != nil {
-                        Button("Add Member") {
-                            showingAddMember = true
-                        }
-                    }
-                }
-                #else
-                ToolbarItem(placement: .automatic) {
-                    if selectedTeam == nil && !isEditing {
-                        Button("Add Team") {
-                            showingAddTeam = true
-                        }
-                    } else if selectedTeam != nil {
-                        Button("Add Member") {
-                            showingAddMember = true
-                        }
-                    }
-                }
-                #endif
-            }
-            .sheet(isPresented: $showingAddTeam) {
-                // TODO: Implement AddTeamView integration
-                AddTeamView { newTeam in
-                    teamService.addTeam(newTeam)
-                    selectedTeam = newTeam
-                }
-            }
-             .sheet(isPresented: $showingAddMember) {
-                // TODO: Implement AddMembersToTeamView or similar
-                if let team = selectedTeam {
-                    // Placeholder for add member - use existing AddPersonView or implement selector
-                    AddPersonView { person in
-                        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
-                    }
-                } else {
-                    Text("Select a team first")
-                }
-            }
-            .onAppear {
-                isLoading = false
-            }
-            .onChange(of: selectedTeam) { _, newValue in
-                if let newTeam = newValue {
-                    // Sync drafts with selected team
-                    teamNameDraft = newTeam.name
-                    teamDescriptionDraft = newTeam.teamDescription ?? ""
-                    teamColorDraft = newTeam.color.color
-                }
-            }
-            .overlay {
-                if isLoading {
-                    ProgressView("Loading teams...")
-                        .progressViewStyle(.circular)
-                }
-            }
-            .alert("Error", isPresented: .constant(!errorMessages.isEmpty)) {
-                Button("OK") { errorMessages = [] }
-            } message: {
-                Text(errorMessages.joined(separator: "\n"))
-            }
-        }
-        .task {
-            // Load teams if needed - using public method
-            teamService.loadTeams()
-        }
-    }
-    
-    // MARK: - Layouts
-    // MARK: - Adaptive Layouts
-    private var leftRightLayout: some View {
-        HStack(spacing: DesignTokens.Spacing.l) {
-            if selectedTeam != nil {
-                memberCardsColumn
-                    .frame(minWidth: 400)
-                teamDetailsColumn
-                    .frame(minWidth: 300)
+    // MARK: - Sidebar View (Left) - Team Management
+    private var teamManagementSidebar: some View {
+        VStack(spacing: 0) {
+            // Teams List
+            if filteredTeams.isEmpty {
+                emptyTeamsSidebar
             } else {
-                teamsColumn
-                    .frame(minWidth: 400)
-                Text("Select a team to manage members")
-                    .font(DesignTokens.Typography.body)
-                    .foregroundColor(.secondary)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .frame(minWidth: 300)
+                teamsListSidebar
             }
+            
+            // Add Team Button
+            Divider()
+            Button {
+                showingAddTeamSheet = true
+            } label: {
+                HStack {
+                    Image(systemName: "plus")
+                    Text("Add Team")
+                }
+                .frame(maxWidth: .infinity)
+                .padding()
+                .background(.regularMaterial)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("team.management.add.team")
         }
+        .navigationSplitViewColumnWidth(min: 280, ideal: 320)
     }
     
-    private var scrollingLayout: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
-            if selectedTeam != nil {
-                memberCardsSection
-                teamDetailsSection
-            } else {
-                teamsSection
-            }
-        }
-    }
-    
-    // MARK: - Teams Section (No selected team)
-    private var teamsSection: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
-            Text("Teams")
+    // MARK: - Sidebar Components
+    private var emptyTeamsSidebar: some View {
+        VStack(spacing: DesignTokens.Spacing.l) {
+            Image(systemName: "person.3")
+                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
+                .foregroundColor(.secondary)
+            
+            Text("No Teams")
                 .font(DesignTokens.Typography.title2)
                 .fontWeight(.semibold)
             
-            if filteredTeams.isEmpty {
-                EmptyStateView(
-                    icon: "person.3",
-                    title: "No Teams",
-                    message: "Create your first team to get started.",
-                    actionText: "Add Team",
-                    action: { showingAddTeam = true }
-                )
-                .accessibilityIdentifier("team.management.teams.empty")
-            } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.m), count: 2), spacing: DesignTokens.Spacing.m) {
-                    ForEach(filteredTeams) { team in
-                        Button(action: { 
-                            withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
-                                selectedTeam = team
-                            }
-                        }) {
-                            VStack(spacing: DesignTokens.Spacing.s) {
-                                TeamAvatarView(team: team, size: 60, font: DesignTokens.Typography.headline)
+            Text("Create your first team to get started.")
+                .font(DesignTokens.Typography.body)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+    
+    private var teamsListSidebar: some View {
+        ScrollView {
+            LazyVStack(spacing: DesignTokens.Spacing.s) {
+                ForEach(filteredTeams) { team in
+                    Button(action: { 
+                        withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
+                            selectedTeam = team
+                        }
+                    }) {
+                        HStack(spacing: DesignTokens.Spacing.m) {
+                            TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
+                            
+                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                                 Text(team.name)
                                     .font(DesignTokens.Typography.subheadline)
                                     .fontWeight(.medium)
+                                    .foregroundColor(.primary)
+                                
                                 Text(team.teamDescription ?? "")
                                     .font(DesignTokens.Typography.caption)
                                     .foregroundColor(.secondary)
-                                    .multilineTextAlignment(.center)
                                     .lineLimit(2)
                             }
-                            .frame(maxWidth: .infinity, minHeight: 120)
-                            .padding(DesignTokens.Spacing.m)
-                            .background(.regularMaterial)
-                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
-                            .overlay(
-                                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                                    .stroke(selectedTeam?.id == team.id ? Color.accentColor.opacity(0.5) : Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                            )
-                            .cardShadow()
+                            
+                            Spacer()
                         }
-                        .buttonStyle(.plain)
-                        .accessibilityIdentifier("team.management.team.select.\(team.id)")
-                        .accessibilityLabel("Select \(team.name) team")
-                        .accessibilityAddTraits(selectedTeam?.id == team.id ? .isSelected : [])
-                        .transition(.opacity.combined(with: .scale))
-                    }
-                }
-                .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: selectedTeam)
-                .accessibilityIdentifier("team.management.teams.grid")
-            }
-        }
-        .padding(DesignTokens.Spacing.l)
-    }
-    
-    private var teamsColumn: some View {
-        ScrollView {
-            teamsSection
-        }
-    }
-    
-    // MARK: - Member Cards Section (Selected team)
-    private var memberCardsSection: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
-            HStack {
-                Text("Members (\(filteredMembers.count))")
-                    .font(DesignTokens.Typography.title2)
-                    .fontWeight(.semibold)
-                Spacer()
-                // Search uses global searchText for consistency
-            }
-            
-            if filteredMembers.isEmpty {
-                EmptyStateView(
-                    icon: "person",
-                    title: "No Members",
-                    message: "Add your first team member.",
-                    actionText: "Add Member",
-                    action: { showingAddMember = true }
-                )
-                .accessibilityIdentifier("team.management.members.empty")
-            } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.m), count: horizontalSizeClass == .regular ? 3 : 2), spacing: DesignTokens.Spacing.m) {
-                    ForEach(filteredMembers) { member in
-                        MemberCard(
-                            person: member,
-                            isSelected: selectedMember?.id == member.id,
-                            onTap: { 
-                                withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
-                                    selectedMember = member
-                                }
-                            }
+                        .padding(.horizontal, DesignTokens.Spacing.m)
+                        .padding(.vertical, DesignTokens.Spacing.s)
+                        .background(
+                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
+                                .fill(selectedTeam?.id == team.id ? Color.accentColor.opacity(0.1) : Color.clear)
                         )
-                        .transition(.opacity.combined(with: .scale))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
+                                .stroke(selectedTeam?.id == team.id ? Color.accentColor.opacity(DesignTokens.Opacity.selectionStroke) : Color.clear, lineWidth: 1)
+                        )
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("team.management.team.select.\(team.id)")
+                    .accessibilityLabel("Select \(team.name) team")
+                    .accessibilityAddTraits(selectedTeam?.id == team.id ? .isSelected : [])
                 }
-                .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: selectedMember)
-                .accessibilityIdentifier("team.management.members.grid")
+            }
+            .padding(.horizontal, DesignTokens.Spacing.s)
+        }
+    }
+    
+    // MARK: - Detail View (Right) - Member Management
+    private var memberManagementDetail: some View {
+        Group {
+            if let team = selectedTeam {
+                VStack(spacing: 0) {
+                    // Team Header
+                    teamHeaderView(team: team)
+                    
+                    // Members List/Selection
+                    membersContentView(team: team)
+                }
+            } else {
+                // No team selected
+                VStack(spacing: DesignTokens.Spacing.l) {
+                    Image(systemName: "person.3")
+                        .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
+                        .foregroundColor(.secondary)
+                    
+                    Text("Select a Team")
+                        .font(DesignTokens.Typography.title2)
+                        .fontWeight(.semibold)
+                    
+                    Text("Choose a team from the sidebar to view and manage its members.")
+                        .font(DesignTokens.Typography.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .padding(DesignTokens.Spacing.l)
+        .background(Color.secondary.opacity(0.1))
     }
     
-    private var memberCardsColumn: some View {
-        ScrollView {
-            memberCardsSection
+    // MARK: - Detail Components
+    private var adaptiveMemberColumns: [GridItem] {
+        // Heuristic: derive column count from approximate screen width using size class + platform
+        #if os(iOS)
+        // On iPhone compact width keep 2 columns; on regular width (iPad landscape) escalate
+        let widthClass = horizontalSizeClass
+        let count: Int
+        switch widthClass {
+        case .regular:
+            // Further refine with dynamic type size (fewer columns for very large sizes)
+            if dynamicTypeSize >= .accessibility2 { count = 2 }
+            else if dynamicTypeSize >= .xxxLarge { count = 3 }
+            else { count = 4 }
+        case .compact: fallthrough
+        default:
+            count = dynamicTypeSize >= .accessibility2 ? 1 : 2
         }
+        #else
+        // macOS: allow more columns; adjust with dynamic type.
+        let count: Int
+        if dynamicTypeSize >= .accessibility3 { count = 2 }
+        else if dynamicTypeSize >= .accessibility1 { count = 3 }
+        else { count = 5 }
+        #endif
+        return Array(repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.m), count: count)
     }
     
-    // MARK: - Team Details Section
-    private var teamDetailsSection: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
-            Text("Team Details")
-                .font(DesignTokens.Typography.title2)
-                .fontWeight(.semibold)
-            
-            if selectedTeam != nil {
-                // Name editing
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
-                    Text("Name")
+    private func teamHeaderView(team: Team) -> some View {
+        VStack(spacing: DesignTokens.Spacing.l) {
+            // Team info
+            HStack(spacing: DesignTokens.Spacing.m) {
+                TeamAvatarView(team: team, size: 44, font: DesignTokens.Typography.subheadline)
+                
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    Text(team.name)
+                        .font(DesignTokens.Typography.title2)
+                        .fontWeight(.semibold)
+                    
+                    Text("\(team.memberCount) member\(team.memberCount == 1 ? "" : "s")")
                         .font(DesignTokens.Typography.caption)
-                        .fontWeight(.medium)
                         .foregroundColor(.secondary)
-                    TextField("Team name", text: $teamNameDraft)
-                        .textFieldStyle(.roundedBorder)
-                        .onChange(of: teamNameDraft) { _, newValue in
-                            if let team = selectedTeam {
+                }
+                
+                Spacer()
+                
+                // Edit button
+                Button(isEditingTeam ? "Done" : "Edit") {
+                    isEditingTeam.toggle()
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("team.management.edit.button")
+            }
+            
+            // Team editing form (shown when editing)
+            if isEditingTeam {
+                VStack(spacing: DesignTokens.Spacing.m) {
+                    // Name field
+                    HStack {
+                        Text("Name")
+                            .font(DesignTokens.Typography.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(.secondary)
+                            .frame(width: 60, alignment: .leading)
+                        
+                        TextField("Team name", text: $teamNameDraft)
+                            .textFieldStyle(.roundedBorder)
+                            .onChange(of: teamNameDraft) { _, newValue in
                                 team.name = newValue
                                 teamService.updateTeam(team)
                             }
-                        }
-                        .accessibilityIdentifier("team.management.details.name")
-                }
-                
-                // Color picker
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
-                    Text("Color")
-                        .font(DesignTokens.Typography.caption)
-                        .fontWeight(.medium)
-                        .foregroundColor(.secondary)
-                    ColorPicker("Team color", selection: $teamColorDraft)
-                        .onChange(of: teamColorDraft) { _, newValue in
-                            if let team = selectedTeam {
-                                // Map Color to TeamColor enum - find matching color or use default
+                    }
+                    
+                    // Color picker
+                    HStack {
+                        Text("Color")
+                            .font(DesignTokens.Typography.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(.secondary)
+                            .frame(width: 60, alignment: .leading)
+                        
+                        ColorPicker("", selection: $teamColorDraft)
+                            .labelsHidden()
+                            .frame(width: 40)
+                            .onChange(of: teamColorDraft) { _, newValue in
                                 let teamColor = TeamColor.allCases.first { $0.color == newValue } ?? .blue
                                 team.color = teamColor
                                 teamService.updateTeam(team)
                             }
-                        }
-                        .accessibilityIdentifier("team.management.details.color")
-                }
-                
-                // Description
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
-                    Text("Description")
-                        .font(DesignTokens.Typography.caption)
-                        .fontWeight(.medium)
-                        .foregroundColor(.secondary)
-                    TextField("Team description (optional)", text: $teamDescriptionDraft, axis: .vertical)
-                        .textFieldStyle(.roundedBorder)
-                        .lineLimit(3...5)
-                        .onChange(of: teamDescriptionDraft) { _, newValue in
-                            if let team = selectedTeam {
+                    }
+                    
+                    // Description field
+                    HStack(alignment: .top) {
+                        Text("Description")
+                            .font(DesignTokens.Typography.caption)
+                            .fontWeight(.medium)
+                            .foregroundColor(.secondary)
+                            .frame(width: 60, alignment: .leading)
+                        
+                        TextField("Team description (optional)", text: $teamDescriptionDraft, axis: .vertical)
+                            .textFieldStyle(.roundedBorder)
+                            .lineLimit(2...4)
+                            .onChange(of: teamDescriptionDraft) { _, newValue in
                                 team.teamDescription = newValue.isEmpty ? nil : newValue
                                 teamService.updateTeam(team)
                             }
+                    }
+                    
+                    // Delete team button
+                    HStack {
+                        Button("Delete Team", role: .destructive) {
+                            showingDeleteTeamAlert = true
                         }
-                        .accessibilityIdentifier("team.management.details.description")
-                }
-                
-                // Actions
-                VStack(spacing: DesignTokens.Spacing.m) {
-                    HStack(spacing: DesignTokens.Spacing.m) {
-                        Button("Add Member") {
-                            showingAddMember = true
-                        }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("team.management.delete.button")
                         
-                        if let member = selectedMember {
-                            Button("Remove \(member.fullName)", role: .destructive) {
-                                if let teamId = member.teamId {
-                                    teamService.removePersonFromTeam(personId: member.id, teamId: teamId)
-                                    selectedMember = nil
-                                }
-                            }
-                            .buttonStyle(.bordered)
-                        }
+                        Spacer()
                     }
                 }
-                .padding(.top, DesignTokens.Spacing.m)
-            } else {
-                Text("Select a team to edit details")
-                    .font(DesignTokens.Typography.body)
-                    .foregroundColor(.secondary)
+                .padding()
+                .background(.regularMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
             }
         }
-        .padding(DesignTokens.Spacing.l)
+        .padding()
         .background(.regularMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-        )
-        .cardShadow()
     }
     
-    private var teamDetailsColumn: some View {
-        ScrollView {
-            teamDetailsSection
+    private func membersContentView(team: Team) -> some View {
+        VStack(spacing: 0) {
+            // Members toolbar with selection controls
+            membersToolbarView(team: team)
+            
+            // Members list
+            if filteredMembers.isEmpty {
+                emptyMembersView
+            } else {
+                membersGridView(team: team)
+            }
         }
     }
     
-    // MARK: - Subviews
-    private struct MemberCard: View {
+    private func membersToolbarView(team: Team) -> some View {
+        VStack(spacing: DesignTokens.Spacing.m) {
+            HStack {
+                if isSelectionMode {
+                    Text("\(selectedMemberIds.count) selected")
+                        .font(DesignTokens.Typography.caption)
+                        .foregroundColor(.secondary)
+                } else {
+                    Text("Members")
+                        .font(DesignTokens.Typography.headline)
+                        .fontWeight(.semibold)
+                }
+                
+                Spacer()
+                
+                #if os(iOS)
+                // Selection mode toggle button
+                Button(isSelectionMode ? "Cancel" : "Select") {
+                    toggleSelectionMode()
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("team.management.select.toggle")
+                #endif
+            }
+            
+            // Selection action bar
+            if isSelectionMode && !selectedMemberIds.isEmpty {
+                HStack(spacing: DesignTokens.Spacing.s) {
+                    Button("Remove \(selectedMemberIds.count)") {
+                        showingRemoveMembersAlert = true
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("team.management.remove.selected")
+                    
+                    Spacer()
+                }
+                .padding()
+                .background(.regularMaterial)
+            }
+            
+            // Add member button (when not in selection mode)
+            if !isSelectionMode {
+                Button {
+                    showingAddMemberSheet = true
+                } label: {
+                    HStack {
+                        Image(systemName: "plus")
+                        Text("Add Member")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("team.management.add.member")
+            }
+        }
+        .padding()
+    }
+    
+    private var emptyMembersView: some View {
+        VStack(spacing: DesignTokens.Spacing.l) {
+            Image(systemName: "person.2")
+                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
+                .foregroundColor(.secondary)
+            
+            Text("No Members")
+                .font(DesignTokens.Typography.title3)
+                .fontWeight(.semibold)
+            
+            Text("Add your first team member to get started.")
+                .font(DesignTokens.Typography.body)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+            
+            Button("Add Member") {
+                showingAddMemberSheet = true
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("team.management.add.member.empty")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding()
+    }
+    
+    private func membersGridView(team: Team) -> some View {
+        ScrollView {
+            LazyVGrid(columns: adaptiveMemberColumns, spacing: DesignTokens.Spacing.m) {
+                ForEach(filteredMembers) { member in
+                    MemberRowView(
+                        person: member,
+                        isSelected: selectedMemberIds.contains(member.id),
+                        isSelectionMode: isSelectionMode,
+                        onTap: toggleMemberSelection
+                    )
+                    .transition(.opacity.combined(with: .scale))
+                }
+            }
+            .padding()
+        }
+        .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: isSelectionMode)
+    }
+    
+    // MARK: - Selection Logic
+    private func toggleSelectionMode() {
+        isSelectionMode.toggle()
+        if !isSelectionMode {
+            selectedMemberIds.removeAll()
+        }
+    }
+    
+    private func toggleMemberSelection(_ personId: UUID) {
+        if selectedMemberIds.contains(personId) {
+            selectedMemberIds.remove(personId)
+        } else {
+            selectedMemberIds.insert(personId)
+        }
+    }
+    
+    private func removeSelectedMembers() {
+        guard let team = selectedTeam else { return }
+        
+        for memberId in selectedMemberIds {
+            teamService.removePersonFromTeam(personId: memberId, teamId: team.id)
+        }
+        
+        selectedMemberIds.removeAll()
+        isSelectionMode = false
+        logger.info("🗑️ Removed \(selectedMemberIds.count) members from team: \(team.name)")
+    }
+
+// MARK: - Member Row Component
+private struct MemberRowView: View {
         let person: Person
         let isSelected: Bool
-        let onTap: () -> Void
+        let isSelectionMode: Bool
+        let onTap: (UUID) -> Void
         
         @Environment(\.dynamicTypeSize) private var dynamicTypeSize
         @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        
+        @State private var isHovered = false
         
         var body: some View {
-            Button(action: onTap) {
-                HStack(spacing: DesignTokens.Spacing.m) {
+            Button(action: { onTap(person.id) }) {
+                HStack(spacing: DesignTokens.Spacing.s) {
                     // Profile image
                     Group {
                         if let imageData = person.profileImageData {
@@ -422,122 +579,162 @@ struct TeamManagementView: View {
                                 Image(uiImage: uiImage)
                                     .resizable()
                                     .aspectRatio(contentMode: .fill)
-                                    .frame(width: 60, height: 60)
+                                    .frame(width: 44, height: 44)
                                     .clipShape(Circle())
                             } else {
                                 Image(systemName: "person.circle")
-                                    .font(.system(size: 60))
+                                    .font(.system(size: 44))
                                     .foregroundColor(.secondary)
-                                    .frame(width: 60, height: 60)
                             }
                             #elseif canImport(AppKit)
                             if let nsImage = NSImage(data: imageData) {
                                 Image(nsImage: nsImage)
                                     .resizable()
                                     .aspectRatio(contentMode: .fill)
-                                    .frame(width: 60, height: 60)
+                                    .frame(width: 44, height: 44)
                                     .clipShape(Circle())
                             } else {
                                 Image(systemName: "person.circle")
-                                    .font(.system(size: 60))
+                                    .font(.system(size: 44))
                                     .foregroundColor(.secondary)
-                                    .frame(width: 60, height: 60)
                             }
                             #endif
                         } else {
                             Image(systemName: "person.circle")
-                                .font(.system(size: 60))
+                                .font(.system(size: 44))
                                 .foregroundColor(.secondary)
-                                .frame(width: 60, height: 60)
                         }
                     }
-                    .overlay(Circle().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 1))
+                    .overlay(Circle().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.75))
                     
-                    // Name and title
+                    // Person info
                     VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                         Text(person.fullName)
-                            .font(DesignTokens.Typography.body)
+                            .font(DesignTokens.Typography.subheadline)
                             .fontWeight(.medium)
+                            .foregroundColor(.primary)
+                        
                         if !person.currentTitle.isEmpty {
                             Text(person.currentTitle)
                                 .font(DesignTokens.Typography.caption)
                                 .foregroundColor(.secondary)
+                                .lineLimit(1)
                         }
                     }
                     
                     Spacer()
                     
-                    if isSelected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.title2)
-                            .foregroundColor(.accentColor)
+                    // Selection indicator
+                    if isSelectionMode || differentiateWithoutColor {
+                        if isSelected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .font(.title3)
+                                .foregroundColor(.accentColor)
+                        } else {
+                            Image(systemName: "circle")
+                                .font(.title3)
+                                .foregroundColor(.secondary)
+                        }
                     }
                 }
-                .padding(DesignTokens.Spacing.m)
-                .frame(maxWidth: .infinity)
+                .padding(DesignTokens.Spacing.s)
                 .background(.regularMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
                 .overlay(
-                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                         .stroke(
-                            isSelected ? Color.accentColor.opacity(0.5) : Color.white.opacity(DesignTokens.Opacity.glassStroke),
-                            lineWidth: 0.5
+                            isSelected ? Color.accentColor.opacity(DesignTokens.Opacity.selectionStroke)
+                            : (isHovered ? Color.accentColor.opacity(DesignTokens.Opacity.selectionStroke * 0.6)
+                               : Color.white.opacity(DesignTokens.Opacity.glassStroke)), lineWidth: 0.75
                         )
                 )
-                .cardShadow()
+                .shadow(color: isSelected ? Color.accentColor.opacity(DesignTokens.Opacity.selectionGlow) : .clear, radius: 4)
+                .animation(reduceMotion ? nil : DesignTokens.Animation.quick, value: isSelected)
+                .animation(reduceMotion ? nil : DesignTokens.Animation.quick, value: isHovered)
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("team.management.member.\(person.id)")
-            .accessibilityLabel("\(person.fullName), \(person.currentTitle.isEmpty ? "No title" : person.currentTitle)")
+            .accessibilityLabel("\(person.fullName)\(person.currentTitle.isEmpty ? "" : ", \(person.currentTitle)")")
+            .accessibilityValue(isSelected ? "Selected" : "Not selected")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .ignore)
+            #if os(macOS)
+            .onHover { hovering in
+                isHovered = hovering
+            }
+            #endif
         }
     }
     
-    // MARK: - Empty State (Reusing from EmptyStateViews if available, or inline)
-    private struct EmptyStateView: View {
-        let icon: String
-        let title: String
-        let message: String
-        let actionText: String?
-        let action: (() -> Void)?
-        
-        @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-        
-        var body: some View {
-            VStack(spacing: DesignTokens.Spacing.m) {
-                Image(systemName: icon)
-                    .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
-                    .foregroundColor(.secondary)
+    // MARK: - iOS Layout Support (for smaller screens)
+    private var iOSCompatibileLayout: some View {
+        VStack(spacing: 0) {
+            if let team = selectedTeam {
+                // Team header on iOS
+                teamHeaderView(team: team)
                 
-                Text(title)
-                    .font(DesignTokens.Typography.headline)
-                    .fontWeight(.semibold)
-                    .foregroundColor(.primary)
-                
-                Text(message)
-                    .font(DesignTokens.Typography.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                
-                if let actionText = actionText, let action = action {
-                    Button(actionText) {
-                        action()
+                // Members content on iOS
+                membersContentView(team: team)
+            } else {
+                // No team selected on iOS - show teams list instead
+                VStack(spacing: DesignTokens.Spacing.l) {
+                    Text("Select a Team")
+                        .font(DesignTokens.Typography.title2)
+                        .fontWeight(.semibold)
+                    
+                    Text("Choose a team to manage its members.")
+                        .font(DesignTokens.Typography.body)
+                        .foregroundColor(.secondary)
+                        .multilineTextAlignment(.center)
+                    
+                    // Simplified teams list for iOS
+                    ScrollView {
+                        LazyVStack(spacing: DesignTokens.Spacing.s) {
+                            ForEach(filteredTeams) { team in
+                                Button(action: { 
+                                    withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
+                                        selectedTeam = team
+                                    }
+                                }) {
+                                    HStack(spacing: DesignTokens.Spacing.m) {
+                                        TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
+                                        
+                                        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                                            Text(team.name)
+                                                .font(DesignTokens.Typography.subheadline)
+                                                .fontWeight(.medium)
+                                                .foregroundColor(.primary)
+                                            
+                                            Text(team.teamDescription ?? "")
+                                                .font(DesignTokens.Typography.caption)
+                                                .foregroundColor(.secondary)
+                                                .lineLimit(2)
+                                        }
+                                        
+                                        Spacer()
+                                        
+                                        Image(systemName: "chevron.right")
+                                            .font(.caption)
+                                            .foregroundColor(.secondary)
+                                    }
+                                    .padding(DesignTokens.Spacing.m)
+                                    .background(.regularMaterial)
+                                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
+                                }
+                                .buttonStyle(.plain)
+                            }
+                        }
+                        .padding()
                     }
-                    .buttonStyle(.borderedProminent)
                 }
+                .padding()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(DesignTokens.Spacing.xl)
-            .frame(maxWidth: .infinity)
-            .background(.regularMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
-            .overlay(
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                    .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-            )
-            .cardShadow()
         }
+        .background(Color.secondary.opacity(0.1))
     }
+    
+    
 }
 
 #Preview {

@@ -56,6 +56,11 @@ public class TeamService: ObservableObject {
     /// Delete a team
     public func deleteTeam(id: UUID) {
         guard let teamToDelete = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
+        
+        // Close all membership records for this team first
+        closeAllMembershipsForTeam(teamId: id)
+        
+        // Then delete the team
         context.delete(teamToDelete)
         saveChanges()
         
@@ -86,18 +91,80 @@ public class TeamService: ObservableObject {
     
     // MARK: - Member Management
     
-    /// Add a person to a team
+    /// Add a person to a team and create membership record
     public func addPersonToTeam(personId: UUID, teamId: UUID) {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+        
+        // Add to team memberIds set
         team.addMember(personId)
+        
+        // Create membership record
+        let membership = TeamMembership(
+            personId: personId,
+            teamId: teamId,
+            startDate: Date()
+        )
+        context.insert(membership)
+        
         saveChanges()
     }
     
-    /// Remove a person from a team
+    /// Remove a person from a team and close membership record
     public func removePersonFromTeam(personId: UUID, teamId: UUID) {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+        
+        // Remove from team memberIds set
         team.removeMember(personId)
+        
+        // Close existing membership record
+        let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.personId == personId && 
+                membership.teamId == teamId && 
+                membership.isActive == true
+            }
+        )
+        
+        if let activeMembership = try? context.fetch(membershipFetchDescriptor).first {
+            activeMembership.closeMembership()
+        }
+        
         saveChanges()
+    }
+    
+    /// Close all membership records for a team when team is deleted
+    public func closeAllMembershipsForTeam(teamId: UUID) {
+        let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.teamId == teamId && membership.isActive == true
+            }
+        )
+        
+        let activeMemberships = (try? context.fetch(membershipFetchDescriptor)) ?? []
+        for membership in activeMemberships {
+            membership.closeMembership()
+        }
+        
+        saveChanges()
+    }
+    
+    /// Get all membership records (for analytics/history)
+    public func getMembershipHistory() -> [TeamMembership] {
+        let fetchDescriptor = FetchDescriptor<TeamMembership>(
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        return (try? context.fetch(fetchDescriptor)) ?? []
+    }
+    
+    /// Get active memberships for a person
+    public func getActiveMembershipsForPerson(_ personId: UUID) -> [TeamMembership] {
+        let fetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.personId == personId && membership.isActive == true
+            },
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        return (try? context.fetch(fetchDescriptor)) ?? []
     }
     
     /// Get teams that contain a specific person

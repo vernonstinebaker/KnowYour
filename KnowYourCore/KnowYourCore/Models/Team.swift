@@ -102,6 +102,39 @@ public enum TeamColor: String, Codable, CaseIterable {
     }
 }
 
+/// Represents a person's membership history in a team with start/end dates
+@Model
+public final class TeamMembership: Identifiable {
+    @Attribute(.unique) public var id: UUID
+    @Attribute public var personId: UUID
+    @Attribute public var teamId: UUID
+    @Attribute public var startDate: Date
+    @Attribute public var endDate: Date?
+    @Attribute public var isActive: Bool
+    
+    public init(
+        id: UUID = UUID(),
+        personId: UUID,
+        teamId: UUID,
+        startDate: Date = Date(),
+        endDate: Date? = nil,
+        isActive: Bool = true
+    ) {
+        self.id = id
+        self.personId = personId
+        self.teamId = teamId
+        self.startDate = startDate
+        self.endDate = endDate
+        self.isActive = isActive
+    }
+    
+    /// Close the membership record (set end date and inactive status)
+    public func closeMembership() {
+        self.endDate = Date()
+        self.isActive = false
+    }
+}
+
 // MARK: - Team Extensions
 extension Team {
     public static let sampleTeam = Team(

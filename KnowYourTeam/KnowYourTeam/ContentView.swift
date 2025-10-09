@@ -3,6 +3,8 @@ import SwiftData
 import KnowYourCore
 import os.log
 
+enum Route: Hashable, Sendable { case manageTeams }
+
 struct ContentView: View {
     @EnvironmentObject private var reminderService: ReminderService
     @EnvironmentObject private var notificationService: NotificationService
@@ -16,7 +18,6 @@ struct ContentView: View {
     @State private var showingAddPerson = false
 
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
-    private enum Route: Hashable { case manageTeams }
     
     var body: some View {
         NavigationStack(path: $path) {
@@ -65,7 +66,9 @@ struct ContentView: View {
                 showingAddTeam = true
             }
             NotificationCenter.default.addObserver(forName: NSNotification.Name("OpenManageTeams"), object: nil, queue: .main) { _ in
-                path.append(Route.manageTeams)
+                Task { @MainActor in
+                    path.append(Route.manageTeams)
+                }
             }
         }
     }

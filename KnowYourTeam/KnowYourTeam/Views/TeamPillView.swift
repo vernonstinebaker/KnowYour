@@ -81,7 +81,7 @@ struct TeamPillView: View {
     }
     
     private var textColor: Color {
-        if isSelected {
+        if !isSelected {
             return .white
         } else {
             #if os(iOS)
@@ -95,7 +95,24 @@ struct TeamPillView: View {
     @ViewBuilder
     private var backgroundView: some View {
         if isSelected {
-            // Selected state with team color and glass effect
+            // Selected state - flat with subtle tint
+            let hintColor = team?.color.color ?? Color.accentColor
+            Capsule()
+                .glassCapsule()
+                .overlay(
+                    Capsule()
+                        #if os(macOS)
+                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintMac * 1.2))  // Slightly stronger for selected
+                        #else
+                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintIOS * 1.2))
+                        #endif
+                )
+                .overlay(
+                    Capsule()
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.5)
+                )
+        } else {
+            // Default state - glossy with team color and glass effect
             let selectedColor = team?.color.color ?? Color.accentColor
             Capsule()
                 .fill(selectedColor.opacity(DesignTokens.Opacity.pillSelectedBase))
@@ -119,19 +136,6 @@ struct TeamPillView: View {
                         )
                 )
                  .shadow(color: selectedColor.opacity(DesignTokens.Opacity.shadowStrong), radius: 5, x: 0, y: 2)
-        } else {
-            // Unselected state with subtle team color hint
-            let hintColor = team?.color.color ?? Color.accentColor
-            Capsule()
-                .glassCapsule()
-                .overlay(
-                    Capsule()
-                        #if os(macOS)
-                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintMac))  // Stronger tint for macOS readability
-                        #else
-                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintIOS))  // Slightly stronger iOS tint
-                        #endif
-                )
         }
     }
     
