@@ -363,75 +363,46 @@ struct TeamGridView: View {
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
         ToolbarItemGroup(placement: .navigationBarLeading) {
-            SelectionActionBar(
+            SelectionToolbar(
                 isSelectionMode: $isSelectionMode,
                 selectedPeople: $selectedPeople,
                 filteredPeople: filteredPeople,
                 showAddToTeamSheet: { showAddToTeamSheet() },
                 showDeleteConfirmation: { showDeleteConfirmation() }
             )
-            .padding(.leading, 8)
-            .accessibilityAddTraits(.isButton)
         }
         ToolbarItemGroup(placement: .navigationBarTrailing) {
-             HStack(spacing: DesignTokens.Spacing.m) {
-                 Menu {
-                         Button("Manage Teams") { openManageTeams() }
-                        Divider()
-                        Button { sortField = .firstName } label: {
-                            Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
-                        }
-                        Button { sortField = .lastName } label: {
-                            Label("Sort by Last Name", systemImage: sortField == .lastName ? "checkmark" : "")
-                        }
-                        Button { sortAscending.toggle() } label: {
-                            Label(sortAscending ? "Sort Z-A" : "Sort A-Z", systemImage: "arrow.up.arrow.down")
-                        }
-
-                        Divider()
-                        Button {
-                            showingShareExport = true
-                        } label: { Label("Share Data", systemImage: "square.and.arrow.up") }
-                        Button { showImportDialog() } label: { Label("Import Data", systemImage: "square.and.arrow.down") }
-                    } label: {
-                        Image(systemName: "ellipsis.circle")
-                            .frame(width: 16, height: 16)
-                    }
-                     .menuStyle(.borderlessButton)
-                     .accessibilityLabel("More actions menu")
-                     .accessibilityAddTraits(.isButton)
-
-             Button {
-                 showingSettings = true
-             } label: {
-                 Image(systemName: "gearshape.fill")
-                     .accessibilityLabel("Settings")
-             }
-             .buttonStyle(.plain)
-             .padding(.trailing, 8)
-             }
-         }
-         #else
-          ToolbarItemGroup(placement: .automatic) {
-               SelectionActionBar(
-                   isSelectionMode: $isSelectionMode,
-                   selectedPeople: $selectedPeople,
-                   filteredPeople: filteredPeople,
-                   showAddToTeamSheet: { showAddToTeamSheet() },
-                   showDeleteConfirmation: { showDeleteConfirmation() }
-               )
-          }
-          ToolbarItemGroup(placement: .automatic) {
-                    TeamGridToolbar(
-                        showingSettings: $showingSettings,
-                        sortField: $sortField,
-                        sortAscending: $sortAscending,
-                        selectedTeam: selectedTeam,
-                        openShareExport: { showingShareExport = true },
-                        showImportDialog: showImportDialog,
-                        openManageTeams: { openManageTeams() }
-                    )
-          }
+            OptionsToolbar(
+                showingSettings: $showingSettings,
+                sortField: $sortField,
+                sortAscending: $sortAscending,
+                selectedTeam: selectedTeam,
+                openShareExport: { showingShareExport = true },
+                showImportDialog: showImportDialog,
+                openManageTeams: { openManageTeams() }
+            )
+        }
+        #else
+        ToolbarItemGroup(placement: .automatic) {
+            SelectionToolbar(
+                isSelectionMode: $isSelectionMode,
+                selectedPeople: $selectedPeople,
+                filteredPeople: filteredPeople,
+                showAddToTeamSheet: { showAddToTeamSheet() },
+                showDeleteConfirmation: { showDeleteConfirmation() }
+            )
+        }
+        ToolbarItemGroup(placement: .automatic) {
+            OptionsToolbar(
+                showingSettings: $showingSettings,
+                sortField: $sortField,
+                sortAscending: $sortAscending,
+                selectedTeam: selectedTeam,
+                openShareExport: { showingShareExport = true },
+                showImportDialog: showImportDialog,
+                openManageTeams: { openManageTeams() }
+            )
+        }
         #endif
     }
 }

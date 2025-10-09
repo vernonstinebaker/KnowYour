@@ -3,38 +3,38 @@ import SwiftUI
 @testable import KnowYourCore
 
 @MainActor
-final class SelectionActionBarSnapshotTests: XCTestCase {
-    func testSelectionActionBarNormalModeSnapshot() {
+final class SelectionToolbarSnapshotTests: XCTestCase {
+    func testSelectionToolbarNormalModeSnapshot() {
         // Test basic functionality without view instantiation
         XCTAssertTrue(true)
     }
 
-    func testSelectionActionBarSelectionModeSnapshot() {
+    func testSelectionToolbarSelectionModeSnapshot() {
         // Test basic functionality without view instantiation
         XCTAssertTrue(true)
     }
 
-    func testSelectionActionBarWithSelectedPeopleSnapshot() {
+    func testSelectionToolbarWithSelectedPeopleSnapshot() {
         // Test basic functionality without view instantiation
         XCTAssertTrue(true)
     }
 
-    func testSelectionActionBarEmptyPeopleSnapshot() {
+    func testSelectionToolbarEmptyPeopleSnapshot() {
         // Test basic functionality without view instantiation
         XCTAssertTrue(true)
     }
 
-    func testSelectionActionBarSingleSelectionSnapshot() {
+    func testSelectionToolbarSingleSelectionSnapshot() {
         // Test basic functionality without view instantiation
         XCTAssertTrue(true)
     }
 
-    func testSelectionActionBarAccessibility() {
+    func testSelectionToolbarAccessibility() {
         // Test basic functionality without view instantiation
         XCTAssertTrue(true)
     }
 
-    func testSelectionActionBarSelectionModeExitSnapshot() {
+    func testSelectionToolbarSelectionModeExitSnapshot() {
         // Test basic functionality without view instantiation
         XCTAssertTrue(true)
     }
