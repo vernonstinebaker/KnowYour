@@ -3,12 +3,13 @@ import KnowYourCore
 
 struct TeamGridToolbar: View {
     @Binding var showingSettings: Bool
-    @Binding var showingTeamManagement: Bool
+    @Binding var showingManageTeams: Bool
     @Binding var sortField: SortField
     @Binding var sortAscending: Bool
     @EnvironmentObject private var settingsService: SettingsService
     let selectedTeam: Team?
     let openShareExport: () -> Void
+    @Binding var showingManageTeams: Bool
     let showImportDialog: () -> Void
     
     var body: some View {
@@ -18,9 +19,7 @@ struct TeamGridToolbar: View {
 //             HStack(spacing: 8) {
               HStack(spacing: 0) {
                   Menu {
-                       NavigationLink(value: "manageTeams") {
-                           Label("Manage Teams", systemImage: "person.3.sequence")
-                       }
+                       NavigationLink(value: "manageTeams") { Label("Manage Teams", systemImage: "person.3.sequence") }
 
                       Divider()
                       Button { sortField = .firstName } label: {

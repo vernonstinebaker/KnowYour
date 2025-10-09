@@ -425,7 +425,7 @@ struct TeamGridView: View {
         ToolbarItemGroup(placement: .navigationBarTrailing) {
              HStack(spacing: DesignTokens.Spacing.m) {
                  Menu {
-                         NavigationLink(value: "manageTeams") { Label("Manage Teams", systemImage: "person.3.sequence") }
+                         Button("Manage Teams") { showingManageTeams = true }
                         Divider()
                         Button { sortField = .firstName } label: {
                             Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")
