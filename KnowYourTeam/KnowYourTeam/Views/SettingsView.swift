@@ -20,11 +20,9 @@ struct SettingsView: View {
         NavigationStack {
             ZStack {
                 #if os(iOS)
-                // iOS Background
                 Color(.systemGroupedBackground)
                     .ignoresSafeArea()
                 #else
-                // Simple liquid glass background - following successful + button approach
                 LiquidGlassSheetBackground()
                 #endif
                 
@@ -389,7 +387,7 @@ struct NotificationSettingsDetailView: View {
                     ForEach(NotificationCategory.allCases, id: \ .self) { category in
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
-                                 Image.safeSystemName(iconForCategory(category))
+                                 Image(systemName: iconForCategory(category))
                                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
@@ -769,9 +767,6 @@ struct QuietHoursInlineEditor: View {
     }
 }
 
-
-
-// MARK: - Preview
 #Preview {
     let persistenceService = InMemoryPersistenceService()
     let settingsService = SettingsService(persistenceService: persistenceService)

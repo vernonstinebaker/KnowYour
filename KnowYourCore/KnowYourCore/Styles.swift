@@ -769,7 +769,7 @@ public struct ValidationBanner: View {
 // MARK: - Safe SF Symbol Extensions
 extension Image {
     /// Creates an image with a system symbol name, with fallback for empty names
-    static func safeSystemName(_ systemName: String) -> Image {
+    public static func safeSystemName(_ systemName: String) -> Image {
         let trimmedName = systemName.trimmingCharacters(in: .whitespacesAndNewlines)
         let safeName = trimmedName.isEmpty ? "questionmark.circle" : trimmedName
         return Image(systemName: safeName)

@@ -167,7 +167,7 @@ struct TeamGridView: View {
                 }
             }
             .sheet(isPresented: $showingSettings) { SettingsView() }
-             .sheet(isPresented: $showingTeamManagement) { TeamManagementSheet() }
+ 
             .sheet(isPresented: $showingAddToTeamSheet) {
                 AddToTeamSheet(
                     selectedPeople: Array(selectedPeople),
