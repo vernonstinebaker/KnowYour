@@ -70,7 +70,7 @@ struct SelectionActionButton: View {
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
-                Image.safeSystemName(systemImage)
+                Image(systemName: systemImage)
                     .font(DesignTokens.Typography.scaledSystem(size: 18, weight: .medium, for: dynamicTypeSize))
                     .foregroundColor(color)
                 Text(title)
