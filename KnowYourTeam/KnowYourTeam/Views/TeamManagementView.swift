@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 import KnowYourCore
 
 /// New full-screen team management view with adaptive layout.
@@ -537,7 +538,7 @@ struct TeamManagementView: View {
     let teamService = TeamService(container: container)
     let personService = PersonService(persistenceService: InMemoryPersistenceService())
     
-    return TeamManagementView()
+    TeamManagementView()
         .environmentObject(teamService)
         .environmentObject(personService)
         .modelContainer(container)
