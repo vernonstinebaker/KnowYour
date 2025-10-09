@@ -18,7 +18,12 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
-            TeamGridView(selectedPerson: $selectedPerson)
+                TeamGridView(selectedPerson: $selectedPerson)
+                    .navigationDestination(for: String.self) { destination in
+                        if destination == "manageTeams" {
+                            TeamManagementView()
+                        }
+                    }
                 .navigationDestination(item: $selectedPerson) { person in
                     PersonProfileView(person: person)
                 }
