@@ -334,7 +334,7 @@ struct ShareImportView: View {
     
     private func statBlock(label: String, value: Int, systemImage: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: systemImage)
+            Image.safeSystemName(systemImage)
                 .font(.title2)
                 .foregroundStyle(.secondary)
             

@@ -269,7 +269,7 @@ Spacer()
     private func quickActionRow(icon: String, title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: DesignTokens.Spacing.m) {
-                 Image(systemName: icon)
+                 Image.safeSystemName(icon)
                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
                      .foregroundColor(.primary)
                     .frame(width: 24)
@@ -1766,7 +1766,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
     
     private func quickActionButton(icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-             Image(systemName: icon)
+             Image.safeSystemName(icon)
                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
                  .foregroundColor(.primary)
                 .frame(width: 36, height: 36)
@@ -1989,7 +1989,7 @@ HStack(spacing: DesignTokens.Spacing.s) {
     // If more sophisticated styling is needed later, migrate to shared components.
     private func emptyStateView(icon: String, title: String, message: String) -> some View {
         VStack(spacing: DesignTokens.Spacing.m) {
-             Image(systemName: icon)
+             Image.safeSystemName(icon)
                  .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .light, for: dynamicTypeSize))
                  .foregroundColor(.secondary)
             Text(title)

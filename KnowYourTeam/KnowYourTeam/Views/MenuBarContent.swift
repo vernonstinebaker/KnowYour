@@ -178,13 +178,9 @@ private struct AddTeamShortcutSheet: View {
     private func save() async {
         guard !isSaving else { return }
         isSaving = true
-        do {
-            let team = Team(name: teamName, color: selectedColor)
-            teamService.addTeam(team)
-            isPresented = false
-        } catch {
-            errorMessage = error.localizedDescription
-        }
+        let team = Team(name: teamName, color: selectedColor)
+        teamService.addTeam(team)
+        isPresented = false
         isSaving = false
     }
 }

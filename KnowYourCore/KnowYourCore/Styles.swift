@@ -614,13 +614,10 @@ public struct ValidationBanner: View {
         }
         
         var iconName: String {
-            let name: String
             switch self {
-            case .error: name = "exclamationmark.triangle.fill"
-            case .warning: name = "exclamationmark.circle.fill"
+            case .error: return "exclamationmark.triangle.fill"
+            case .warning: return "exclamationmark.circle.fill"
             }
-            print("ValidationBanner.Severity.iconName: '\(name)' for severity: \(self)")
-            return name.isEmpty ? "questionmark.circle" : name
         }
         
         var defaultTitle: String {
@@ -773,7 +770,8 @@ public struct ValidationBanner: View {
 extension Image {
     /// Creates an image with a system symbol name, with fallback for empty names
     static func safeSystemName(_ systemName: String) -> Image {
-        let safeName = systemName.isEmpty ? "questionmark.circle" : systemName
+        let trimmedName = systemName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let safeName = trimmedName.isEmpty ? "questionmark.circle" : trimmedName
         return Image(systemName: safeName)
     }
 }

@@ -389,7 +389,7 @@ struct NotificationSettingsDetailView: View {
                     ForEach(NotificationCategory.allCases, id: \ .self) { category in
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
-                                 Image(systemName: iconForCategory(category))
+                                 Image.safeSystemName(iconForCategory(category))
                                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)

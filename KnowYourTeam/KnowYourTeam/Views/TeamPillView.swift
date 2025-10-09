@@ -49,7 +49,7 @@ struct TeamPillView: View {
             HStack(spacing: 8) {
                 // Optional icon
                 if let iconName = icon {
-                    Image(systemName: iconName)
+                    Image.safeSystemName(iconName)
                         .font(.caption.weight(.medium))
                         .foregroundColor(textColor)
                 }
