@@ -143,7 +143,7 @@ public class TeamService: ObservableObject {
         }
     }
     
-    private func loadTeams() {
+    public func loadTeams() {
         let fetchDescriptor = FetchDescriptor<Team>(sortBy: [SortDescriptor(\.createdDate, order: .forward)])
         teams = (try? context.fetch(fetchDescriptor)) ?? []
     }

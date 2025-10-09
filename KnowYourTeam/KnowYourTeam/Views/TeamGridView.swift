@@ -53,7 +53,7 @@ struct TeamGridView: View {
     @State private var sortField: SortField = .firstName
     @State private var sortAscending = true
 
-    @State private var showingTeamManagement = false
+    
     @State private var showingShareExport = false
     @State private var showingAddMenu = false
     @State private var showingShareImport = false
@@ -425,7 +425,7 @@ struct TeamGridView: View {
         ToolbarItemGroup(placement: .navigationBarTrailing) {
              HStack(spacing: DesignTokens.Spacing.m) {
                  Menu {
-                        Button { showingTeamManagement = true } label: { Label("Manage Teams", systemImage: "person.3.sequence") }
+                         NavigationLink(value: "manageTeams") { Label("Manage Teams", systemImage: "person.3.sequence") }
                         Divider()
                         Button { sortField = .firstName } label: {
                             Label("Sort by First Name", systemImage: sortField == .firstName ? "checkmark" : "")

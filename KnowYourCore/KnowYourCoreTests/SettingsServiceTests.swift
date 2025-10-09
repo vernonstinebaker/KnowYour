@@ -428,8 +428,8 @@ struct SettingsServiceTests {
         let newRange = QuietHoursRange(
             startHour: 12,
             endHour: 13,
-            label: "Lunch Break",
-            isEnabled: true
+            isEnabled: true,
+            label: "Lunch Break"
         )
         
         try await settingsService.addQuietHoursRange(newRange)
@@ -474,8 +474,8 @@ struct SettingsServiceTests {
         let originalRange = QuietHoursRange(
             startHour: 12,
             endHour: 13,
-            label: "Lunch Break",
-            isEnabled: true
+            isEnabled: true,
+            label: "Lunch Break"
         )
         try await settingsService.addQuietHoursRange(originalRange)
         
@@ -484,8 +484,8 @@ struct SettingsServiceTests {
             id: originalRange.id,
             startHour: 11,
             endHour: 14,
-            label: "Extended Lunch",
-            isEnabled: false
+            isEnabled: false,
+            label: "Extended Lunch"
         )
         try await settingsService.updateQuietHoursRange(updatedRange)
         

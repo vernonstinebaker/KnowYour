@@ -11,6 +11,7 @@ struct ContentView: View {
     @EnvironmentObject private var teamService: TeamService
 
     @State private var selectedPerson: Person? = nil
+    @State private var path = NavigationPath()
     @State private var showingAddTeam = false
     @State private var showingAddPerson = false
 
@@ -18,11 +19,14 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack {
+            NavigationStack(path: $path) {
                 TeamGridView(selectedPerson: $selectedPerson)
                     .navigationDestination(for: String.self) { destination in
                         if destination == "manageTeams" {
                             TeamManagementView()
                         }
+                    }
+            }
                     }
                 .navigationDestination(item: $selectedPerson) { person in
                     PersonProfileView(person: person)

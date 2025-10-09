@@ -1,7 +1,11 @@
 import SwiftUI
 import SwiftData
-import UIKit
 import KnowYourCore
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
 
 /// New full-screen team management view with adaptive layout.
 /// Replaces TeamManagementSheet/Section for better screen utilization on macOS/iPadOS.
@@ -49,11 +53,6 @@ struct TeamManagementView: View {
         }
     }
     
-    // Update drafts when team changes
-
-    
-
-    
     var body: some View {
         NavigationStack {
             ScrollView {
@@ -67,7 +66,9 @@ struct TeamManagementView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .navigationTitle("Manage Teams")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
+            #endif
             .searchable(text: $searchText, prompt: "Search teams or members...")
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
@@ -78,6 +79,7 @@ struct TeamManagementView: View {
                         isEditing.toggle()
                     }
                 }
+                #if os(iOS)
                 ToolbarItem(placement: .navigationBarTrailing) {
                     if selectedTeam == nil && !isEditing {
                         Button("Add Team") {
@@ -89,6 +91,19 @@ struct TeamManagementView: View {
                         }
                     }
                 }
+                #else
+                ToolbarItem(placement: .automatic) {
+                    if selectedTeam == nil && !isEditing {
+                        Button("Add Team") {
+                            showingAddTeam = true
+                        }
+                    } else if selectedTeam != nil {
+                        Button("Add Member") {
+                            showingAddMember = true
+                        }
+                    }
+                }
+                #endif
             }
             .sheet(isPresented: $showingAddTeam) {
                 // TODO: Implement AddTeamView integration
@@ -111,9 +126,12 @@ struct TeamManagementView: View {
             .onAppear {
                 isLoading = false
             }
-            .onChange(of: selectedTeam) { oldValue, newValue in
+            .onChange(of: selectedTeam) { _, newValue in
                 if let newTeam = newValue {
-                    // Load members or other data if needed
+                    // Sync drafts with selected team
+                    teamNameDraft = newTeam.name
+                    teamDescriptionDraft = newTeam.teamDescription ?? ""
+                    teamColorDraft = newTeam.color.color
                 }
             }
             .overlay {
@@ -129,7 +147,7 @@ struct TeamManagementView: View {
             }
         }
         .task {
-            // Load teams if needed
+            // Load teams if needed - using public method
             teamService.loadTeams()
         }
     }
@@ -138,7 +156,7 @@ struct TeamManagementView: View {
     // MARK: - Adaptive Layouts
     private var leftRightLayout: some View {
         HStack(spacing: DesignTokens.Spacing.l) {
-            if let team = selectedTeam {
+            if selectedTeam != nil {
                 memberCardsColumn
                     .frame(minWidth: 400)
                 teamDetailsColumn
@@ -157,7 +175,7 @@ struct TeamManagementView: View {
     
     private var scrollingLayout: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
-            if let team = selectedTeam {
+            if selectedTeam != nil {
                 memberCardsSection
                 teamDetailsSection
             } else {
@@ -186,7 +204,7 @@ struct TeamManagementView: View {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.m), count: 2), spacing: DesignTokens.Spacing.m) {
                     ForEach(filteredTeams) { team in
                         Button(action: { 
-                            withAnimation(reduceMotion ? nil : .easeInOut(duration: DesignTokens.Animation.standard.duration)) {
+                            withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
                                 selectedTeam = team
                             }
                         }) {
@@ -218,7 +236,7 @@ struct TeamManagementView: View {
                         .transition(.opacity.combined(with: .scale))
                     }
                 }
-                .animation(reduceMotion ? nil : .easeInOut(duration: DesignTokens.Animation.standard.duration), value: selectedTeam)
+                .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: selectedTeam)
                 .accessibilityIdentifier("team.management.teams.grid")
             }
         }
@@ -258,7 +276,7 @@ struct TeamManagementView: View {
                             person: member,
                             isSelected: selectedMember?.id == member.id,
                             onTap: { 
-                                withAnimation(reduceMotion ? nil : .easeInOut(duration: DesignTokens.Animation.standard.duration)) {
+                                withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
                                     selectedMember = member
                                 }
                             }
@@ -266,7 +284,7 @@ struct TeamManagementView: View {
                         .transition(.opacity.combined(with: .scale))
                     }
                 }
-                .animation(reduceMotion ? nil : .easeInOut(duration: DesignTokens.Animation.standard.duration), value: selectedMember)
+                .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: selectedMember)
                 .accessibilityIdentifier("team.management.members.grid")
             }
         }
@@ -286,7 +304,7 @@ struct TeamManagementView: View {
                 .font(DesignTokens.Typography.title2)
                 .fontWeight(.semibold)
             
-            if let team = selectedTeam {
+            if selectedTeam != nil {
                 // Name editing
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                     Text("Name")
@@ -295,14 +313,10 @@ struct TeamManagementView: View {
                         .foregroundColor(.secondary)
                     TextField("Team name", text: $teamNameDraft)
                         .textFieldStyle(.roundedBorder)
-                        .onChange(of: teamNameDraft) { newValue in
+                        .onChange(of: teamNameDraft) { _, newValue in
                             if let team = selectedTeam {
                                 team.name = newValue
-                                do {
-                                    teamService.updateTeam(team)
-                                } catch {
-                                    errorMessages.append(error.localizedDescription)
-                                }
+                                teamService.updateTeam(team)
                             }
                         }
                         .accessibilityIdentifier("team.management.details.name")
@@ -315,17 +329,12 @@ struct TeamManagementView: View {
                         .fontWeight(.medium)
                         .foregroundColor(.secondary)
                     ColorPicker("Team color", selection: $teamColorDraft)
-                        .onChange(of: teamColorDraft) { newValue in
+                        .onChange(of: teamColorDraft) { _, newValue in
                             if let team = selectedTeam {
-                                // Map Color to TeamColor enum - assuming TeamColor has init(color:)
-                                if let color = TeamColor(rawValue: newValue.description) {
-                                    team.color = color
-                                    do {
-                                        teamService.updateTeam(team)
-                                    } catch {
-                                        errorMessages.append(error.localizedDescription)
-                                    }
-                                }
+                                // Map Color to TeamColor enum - find matching color or use default
+                                let teamColor = TeamColor.allCases.first { $0.color == newValue } ?? .blue
+                                team.color = teamColor
+                                teamService.updateTeam(team)
                             }
                         }
                         .accessibilityIdentifier("team.management.details.color")
@@ -340,14 +349,10 @@ struct TeamManagementView: View {
                     TextField("Team description (optional)", text: $teamDescriptionDraft, axis: .vertical)
                         .textFieldStyle(.roundedBorder)
                         .lineLimit(3...5)
-                        .onChange(of: teamDescriptionDraft) { newValue in
+                        .onChange(of: teamDescriptionDraft) { _, newValue in
                             if let team = selectedTeam {
                                 team.teamDescription = newValue.isEmpty ? nil : newValue
-                                do {
-                                    teamService.updateTeam(team)
-                                } catch {
-                                    errorMessages.append(error.localizedDescription)
-                                }
+                                teamService.updateTeam(team)
                             }
                         }
                         .accessibilityIdentifier("team.management.details.description")
@@ -364,12 +369,8 @@ struct TeamManagementView: View {
                         if let member = selectedMember {
                             Button("Remove \(member.fullName)", role: .destructive) {
                                 if let teamId = member.teamId {
-                                    do {
-                                        teamService.removePersonFromTeam(personId: member.id, teamId: teamId)
-                                        selectedMember = nil
-                                    } catch {
-                                        errorMessages.append(error.localizedDescription)
-                                    }
+                                    teamService.removePersonFromTeam(personId: member.id, teamId: teamId)
+                                    selectedMember = nil
                                 }
                             }
                             .buttonStyle(.bordered)
@@ -413,12 +414,34 @@ struct TeamManagementView: View {
                 HStack(spacing: DesignTokens.Spacing.m) {
                     // Profile image
                     Group {
-                        if let imageData = person.profileImageData, let uiImage = UIImage(data: imageData) {
-                            Image(uiImage: uiImage)
-                                .resizable()
-                                .aspectRatio(contentMode: .fill)
-                                .frame(width: 60, height: 60)
-                                .clipShape(Circle())
+                        if let imageData = person.profileImageData {
+                            #if canImport(UIKit)
+                            if let uiImage = UIImage(data: imageData) {
+                                Image(uiImage: uiImage)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(Circle())
+                            } else {
+                                Image(systemName: "person.circle")
+                                    .font(.system(size: 60))
+                                    .foregroundColor(.secondary)
+                                    .frame(width: 60, height: 60)
+                            }
+                            #elseif canImport(AppKit)
+                            if let nsImage = NSImage(data: imageData) {
+                                Image(nsImage: nsImage)
+                                    .resizable()
+                                    .aspectRatio(contentMode: .fill)
+                                    .frame(width: 60, height: 60)
+                                    .clipShape(Circle())
+                            } else {
+                                Image(systemName: "person.circle")
+                                    .font(.system(size: 60))
+                                    .foregroundColor(.secondary)
+                                    .frame(width: 60, height: 60)
+                            }
+                            #endif
                         } else {
                             Image(systemName: "person.circle")
                                 .font(.system(size: 60))
@@ -433,8 +456,8 @@ struct TeamManagementView: View {
                         Text(person.fullName)
                             .font(DesignTokens.Typography.body)
                             .fontWeight(.medium)
-                        if let title = person.currentTitle, !title.isEmpty {
-                            Text(title)
+                        if !person.currentTitle.isEmpty {
+                            Text(person.currentTitle)
                                 .font(DesignTokens.Typography.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -463,15 +486,9 @@ struct TeamManagementView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("team.management.member.\(person.id)")
-            .accessibilityLabel("\(person.fullName), \(person.currentTitle ?? "No title")")
+            .accessibilityLabel("\(person.fullName), \(person.currentTitle.isEmpty ? "No title" : person.currentTitle)")
             .accessibilityAddTraits(isSelected ? .isSelected : [])
-            .accessibilityDifferentiateWithoutColor {
-                if isSelected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.title2)
-                        .foregroundColor(.accentColor)
-                }
-            }
+            .accessibilityElement(children: .combine)
         }
     }
     

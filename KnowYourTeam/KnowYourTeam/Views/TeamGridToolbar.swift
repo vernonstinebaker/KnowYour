@@ -18,9 +18,9 @@ struct TeamGridToolbar: View {
 //             HStack(spacing: 8) {
               HStack(spacing: 0) {
                   Menu {
-                      Button { showingTeamManagement = true } label: {
-                          Label("Manage Teams", systemImage: "person.3.sequence")
-                      }
+                       NavigationLink(value: "manageTeams") {
+                           Label("Manage Teams", systemImage: "person.3.sequence")
+                       }
 
                       Divider()
                       Button { sortField = .firstName } label: {
