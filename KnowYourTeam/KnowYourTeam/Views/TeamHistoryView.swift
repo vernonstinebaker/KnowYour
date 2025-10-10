@@ -232,13 +232,22 @@ private struct TeamHistoryRow: View {
 
 // MARK: - Preview
 
-#Preview("With Teams") {
+#Preview {
     let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
     let teamService = TeamService(container: container)
     
-    TeamHistoryView(personId: Person.samplePerson.id, teamService: teamService)
+    let samplePerson = Person(
+        firstName: "Alice",
+        lastName: "Johnson", 
+        currentTitle: "Senior Developer",
+        onboardDate: Date().addingTimeInterval(-86400 * 365),
+        onboardTitle: "Developer"
+    )
+    container.mainContext.insert(samplePerson)
+    
+    return TeamHistoryView(personId: samplePerson.id, teamService: teamService)
         .padding()
         .backgroundMaterial()
 }
@@ -249,7 +258,7 @@ private struct TeamHistoryRow: View {
     let container = try! ModelContainer(for: schema, configurations: [configuration])
     let teamService = TeamService(container: container)
     
-    TeamHistoryView(personId: UUID(), teamService: teamService)
+    return TeamHistoryView(personId: UUID(), teamService: teamService)
         .padding()
         .backgroundMaterial()
 }

@@ -228,7 +228,7 @@ private struct ArchivedTeamRowView: View {
     let teamService = TeamService(container: container)
     
     // Create sample archived team
-    let archivedTeam = Team(name: "Old Marketing Team", colorHex: "#FF6B35")
+    let archivedTeam = Team(name: "Old Marketing Team", color: .orange)
     archivedTeam.isDeleted = true
     archivedTeam.deletedDate = Date().addingTimeInterval(-86400 * 7) // 7 days ago
     archivedTeam.teamDescription = "Previous marketing team that was restructured"
