@@ -9,8 +9,6 @@ final class TeamEditingUITests: XCTestCase {
         // Test basic team service functionality
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
-        let persistenceService = InMemoryPersistenceService()
-        let personService = PersonService(persistenceService: persistenceService)
         
         // Create test teams
         let team1 = Team(name: "First Team", teamDescription: "First Description", color: .blue)

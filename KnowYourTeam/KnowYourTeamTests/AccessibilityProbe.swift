@@ -25,7 +25,14 @@ enum AccessibilityProbe {
         let controller = UIHostingController(rootView: view)
         controller.view.frame = CGRect(origin: .zero, size: size)
 
-        let window = UIWindow(frame: CGRect(origin: .zero, size: size)) // swiftlint:disable:next deprecated_api_usage
+        let window: UIWindow
+        if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+            window = UIWindow(windowScene: scene)
+            window.frame = CGRect(origin: .zero, size: size)
+        } else {
+            window = UIWindow()
+            window.frame = CGRect(origin: .zero, size: size)
+        }
         window.rootViewController = controller
         window.makeKeyAndVisible()
 
@@ -107,13 +114,13 @@ enum AccessibilityProbe {
             }
         }
 
-        if let container = object as? NSObject, container.responds(to: NSSelectorFromString("accessibilityElementCount")) {
-            let count = container.perform(NSSelectorFromString("accessibilityElementCount"))?.takeUnretainedValue() as? Int ?? 0
+        if object.responds(to: NSSelectorFromString("accessibilityElementCount")) {
+            let count = object.perform(NSSelectorFromString("accessibilityElementCount"))?.takeUnretainedValue() as? Int ?? 0
             if count > 0 {
                 for index in 0..<count {
                     let selector = NSSelectorFromString("accessibilityElementAtIndex:")
-                    if container.responds(to: selector),
-                       let anyChild = container.perform(selector, with: index)?.takeUnretainedValue() {
+                    if object.responds(to: selector),
+                       let anyChild = object.perform(selector, with: index)?.takeUnretainedValue() as? NSObject {
                         if visited.insert(ObjectIdentifier(anyChild)).inserted {
                             elements.append(contentsOf: collect(object: anyChild, visited: &visited))
                         }

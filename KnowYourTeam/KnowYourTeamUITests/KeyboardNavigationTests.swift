@@ -11,9 +11,14 @@ final class KeyboardNavigationTests: XCTestCase {
         app.launch()
 
         // Navigate to add person form
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
         addButton.tap()
+        
+        // After tapping the menu, tap the "Add Person" menu item
+        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+        addPersonMenuItem.tap()
 
         // Test tab order through form fields
         let firstNameField = app.textFields["First Name"]
@@ -76,7 +81,7 @@ final class KeyboardNavigationTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
 
         // Focus the button (simulate tab to it)
@@ -85,6 +90,11 @@ final class KeyboardNavigationTests: XCTestCase {
 
         // Press Enter to activate
         app.typeKey(XCUIKeyboardKey.enter, modifierFlags: [])
+        
+        // After the menu opens, tap the "Add Person" menu item
+        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+        addPersonMenuItem.tap()
 
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 5), "Enter should activate add button")

@@ -28,7 +28,7 @@ final class LargeDatasetTests: XCTestCase {
         }
 
         // Verify that UI remains responsive
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.isHittable, "UI should remain responsive with large dataset")
     }
 
@@ -40,14 +40,20 @@ final class LargeDatasetTests: XCTestCase {
         // Monitor memory during operations
         measure(metrics: [XCTMemoryMetric()]) {
             // Perform operations that might cause memory issues
-            let addButton = app.buttons["add.person.button"]
+            let addButton = app.otherElements["add.person.button"]
             if addButton.waitForExistence(timeout: 5) {
                 addButton.tap()
-
-                let firstNameField = app.textFields["First Name"]
-                if firstNameField.waitForExistence(timeout: 3) {
-                    firstNameField.typeText("Test")
-                    app.typeKey(.return, modifierFlags: [])
+                
+                // After tapping the menu, tap the "Add Person" menu item
+                let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+                if addPersonMenuItem.waitForExistence(timeout: 3) {
+                    addPersonMenuItem.tap()
+                    
+                    let firstNameField = app.textFields["First Name"]
+                    if firstNameField.waitForExistence(timeout: 3) {
+                        firstNameField.typeText("Test")
+                        app.typeKey(.return, modifierFlags: [])
+                    }
                 }
             }
         }
@@ -60,10 +66,16 @@ final class LargeDatasetTests: XCTestCase {
 
         // Test that interactions remain fast
         let startTime = Date()
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Button should appear quickly")
 
         addButton.tap()
+        
+        // After tapping the menu, tap the "Add Person" menu item
+        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+        addPersonMenuItem.tap()
+        
         let firstNameField = app.textFields["First Name"]
         let loadTime = Date().timeIntervalSince(startTime)
 

@@ -11,9 +11,9 @@ class QuietHoursInlineEditorSnapshotTests: XCTestCase {
             init(ranges: [QuietHoursRange]) { self.testRanges = ranges }
             func loadSettings() async throws -> AppSettings {
                 let settings = AppSettings()
-                var mutableSettings = settings
-                mutableSettings.notificationSettings.quietHoursRanges = testRanges
-                return mutableSettings
+                let modified = settings
+                modified.notificationSettings.quietHoursRanges = testRanges
+                return modified
             }
             func saveSettings(_ settings: AppSettings) async throws {}
             func fetchAllPeople() async throws -> [Person] { [] }
@@ -30,9 +30,9 @@ class QuietHoursInlineEditorSnapshotTests: XCTestCase {
             init(windows: [QuietHoursWindow]) { self.testWindows = windows }
             func loadSettings() async throws -> AppSettings {
                 let settings = AppSettings()
-                var mutableSettings = settings
-                mutableSettings.notificationSettings.quietHoursWindows = testWindows
-                return mutableSettings
+                let modified = settings
+                modified.notificationSettings.quietHoursWindows = testWindows
+                return modified
             }
             func saveSettings(_ settings: AppSettings) async throws {}
             func fetchAllPeople() async throws -> [Person] { [] }

@@ -293,8 +293,8 @@ struct TeamGridView: View {
                 .foregroundStyle(.primary)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(.ultraThinMaterial))
-                .accessibilityIdentifier("add.person.button")
         }
+        .accessibilityIdentifier("add.person.button")
         .buttonStyle(.plain)
         .padding(DesignTokens.Spacing.l)
     }
