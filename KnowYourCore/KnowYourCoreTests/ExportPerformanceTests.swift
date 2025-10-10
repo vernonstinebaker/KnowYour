@@ -125,4 +125,46 @@ struct ExportPerformanceTests {
 
         #expect(jsonData.count > 100000, "Large JSON should be generated without memory issues")
     }
+    
+    @Test func testBackgroundExportWithProgress() async throws {
+        let (personService, teamService, _, exportService) = try await makeServices()
+        try await createLargeDataset(personService: personService, teamService: teamService, peopleCount: 100)
+        
+        var progressValues: [Double] = []
+        let progressCallback: DataExportService.ProgressCallback = { progress in
+            progressValues.append(progress)
+        }
+        
+        let options = DataExportService.ExportOptions(scope: .all, includeSettings: true)
+        let export = try await exportService.buildExport(options: options, progress: progressCallback)
+        
+        // Verify progress was tracked
+        #expect(progressValues.count > 0, "Progress callback should be called")
+        #expect(progressValues.first == 0.1, "Progress should start at 10%")
+        #expect(progressValues.last == 1.0, "Progress should end at 100%")
+        
+        // Verify export integrity
+        #expect(export.people.count == 100)
+        #expect(export.teams.count >= 0)
+    }
+    
+    @Test func testConcurrentDataIntegrity() async throws {
+        let (personService, teamService, _, exportService) = try await makeServices()
+        try await createLargeDataset(personService: personService, teamService: teamService, peopleCount: 50)
+        
+        let options = DataExportService.ExportOptions(scope: .all, includeSettings: true)
+        
+        // Start multiple concurrent exports
+        async let export1 = exportService.buildExport(options: options)
+        async let export2 = exportService.buildExport(options: options)
+        async let export3 = exportService.buildExport(options: options)
+        
+        let (result1, result2, result3) = try await (export1, export2, export3)
+        
+        // All exports should have same data
+        #expect(result1.people.count == result2.people.count)
+        #expect(result2.people.count == result3.people.count)
+        #expect(result1.checksum == result2.checksum)
+        #expect(result2.checksum == result3.checksum)
+    }
 }

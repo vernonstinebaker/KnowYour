@@ -133,7 +133,28 @@ public class DataExportService {
     }
     
     // MARK: Unified Export Builder
-    public func buildExport(options: ExportOptions) async throws -> TeamDataExport {
+    
+    /// Progress callback for background operations
+    public typealias ProgressCallback = @Sendable (Double) -> Void
+    
+    /// Builds export with background processing and optional progress indication
+    public func buildExport(options: ExportOptions, progress: ProgressCallback? = nil) async throws -> TeamDataExport {
+        // Phase 1: Capture data snapshots and create DTOs on main thread (SwiftData requirement)
+        let (dataSnapshot, settings) = await captureDataSnapshots(options: options, progress: progress)
+        
+        // Phase 2: Apply filtering and create final export on background thread
+        return await Task.detached {
+            await self.processExportInBackground(
+                snapshot: dataSnapshot,
+                settings: settings,
+                options: options,
+                progress: progress
+            )
+        }.value
+    }
+    
+    /// Legacy method for backward compatibility
+    public func buildExportLegacy(options: ExportOptions) async throws -> TeamDataExport {
         let people = personService.people
         let teams = teamService.teams
 
@@ -157,6 +178,87 @@ public class DataExportService {
             let settings = options.includeSettings ? settingsDTO : nil
             return TeamDataExport(people: filteredPeople, teams: filteredTeams, settings: settings)
         }
+    }
+    
+    // MARK: - Background Processing Helpers
+    
+    /// Data snapshot structure for thread-safe transfer
+    private struct DataSnapshot: Sendable {
+        let peopleData: [PersonDTO]
+        let teamsData: [TeamDTO]
+        let teamMemberships: [UUID: [UUID]]
+    }
+    
+    /// Captures data snapshots on main thread (required for SwiftData access)
+    @MainActor
+    private func captureDataSnapshots(options: ExportOptions, progress: ProgressCallback?) async -> (DataSnapshot, AppSettings?) {
+        progress?(0.1) // 10% - Starting data capture
+        
+        let people = personService.people
+        let teams = teamService.teams
+        
+        progress?(0.3) // 30% - Data captured, converting to DTOs
+        
+        // Convert to DTOs on main thread to avoid Sendable issues
+        let personDTOs = people.map { PersonDTO(model: $0) }
+        
+        progress?(0.4) // 40% - Person DTOs created
+        
+        // Capture team memberships and convert to DTOs
+        let teamMemberships: [UUID: [UUID]] = teams.reduce(into: [:]) { result, team in
+            result[team.id] = teamService.getTeamMembers(teamId: team.id)
+        }
+        
+        let teamDTOs = teams.map { team in
+            let memberIds = teamMemberships[team.id] ?? []
+            return TeamDTO(model: team, memberIds: memberIds)
+        }
+        
+        progress?(0.6) // 60% - Team DTOs created
+        
+        let settings = options.includeSettings ? settingsService.settings : nil
+        
+        progress?(0.7) // 70% - Ready for background processing
+        
+        let snapshot = DataSnapshot(
+            peopleData: personDTOs,
+            teamsData: teamDTOs,
+            teamMemberships: teamMemberships
+        )
+        
+        return (snapshot, settings)
+    }
+    
+    /// Processes export filtering and final assembly on background thread
+    private func processExportInBackground(
+        snapshot: DataSnapshot,
+        settings: AppSettings?,
+        options: ExportOptions,
+        progress: ProgressCallback?
+    ) async -> TeamDataExport {
+        progress?(0.8) // 80% - Starting background filtering
+        
+        let settingsDTO = settings.map { AppSettingsDTO(model: $0) }
+        
+        progress?(0.9) // 90% - Settings DTO created
+        
+        // Apply scope filtering
+        let result: TeamDataExport
+        switch options.scope {
+        case .all:
+            let full = TeamDataExport(people: snapshot.peopleData, teams: snapshot.teamsData, settings: settingsDTO)
+            result = options.includeSettings ? full : TeamDataExport(people: snapshot.peopleData, teams: snapshot.teamsData, settings: nil)
+        case .team(let id):
+            let memberIds = snapshot.teamsData.first { $0.id == id }?.memberIds ?? []
+            let filteredPeople = snapshot.peopleData.filter { memberIds.contains($0.id) }
+            let filteredTeams = snapshot.teamsData.filter { $0.id == id }
+            let filteredSettings = options.includeSettings ? settingsDTO : nil
+            result = TeamDataExport(people: filteredPeople, teams: filteredTeams, settings: filteredSettings)
+        }
+        
+        progress?(1.0) // 100% - Export complete
+        
+        return result
     }
     
     /// Updated share content factory using unified builder.
