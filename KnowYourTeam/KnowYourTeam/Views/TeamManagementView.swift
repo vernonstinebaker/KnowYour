@@ -33,6 +33,7 @@ struct TeamManagementView: View {
     @State private var showingAddTeamSheet = false
     @State private var showingAddMemberSheet = false
     @State private var showingDeleteTeamAlert = false
+    @State private var showingArchivedTeamsView = false
     
     // Multi-select state for member management
     @State private var isSelectionMode = false
@@ -91,6 +92,10 @@ struct TeamManagementView: View {
                 Text("Select a team first")
             }
         }
+        .sheet(isPresented: $showingArchivedTeamsView) {
+            ArchivedTeamsView()
+                .environmentObject(teamService)
+        }
         .onAppear { 
             isLoading = false 
             logger.info("📊 TeamManagementView appeared")
@@ -106,16 +111,16 @@ struct TeamManagementView: View {
                 logger.info("🎯 Selected team: \(newTeam.name)")
             }
         }
-        .alert("Delete Team", isPresented: $showingDeleteTeamAlert) {
+        .alert("Archive Team", isPresented: $showingDeleteTeamAlert) {
             Button("Cancel", role: .cancel) { }
-            Button("Delete", role: .destructive) {
+            Button("Archive", role: .destructive) {
                 if let team = selectedTeam {
-                    teamService.deleteTeam(id: team.id)
+                    teamService.softDeleteTeam(id: team.id)
                     selectedTeam = nil
                 }
             }
         } message: {
-            Text("Are you sure you want to delete this team? This will remove all members and cannot be undone.")
+            Text("Are you sure you want to archive this team? Members will be removed from the team, but the team history will be preserved.")
         }
         .alert("Remove Members", isPresented: $showingRemoveMembersAlert) {
             Button("Cancel", role: .cancel) { }
@@ -167,21 +172,39 @@ struct TeamManagementView: View {
                 teamsListSidebar
             }
             
-            // Add Team Button
+            // Bottom actions
             Divider()
-            Button {
-                showingAddTeamSheet = true
-            } label: {
-                HStack {
-                    Image(systemName: "plus")
-                    Text("Add Team")
+            VStack(spacing: 0) {
+                Button {
+                    showingAddTeamSheet = true
+                } label: {
+                    HStack {
+                        Image(systemName: "plus")
+                        Text("Add Team")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(.regularMaterial)
                 }
-                .frame(maxWidth: .infinity)
-                .padding()
-                .background(.regularMaterial)
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("team.management.add.team")
+                
+                Divider()
+                
+                Button {
+                    showingArchivedTeamsView = true
+                } label: {
+                    HStack {
+                        Image(systemName: "archivebox")
+                        Text("View Archived Teams")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding()
+                    .background(.regularMaterial)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("team.management.view.archived")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("team.management.add.team")
         }
         .navigationSplitViewColumnWidth(min: 280, ideal: 320)
     }
@@ -393,13 +416,13 @@ struct TeamManagementView: View {
                             }
                     }
                     
-                    // Delete team button
+                    // Archive team button
                     HStack {
-                        Button("Delete Team", role: .destructive) {
+                        Button("Archive Team", role: .destructive) {
                             showingDeleteTeamAlert = true
                         }
                         .buttonStyle(.bordered)
-                        .accessibilityIdentifier("team.management.delete.button")
+                        .accessibilityIdentifier("team.management.archive.button")
                         
                         Spacer()
                     }

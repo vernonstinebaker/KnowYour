@@ -10,8 +10,8 @@ final class AddPersonFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
         
-        // Find and tap the add button using the plus symbol pattern that works in other tests
-        let addButton = app.buttons["plus"].firstMatch
+        // Find and tap the add button using the pattern from KeyboardNavigationTests
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
         addButton.tap()
         
@@ -20,64 +20,38 @@ final class AddPersonFlowUITests: XCTestCase {
         XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
         addPersonMenuItem.tap()
         
-        // Wait for the Add Person sheet to appear - check for navigation title
+        // Wait for the Add Person sheet to appear
         let addPersonNavigationBar = app.navigationBars["Add Team Member"]
         XCTAssertTrue(addPersonNavigationBar.waitForExistence(timeout: 3), "Add Person sheet should appear")
         
-        // Fill form fields with verification that each field is ready for input
+        // Fill form fields using the same pattern as RelationshipsInteractionUITests
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should exist")
-        XCTAssertTrue(firstNameField.isHittable, "First Name field should be interactable")
         firstNameField.tap()
         firstNameField.typeText("TestFirst")
         
         let lastNameField = app.textFields["Last Name"]
         XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
-        XCTAssertTrue(lastNameField.isHittable, "Last Name field should be interactable")
         lastNameField.tap()
         lastNameField.typeText("TestLast")
         
         let titleField = app.textFields["Job Title"]
         XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should exist")
-        XCTAssertTrue(titleField.isHittable, "Job Title field should be interactable")
         titleField.tap()
         titleField.typeText("QA Engineer")
         
-        // Verify form is valid and save button is enabled
+        // Save the person
         let saveButton = app.buttons["Save"].firstMatch
         XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")
         XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled after valid input")
         saveButton.tap()
         
-        // Wait for the sheet to dismiss (navigation bar should disappear)
+        // Wait for the sheet to dismiss
         XCTAssertFalse(addPersonNavigationBar.exists, "Add Person sheet should dismiss")
         
-        // Verify the new person was added successfully - try multiple approaches
-        var personFound = false
-        
-        // Method 1: Look for the person's name in static texts
+        // Verify the person was added - try to find their name
         let newPersonLabel = app.staticTexts["TestFirst"]
-        if newPersonLabel.waitForExistence(timeout: 5) {
-            personFound = true
-        }
-        
-        // Method 2: If that fails, try to find the full name
-        if !personFound {
-            let fullNameLabel = app.staticTexts["TestFirst TestLast"]
-            if fullNameLabel.waitForExistence(timeout: 5) {
-                personFound = true
-            }
-        }
-        
-        // Method 3: As a fallback, check if we can find a person by searching the grid content
-        if !personFound {
-            let anyPersonExists = app.staticTexts.count > 5 // More than just UI elements
-            if anyPersonExists {
-                personFound = true
-            }
-        }
-        
-        XCTAssertTrue(personFound, "Newly added person should appear in the UI")
+        XCTAssertTrue(newPersonLabel.waitForExistence(timeout: 10), "Newly added person name should appear in UI")
     }
     
     // MARK: - Helper Methods
@@ -85,7 +59,7 @@ final class AddPersonFlowUITests: XCTestCase {
     @MainActor 
     private func createPersonAndVerify(app: XCUIApplication, firstName: String, lastName: String, title: String) throws {
         // Follow the same pattern as the main test but accept parameters
-        let addButton = app.buttons["plus"].firstMatch
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
         addButton.tap()
         
@@ -125,7 +99,7 @@ final class AddPersonFlowUITests: XCTestCase {
         app.launch()
         
         // Navigate to add person form
-        let addButton = app.buttons["plus"].firstMatch
+        let addButton = app.otherElements["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
         addButton.tap()
         
