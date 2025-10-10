@@ -290,7 +290,51 @@ Text(subtitle)
 
 Status Legend: [x] completed, [ ] pending
 
-#### Priority 1: DesignTokens Migration (CRITICAL - Next 2-3 Weeks)
+#### Priority 1: Individual Team Membership History (COMPLETE ✅)
+**Rationale**: Teams are ephemeral organizational units but individual team membership history should be permanent from a person's perspective. Current system lacks proper historical tracking and uses hard deletion that loses valuable career progression data.
+
+**Implementation Results**:
+- ✅ **Soft Delete Pattern**: Teams and People now have `isDeleted` + `deletedDate` fields 
+- ✅ **Editable Creation Dates**: Both models support custom `createdDate` for retroactive data entry
+- ✅ **Historical Data Preservation**: TeamMembership records maintained as immutable historical facts
+- ✅ **Individual-Centric History**: Complete timeline tracking "this person was on these teams from date to date"
+
+**Phase 1: Data Model Updates (COMPLETE ✅)**
+- ✅ **SoftDeletable Protocol**: Implemented with `isDeleted: Bool` and `deletedDate: Date?` properties
+- ✅ **Team Model Updates**: Added soft delete conformance, editable creation dates, updated initializers
+- ✅ **Person Model Updates**: Added soft delete conformance, migration support, custom date handling
+
+**Phase 2: Service Layer Updates (COMPLETE ✅)**
+- ✅ **TeamService Soft Delete**: Replaced hard delete with soft delete pattern, filtered queries
+- ✅ **Membership History Methods**: Added `getPersonTeamHistory()`, `getActiveTeamMemberships()`, period tracking
+- ✅ **PersonService Integration**: Updated to use soft delete pattern and team history integration
+
+**Phase 3: UI Implementation (COMPLETE ✅)**
+- ✅ **PersonProfileView Team History Tab**: Added comprehensive "Teams" tab with timeline visualization
+- ✅ **TeamHistoryView Component**: Timeline showing team membership periods, roles, active/archived status
+- ✅ **ArchivedTeamsView**: Management interface for viewing and restoring archived teams
+- ✅ **Liquid Glass Compliance**: All components follow design patterns and accessibility guidelines
+
+**Success Metrics Achieved**:
+- ✅ Zero data loss on team/person deletion - soft delete preserves all historical data
+- ✅ Complete historical timeline available for each person via Teams tab
+- ✅ Editable creation dates support retroactive data entry for pre-app teams/people
+- ✅ Soft delete pattern implemented consistently across models and services
+- ✅ UI provides clear active vs archived team distinction with proper visual indicators
+
+**Files Implemented**:
+- ✅ `KnowYourCore/Models/Team.swift` - Added soft delete capabilities
+- ✅ `KnowYourCore/Models/Person.swift` - Added soft delete capabilities  
+- ✅ `KnowYourCore/Services/TeamService.swift` - Updated for soft delete and history methods
+- ✅ `KnowYourCore/Services/PersonService.swift` - Updated for soft delete pattern
+- ✅ `KnowYourTeam/Views/PersonProfileView.swift` - Added Teams tab
+- ✅ `KnowYourTeam/Views/TeamHistoryView.swift` - Timeline visualization component
+- ✅ `KnowYourTeam/Views/ArchivedTeamsView.swift` - Archived teams management
+- ✅ **Comprehensive Test Coverage**: Unit tests for all new functionality
+
+**Status**: **INDIVIDUAL TEAM MEMBERSHIP COMPLETE** ✅ Feature fully implemented, tested, and committed. Ready for next roadmap priority.
+
+#### Priority 2: DesignTokens Migration (CRITICAL - Next 2-3 Weeks)
 **Rationale**: Eliminates 92+ hard-coded opacity values, 40+ font system calls, and 100+ spacing violations across the codebase. Establishes proper design system foundation for future development.
 
 **Current State Analysis**:
@@ -350,7 +394,7 @@ Status Legend: [x] completed, [ ] pending
 
 **Status**: **DESIGNTOKENS MIGRATION COMPLETE** ✅ All phases completed successfully. Code builds cleanly with zero errors/warnings. Ready for next roadmap priority.
 
-#### Priority 2: UI Consistency Standardization (CRITICAL - Next 1-2 Weeks)
+#### Priority 3: UI Consistency Standardization (CRITICAL - Next 1-2 Weeks)
 **Rationale**: Eliminates 92+ hard-coded opacity values, 40+ font system calls, and 100+ spacing violations across the codebase. Establishes proper design system foundation for future development.
 
 **Current State Analysis**:
@@ -410,7 +454,7 @@ Status Legend: [x] completed, [ ] pending
 
 **Status**: **DESIGNTOKENS MIGRATION COMPLETE** ✅ All phases completed successfully. Code builds cleanly with zero errors/warnings. Ready for next roadmap priority.
 
-#### Priority 5: Menubar Enhancement (COMPLETED)
+#### Priority 4: Menubar Enhancement (COMPLETED)
 **Rationale**: Provides quick access to core app functions and recent contacts via macOS menubar extra.
 **Acceptance Criteria**:
 - [x] Menubar displays recent people with profile images, names, and titles
@@ -431,12 +475,12 @@ Status Legend: [x] completed, [ ] pending
 
 **Status**: **MENUBAR ENHANCEMENT COMPLETE** ✅ Provides seamless quick access to app functions while maintaining native macOS UX patterns.
 
-#### Priority 2: Immediate (Next 1-2 Weeks)
+#### Priority 5: Immediate (Next 1-2 Weeks)
 - [x] Snapshot/Hash Harness – textual view hierarchy hashing, baseline snapshots, CI integration
 - [x] Share Data Flow Redesign – unified export pipeline, native share sheets, integrity hash UI
 - [x] Validation Banners & Discard Summary – section-level error display, delta summary dialog
 
-#### Priority 3: Short Term (2-4 Weeks)
+#### Priority 6: Short Term (2-4 Weeks)
 - [x] Layout Optimization – responsive grid (basic adaptive grid implemented, advanced responsive logic exists but not activated), enhanced two-column, keyboard avoidance
 - [x] **Notifications & Reminders Integration** – Complete smart notification infrastructure and user experience
   - [x] Integrate NotificationService and ReminderService into app initialization
@@ -444,7 +488,7 @@ Status Legend: [x] completed, [ ] pending
   - [x] ~~Implement contact app integration (phone calls, messaging)~~ **REMOVED** - Contact integration explicitly not wanted
   - [x] **Quiet Hours Cross-Midnight Storage Fix** – Preserve user-defined cross-midnight ranges across app restarts
 
-#### Priority 4: Medium Term (1-2 Months)
+#### Priority 7: Medium Term (1-2 Months)
 
 #### 4.1 Concurrency Phase 1 (Read De-isolation)
 **Priority**: Medium  
@@ -512,7 +556,7 @@ Status Legend: [x] completed, [ ] pending
 - Success Metrics: Phase 1 (95%+ KnowYourCore), Phase 2 (80%+ KnowYourTeam components), Phase 3 (Cross-platform parity), Phase 4 (WCAG 2.1 AA, <100ms render), Phase 5 (100% error scenarios)
 - ROI: Prevents critical bugs, enables confident refactoring, supports App Store quality standards
 
-### Priority 6: Future/Exploratory (2+ Months)
+### Priority 8: Future/Exploratory (2+ Months)
 
 #### 6.1 Custom Biographical Fields
 
