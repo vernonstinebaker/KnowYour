@@ -49,11 +49,10 @@ struct PersonServiceIntegrationTests {
         #expect(personService.people.count == 1)
 
         // Update person
-        var updatedPerson = person
-        updatedPerson.currentTitle = "Senior Manager"
-        updatedPerson.updateLastModified()
+        person.currentTitle = "Senior Manager"
+        person.updateLastModified()
 
-        try await personService.savePerson(updatedPerson)
+        try await personService.savePerson(person)
         #expect(personService.people.first?.currentTitle == "Senior Manager")
 
         // Delete person

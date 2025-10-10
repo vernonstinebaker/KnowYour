@@ -23,7 +23,7 @@ struct KnowYourTeamTests {
     }
     
     @Test func testPersonModelMutability() async throws {
-        var person = Person(
+        let person = Person(
             firstName: "Jane",
             lastName: "Smith",
             currentTitle: "Manager",

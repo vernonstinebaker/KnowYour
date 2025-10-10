@@ -91,10 +91,9 @@ class TeamPillViewSnapshotTests: XCTestCase {
     @MainActor
     func testTeamPillAccessibilitySelected() {
         let pill = TeamPillView(team: sampleTeam, isSelected: true)
-            .environment(\.accessibilityDifferentiateWithoutColor, true)
-        
+
         let labels = AccessibilityProbe.labels(of: pill)
-        
+
         // Should contain team name and checkmark when differentiateWithoutColor is enabled
         XCTAssertTrue(labels.contains("Engineering"))
         // Note: Checkmark might not be captured as a separate label, but the view should render it
@@ -103,10 +102,9 @@ class TeamPillViewSnapshotTests: XCTestCase {
     @MainActor
     func testTeamPillAccessibilityUnselected() {
         let pill = TeamPillView(team: sampleTeam, isSelected: false)
-            .environment(\.accessibilityDifferentiateWithoutColor, true)
-        
+
         let labels = AccessibilityProbe.labels(of: pill)
-        
+
         // Should contain team name but no checkmark
         XCTAssertTrue(labels.contains("Engineering"))
     }

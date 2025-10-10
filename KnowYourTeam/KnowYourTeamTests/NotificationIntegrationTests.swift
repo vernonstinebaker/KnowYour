@@ -75,7 +75,7 @@ struct NotificationIntegrationTests {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Ensure notifications are disabled
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = false
         try await settingsService.saveSettings()
 
@@ -87,10 +87,10 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testReminderServiceWithEnabledNotifications() async throws {
-        let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
+        let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         settings.notificationSettings.enabledCategories = [.birthdays, .workAnniversaries]
         try await settingsService.saveSettings()
@@ -114,7 +114,7 @@ struct NotificationIntegrationTests {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable only birthday notifications
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         settings.notificationSettings.enabledCategories = [.birthdays]
         try await settingsService.saveSettings()
@@ -133,7 +133,7 @@ struct NotificationIntegrationTests {
         let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Set custom reminder timing
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         settings.notificationSettings.enabledCategories = [.birthdays]
         settings.notificationSettings.reminderDaysInAdvance[.birthdays] = 7 // 1 week before
@@ -160,7 +160,7 @@ struct NotificationIntegrationTests {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications and quiet hours
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         settings.notificationSettings.enabledCategories = [.birthdays]
 
@@ -189,7 +189,7 @@ struct NotificationIntegrationTests {
         let people = try await personService.getAllPeople()
         let alice = try #require(people.first { $0.firstName == "Alice" })
 
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         settings.notificationSettings.enabledCategories = [.birthdays]
         settings.notificationSettings.perPersonOverrides[alice.id] = PersonReminderSettings(isEnabled: false)
@@ -226,7 +226,7 @@ struct NotificationIntegrationTests {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Test that settings persist and work across service interactions
-        var settings = await settingsService.settings
+        var settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         settings.notificationSettings.enabledCategories = [.birthdays, .workAnniversaries, .customEvents]
         settings.notificationSettings.reminderDaysInAdvance[.birthdays] = 3

@@ -306,6 +306,15 @@ public enum DesignTokens {
         }
     }
     
+    // Icon size tokens for consistent symbol/image sizing
+    public enum IconSize {
+        public static let small: CGFloat = 16
+        public static let medium: CGFloat = 32
+        public static let large: CGFloat = 44
+        public static let xlarge: CGFloat = 64
+        public static let hero: CGFloat = 96
+    }
+    
     // Responsive layout breakpoints (content width based, not device class)
     public enum Breakpoints {
         public static let sm: CGFloat = 576

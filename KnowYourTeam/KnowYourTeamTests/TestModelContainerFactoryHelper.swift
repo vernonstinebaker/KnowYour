@@ -10,6 +10,7 @@ enum TestModelContainerFactory {
         try ModelContainer(
             for: Person.self,
                  Team.self,
+                 TeamMembership.self,
                  Relationship.self,
                  Interest.self,
                  EmploymentCompany.self,

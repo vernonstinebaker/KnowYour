@@ -159,4 +159,129 @@ struct DataExportServiceTests {
         #expect(include.validateIntegrity())
         #expect(exclude.validateIntegrity())
     }
+    
+    @Test func testTeamMembershipHistoryPreservation() async throws {
+        let (personService, teamService, settings, exportService) = try await makeServices()
+        
+        // Create test data with historical membership information
+        let person = PersonFactoryHelper.createPerson(firstName: "John", lastName: "Doe")
+        try await personService.savePerson(person)
+        
+        let team = TeamFactoryHelper.createTeam(name: "Engineering Team")
+        try await teamService.saveTeam(team)
+        
+        // Add person to team with a specific start date (1 year ago)
+        let oneYearAgo = Calendar.current.date(byAdding: .year, value: -1, to: Date())!
+        await MainActor.run {
+            let membership = TeamMembership(
+                personId: person.id,
+                teamId: team.id,
+                startDate: oneYearAgo,
+                endDate: nil,
+                isActive: true
+            )
+            teamService.context.insert(membership)
+            try? teamService.context.save()
+            
+            // Also update team memberIds for compatibility
+            team.addMember(person.id)
+            try? teamService.context.save()
+        }
+        
+        // Verify initial state
+        let membershipHistory = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(membershipHistory.count == 1)
+        #expect(membershipHistory.first?.startDate == oneYearAgo)
+        
+        // Export data
+        let export = try await exportService.buildExport(options: .init(scope: .all))
+        
+        // Verify export contains team membership history
+        #expect(export.teamMemberships.count == 1)
+        #expect(export.teamMemberships.first?.personId == person.id)
+        #expect(export.teamMemberships.first?.teamId == team.id)
+        #expect(export.teamMemberships.first?.startDate == oneYearAgo)
+        #expect(export.teamMemberships.first?.isActive == true)
+        
+        // Clear all data to simulate clean import
+        try await personService.deletePerson(withId: person.id)
+        teamService.deleteTeam(id: team.id)
+        
+        // Verify data is cleared
+        #expect(personService.people.isEmpty)
+        #expect(teamService.teams.isEmpty)
+        #expect(teamService.getMembershipHistory().isEmpty)
+        
+        // Import data using merge strategy
+        try await exportService.importAndApplyData(export, mergeStrategy: .merge)
+        
+        // Verify data is restored
+        #expect(personService.people.count == 1)
+        #expect(teamService.teams.count == 1)
+        
+        let restoredPerson = personService.people.first!
+        let restoredTeam = teamService.teams.first!
+        #expect(restoredPerson.firstName == "John")
+        #expect(restoredTeam.name == "Engineering Team")
+        
+        // Verify team membership history is preserved
+        let restoredHistory = teamService.getTeamMembershipHistory(for: restoredPerson.id)
+        #expect(restoredHistory.count == 1)
+        #expect(restoredHistory.first?.teamId == restoredTeam.id)
+        #expect(restoredHistory.first?.startDate == oneYearAgo)
+        #expect(restoredHistory.first?.isActive == true)
+        
+        // Verify current team membership is also working
+        let currentTeams = teamService.getCurrentTeams(for: restoredPerson.id)
+        #expect(currentTeams.count == 1)
+        #expect(currentTeams.first?.id == restoredTeam.id)
+    }
+    
+    @Test func testLegacyExportImportWithFallbackDates() async throws {
+        let (personService, teamService, settings, exportService) = try await makeServices()
+        
+        // Create test data without team membership history (legacy style)
+        let person = PersonFactoryHelper.createPerson(firstName: "Jane", lastName: "Smith")
+        try await personService.savePerson(person)
+        
+        let team = TeamFactoryHelper.createTeam(name: "Design Team")
+        try await teamService.saveTeam(team)
+        
+        // Add person to team the old way (only memberIds, no membership history)
+        await MainActor.run {
+            team.addMember(person.id)
+            try? teamService.context.save()
+        }
+        
+        // Create legacy export (without teamMemberships array)
+        let legacyExport = TeamDataExport(
+            people: [PersonDTO(model: person)],
+            teams: [TeamDTO(model: team, memberIds: [person.id])],
+            settings: AppSettingsDTO(model: settings.settings)
+        )
+        
+        // Clear all data
+        try await personService.deletePerson(withId: person.id)
+        teamService.deleteTeam(id: team.id)
+        
+        // Import legacy data
+        try await exportService.importAndApplyData(legacyExport, mergeStrategy: .replace)
+        
+        // Verify data is restored with fallback dates
+        #expect(personService.people.count == 1)
+        #expect(teamService.teams.count == 1)
+        
+        let restoredPerson = personService.people.first!
+        let restoredTeam = teamService.teams.first!
+        
+        // Verify fallback membership record was created
+        let membershipHistory = teamService.getTeamMembershipHistory(for: restoredPerson.id)
+        #expect(membershipHistory.count == 1)
+        #expect(membershipHistory.first?.teamId == restoredTeam.id)
+        #expect(membershipHistory.first?.isActive == true)
+        
+        // Verify fallback start date (should be distant past)
+        let fallbackDate = Date.distantPast
+        #expect(membershipHistory.first?.startDate.timeIntervalSince(fallbackDate) < 1.0) // Within 1 second
+    }
 }

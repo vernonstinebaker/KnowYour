@@ -30,12 +30,7 @@ enum AccessibilityProbe {
             window = UIWindow(windowScene: scene)
         } else {
             // Fallback for testing environments without active scenes
-            if #available(iOS 26.0, *) {
-                window = UIWindow()
-                window.frame = CGRect(origin: .zero, size: size)
-            } else {
-                window = UIWindow(frame: CGRect(origin: .zero, size: size))
-            }
+            window = UIWindow(frame: CGRect(origin: .zero, size: size))
         }
         window.frame = CGRect(origin: .zero, size: size)
         window.rootViewController = controller

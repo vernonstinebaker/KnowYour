@@ -117,14 +117,16 @@ struct TeamGridView: View {
                 .zIndex(10)
 
             // Floating add button
-            VStack {
-                Spacer()
-                HStack {
-                    Spacer()
-                    addMenuButton
-                }
-            }
-        }
+               if !(personService.people.isEmpty && teamService.teams.isEmpty) {
+                   VStack {
+                       Spacer()
+                       HStack {
+                           Spacer()
+                           addMenuButton
+                       }
+                   }
+               }
+           }
         .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)

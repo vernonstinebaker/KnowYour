@@ -49,12 +49,11 @@ struct TeamServiceIntegrationTests {
         teamService.addTeam(team)
 
         // Update team
-        var updatedTeam = team
-        updatedTeam.name = "UX Design"
-        updatedTeam.color = .purple
-        updatedTeam.teamDescription = "User experience design team"
+        team.name = "UX Design"
+        team.color = .purple
+        team.teamDescription = "User experience design team"
 
-        teamService.updateTeam(updatedTeam)
+        teamService.updateTeam(team)
 
         // Verify update
         #expect(teamService.teams.count == 1)

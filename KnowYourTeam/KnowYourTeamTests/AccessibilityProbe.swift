@@ -30,8 +30,7 @@ enum AccessibilityProbe {
             window = UIWindow(windowScene: scene)
             window.frame = CGRect(origin: .zero, size: size)
         } else {
-            window = UIWindow()
-            window.frame = CGRect(origin: .zero, size: size)
+            window = UIWindow(frame: CGRect(origin: .zero, size: size))
         }
         window.rootViewController = controller
         window.makeKeyAndVisible()

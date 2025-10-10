@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import SwiftData
 
 /// Service for exporting and sharing team data
 public class DataExportService {
@@ -32,11 +33,16 @@ public class DataExportService {
             return TeamDTO(model: team, memberIds: memberIds)
         }
 
+        // Capture team membership history
+        let membershipHistory = teamService.getMembershipHistory()
+        let teamMembershipDTOs = membershipHistory.map { TeamMembershipDTO(model: $0) }
+
         let settingsDTO = AppSettingsDTO(model: settingsService.settings)
 
         return TeamDataExport(
             people: personDTOs,
             teams: teamDTOs,
+            teamMemberships: teamMembershipDTOs,
             settings: settingsDTO
         )
     }
@@ -73,9 +79,14 @@ public class DataExportService {
         let personDTOs = teamMembers.map { PersonDTO(model: $0) }
         let teamDTO = TeamDTO(model: team, memberIds: memberIds)
         
+        // Capture team membership history for this team
+        let membershipHistory = teamService.getMembershipHistory()
+        let teamMembershipDTOs = membershipHistory.filter { $0.teamId == teamId }.map { TeamMembershipDTO(model: $0) }
+        
         return TeamDataExport(
             people: personDTOs,
             teams: [teamDTO],
+            teamMemberships: teamMembershipDTOs,
             settings: nil
         )
     }
@@ -164,19 +175,24 @@ public class DataExportService {
             return TeamDTO(model: team, memberIds: memberIds)
         }
 
+        // Capture team membership history for legacy compatibility
+        let membershipHistory = teamService.getMembershipHistory()
+        let teamMembershipDTOs = membershipHistory.map { TeamMembershipDTO(model: $0) }
+
         let settingsDTO = AppSettingsDTO(model: settingsService.settings)
 
         switch options.scope {
         case .all:
-            let full = TeamDataExport(people: personDTOs, teams: teamDTOs, settings: settingsDTO)
+            let full = TeamDataExport(people: personDTOs, teams: teamDTOs, teamMemberships: teamMembershipDTOs, settings: settingsDTO)
             if options.includeSettings { return full }
-            return TeamDataExport(people: personDTOs, teams: teamDTOs, settings: nil)
+            return TeamDataExport(people: personDTOs, teams: teamDTOs, teamMemberships: teamMembershipDTOs, settings: nil)
         case .team(let id):
             let memberIds = teamDTOs.first { $0.id == id }?.memberIds ?? []
             let filteredPeople = personDTOs.filter { memberIds.contains($0.id) }
             let filteredTeams = teamDTOs.filter { $0.id == id }
+            let filteredMemberships = teamMembershipDTOs.filter { $0.teamId == id }
             let settings = options.includeSettings ? settingsDTO : nil
-            return TeamDataExport(people: filteredPeople, teams: filteredTeams, settings: settings)
+            return TeamDataExport(people: filteredPeople, teams: filteredTeams, teamMemberships: filteredMemberships, settings: settings)
         }
     }
     
@@ -186,7 +202,7 @@ public class DataExportService {
     private struct DataSnapshot: Sendable {
         let peopleData: [PersonDTO]
         let teamsData: [TeamDTO]
-        let teamMemberships: [UUID: [UUID]]
+        let teamMemberships: [TeamMembershipDTO]
     }
     
     /// Captures data snapshots on main thread (required for SwiftData access)
@@ -204,13 +220,17 @@ public class DataExportService {
         
         progress?(0.4) // 40% - Person DTOs created
         
-        // Capture team memberships and convert to DTOs
-        let teamMemberships: [UUID: [UUID]] = teams.reduce(into: [:]) { result, team in
+        // Capture team membership history and convert to DTOs
+        let membershipHistory = teamService.getMembershipHistory()
+        let teamMembershipDTOs = membershipHistory.map { TeamMembershipDTO(model: $0) }
+        
+        // Also capture current memberships for TeamDTO compatibility
+        let currentMemberships: [UUID: [UUID]] = teams.reduce(into: [:]) { result, team in
             result[team.id] = teamService.getTeamMembers(teamId: team.id)
         }
         
         let teamDTOs = teams.map { team in
-            let memberIds = teamMemberships[team.id] ?? []
+            let memberIds = currentMemberships[team.id] ?? []
             return TeamDTO(model: team, memberIds: memberIds)
         }
         
@@ -223,7 +243,7 @@ public class DataExportService {
         let snapshot = DataSnapshot(
             peopleData: personDTOs,
             teamsData: teamDTOs,
-            teamMemberships: teamMemberships
+            teamMemberships: teamMembershipDTOs
         )
         
         return (snapshot, settings)
@@ -246,14 +266,15 @@ public class DataExportService {
         let result: TeamDataExport
         switch options.scope {
         case .all:
-            let full = TeamDataExport(people: snapshot.peopleData, teams: snapshot.teamsData, settings: settingsDTO)
-            result = options.includeSettings ? full : TeamDataExport(people: snapshot.peopleData, teams: snapshot.teamsData, settings: nil)
+            let full = TeamDataExport(people: snapshot.peopleData, teams: snapshot.teamsData, teamMemberships: snapshot.teamMemberships, settings: settingsDTO)
+            result = options.includeSettings ? full : TeamDataExport(people: snapshot.peopleData, teams: snapshot.teamsData, teamMemberships: snapshot.teamMemberships, settings: nil)
         case .team(let id):
             let memberIds = snapshot.teamsData.first { $0.id == id }?.memberIds ?? []
             let filteredPeople = snapshot.peopleData.filter { memberIds.contains($0.id) }
             let filteredTeams = snapshot.teamsData.filter { $0.id == id }
+            let filteredMemberships = snapshot.teamMemberships.filter { $0.teamId == id }
             let filteredSettings = options.includeSettings ? settingsDTO : nil
-            result = TeamDataExport(people: filteredPeople, teams: filteredTeams, settings: filteredSettings)
+            result = TeamDataExport(people: filteredPeople, teams: filteredTeams, teamMemberships: filteredMemberships, settings: filteredSettings)
         }
         
         progress?(1.0) // 100% - Export complete
@@ -328,13 +349,34 @@ public class DataExportService {
             try await teamService.saveTeam(team)
         }
         
-        // Restore team memberships from the exported data
+        // Restore team membership history from the exported data
         await MainActor.run {
-            for teamDTO in export.teams {
-                for memberId in teamDTO.memberIds {
-                    teamService.addPersonToTeam(personId: memberId, teamId: teamDTO.id)
+            // First, import the full membership history if available
+            if !export.teamMemberships.isEmpty {
+                for membershipDTO in export.teamMemberships {
+                    let membership = membershipDTO.toModel()
+                    teamService.context.insert(membership)
+                }
+            } else {
+                // Fallback for legacy exports without membership history
+                // Create membership records with fallback dates for current team assignments
+                let fallbackDate = Date.distantPast // Use distant past for unknown start dates
+                for teamDTO in export.teams {
+                    for memberId in teamDTO.memberIds {
+                        let membership = TeamMembership(
+                            personId: memberId,
+                            teamId: teamDTO.id,
+                            startDate: fallbackDate,
+                            endDate: nil,
+                            isActive: true
+                        )
+                        teamService.context.insert(membership)
+                    }
                 }
             }
+            
+            // Save all membership changes
+            try? teamService.context.save()
         }
         
         // Apply settings if included
@@ -373,19 +415,46 @@ public class DataExportService {
             }
         }
         
-        // Restore team memberships from the exported data
+        // Restore team membership history from the exported data
         await MainActor.run {
-            for teamDTO in export.teams {
-                for memberId in teamDTO.memberIds {
-                    // Only add if the person exists and isn't already a member
-                    if personService.people.contains(where: { $0.id == memberId }) {
-                        let existingMembers = teamService.getTeamMembers(teamId: teamDTO.id)
-                        if !existingMembers.contains(memberId) {
-                            teamService.addPersonToTeam(personId: memberId, teamId: teamDTO.id)
+            // First, import the full membership history if available
+            if !export.teamMemberships.isEmpty {
+                for membershipDTO in export.teamMemberships {
+                    // Check if this membership already exists to avoid duplicates
+                    let existingMembership = teamService.getTeamMembershipHistory(for: membershipDTO.personId)
+                        .first { $0.teamId == membershipDTO.teamId && $0.startDate == membershipDTO.startDate }
+                    
+                    if existingMembership == nil {
+                        let membership = membershipDTO.toModel()
+                        teamService.context.insert(membership)
+                    }
+                }
+            } else {
+                // Fallback for legacy exports without membership history
+                // Create membership records with fallback dates for current team assignments
+                let fallbackDate = Date.distantPast // Use distant past for unknown start dates
+                for teamDTO in export.teams {
+                    for memberId in teamDTO.memberIds {
+                        // Only add if the person exists and isn't already a member
+                        if personService.people.contains(where: { $0.id == memberId }) {
+                            let existingMembers = teamService.getTeamMembers(teamId: teamDTO.id)
+                            if !existingMembers.contains(memberId) {
+                                let membership = TeamMembership(
+                                    personId: memberId,
+                                    teamId: teamDTO.id,
+                                    startDate: fallbackDate,
+                                    endDate: nil,
+                                    isActive: true
+                                )
+                                teamService.context.insert(membership)
+                            }
                         }
                     }
                 }
             }
+            
+            // Save all membership changes
+            try? teamService.context.save()
         }
     }
 }

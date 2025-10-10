@@ -137,14 +137,14 @@ struct ShareFlowIntegrationTests {
         #expect(export.settings != nil)
 
         // Round trip through JSON
-        let jsonData = try await exportService.exportAsJSON(export)
-        let importedExport = try await exportService.importFromJSON(jsonData)
+        let jsonData = try exportService.exportAsJSON(export)
+        let importedExport = try exportService.importFromJSON(jsonData)
 
         // Import with replace to test settings restoration
-        try await exportService.importAndApplyData(importedExport, mergeStrategy: .replace)
+        try exportService.importAndApplyData(importedExport, mergeStrategy: .replace)
 
         // Verify settings exist after import (DTO excludes notification settings; defaults applied)
-        let restoredSettings = await settingsService.settings
+        let restoredSettings = settingsService.settings
         #expect(restoredSettings.notificationSettings.isEnabled == true)
         #expect(restoredSettings.notificationSettings.reminderDaysInAdvance[.birthdays] == 1)
     }

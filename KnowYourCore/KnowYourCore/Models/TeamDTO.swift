@@ -43,6 +43,52 @@ public struct TeamDTO: Codable, Identifiable, Sendable {
     }
 }
 
+/// Codable data transfer object for TeamMembership to enable import/export functionality
+public struct TeamMembershipDTO: Codable, Identifiable, Sendable {
+    public let id: UUID
+    public let personId: UUID
+    public let teamId: UUID
+    public let startDate: Date
+    public let endDate: Date?
+    public let isActive: Bool
+    
+    public init(
+        id: UUID = UUID(),
+        personId: UUID,
+        teamId: UUID,
+        startDate: Date = Date(),
+        endDate: Date? = nil,
+        isActive: Bool = true
+    ) {
+        self.id = id
+        self.personId = personId
+        self.teamId = teamId
+        self.startDate = startDate
+        self.endDate = endDate
+        self.isActive = isActive
+    }
+    
+    public init(model: TeamMembership) {
+        self.id = model.id
+        self.personId = model.personId
+        self.teamId = model.teamId
+        self.startDate = model.startDate
+        self.endDate = model.endDate
+        self.isActive = model.isActive
+    }
+    
+    public func toModel() -> TeamMembership {
+        let membership = TeamMembership(
+            personId: personId,
+            teamId: teamId,
+            startDate: startDate,
+            endDate: endDate,
+            isActive: isActive
+        )
+        membership.id = id
+        return membership
+    }
+}
 
 /// Complete export structure containing all team data
 public struct TeamDataExport: Codable, Sendable {
@@ -50,6 +96,7 @@ public struct TeamDataExport: Codable, Sendable {
     public let version: String
     public let people: [PersonDTO]
     public let teams: [TeamDTO]
+    public let teamMemberships: [TeamMembershipDTO]
     public let settings: AppSettingsDTO?
     
     // Integrity metadata (optional for backward compatibility)
@@ -62,25 +109,60 @@ public struct TeamDataExport: Codable, Sendable {
         version: String = "1.0",
         people: [PersonDTO],
         teams: [TeamDTO],
+        teamMemberships: [TeamMembershipDTO] = [],
         settings: AppSettingsDTO? = nil
     ) {
         self.exportDate = exportDate
         self.version = version
         self.people = people
         self.teams = teams
+        self.teamMemberships = teamMemberships
         self.settings = settings
         
         // Compute integrity fields
         self.peopleCount = people.count
         self.teamsCount = teams.count
-        self.checksum = Self.computeChecksum(people: people, teams: teams)
+        self.checksum = Self.computeChecksum(people: people, teams: teams, teamMemberships: teamMemberships)
+    }
+    
+    private enum CodingKeys: String, CodingKey {
+        case exportDate
+        case version
+        case people
+        case teams
+        case teamMemberships
+        case settings
+        case peopleCount
+        case teamsCount
+        case checksum
+    }
+    
+    // Backward-compatible decoding to support legacy exports missing newer fields
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.exportDate = try container.decodeIfPresent(Date.self, forKey: .exportDate) ?? Date()
+        self.version = try container.decodeIfPresent(String.self, forKey: .version) ?? "1.0"
+        self.people = try container.decode([PersonDTO].self, forKey: .people)
+        self.teams = try container.decode([TeamDTO].self, forKey: .teams)
+        self.teamMemberships = try container.decodeIfPresent([TeamMembershipDTO].self, forKey: .teamMemberships) ?? []
+        self.settings = try container.decodeIfPresent(AppSettingsDTO.self, forKey: .settings)
+        
+        // Prefer decoded integrity if present, otherwise compute from content
+        let decodedPeopleCount = try container.decodeIfPresent(Int.self, forKey: .peopleCount)
+        let decodedTeamsCount = try container.decodeIfPresent(Int.self, forKey: .teamsCount)
+        let decodedChecksum = try container.decodeIfPresent(String.self, forKey: .checksum)
+        
+        self.peopleCount = decodedPeopleCount ?? people.count
+        self.teamsCount = decodedTeamsCount ?? teams.count
+        self.checksum = decodedChecksum ?? Self.computeChecksum(people: people, teams: teams, teamMemberships: teamMemberships)
     }
     
     /// Compute SHA256 checksum from sorted IDs for integrity verification
-    private static func computeChecksum(people: [PersonDTO], teams: [TeamDTO]) -> String {
+    private static func computeChecksum(people: [PersonDTO], teams: [TeamDTO], teamMemberships: [TeamMembershipDTO] = []) -> String {
         let sortedPeopleIds = people.map { $0.id.uuidString }.sorted()
         let sortedTeamIds = teams.map { $0.id.uuidString }.sorted()
-        let combined = (sortedPeopleIds + sortedTeamIds).joined(separator: ",")
+        let sortedMembershipIds = teamMemberships.map { $0.id.uuidString }.sorted()
+        let combined = (sortedPeopleIds + sortedTeamIds + sortedMembershipIds).joined(separator: ",")
         
         guard let data = combined.data(using: .utf8) else { return "" }
         return data.sha256Hash
@@ -97,7 +179,7 @@ public struct TeamDataExport: Codable, Sendable {
         
         return peopleCount == people.count &&
                teamsCount == teams.count &&
-               checksum == Self.computeChecksum(people: people, teams: teams)
+               checksum == Self.computeChecksum(people: people, teams: teams, teamMemberships: teamMemberships)
     }
 }
 

@@ -26,13 +26,7 @@ struct AddTeamView: View {
                 }
                 
                 Section("Team Color") {
-                    LazyVGrid(columns: [
-                        GridItem(.flexible()),
-                        GridItem(.flexible()),
-                        GridItem(.flexible()),
-                        GridItem(.flexible()),
-                        GridItem(.flexible())
-                    ], spacing: 12) {
+                    HStack(spacing: DesignTokens.Spacing.s) {
                         ForEach(TeamColor.allCases, id: \.self) { color in
                             ColorSelectionView(
                                 color: color,
@@ -41,8 +35,9 @@ struct AddTeamView: View {
                                 selectedColor = color
                             }
                         }
+                        Spacer() // Ensures even spacing
                     }
-                    .padding(.vertical, 8)
+                    .padding(.vertical, DesignTokens.Spacing.xs)
                 }
             }
             .padding(DesignTokens.Spacing.xxl)
@@ -111,11 +106,11 @@ private struct ColorSelectionView: View {
                 ZStack {
                     Circle()
                         .fill(color.color)
-                        .frame(width: 40, height: 40)
+                        .frame(width: 30, height: 30)
                     
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .bold, for: dynamicTypeSize))
+                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, for: dynamicTypeSize))
                             .foregroundColor(.white)
                     }
                 }
