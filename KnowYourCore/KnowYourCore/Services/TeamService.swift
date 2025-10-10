@@ -9,7 +9,7 @@ public class TeamService: ObservableObject {
     @Published public var selectedTeamId: UUID?
     
     private let container: ModelContainer
-    private let context: ModelContext
+    public let context: ModelContext
     
     public init(container: ModelContainer) {
         self.container = container
@@ -53,7 +53,7 @@ public class TeamService: ObservableObject {
         saveChanges()
     }
     
-    /// Delete a team
+    /// Delete a team (hard delete - use softDeleteTeam for soft delete)
     public func deleteTeam(id: UUID) {
         guard let teamToDelete = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
         
@@ -65,6 +65,29 @@ public class TeamService: ObservableObject {
         saveChanges()
         
         // Refresh the teams array
+        loadTeams()
+        
+        // If we deleted the selected team, select the first available team
+        if selectedTeamId == id {
+            selectedTeamId = teams.first?.id
+        }
+    }
+    
+    /// Soft delete a team (preserves data for history)
+    public func softDeleteTeam(id: UUID) {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
+        
+        // Close all membership records for this team first
+        closeAllMembershipsForTeam(teamId: id)
+        
+        // Mark team as deleted
+        team.isDeleted = true
+        team.deletedDate = Date()
+        team.updateModifiedDate()
+        
+        saveChanges()
+        
+        // Refresh the teams array (will exclude soft deleted teams)
         loadTeams()
         
         // If we deleted the selected team, select the first available team
@@ -167,6 +190,34 @@ public class TeamService: ObservableObject {
         return (try? context.fetch(fetchDescriptor)) ?? []
     }
     
+    /// Get complete team membership history for a person (all memberships, active and inactive)
+    public func getTeamMembershipHistory(for personId: UUID) -> [TeamMembership] {
+        let fetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.personId == personId
+            },
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        return (try? context.fetch(fetchDescriptor)) ?? []
+    }
+    
+    /// Get team membership history enriched with team information
+    public func getEnrichedTeamHistory(for personId: UUID) -> [(membership: TeamMembership, team: Team?)] {
+        let memberships = getTeamMembershipHistory(for: personId)
+        return memberships.map { membership in
+            let team = self.team(for: membership.teamId)
+            return (membership: membership, team: team)
+        }
+    }
+    
+    /// Get current teams for a person using membership records (more reliable than Team.memberIds)
+    public func getCurrentTeams(for personId: UUID) -> [Team] {
+        let activeMemberships = getActiveMembershipsForPerson(personId)
+        return activeMemberships.compactMap { membership in
+            self.team(for: membership.teamId)
+        }
+    }
+    
     /// Get teams that contain a specific person
     public func teams(containing personId: UUID) -> [Team] {
         teams.filter { $0.memberIds.contains(personId) }
@@ -211,8 +262,36 @@ public class TeamService: ObservableObject {
     }
     
     public func loadTeams() {
-        let fetchDescriptor = FetchDescriptor<Team>(sortBy: [SortDescriptor(\.createdDate, order: .forward)])
+        let fetchDescriptor = FetchDescriptor<Team>(
+            predicate: #Predicate { team in
+                team.isDeleted == false
+            },
+            sortBy: [SortDescriptor(\.createdDate, order: .forward)]
+        )
         teams = (try? context.fetch(fetchDescriptor)) ?? []
+    }
+    
+    /// Get archived teams
+    public func getArchivedTeams() -> [Team] {
+        let fetchDescriptor = FetchDescriptor<Team>(
+            predicate: #Predicate { team in
+                team.isDeleted == true
+            },
+            sortBy: [SortDescriptor(\.deletedDate, order: .reverse)]
+        )
+        return (try? context.fetch(fetchDescriptor)) ?? []
+    }
+    
+    /// Restore an archived team
+    public func restoreTeam(id: UUID) {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == id })).first else { return }
+        
+        team.isDeleted = false
+        team.deletedDate = nil
+        team.updateModifiedDate()
+        
+        saveChanges()
+        loadTeams() // Refresh active teams
     }
     
     private func loadInitialDataIfNeeded() {

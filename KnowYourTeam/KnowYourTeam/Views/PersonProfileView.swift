@@ -59,6 +59,7 @@ struct PersonProfileView: View {
         case overview = "Overview"
         case relationships = "Relationships"
         case employment = "Employment"
+        case teams = "Teams"
         case activity = "Activity"
     }
     
@@ -219,16 +220,6 @@ struct PersonProfileView: View {
                 
                      // Inline Team List + Quick Stats (tenure)
                      VStack(spacing: DesignTokens.Spacing.s) {
-                        if !teamService.teams(for: person.id).isEmpty {
-                            let teams = teamService.teams(for: person.id)
-                            let teamNames = teams.map { $0.name }.sorted { $0.lowercased() < $1.lowercased() }
-                            Text(teamNames.joined(separator: ", "))
-                                .font(.caption)
-                                .foregroundColor(.secondary)
-                                .multilineTextAlignment(.center)
-                                .lineLimit(2)
-                                .accessibilityIdentifier("profile.header.teams")
-                        }
                          HStack(spacing: DesignTokens.Spacing.xxxl) {
                             tenureStat
                         }
@@ -336,28 +327,9 @@ Spacer()
                                      .foregroundColor(.secondary)
                              }
                             
-                            // Quick Stats & Teams
-let teams = teamService.teams(for: person.id)
-let teamNames = teams.map { $0.name }.sorted { $0.lowercased() < $1.lowercased() }
+                            // Quick Stats
                     HStack(alignment: .top, spacing: DesignTokens.Spacing.l) {
     tenureStat
-    if !teamNames.isEmpty {
-HStack(spacing: DesignTokens.Spacing.s) {
-                             ForEach(teamNames, id: \.self) { name in
-                                 Text(name)
-                                     .font(.caption)
-                                     .padding(.horizontal, 8)
-                                     .padding(.vertical, 4)
-                    .cardMaterial()
-                    .clipShape(Capsule(style: .continuous))
-                    .overlay(
-                        Capsule(style: .continuous)
-                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                    )
-            }
-        }
-        .accessibilityIdentifier("profile.header.teams")
-                        }
                     }
                     .padding(.top, DesignTokens.Spacing.s)
                     .padding(.horizontal, DesignTokens.Spacing.xxxl)
@@ -538,6 +510,8 @@ HStack(spacing: DesignTokens.Spacing.s) {
                     relationshipsTabContent(availableWidth: availableWidth)
                 case .employment:
                     employmentTabContent(availableWidth: availableWidth)
+                case .teams:
+                    teamsTabContent(availableWidth: availableWidth)
                 case .activity:
                     activityTabContent(availableWidth: availableWidth)
                 }
@@ -616,6 +590,16 @@ HStack(spacing: DesignTokens.Spacing.s) {
             }
         }
         .accessibilityIdentifier("profile.section.employment")
+    }
+    
+    // MARK: - Teams Tab
+    private func teamsTabContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
+            sectionHeader("Team History")
+            
+            TeamHistoryView(personId: person.id, teamService: teamService)
+        }
+        .accessibilityIdentifier("profile.section.teams")
     }
     
       // MARK: - Activity Tab

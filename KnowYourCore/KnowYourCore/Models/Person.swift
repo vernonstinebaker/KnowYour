@@ -43,6 +43,10 @@ public final class Person: Identifiable, Codable, Hashable {
     @Attribute public var createdDate: Date
     @Attribute public var lastModifiedDate: Date
     
+    // SoftDeletable properties
+    @Attribute public var isDeleted: Bool
+    @Attribute public var deletedDate: Date?
+    
     public init(
         id: UUID = UUID(),
         firstName: String,
@@ -63,7 +67,9 @@ public final class Person: Identifiable, Codable, Hashable {
          activities: [Activity] = [],
          customFields: [String: CustomFieldValue] = [:],
          createdDate: Date = Date(),
-         lastModifiedDate: Date = Date()
+         lastModifiedDate: Date = Date(),
+         isDeleted: Bool = false,
+         deletedDate: Date? = nil
      ) {
         self.id = id
         self.firstName = firstName
@@ -86,6 +92,8 @@ public final class Person: Identifiable, Codable, Hashable {
         self.customFields = customFields
         self.createdDate = createdDate
         self.lastModifiedDate = lastModifiedDate
+        self.isDeleted = isDeleted
+        self.deletedDate = deletedDate
     }
 
     // MARK: - Codable Conformance
@@ -112,6 +120,8 @@ public final class Person: Identifiable, Codable, Hashable {
         case customFields
         case createdDate
         case lastModifiedDate
+        case isDeleted
+        case deletedDate
     }
 
     required public init(from decoder: Decoder) throws {
@@ -137,6 +147,9 @@ public final class Person: Identifiable, Codable, Hashable {
         self.customFields = try container.decode([String: CustomFieldValue].self, forKey: .customFields)
         self.createdDate = try container.decode(Date.self, forKey: .createdDate)
         self.lastModifiedDate = try container.decode(Date.self, forKey: .lastModifiedDate)
+        // Soft delete fields with backward compatibility (default to not deleted)
+        self.isDeleted = try container.decodeIfPresent(Bool.self, forKey: .isDeleted) ?? false
+        self.deletedDate = try container.decodeIfPresent(Date.self, forKey: .deletedDate)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -162,6 +175,8 @@ public final class Person: Identifiable, Codable, Hashable {
         try container.encode(customFields, forKey: .customFields)
         try container.encode(createdDate, forKey: .createdDate)
         try container.encode(lastModifiedDate, forKey: .lastModifiedDate)
+        try container.encode(isDeleted, forKey: .isDeleted)
+        try container.encodeIfPresent(deletedDate, forKey: .deletedDate)
     }
 }
 
@@ -307,4 +322,10 @@ public extension Person {
         relationships.removeAll { $0.id == id }
         updateLastModified()
     }
+}
+
+// MARK: - SoftDeletable Conformance
+extension Person: SoftDeletable {
+    // Properties are already implemented in the main class
+    // This extension provides the protocol conformance
 }

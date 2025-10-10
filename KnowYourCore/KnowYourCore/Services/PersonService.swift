@@ -7,6 +7,7 @@ public protocol PersonManaging {
     func getPerson(withId id: UUID) async throws -> Person?
     func savePerson(_ person: Person) async throws
     func deletePerson(withId id: UUID) async throws
+    func softDeletePerson(withId id: UUID) async throws
     func searchPeople(query: String) async throws -> [Person]
 }
 
@@ -28,7 +29,9 @@ public class PersonService: PersonManaging, ObservableObject {
         error = nil
         do {
             let fetchedPeople = try await persistenceService.fetchAllPeople()
-            people = fetchedPeople.sorted { $0.displayName < $1.displayName }
+            // Filter out soft deleted people
+            let activePeople = fetchedPeople.filter { !$0.isDeleted }
+            people = activePeople.sorted { $0.displayName < $1.displayName }
             isLoading = false
             return people
         } catch {
@@ -67,6 +70,33 @@ public class PersonService: PersonManaging, ObservableObject {
         error = nil
         do {
             try await persistenceService.deletePerson(withId: id)
+            people.removeAll { $0.id == id }
+            isLoading = false
+        } catch {
+            self.error = error
+            isLoading = false
+            throw error
+        }
+    }
+    
+    /// Soft delete a person (preserves data for history)
+    public func softDeletePerson(withId id: UUID) async throws {
+        isLoading = true
+        error = nil
+        do {
+            guard let person = try await getPerson(withId: id) else {
+                throw PersonServiceError.personNotFound
+            }
+            
+            // Mark person as deleted
+            person.isDeleted = true
+            person.deletedDate = Date()
+            person.updateLastModified()
+            
+            // Save the soft deleted person
+            try await persistenceService.savePerson(person)
+            
+            // Remove from local people array (since we filter out deleted)
             people.removeAll { $0.id == id }
             isLoading = false
         } catch {
