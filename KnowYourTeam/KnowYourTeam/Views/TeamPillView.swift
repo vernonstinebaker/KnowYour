@@ -46,12 +46,23 @@ struct TeamPillView: View {
     
     var body: some View {
         Button(action: { onTap?() }) {
-            HStack(spacing: 8) {
+            HStack(spacing: DesignTokens.Spacing.s) {
                 // Optional icon
                 if let iconName = icon {
                     Image(systemName: iconName)
                         .font(.caption.weight(.medium))
                         .foregroundColor(textColor)
+                }
+                
+                // Active indicator dot for selected pills
+                if isSelected {
+                    Circle()
+                        .fill(team?.color.color ?? Color.accentColor)
+                        .frame(width: 6, height: 6)
+                        .overlay(
+                            Circle()
+                                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
+                        )
                 }
                 
                 // Display name
