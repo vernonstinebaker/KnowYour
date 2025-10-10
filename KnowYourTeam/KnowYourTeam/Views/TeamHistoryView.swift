@@ -131,8 +131,8 @@ private struct TeamHistoryRow: View {
     }
     
     private var teamColor: Color {
-        if let team = team, let teamColor = TeamColor(rawValue: team.color) {
-            return teamColor.color
+        if let team = team {
+            return team.color.color
         }
         return .gray
     }

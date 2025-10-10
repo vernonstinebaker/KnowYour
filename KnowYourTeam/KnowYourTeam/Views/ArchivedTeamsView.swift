@@ -32,7 +32,9 @@ struct ArchivedTeamsView: View {
                 }
             }
             .navigationTitle("Archived Teams")
+            #if os(iOS)
             .navigationBarTitleDisplayMode(.large)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -215,7 +217,7 @@ private struct ArchivedTeamRowView: View {
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
-        .shadow(color: .black.opacity(DesignTokens.Opacity.shadowCard), radius: 2, x: 0, y: 1)
+        .shadow(color: .black.opacity(DesignTokens.Opacity.shadowBase), radius: 2, x: 0, y: 1)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("archived.team.row.\(team.id)")
     }
