@@ -9,3 +9,10 @@ enum TeamFactory {
         return team
     }
 }
+
+// Backward-compatible helpers for legacy tests referencing TeamFactoryHelper
+enum TeamFactoryHelper {
+    static func createTeam(name: String = "Team", color: TeamColor = .blue, members: [UUID] = []) -> Team {
+        TeamFactory.make(name: name, color: color, members: members)
+    }
+}

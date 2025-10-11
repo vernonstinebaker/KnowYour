@@ -99,71 +99,80 @@ struct TeamGridView: View {
     // Performance-optimized filtered people with background processing and caching
     @State private var cachedFilteredPeople: [Person] = []
     @State private var filteringTask: Task<Void, Never>?
+
+    // Sendable projection used for background filtering/sorting
+    private struct PersonIndex: Sendable {
+        let id: UUID
+        let firstName: String
+        let lastName: String
+        let displayNameLower: String
+        let titleLower: String
+    }
     
     private var filteredPeople: [Person] {
         // Return cached results for immediate UI responsiveness
         return cachedFilteredPeople
     }
     
-    // Optimized background filtering function
+    // Optimized background filtering function (Swift 6 Sendable-safe)
     private func updateFilteredPeople() {
         // Cancel any existing filtering task
         filteringTask?.cancel()
         
-        // Start new background filtering task
+        // Start new filtering task, orchestrated on MainActor
         filteringTask = Task { @MainActor in
+            // Snapshot current UI state and data on the main actor
             let allPeople = personService.people
             let currentSelectedTeam = selectedTeam
             let currentSearchText = searchText
             let currentSortField = sortField
             let currentSortAscending = sortAscending
             
-            // Capture team member IDs on main thread if needed
+            // Team member IDs snapshot (IDs are Sendable)
             let teamMemberIds: Set<UUID>? = currentSelectedTeam.map { team in
                 Set(teamService.getTeamMembers(teamId: team.id))
             }
             
-            // Perform filtering on background queue
-            let filtered = await Task.detached {
-                var people = allPeople
-                
-                // Team filtering
+            // Build a Sendable projection for background work
+            let index: [PersonIndex] = allPeople.map { person in
+                PersonIndex(
+                    id: person.id,
+                    firstName: person.firstName,
+                    lastName: person.lastName,
+                    displayNameLower: person.displayName.lowercased(),
+                    titleLower: person.currentTitle.lowercased()
+                )
+            }
+            
+            // Perform filtering/sorting off the main actor using only Sendable data
+            let orderedIds: [UUID] = await Task.detached(priority: .userInitiated) {
+                var items = index
+
                 if let memberIds = teamMemberIds {
-                    people = people.filter { memberIds.contains($0.id) }
+                    items = items.filter { memberIds.contains($0.id) }
                 }
-                
-                // Search filtering with optimized string matching
+
                 if !currentSearchText.isEmpty {
-                    let lowercaseSearch = currentSearchText.lowercased()
-                    people = people.filter { person in
-                        person.displayName.lowercased().contains(lowercaseSearch) ||
-                        person.currentTitle.lowercased().contains(lowercaseSearch)
-                    }
+                    let q = currentSearchText.lowercased()
+                    items = items.filter { $0.displayNameLower.contains(q) || $0.titleLower.contains(q) }
                 }
-                
-                // Sorting with pre-computed keys for performance
-                let sortedPeople = people.sorted { person1, person2 in
-                    let value1: String
-                    let value2: String
-                    
+
+                items.sort { a, b in
                     switch currentSortField {
                     case .firstName:
-                        value1 = person1.firstName
-                        value2 = person2.firstName
+                        return currentSortAscending ? a.firstName < b.firstName : a.firstName > b.firstName
                     case .lastName:
-                        value1 = person1.lastName
-                        value2 = person2.lastName
+                        return currentSortAscending ? a.lastName < b.lastName : a.lastName > b.lastName
                     }
-                    
-                    return currentSortAscending ? value1 < value2 : value1 > value2
                 }
-                
-                return sortedPeople
+
+                return items.map { $0.id }
             }.value
             
-            // Update cached results on main thread if task wasn't cancelled
+            // Map IDs back to live Person instances on the main actor
             if !Task.isCancelled {
-                cachedFilteredPeople = filtered
+                let byId = Dictionary(uniqueKeysWithValues: allPeople.map { ($0.id, $0) })
+                cachedFilteredPeople = orderedIds.compactMap { byId[$0] }
             }
         }
     }

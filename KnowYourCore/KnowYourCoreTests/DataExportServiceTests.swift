@@ -282,6 +282,7 @@ struct DataExportServiceTests {
         
         // Verify fallback start date (should be distant past)
         let fallbackDate = Date.distantPast
-        #expect(membershipHistory.first?.startDate.timeIntervalSince(fallbackDate) < 1.0) // Within 1 second
+        let start = try #require(membershipHistory.first?.startDate)
+        #expect(start.timeIntervalSince(fallbackDate) < 1.0) // Within 1 second
     }
 }

@@ -26,16 +26,32 @@ struct AddTeamView: View {
                 }
                 
                 Section("Team Color") {
-                    HStack(spacing: DesignTokens.Spacing.s) {
-                        ForEach(TeamColor.allCases, id: \.self) { color in
-                            ColorSelectionView(
-                                color: color,
-                                isSelected: selectedColor == color
-                            ) {
-                                selectedColor = color
+                    VStack(spacing: DesignTokens.Spacing.m) {
+                        // First row: Blue, Green, Orange, Red, Purple
+                        HStack(spacing: DesignTokens.Spacing.s) {
+                            ForEach([TeamColor.blue, TeamColor.green, TeamColor.orange, TeamColor.red, TeamColor.purple], id: \.self) { color in
+                                ColorSelectionView(
+                                    color: color,
+                                    isSelected: selectedColor == color
+                                ) {
+                                    selectedColor = color
+                                }
                             }
+                            Spacer() // Ensures even spacing
                         }
-                        Spacer() // Ensures even spacing
+                        
+                        // Second row: Yellow, Pink, Indigo, Teal, Mint
+                        HStack(spacing: DesignTokens.Spacing.s) {
+                            ForEach([TeamColor.yellow, TeamColor.pink, TeamColor.indigo, TeamColor.teal, TeamColor.mint], id: \.self) { color in
+                                ColorSelectionView(
+                                    color: color,
+                                    isSelected: selectedColor == color
+                                ) {
+                                    selectedColor = color
+                                }
+                            }
+                            Spacer() // Ensures even spacing
+                        }
                     }
                     .padding(.vertical, DesignTokens.Spacing.xs)
                 }

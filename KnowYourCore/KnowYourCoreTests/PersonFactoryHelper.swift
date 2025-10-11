@@ -30,3 +30,26 @@ enum PersonFactory {
         }
     }
 }
+
+// Backward-compatible helpers for legacy tests referencing PersonFactoryHelper
+enum PersonFactoryHelper {
+    static func createPerson(
+        firstName: String = "Test",
+        lastName: String = "User",
+        title: String = "Engineer",
+        onboard: Date = Date(timeIntervalSince1970: 0),
+        preferred: String? = nil,
+        teamId: UUID? = nil,
+        imageData: Data? = nil
+    ) -> Person {
+        PersonFactory.make(
+            first: firstName,
+            last: lastName,
+            title: title,
+            onboard: onboard,
+            preferred: preferred,
+            teamId: teamId,
+            imageData: imageData
+        )
+    }
+}
