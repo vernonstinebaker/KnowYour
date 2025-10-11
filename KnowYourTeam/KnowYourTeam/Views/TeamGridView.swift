@@ -367,10 +367,10 @@ struct TeamGridView: View {
                      }
                 }
             }
-            .padding(.top, DesignTokens.Spacing.xl)
+            .padding(.top, DesignTokens.Spacing.xxl)
         }
         .scrollContentBackground(.hidden)
-        .padding(.top, DesignTokens.Spacing.s)
+        .padding(.top, DesignTokens.Spacing.m)
     }
     
     private var addMenuButton: some View {

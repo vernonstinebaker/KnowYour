@@ -174,12 +174,13 @@ final class UIErrorHandlingTests: XCTestCase {
         XCTAssertEqual(allTeams.count, 0)
     }
     
-    func testTeamManagementViewHandlesNoSelection() throws {
+    @MainActor
+    func testTeamManagementViewHandlesNoSelection() async throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         
         // Test team management functionality without UI instantiation
-        let allTeams = try await teamService.getAllTeams()
+        let allTeams = teamService.teams
         XCTAssertEqual(allTeams.count, 0) // Should be empty initially
         
         // Test team service methods
@@ -219,7 +220,8 @@ final class UIErrorHandlingTests: XCTestCase {
     
     // MARK: - Navigation Error Handling
     
-    func testNavigationHandlesInvalidRoutes() throws {
+    @MainActor
+    func testNavigationHandlesInvalidRoutes() async throws {
         let container = try TestModelContainerFactory.make() 
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -235,8 +237,8 @@ final class UIErrorHandlingTests: XCTestCase {
         )
         
         // Test main app functionality without UI instantiation
-        let allPeople = try await personService.getAllPeople()
-        let allTeams = try await teamService.getAllTeams()
+        let allPeople = personService.people
+        let allTeams = teamService.teams
         
         // Verify app can access core services
         XCTAssertNotNil(allPeople)
@@ -250,7 +252,8 @@ final class UIErrorHandlingTests: XCTestCase {
     
     // MARK: - Memory Pressure Error Handling
     
-    func testLargeDatasetHandling() throws {
+    @MainActor
+    func testLargeDatasetHandling() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -261,8 +264,8 @@ final class UIErrorHandlingTests: XCTestCase {
         // This tests the underlying logic that TeamGridView uses
         
         // Test service methods that would be used for large datasets
-        let allPeople = try await personService.getAllPeople()
-        let allTeams = try await teamService.getAllTeams()
+        let allPeople = personService.people
+        let allTeams = teamService.teams
         
         // Verify services can handle data retrieval without issues
         XCTAssertNotNil(allPeople)
@@ -277,7 +280,8 @@ final class UIErrorHandlingTests: XCTestCase {
     
     // MARK: - Network Error Simulation
     
-    func testNetworkFailureGracefulHandling() throws {
+    @MainActor
+    func testNetworkFailureGracefulHandling() async throws {
         // Test that UI components gracefully handle network-related failures
         // In our case, this primarily affects CloudKit sync, but UI should remain stable
         
