@@ -477,6 +477,12 @@ public extension View {
     func toolbarMaterial() -> some View {
         modifier(ToolbarMaterialModifier())
     }
+
+    /// Apply toolbar with material - convenience method for views that need both
+    func toolbarWithMaterial<T: ToolbarContent>(@ToolbarContentBuilder content: () -> T) -> some View {
+        self.toolbar(content: content)
+            .toolbarMaterial()
+    }
     
     /// Semantic background material for main content areas
     func backgroundMaterial() -> some View {

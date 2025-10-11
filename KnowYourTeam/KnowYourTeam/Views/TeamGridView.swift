@@ -197,7 +197,6 @@ struct TeamGridView: View {
         #endif
         .searchable(text: $searchText, prompt: "Search names or titles")
         .toolbar { toolbarContent }
-        .toolbarMaterial()
         .fileImporter(
             isPresented: $importCoordinator.showingImportPicker,
             allowedContentTypes: [.json],
@@ -289,6 +288,7 @@ struct TeamGridView: View {
         .onChange(of: personService.people.count) { _, _ in
             updateFilteredPeople()
         }
+        .toolbarMaterial()
 
 
     }
