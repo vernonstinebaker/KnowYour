@@ -21,7 +21,7 @@ struct ContentView: View {
     
     var body: some View {
         NavigationStack(path: $path) {
-            TeamGridView(selectedPerson: $selectedPerson, openManageTeams: { path.append(Route.manageTeams) })
+            TeamGridView(selectedPerson: $selectedPerson, openManageTeams: { path.append(Route.manageTeams) }, personService: personService, teamService: teamService, settingsService: settingsService)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .manageTeams:

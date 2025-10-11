@@ -3,6 +3,7 @@ import SwiftData
 import KnowYourCore
 import os.log
 import UniformTypeIdentifiers
+
 #if os(iOS)
 import UIKit
 #endif
@@ -48,16 +49,24 @@ struct TeamGridView: View {
     @State private var showingDeleteConfirmation = false
     @State private var sortField: SortField = .firstName
     @State private var sortAscending = true
-
-    
     @State private var showingShareExport = false
     @State private var showingAddMenu = false
-    @State private var showingShareImport = false
-    @State private var showingFilePicker = false
-    @State private var importData: TeamDataExport?
-    @State private var isImportProcessing = false
-    @State private var importErrorMessage: String?
-    @State private var importSuccessMessage: String?
+    
+    @StateObject private var importCoordinator: ImportCoordinator
+    
+    init(selectedPerson: Binding<Person?>, openManageTeams: @escaping () -> Void, personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
+        self._selectedPerson = selectedPerson
+        self.openManageTeams = openManageTeams
+        self._importCoordinator = StateObject(wrappedValue: ImportCoordinator(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        ))
+    }
+
+
+
+
     
     private var gridItems: [GridItem] {
         #if os(iOS)
@@ -134,6 +143,33 @@ struct TeamGridView: View {
         .searchable(text: $searchText, prompt: "Search names or titles")
         .toolbar { toolbarContent }
         .toolbarMaterial()
+        .fileImporter(
+            isPresented: $importCoordinator.showingImportPicker,
+            allowedContentTypes: [.json],
+            allowsMultipleSelection: false
+        ) { result in
+            importCoordinator.handleImportSelection(result.map { $0.first! })
+        }
+        .sheet(item: $importCoordinator.loadedImportData, onDismiss: {
+            importCoordinator.cleanup()
+        }) { data in
+            ShareImportView(importData: data)
+                .environmentObject(personService)
+                .environmentObject(teamService)
+                .environmentObject(settingsService)
+        }
+        .alert(
+            "Import Error",
+            isPresented: .constant(importCoordinator.importErrorMessage != nil),
+            actions: {
+                Button("OK", role: .cancel) {
+                    importCoordinator.importErrorMessage = nil
+                }
+            },
+            message: {
+                Text(importCoordinator.importErrorMessage ?? "An unknown error occurred.")
+            }
+        )
         .sheet(isPresented: $showingAddPerson) {
             AddPersonView { person in
                 Task { try await personService.savePerson(person) }
@@ -171,19 +207,7 @@ struct TeamGridView: View {
                 initialScope: selectedTeam.map { .team($0.id) } ?? .all
             )
         }
-        .sheet(isPresented: $showingShareImport) {
-            ShareImportView(preloadedImport: importData)
-                .environmentObject(personService)
-                .environmentObject(teamService)
-                .environmentObject(settingsService)
-        }
-        .fileImporter(
-            isPresented: $showingFilePicker,
-            allowedContentTypes: [.json],
-            allowsMultipleSelection: false
-        ) { result in
-            handleFileSelection(result)
-        }
+        
         .task {
             do {
                 _ = try await personService.getAllPeople()
@@ -192,6 +216,8 @@ struct TeamGridView: View {
                 logger.error("Failed to load people: \(error.localizedDescription)")
             }
         }
+
+
     }
     
     // MARK: - Layout Constants
@@ -313,53 +339,6 @@ struct TeamGridView: View {
         selectedPeople.removeAll(); isSelectionMode = false
     }
     
-    // MARK: - Sharing / Import Actions
-    private func showImportDialog() { 
-        showingFilePicker = true
-    }
-    
-    private func handleFileSelection(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            guard let url = urls.first else { return }
-            loadImportData(from: url)
-        case .failure(let error):
-            importErrorMessage = "File selection failed: \(error.localizedDescription)"
-        }
-    }
-    
-    private func loadImportData(from url: URL) {
-        isImportProcessing = true
-        Task {
-            do {
-                guard url.startAccessingSecurityScopedResource() else {
-                    await MainActor.run {
-                        importErrorMessage = "Failed to access selected file"
-                        isImportProcessing = false
-                    }
-                    return
-                }
-                defer { url.stopAccessingSecurityScopedResource() }
-                
-                let jsonData = try Data(contentsOf: url)
-                let dataExportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
-                let export = try await dataExportService.importFromJSON(jsonData)
-                
-                await MainActor.run {
-                    importData = export
-                    showingShareImport = true
-                    isImportProcessing = false
-                    importErrorMessage = nil
-                }
-            } catch {
-                await MainActor.run {
-                    importErrorMessage = "Failed to load file: \(error.localizedDescription)"
-                    isImportProcessing = false
-                }
-            }
-        }
-    }
-    
     // MARK: - Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
@@ -373,15 +352,15 @@ struct TeamGridView: View {
                 showDeleteConfirmation: { showDeleteConfirmation() }
             )
         }
-        ToolbarItemGroup(placement: .navigationBarTrailing) {
+         ToolbarItemGroup(placement: .navigationBarTrailing) {
             OptionsToolbar(
                 showingSettings: $showingSettings,
                 sortField: $sortField,
                 sortAscending: $sortAscending,
                 selectedTeam: selectedTeam,
-                openShareExport: { showingShareExport = true },
-                showImportDialog: showImportDialog,
-                openManageTeams: { openManageTeams() }
+                 openShareExport: { showingShareExport = true },
+                 showImportDialog: { importCoordinator.showingImportPicker = true },
+                 openManageTeams: { openManageTeams() }
             )
         }
         #else
@@ -394,15 +373,15 @@ struct TeamGridView: View {
                 showDeleteConfirmation: { showDeleteConfirmation() }
             )
         }
-        ToolbarItemGroup(placement: .automatic) {
+         ToolbarItemGroup(placement: .automatic) {
             OptionsToolbar(
                 showingSettings: $showingSettings,
                 sortField: $sortField,
                 sortAscending: $sortAscending,
                 selectedTeam: selectedTeam,
-                openShareExport: { showingShareExport = true },
-                showImportDialog: showImportDialog,
-                openManageTeams: { openManageTeams() }
+                 openShareExport: { showingShareExport = true },
+                 showImportDialog: { importCoordinator.startImport() },
+                 openManageTeams: { openManageTeams() }
             )
         }
         #endif
@@ -428,7 +407,7 @@ struct TeamGridView: View {
     let teamService = TeamService(container: container)
     let settingsService = SettingsService(persistenceService: persistenceService)
 
-    TeamGridView(selectedPerson: .constant(nil), openManageTeams: {})
+    TeamGridView(selectedPerson: .constant(nil), openManageTeams: {}, personService: personService, teamService: teamService, settingsService: settingsService)
         .environmentObject(personService)
         .environmentObject(teamService)
         .environmentObject(settingsService)
