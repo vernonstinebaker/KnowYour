@@ -155,4 +155,75 @@ final class EmptyStateViewsSnapshotTests: XCTestCase {
         let identifiers = AccessibilityProbe.identifiers(of: emptyState)
         XCTAssertTrue(identifiers.contains("quiet.hours.empty.state"))
     }
+
+    // MARK: - PersonRowComponent Tests
+
+    func testPersonRowComponentCardStyle() {
+        let person = Person(
+            firstName: "Sarah",
+            lastName: "Chen",
+            currentTitle: "Senior Software Engineer",
+            onboardDate: Calendar.current.date(byAdding: .month, value: -8, to: Date()) ?? Date(),
+            onboardTitle: "Software Engineer"
+        )
+
+        let component = PersonRowComponent(
+            person: person,
+            style: .card(),
+            isSelected: false,
+            showSelectionIndicator: false
+        ) {}
+
+        let labels = AccessibilityProbe.labels(of: component)
+        XCTAssertTrue(labels.contains { $0.contains("Sarah Chen") })
+        XCTAssertTrue(labels.contains { $0.contains("Senior Software Engineer") })
+        let identifiers = AccessibilityProbe.identifiers(of: component)
+        XCTAssertTrue(identifiers.contains("person.row.\(person.id)"))
+    }
+
+    func testPersonRowComponentRowStyle() {
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Product Manager",
+            onboardDate: Date(),
+            onboardTitle: "Product Manager"
+        )
+
+        let component = PersonRowComponent(
+            person: person,
+            style: .row,
+            isSelected: true,
+            showSelectionIndicator: true
+        ) {}
+
+        let labels = AccessibilityProbe.labels(of: component)
+        XCTAssertTrue(labels.contains { $0.contains("John Doe") })
+        XCTAssertTrue(labels.contains { $0.contains("Product Manager") })
+        let identifiers = AccessibilityProbe.identifiers(of: component)
+        XCTAssertTrue(identifiers.contains("person.row.\(person.id)"))
+    }
+
+    func testPersonRowComponentCompactStyle() {
+        let person = Person(
+            firstName: "Jane",
+            lastName: "Smith",
+            currentTitle: "Designer",
+            onboardDate: Date(),
+            onboardTitle: "Designer"
+        )
+
+        let component = PersonRowComponent(
+            person: person,
+            style: .compact,
+            isSelected: false,
+            showSelectionIndicator: false
+        ) {}
+
+        let labels = AccessibilityProbe.labels(of: component)
+        XCTAssertTrue(labels.contains { $0.contains("Jane Smith") })
+        XCTAssertTrue(labels.contains { $0.contains("Designer") })
+        let identifiers = AccessibilityProbe.identifiers(of: component)
+        XCTAssertTrue(identifiers.contains("person.row.\(person.id)"))
+    }
 }

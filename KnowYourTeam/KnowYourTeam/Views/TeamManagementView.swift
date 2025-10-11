@@ -591,15 +591,16 @@ struct TeamManagementView: View {
     private func membersGridView(team: Team) -> some View {
         ScrollView {
             LazyVGrid(columns: adaptiveMemberColumns, spacing: DesignTokens.Spacing.m) {
-                ForEach(filteredMembers) { member in
-                    TeamMemberRowView(
-                        person: member,
-                        isSelected: selectedMemberIds.contains(member.id),
-                        isSelectionMode: isSelectionMode,
-                        onTap: toggleMemberSelection
-                    )
-                    .transition(.opacity.combined(with: .scale))
-                }
+                 ForEach(filteredMembers) { member in
+                     PersonRowComponent(
+                         person: member,
+                         style: .row,
+                         isSelected: selectedMemberIds.contains(member.id),
+                         showSelectionIndicator: isSelectionMode,
+                         onTap: { toggleMemberSelection(member.id) }
+                     )
+                     .transition(.opacity.combined(with: .scale))
+                 }
             }
             .padding()
         }

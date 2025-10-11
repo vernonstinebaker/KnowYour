@@ -331,22 +331,24 @@ struct TeamGridView: View {
                     columns: gridItems,
                     spacing: gridSpacing
                 ) {
-                    ForEach(filteredPeople) { person in
-                         PersonCard(
-                             person: person,
-                             isSelected: selectedPeople.contains(person.id)
-                         ) {
-                             if isSelectionMode {
-                                 if selectedPeople.contains(person.id) {
-                                     selectedPeople.remove(person.id)
-                                 } else {
-                                     selectedPeople.insert(person.id)
-                                 }
-                             } else {
-                                 selectedPerson = person
-                             }
-                         }
-                    }
+                     ForEach(filteredPeople) { person in
+                          PersonRowComponent(
+                              person: person,
+                              style: .card(),
+                              isSelected: selectedPeople.contains(person.id),
+                              showSelectionIndicator: isSelectionMode
+                          ) {
+                              if isSelectionMode {
+                                  if selectedPeople.contains(person.id) {
+                                      selectedPeople.remove(person.id)
+                                  } else {
+                                      selectedPeople.insert(person.id)
+                                  }
+                              } else {
+                                  selectedPerson = person
+                              }
+                          }
+                     }
                 }
             }
             #if os(iOS)
