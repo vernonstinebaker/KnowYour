@@ -348,6 +348,17 @@ public class DataExportService {
         for team in teams {
             try await teamService.saveTeam(team)
         }
+
+        // Associate people with teams
+        for teamDTO in export.teams {
+            let team = teams.first { $0.id == teamDTO.id }
+            let members = people.filter { teamDTO.memberIds.contains($0.id) }
+            if let team = team {
+                for member in members {
+                    teamService.addPersonToTeam(personId: member.id, teamId: team.id)
+                }
+            }
+        }
         
         // Restore team membership history from the exported data
         await MainActor.run {
@@ -412,6 +423,17 @@ public class DataExportService {
             } else {
                 // Add new team
                 try await teamService.saveTeam(team)
+            }
+        }
+
+        // Associate people with teams
+        for teamDTO in export.teams {
+            let team = importedTeams.first { $0.id == teamDTO.id }
+            let members = importedPeople.filter { teamDTO.memberIds.contains($0.id) }
+            if let team = team {
+                for member in members {
+                    teamService.addPersonToTeam(personId: member.id, teamId: team.id)
+                }
             }
         }
         

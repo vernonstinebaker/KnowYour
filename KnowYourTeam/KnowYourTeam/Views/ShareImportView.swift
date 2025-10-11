@@ -52,7 +52,10 @@ struct ShareImportView: View {
                 Text("This will \(selectedStrategy == .replace ? "replace all existing data" : "merge") with \(importData.people.count) people and \(importData.teams.count) teams.")
             }
             .alert("Import Complete", isPresented: Binding(get: { successMessage != nil }, set: { if !$0 { successMessage = nil } })) {
-                Button("OK", role: .cancel) { successMessage = nil }
+                Button("OK", role: .cancel) {
+                    successMessage = nil
+                    dismiss()
+                }
             } message: {
                 Text(successMessage ?? "")
             }
