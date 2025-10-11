@@ -1,7 +1,7 @@
 import SwiftUI
 import KnowYourCore
 import SwiftData
-import UniformTypeIdentifiers
+
 
 #if os(iOS)
 private struct AXAnchor: UIViewRepresentable {
@@ -26,125 +26,73 @@ struct ShareImportView: View {
     
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     
+    let importData: TeamDataExport
     @State private var selectedStrategy: ImportStrategy = .merge
-    @State private var showingFilePicker = false
-    @State private var importData: TeamDataExport?
     @State private var isProcessing = false
     @State private var errorMessage: String?
     @State private var successMessage: String?
     @State private var showingConfirmation = false
-    
-    // Test-only convenience initializer to preload import data
-    init(preloadedImport: TeamDataExport? = nil) {
-        _importData = State(initialValue: preloadedImport)
+    @Environment(\.dismiss) private var dismiss
+
+    init(importData: TeamDataExport) {
+        self.importData = importData
     }
-    
+
     private var dataExportService: DataExportService {
         DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
     }
     
     var body: some View {
-        NavigationStack {
-            content
-                .navigationTitle("Import Data")
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button("Close") { dismissIfPresented() }
-                    }
-                }
-        }
-        .fileImporter(
-            isPresented: $showingFilePicker,
-            allowedContentTypes: [.json],
-            allowsMultipleSelection: false
-        ) { result in
-            handleFileSelection(result)
-        }
-        .confirmationDialog("Import Data", isPresented: $showingConfirmation) {
-            Button("Cancel", role: .cancel) { }
-            Button("Import") { performImport() }
-                .disabled(importData == nil || isProcessing)
-        } message: {
-            if let data = importData {
-                Text("This will \(selectedStrategy == .replace ? "replace all existing data" : "merge") with \(data.people.count) people and \(data.teams.count) teams.")
+        content
+            .confirmationDialog("Import Data", isPresented: $showingConfirmation) {
+                Button("Cancel", role: .cancel) { }
+                Button("Import") { performImport() }
+                    .disabled(isProcessing)
+            } message: {
+                Text("This will \(selectedStrategy == .replace ? "replace all existing data" : "merge") with \(importData.people.count) people and \(importData.teams.count) teams.")
             }
-        }
-        .alert("Import Complete", isPresented: Binding(get: { successMessage != nil }, set: { if !$0 { successMessage = nil } })) {
-            Button("OK", role: .cancel) { successMessage = nil }
-        } message: {
-            Text(successMessage ?? "")
-        }
-        .alert("Import Error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-            Button("OK", role: .cancel) { errorMessage = nil }
-        } message: {
-            Text(errorMessage ?? "Unknown error")
-        }
+            .alert("Import Complete", isPresented: Binding(get: { successMessage != nil }, set: { if !$0 { successMessage = nil } })) {
+                Button("OK", role: .cancel) { successMessage = nil }
+            } message: {
+                Text(successMessage ?? "")
+            }
+            .alert("Import Error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+                Button("OK", role: .cancel) { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "Unknown error")
+            }
     }
     
     @ViewBuilder private var content: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
-            if isProcessing {
-                ProgressView("Processing...")
-                    .progressViewStyle(.linear)
-            }
-            
-            if importData == nil {
-                fileSelectionSection
-            }
-            
-            if let importData = importData {
+        ScrollView {
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
+                if isProcessing {
+                    ProgressView("Processing...")
+                        .progressViewStyle(.linear)
+                }
+
                 strategySection
                 previewSection(for: importData)
                 integritySection(for: importData)
                 impactSection(for: importData)
-                
-                Spacer()
-                
-                actionButtons
-            } else {
-                Spacer()
-                EmptyView()
             }
+            .padding(DesignTokens.Spacing.xxl)
+            .animation(reduceMotion ? nil : .default, value: importData.peopleCount)
         }
-        .padding(DesignTokens.Spacing.xxl)
-        .animation(reduceMotion ? nil : .default, value: importData?.peopleCount)
-    }
-    
-    private var fileSelectionSection: some View {
-        VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
-            Text("Select File").font(.headline).textCase(.none)
-            
-            Button(action: { showingFilePicker = true }) {
-                HStack {
-                    Image(systemName: "doc.badge.plus")
-                    Text(importData == nil ? "Choose JSON File" : "Change File")
-                    Spacer()
-                    Image(systemName: "chevron.right")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+        .safeAreaInset(edge: .bottom) {
+            HStack {
+                Spacer()
+                Button(selectedStrategy == .replace ? "Replace" : "Import") {
+                    showingConfirmation = true
                 }
-                .padding(.horizontal, DesignTokens.Spacing.l)
-                .padding(.vertical, DesignTokens.Spacing.m)
-                .cardMaterial()
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 1)
-                )
+                .buttonStyle(.borderedProminent)
+                .disabled(isProcessing)
+                .accessibilityIdentifier("share.import.import.button")
             }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("share.import.file.picker")
-            #if os(iOS)
-            AXAnchor(id: "share.import.file.picker")
-            #endif
+            .padding([.horizontal, .bottom], DesignTokens.Spacing.xxl)
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityIdentifier("share.import.file.section")
-        #if os(iOS)
-        .background(AXAnchor(id: "share.import.file.section"))
-        #endif
     }
-    
+
     private var strategySection: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Import Strategy").font(.headline).textCase(.none)
@@ -278,7 +226,7 @@ struct ShareImportView: View {
         let teamExisting = importTeams.intersection(currentTeams).count
         let _ = currentTeams.subtracting(importTeams).count
         
-        return         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+        return VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Impact").font(.headline).textCase(.none)
             
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
@@ -334,7 +282,7 @@ struct ShareImportView: View {
     
     private func statBlock(label: String, value: Int, systemImage: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: systemImage)   // <-- changed from Image.safeSystemName
+            Image.safeSystemName(systemImage)
                 .font(.title2)
                 .foregroundStyle(.secondary)
             
@@ -348,91 +296,23 @@ struct ShareImportView: View {
         .frame(minWidth: 60)
     }
     
-    private var actionButtons: some View {
-        HStack {
-            Button("Clear") {
-                importData = nil
-                errorMessage = nil
-                successMessage = nil
-            }
-            .disabled(isProcessing)
-            
-            Spacer()
-            
-            Button(selectedStrategy == .replace ? "Replace" : "Import") {
-                showingConfirmation = true
-            }
-            .buttonStyle(.borderedProminent)
-            .disabled(importData == nil || isProcessing)
-            .accessibilityIdentifier("share.import.import.button")
-        }
-    }
-    
-    private func handleFileSelection(_ result: Result<[URL], Error>) {
-        switch result {
-        case .success(let urls):
-            guard let url = urls.first else { return }
-            loadImportData(from: url)
-        case .failure(let error):
-            errorMessage = "File selection failed: \(error.localizedDescription)"
-        }
-    }
-    
-    private func loadImportData(from url: URL) {
-        isProcessing = true
-        Task {
-            do {
-                guard url.startAccessingSecurityScopedResource() else {
-                    await MainActor.run {
-                        errorMessage = "Failed to access selected file"
-                        isProcessing = false
-                    }
-                    return
-                }
-                defer { url.stopAccessingSecurityScopedResource() }
-                
-                let jsonData = try Data(contentsOf: url)
-                let export = try await dataExportService.importFromJSON(jsonData)
-                
-                await MainActor.run {
-                    importData = export
-                    isProcessing = false
-                    errorMessage = nil
-                }
-            } catch {
-                await MainActor.run {
-                    errorMessage = "Failed to load file: \(error.localizedDescription)"
-                    isProcessing = false
-                }
-            }
-        }
-    }
-    
     private func performImport() {
-        guard let data = importData else { return }
-        
         isProcessing = true
         Task {
             do {
-                try await dataExportService.importAndApplyData(data, mergeStrategy: selectedStrategy)
+                try await dataExportService.importAndApplyData(importData, mergeStrategy: selectedStrategy)
                 
                 await MainActor.run {
-                    successMessage = "Successfully imported \(data.people.count) people and \(data.teams.count) teams"
-                    importData = nil
+                    successMessage = "Import completed successfully"
                     isProcessing = false
-                    errorMessage = nil
                 }
             } catch {
                 await MainActor.run {
-                    errorMessage = "Import failed: \(error.localizedDescription)"
+                    errorMessage = "Failed to import data: \(error.localizedDescription)"
                     isProcessing = false
                 }
             }
         }
-    }
-    
-    private func dismissIfPresented() {
-        // Dismissal handled by parent presentation
     }
 }
 
@@ -446,7 +326,7 @@ struct ShareImportView: View {
     let teamService = TeamService(container: container)
     let settingsService = SettingsService(persistenceService: persistence)
     
-    ShareImportView()
+    ShareImportView(importData: TeamDataExport(people: [], teams: []))
         .environmentObject(personService)
         .environmentObject(teamService)
         .environmentObject(settingsService)

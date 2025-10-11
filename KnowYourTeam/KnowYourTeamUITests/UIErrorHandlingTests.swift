@@ -29,11 +29,13 @@ final class UIErrorHandlingTests: XCTestCase {
     }
     
     func testShareImportViewHandlesInvalidFileSelection() throws {
-        let view = ShareImportView()
+        // Create test data for ShareImportView
+        let testData = TeamDataExport(people: [], teams: [])
+        let view = ShareImportView(importData: testData)
         let identifiers = AccessibilityProbe.identifiers(of: view)
-        
-        // Should show file selection UI when no data is loaded
-        XCTAssertTrue(identifiers.contains("share.import.select.file"))
+
+        // Should show import UI with strategy selection
+        XCTAssertTrue(identifiers.contains("share.import.strategy.section"))
     }
     
     func testShareImportViewDisplaysImportErrors() throws {
@@ -49,12 +51,13 @@ final class UIErrorHandlingTests: XCTestCase {
         )
         
 
-        // ShareImportView uses environment objects, no direct initializer for import data
-        let view = ShareImportView()
+        // ShareImportView uses environment objects, create test data
+        let testData = TeamDataExport(people: [], teams: [])
+        let view = ShareImportView(importData: testData)
         let identifiers = AccessibilityProbe.identifiers(of: view)
-        
-        // Should show file selection UI when no data is loaded
-        XCTAssertTrue(identifiers.contains("share.import.select.file"))
+
+        // Should show import UI with strategy selection
+        XCTAssertTrue(identifiers.contains("share.import.strategy.section"))
     }
     
     // MARK: - Person Profile Error Handling

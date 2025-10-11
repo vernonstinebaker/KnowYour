@@ -91,7 +91,8 @@ public struct TeamMembershipDTO: Codable, Identifiable, Sendable {
 }
 
 /// Complete export structure containing all team data
-public struct TeamDataExport: Codable, Sendable {
+public struct TeamDataExport: Codable, Sendable, Identifiable {
+    public let id: UUID = UUID()
     public let exportDate: Date
     public let version: String
     public let people: [PersonDTO]

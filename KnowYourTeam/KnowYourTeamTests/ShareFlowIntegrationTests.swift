@@ -54,8 +54,8 @@ struct ShareFlowIntegrationTests {
         // Create export data for import testing
         let export = try await exportService.buildExport(options: .init(scope: .all))
 
-        // Test ShareImportView with preloaded data
-        _ = ShareImportView(preloadedImport: export)
+        // Test ShareImportView with data
+        _ = ShareImportView(importData: export)
 
         // Verify the view can be initialized with import data
         // Note: Full UI testing would require more complex setup with SwiftUI testing framework
