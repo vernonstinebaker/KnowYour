@@ -138,7 +138,6 @@ struct PersonProfileView: View {
             }
         }
         .toolbar { toolbarContent }
-        .toolbarMaterial()
         #if os(macOS)
         .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
         #endif
@@ -170,7 +169,6 @@ struct PersonProfileView: View {
             // Sidebar Column
             sidebarColumn
                 .frame(width: sidebarWidth)
-        .toolbarMaterial()
         .overlay(
             Rectangle()
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -302,11 +300,10 @@ Spacer()
         
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
-                // Dynamic background with gradient overlay
-                Color.clear
-                    .toolbarMaterial()
-                    .overlay(DesignTokens.Gradients.profileHero)
-                
+//                // Dynamic background with gradient overlay
+//                Color.clear
+//                    .overlay(DesignTokens.Gradients.profileHero)
+//                
                 VStack(spacing: DesignTokens.Spacing.l) {
                     HStack(alignment: .top, spacing: 24) {
                          // Profile Image
@@ -1722,7 +1719,6 @@ Spacer()
         }
         .padding(.horizontal, DesignTokens.Spacing.l)
         .padding(.vertical, DesignTokens.Spacing.m)
-        .toolbarMaterial()
         .clipShape(Capsule())
         .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
         .padding(DesignTokens.Spacing.l)

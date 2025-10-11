@@ -79,7 +79,6 @@ struct FloatingToolbar<Content: View>: View {
         }
         .padding(.horizontal, DesignTokens.Spacing.l)
         .padding(.vertical, DesignTokens.Spacing.m)
-        .toolbarMaterial()
         .clipShape(Capsule())
         .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
         .padding(DesignTokens.Spacing.l)

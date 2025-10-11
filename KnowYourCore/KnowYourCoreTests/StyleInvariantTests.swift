@@ -46,11 +46,6 @@ struct StyleInvariantTests {
         #expect(DesignTokens.Opacity.glassStroke <= maxAllowed, "Glass stroke opacity exceeds design ceiling")
     }
  
-    @Test @MainActor func testToolbarMaterialOpacitiesAreOrdered() async throws {
-        // Ensure layering translucency ordering remains consistent
-        #expect(DesignTokens.Opacity.backgroundUltraThin < DesignTokens.Opacity.toolbarUltraThin, "Background ultra thin should be less opaque than toolbar layer for depth differentiation")
-    }
-
     @Test @MainActor func testInteractiveRegularRangeValidity() async throws {
         #expect(DesignTokens.Opacity.interactiveRegularMin < DesignTokens.Opacity.interactiveRegularMax, "Interactive regular min must be < max")
         #expect((0.0...1.0).contains(DesignTokens.Opacity.interactiveRegularMin))
@@ -123,7 +118,6 @@ struct StyleInvariantTests {
         let _ = DesignTokens.Gradients.interactiveGlass
         let _ = DesignTokens.Gradients.profileHero
         let _ = DesignTokens.Gradients.addButtonGlass
-        let _ = DesignTokens.Gradients.pillBarOverlay
         let _ = DesignTokens.Gradients.pillSelectedGlass
         let _ = DesignTokens.Gradients.pillUnselectedStroke
         let _ = DesignTokens.Gradients.toolbarRadial

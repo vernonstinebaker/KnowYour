@@ -28,14 +28,13 @@ struct ContentView: View {
                         TeamManagementView()
                     }
                 }
-                .navigationDestination(item: $selectedPerson) { person in
-                    PersonProfileView(person: person)
+                        .navigationDestination(item: $selectedPerson) { person in
+                            PersonProfileView(person: person)
+                        }
                 }
-        }
-        .sheet(isPresented: $showingAddPerson) {
-            AddPersonView(onSave: { _ in showingAddPerson = false })
-                .environmentObject(personService)
-                .environmentObject(teamService)
+                .sheet(isPresented: $showingAddPerson) {
+                    AddPersonView(onSave: { _ in showingAddPerson = false })
+                        .environmentObject(personService)                .environmentObject(teamService)
         }
         .sheet(isPresented: $showingAddTeam) {
             AddTeamView(onSave: { team in

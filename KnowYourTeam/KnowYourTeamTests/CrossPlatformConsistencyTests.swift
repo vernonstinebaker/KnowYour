@@ -93,7 +93,6 @@ struct CrossPlatformConsistencyTests {
 
     @Test func testMaterialHelpersCompile() async throws {
         let view = Rectangle()
-        _ = view.toolbarMaterial()
         _ = view.backgroundMaterial()
         _ = view.cardMaterial()
         #expect(true)

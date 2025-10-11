@@ -164,10 +164,10 @@ struct DataExportServiceTests {
         let (personService, teamService, settings, exportService) = try await makeServices()
         
         // Create test data with historical membership information
-        let person = PersonFactoryHelper.createPerson(firstName: "John", lastName: "Doe")
+        let person = PersonFactory.make(first: "John", last: "Doe")
         try await personService.savePerson(person)
         
-        let team = TeamFactoryHelper.createTeam(name: "Engineering Team")
+        let team = TeamFactory.make(name: "Engineering Team")
         try await teamService.saveTeam(team)
         
         // Add person to team with a specific start date (1 year ago)

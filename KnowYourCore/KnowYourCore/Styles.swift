@@ -128,15 +128,6 @@ public enum DesignTokens {
     }
     /// Gradient definitions for layered glass lighting effects (highlight → mid → clear → shadow).
     public enum Gradients {
-        public static let pillBarOverlay = LinearGradient(
-            colors: [
-                Color.white.opacity(0.12),
-                Color.white.opacity(0.04),
-                Color.black.opacity(0.15)
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
         public static let pillSelectedGlass = LinearGradient(
             gradient: Gradient(colors: [
                 Color.white.opacity(0.4),
@@ -473,17 +464,6 @@ public struct LiquidGlassSheetBackground: View {
 // Provides consistent material usage with accessibility fallbacks
 
 public extension View {
-    /// Semantic toolbar material that automatically chooses correct opacity per platform
-    func toolbarMaterial() -> some View {
-        modifier(ToolbarMaterialModifier())
-    }
-
-    /// Apply toolbar with material - convenience method for views that need both
-    func toolbarWithMaterial<T: ToolbarContent>(@ToolbarContentBuilder content: () -> T) -> some View {
-        self.toolbar(content: content)
-            .toolbarMaterial()
-    }
-    
     /// Semantic background material for main content areas
     func backgroundMaterial() -> some View {
         modifier(BackgroundMaterialModifier())
@@ -516,18 +496,6 @@ public extension View {
 }
 
 // MARK: - Material Modifiers
-
-public struct ToolbarMaterialModifier: ViewModifier {
-    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
-    
-    public func body(content: Content) -> some View {
-        if reduceTransparency {
-            content.background(.background.secondary)
-        } else {
-            content.background(.ultraThinMaterial)
-        }
-    }
-}
 
 public struct BackgroundMaterialModifier: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency

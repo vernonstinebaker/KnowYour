@@ -169,16 +169,10 @@ struct TeamGridView: View {
     }
     
     var body: some View {
-        // Root ZStack to allow content under translucent pill bar
+        // Root ZStack for content and floating add button overlay
         ZStack(alignment: .top) {
-            // Scroll/grid content now starts at top so blur samples it
+            // Main scroll/grid content
             mainContentView
-
-            // Pill bar overlay with ultra-thin material
-            teamSelectorView
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.top, topOverlayPadding)
-                .zIndex(10)
 
             // Floating add button
                if !(personService.people.isEmpty && teamService.teams.isEmpty) {
@@ -197,6 +191,9 @@ struct TeamGridView: View {
         #endif
         .searchable(text: $searchText, prompt: "Search names or titles")
         .toolbar { toolbarContent }
+        .safeAreaInset(edge: .top) {
+            teamSelectorView
+        }
         .fileImporter(
             isPresented: $importCoordinator.showingImportPicker,
             allowedContentTypes: [.json],
@@ -288,17 +285,12 @@ struct TeamGridView: View {
         .onChange(of: personService.people.count) { _, _ in
             updateFilteredPeople()
         }
-        .toolbarMaterial()
-
-
     }
     
     // MARK: - Layout Constants
     private var pillBarHeight: CGFloat { DesignTokens.Layout.pillBarHeight }
     private var gridSpacing: CGFloat { DesignTokens.Layout.gridSpacing }
     private var pillVerticalPadding: CGFloat { 2 }
-    private var topOverlayPadding: CGFloat { 0 }
-    private var gridTopInset: CGFloat { DesignTokens.Layout.gridTopInsetForPillBar }
     
     // MARK: - Components
     @ViewBuilder
@@ -367,10 +359,8 @@ struct TeamGridView: View {
                      }
                 }
             }
-            .padding(.top, DesignTokens.Spacing.xxl)
         }
         .scrollContentBackground(.hidden)
-        .padding(.top, DesignTokens.Spacing.m)
     }
     
     private var addMenuButton: some View {
