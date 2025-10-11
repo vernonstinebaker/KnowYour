@@ -1,8 +1,6 @@
 import SwiftUI
 #if canImport(UIKit)
 import UIKit
-#elseif canImport(AppKit)
-import AppKit
 #endif
 
 /// Unified component for displaying person information in various layouts
@@ -277,15 +275,24 @@ public struct PersonRowComponent: View {
 // MARK: - Style Definition
 extension PersonRowComponent {
     public enum Style {
-        case card(cardSize: CGSize = .init(width: 110, height: 145))
+        case card(cardSize: CGSize? = nil)
         case row
         case compact
 
         var cardSize: CGSize {
             switch self {
-            case .card(let size): return size
+            case .card(let size):
+                return size ?? defaultCardSize
             case .row, .compact: return .zero
             }
+        }
+
+        private var defaultCardSize: CGSize {
+            #if os(iOS)
+            return CGSize(width: 110, height: 145) // iPhone default, will be overridden in TeamGridView for iPad
+            #else
+            return CGSize(width: 180, height: 220) // macOS
+            #endif
         }
 
         var iconSize: CGFloat {

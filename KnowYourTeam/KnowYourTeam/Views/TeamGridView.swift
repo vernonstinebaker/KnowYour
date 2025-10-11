@@ -73,11 +73,28 @@ struct TeamGridView: View {
         // Align grid cell minimum with PersonCard's width to prevent overlap
         let minCardWidth: CGFloat = (horizontalSizeClass == .regular) ? 160 : 110
         let spacing: CGFloat = DesignTokens.Layout.gridSpacing // unified spacing for iOS/iPadOS
+        return [
+            GridItem(.adaptive(minimum: minCardWidth + spacing, maximum: .infinity), spacing: spacing)
+        ]
         #else
-        let minCardWidth: CGFloat = 180
-        let spacing: CGFloat = DesignTokens.Spacing.l
+        // macOS: fixed grid with larger cards
+        let spacing: CGFloat = DesignTokens.Layout.gridSpacing
+        return [
+            GridItem(.fixed(180 + spacing), spacing: spacing),
+            GridItem(.fixed(180 + spacing), spacing: spacing),
+            GridItem(.fixed(180 + spacing), spacing: spacing)
+        ]
         #endif
-        return [GridItem(.adaptive(minimum: minCardWidth), spacing: spacing)]
+    }
+
+    private var cardSize: CGSize {
+        #if os(iOS)
+        // Use size class to detect iPad-sized screens
+        return horizontalSizeClass == .regular ? CGSize(width: 160, height: 200) : CGSize(width: 110, height: 145)
+        #else
+        // macOS
+        return CGSize(width: 180, height: 220)
+        #endif
     }
     
     // Performance-optimized filtered people with background processing and caching
@@ -334,7 +351,7 @@ struct TeamGridView: View {
                      ForEach(filteredPeople) { person in
                           PersonRowComponent(
                               person: person,
-                              style: .card(),
+                              style: .card(cardSize: cardSize),
                               isSelected: selectedPeople.contains(person.id),
                               showSelectionIndicator: isSelectionMode
                           ) {
@@ -351,17 +368,6 @@ struct TeamGridView: View {
                      }
                 }
             }
-            #if os(iOS)
-            .padding(.horizontal, DesignTokens.Layout.horizontalPaddingIOS)
-            .padding(.vertical, DesignTokens.Spacing.s)
-            .padding(.top, gridTopInset)
-            .padding(.bottom, DesignTokens.Layout.bottomPaddingIOS)
-            #else
-            .padding(.horizontal, DesignTokens.Layout.horizontalPaddingMac)
-            .padding(.vertical, DesignTokens.Spacing.l)
-            .padding(.top, gridTopInset)
-            .padding(.bottom, DesignTokens.Layout.bottomPaddingMac)
-            #endif
         }
         .scrollContentBackground(.hidden)
     }
