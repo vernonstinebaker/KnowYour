@@ -87,7 +87,7 @@ class TeamPillViewSnapshotTests: XCTestCase {
         XCTAssertTrue(teams.contains { $0.name == "Marketing" })
         
         // Test all teams filtering
-        let allTeamsTeam = Team(name: "All Teams", color: .accent, memberIds: Set())
+        let allTeamsTeam = Team(name: "All Teams", color: .blue, memberIds: Set())
         XCTAssertEqual(allTeamsTeam.name, "All Teams")
     }
     
@@ -142,11 +142,11 @@ class TeamPillViewSnapshotTests: XCTestCase {
         let team = sampleTeam
         
         // Test Team DTO conversion logic
-        let teamDTO = TeamDTO(model: team, memberIds: team.memberIds)
+        let teamDTO = TeamDTO(model: team, memberIds: Array(team.memberIds))
         
         XCTAssertEqual(teamDTO.name, team.name)
         XCTAssertEqual(teamDTO.colorName, "blue")
-        XCTAssertEqual(teamDTO.memberIds, team.memberIds)
+        XCTAssertEqual(Set(teamDTO.memberIds), team.memberIds)
     }
     
     func testTeamNameValidation() {

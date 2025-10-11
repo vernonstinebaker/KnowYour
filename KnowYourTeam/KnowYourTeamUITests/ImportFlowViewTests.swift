@@ -2,8 +2,9 @@ import XCTest
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
+@MainActor
 final class ImportFlowViewTests: XCTestCase {
-    func testImportDataValidation() throws {
+    func testImportDataValidation() async throws {
         // Test import data structure validation without UI
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
