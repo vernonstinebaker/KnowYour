@@ -70,8 +70,8 @@ struct SelectionToolbar: View {
                       #endif
                 }
                 .transition(.asymmetric(
-                    insertion: .scale(scale: 0.85).combined(with: .opacity).animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.85)),
-                    removal: .opacity.animation(reduceMotion ? nil : .easeOut(duration: 0.15))
+                    insertion: .scale(scale: 0.85).combined(with: .opacity).animation(reduceMotion ? nil : DesignTokens.Animation.springBouncy),
+                    removal: .opacity.animation(reduceMotion ? nil : DesignTokens.Animation.springQuick)
                 ))
             }
         }

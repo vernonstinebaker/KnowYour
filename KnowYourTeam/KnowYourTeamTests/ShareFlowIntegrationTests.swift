@@ -138,10 +138,10 @@ struct ShareFlowIntegrationTests {
 
         // Round trip through JSON
         let jsonData = try exportService.exportAsJSON(export)
-        let importedExport = try exportService.importFromJSON(jsonData)
+        let importedExport = try await exportService.importFromJSON(jsonData)
 
         // Import with replace to test settings restoration
-        try exportService.importAndApplyData(importedExport, mergeStrategy: .replace)
+        try await exportService.importAndApplyData(importedExport, mergeStrategy: .replace)
 
         // Verify settings exist after import (DTO excludes notification settings; defaults applied)
         let restoredSettings = settingsService.settings

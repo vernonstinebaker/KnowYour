@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import SwiftData
 
 /// Service for exporting and sharing team data

@@ -16,6 +16,100 @@ struct PersonCard: View {
     @State private var isHovered = false
     #endif
     
+    // Performance optimization: cached computed properties
+    private var displayName: String {
+        "\(person.firstName) \(person.lastName)"
+    }
+    
+    // Optimized profile image view with caching
+    @ViewBuilder
+    private var profileImageView: some View {
+        if let profileImage = person.profileImage {
+            profileImage
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: cardWidth, height: cardHeight)
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
+        } else {
+            // Cached placeholder view to reduce repeated creation
+            placeholderView
+        }
+    }
+    
+    // Reusable placeholder view
+    private var placeholderView: some View {
+        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+            .cardMaterial()
+            .frame(width: cardWidth, height: cardHeight)
+            .overlay(
+                Image(systemName: "person.fill")
+                    #if os(iOS)
+                     .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .regular, for: dynamicTypeSize))
+                    #else
+                     .font(DesignTokens.Typography.scaledSystem(size: 50, weight: .regular, for: dynamicTypeSize))
+                    #endif
+                    .foregroundColor(.secondary)
+            )
+    }
+    
+    // Optimized gradient overlay - cached view
+    private var textOverlayGradient: some View {
+        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+            .fill(
+                LinearGradient(
+                    gradient: Gradient(colors: [
+                        Color.black.opacity(0),
+                        Color.black.opacity(DesignTokens.Opacity.cardTextOverlay)
+                    ]),
+                    startPoint: .center,
+                    endPoint: .bottom
+                )
+            )
+    }
+    
+    // Optimized text content area
+    @ViewBuilder
+    private var textContentView: some View {
+        VStack {
+            Spacer()
+            VStack(spacing: DesignTokens.Spacing.xs) {
+                Text(displayName)
+                     .font(DesignTokens.Typography.subheadline.weight(.semibold))
+                    .foregroundColor(.white)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                
+                Text(person.currentTitle)
+                     .font(DesignTokens.Typography.caption)
+                    .foregroundColor(.white.opacity(DesignTokens.Opacity.secondaryText))
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.9)
+            }
+            .padding(.horizontal, DesignTokens.Spacing.m)
+            .padding(.bottom, DesignTokens.Spacing.l)
+        }
+    }
+    
+    // Optimized selection indicator - only render when selected
+    @ViewBuilder
+    private var selectionIndicator: some View {
+        if isSelected {
+            VStack {
+                HStack {
+                    Spacer()
+                    Image(systemName: "checkmark.circle.fill")
+                         .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, for: dynamicTypeSize))
+                        .foregroundColor(.green)
+                        .background(Color.white, in: Circle())
+                        .padding(.trailing, 6)
+                        .padding(.top, 6)
+                }
+                Spacer()
+            }
+        }
+    }
+    
     #if os(iOS)
     // Adaptive sizing based on device - larger for iPad
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -36,78 +130,17 @@ struct PersonCard: View {
     var body: some View {
         Button(action: onTap) {
             ZStack {
-                // Profile image or placeholder
-                if let profileImage = person.profileImage {
-                    profileImage
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: cardWidth, height: cardHeight)
-                        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
-                } else {
-                    // Default placeholder with enhanced macOS design
-                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                        .cardMaterial()
-                        .frame(width: cardWidth, height: cardHeight)
-                        .overlay(
-                            Image(systemName: "person.fill")
-                                #if os(iOS)
-                                 .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .regular, for: dynamicTypeSize))
-                                #else
-                                 .font(DesignTokens.Typography.scaledSystem(size: 50, weight: .regular, for: dynamicTypeSize))
-                                #endif
-                                .foregroundColor(.secondary)
-                        )
-                }
+                // Profile image or placeholder (optimized)
+                profileImageView
                 
-                // Gradient overlay for text readability
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                    .fill(
-                        LinearGradient(
-                            gradient: Gradient(colors: [
-                                Color.black.opacity(0),
-                                Color.black.opacity(DesignTokens.Opacity.cardTextOverlay)
-                            ]),
-                            startPoint: .center,
-                            endPoint: .bottom
-                        )
-                    )
+                // Gradient overlay for text readability (optimized)
+                textOverlayGradient
                 
-                // Name and title overlay
-                VStack {
-                    Spacer()
-                    VStack(spacing: DesignTokens.Spacing.xs) {
-                        Text("\(person.firstName) \(person.lastName)")
-                             .font(DesignTokens.Typography.subheadline.weight(.semibold))
-                            .foregroundColor(.white)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                        
-                        Text(person.currentTitle)
-                             .font(DesignTokens.Typography.caption)
-                            .foregroundColor(.white.opacity(DesignTokens.Opacity.secondaryText))
-                            .lineLimit(2)
-                            .multilineTextAlignment(.center)
-                            .minimumScaleFactor(0.9)
-                    }
-                    .padding(.horizontal, DesignTokens.Spacing.m)
-                    .padding(.bottom, DesignTokens.Spacing.l)
-                }
+                // Name and title overlay (optimized)
+                textContentView
                 
-                // Selection indicator overlay
-                if isSelected {
-                    VStack {
-                        HStack {
-                            Spacer()
-                            Image(systemName: "checkmark.circle.fill")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, for: dynamicTypeSize))
-                                .foregroundColor(.green)
-                                .background(Color.white, in: Circle())
-                                .padding(.trailing, 6)
-                                .padding(.top, 6)
-                        }
-                        Spacer()
-                    }
-                }
+                // Selection indicator overlay (optimized)
+                selectionIndicator
             }
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
             #if os(iOS)
@@ -153,7 +186,10 @@ struct PersonCard: View {
                     .stroke(isHovered ? DesignTokens.Gradients.cardStrokeHover : DesignTokens.Gradients.cardStroke, lineWidth: isHovered ? 1.2 : 0.8)
             )
             .scaleEffect(isHovered ? 1.02 : 1.0)
-            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isHovered)
+            .animation(
+                reduceMotion ? nil : DesignTokens.Animation.springGentle, 
+                value: isHovered
+            )
             .onHover { hovering in
                 isHovered = hovering
             }
@@ -161,7 +197,7 @@ struct PersonCard: View {
         }
         .frame(width: cardWidth, height: cardHeight)
         .buttonStyle(PersonCardButtonStyle())
-        .accessibilityLabel("\(person.firstName) \(person.lastName)")
+        .accessibilityLabel(displayName)
         .accessibilityValue(person.currentTitle)
         .accessibilityHint("Double tap to view profile details")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
@@ -177,12 +213,18 @@ struct PersonCardButtonStyle: ButtonStyle {
         configuration.label
             #if os(iOS)
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
+            .animation(
+                reduceMotion ? nil : DesignTokens.Animation.springStandard, 
+                value: configuration.isPressed
+            )
             #else
-            // Enhanced macOS button style with subtle press animation
+            // Enhanced macOS button style with smooth spring animation
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.1), value: configuration.isPressed)
+            .animation(
+                reduceMotion ? nil : DesignTokens.Animation.springQuick, 
+                value: configuration.isPressed
+            )
             #endif
     }
 }

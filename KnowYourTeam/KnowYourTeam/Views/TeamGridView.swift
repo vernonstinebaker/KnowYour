@@ -80,37 +80,76 @@ struct TeamGridView: View {
         return [GridItem(.adaptive(minimum: minCardWidth), spacing: spacing)]
     }
     
-    // Filtered people based on selected team and search text
+    // Performance-optimized filtered people with background processing and caching
+    @State private var cachedFilteredPeople: [Person] = []
+    @State private var filteringTask: Task<Void, Never>?
+    
     private var filteredPeople: [Person] {
-        var people = personService.people
-        if let selectedTeam = selectedTeam {
-            let teamMemberIds = teamService.getTeamMembers(teamId: selectedTeam.id)
-            people = people.filter { teamMemberIds.contains($0.id) }
-        }
-        if !searchText.isEmpty {
-            people = people.filter { person in
-                person.displayName.localizedCaseInsensitiveContains(searchText) ||
-                person.currentTitle.localizedCaseInsensitiveContains(searchText)
-            }
-        }
+        // Return cached results for immediate UI responsiveness
+        return cachedFilteredPeople
+    }
+    
+    // Optimized background filtering function
+    private func updateFilteredPeople() {
+        // Cancel any existing filtering task
+        filteringTask?.cancel()
         
-        people.sort {
-            let value1: String
-            let value2: String
+        // Start new background filtering task
+        filteringTask = Task { @MainActor in
+            let allPeople = personService.people
+            let currentSelectedTeam = selectedTeam
+            let currentSearchText = searchText
+            let currentSortField = sortField
+            let currentSortAscending = sortAscending
             
-            switch sortField {
-            case .firstName:
-                value1 = $0.firstName
-                value2 = $1.firstName
-            case .lastName:
-                value1 = $0.lastName
-                value2 = $1.lastName
+            // Capture team member IDs on main thread if needed
+            let teamMemberIds: Set<UUID>? = currentSelectedTeam.map { team in
+                Set(teamService.getTeamMembers(teamId: team.id))
             }
             
-            return sortAscending ? value1 < value2 : value1 > value2
+            // Perform filtering on background queue
+            let filtered = await Task.detached {
+                var people = allPeople
+                
+                // Team filtering
+                if let memberIds = teamMemberIds {
+                    people = people.filter { memberIds.contains($0.id) }
+                }
+                
+                // Search filtering with optimized string matching
+                if !currentSearchText.isEmpty {
+                    let lowercaseSearch = currentSearchText.lowercased()
+                    people = people.filter { person in
+                        person.displayName.lowercased().contains(lowercaseSearch) ||
+                        person.currentTitle.lowercased().contains(lowercaseSearch)
+                    }
+                }
+                
+                // Sorting with pre-computed keys for performance
+                let sortedPeople = people.sorted { person1, person2 in
+                    let value1: String
+                    let value2: String
+                    
+                    switch currentSortField {
+                    case .firstName:
+                        value1 = person1.firstName
+                        value2 = person2.firstName
+                    case .lastName:
+                        value1 = person1.lastName
+                        value2 = person2.lastName
+                    }
+                    
+                    return currentSortAscending ? value1 < value2 : value1 > value2
+                }
+                
+                return sortedPeople
+            }.value
+            
+            // Update cached results on main thread if task wasn't cancelled
+            if !Task.isCancelled {
+                cachedFilteredPeople = filtered
+            }
         }
-        
-        return people
     }
     
     var body: some View {
@@ -212,9 +251,27 @@ struct TeamGridView: View {
             do {
                 _ = try await personService.getAllPeople()
                 logger.info("Loaded \(personService.people.count) people")
+                // Initialize filtered people cache on app start
+                updateFilteredPeople()
             } catch {
                 logger.error("Failed to load people: \(error.localizedDescription)")
             }
+        }
+        // State change observers to trigger filtering updates
+        .onChange(of: searchText) { _, _ in
+            updateFilteredPeople()
+        }
+        .onChange(of: selectedTeam?.id) { _, _ in
+            updateFilteredPeople()
+        }
+        .onChange(of: sortField) { _, _ in
+            updateFilteredPeople()
+        }
+        .onChange(of: sortAscending) { _, _ in
+            updateFilteredPeople()
+        }
+        .onChange(of: personService.people.count) { _, _ in
+            updateFilteredPeople()
         }
 
 

@@ -5,7 +5,7 @@ import SwiftUI
 
 @MainActor
 final class ImportFlowViewTests: XCTestCase {
-    func testImportFlowInitialIdentifiers_NoInstructionsOrButton() throws {
+    func testShareImportViewBasicIdentifiers() throws {
         // Set up environment objects
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
@@ -13,15 +13,16 @@ final class ImportFlowViewTests: XCTestCase {
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
 
-        let view = ImportFlowView()
+        let testData = TeamDataExport(people: [], teams: [])
+        let view = ShareImportView(importData: testData)
             .environmentObject(personService)
             .environmentObject(teamService)
             .environmentObject(settingsService)
 
         let identifiers = AccessibilityProbe.identifiers(of: view)
 
-        XCTAssertTrue(identifiers.contains("import.flow.container"))
-        XCTAssertFalse(identifiers.contains("import.flow.instructions"))
-        XCTAssertFalse(identifiers.contains("import.flow.choose.button"))
+        // Should show import UI with strategy selection
+        XCTAssertTrue(identifiers.contains("share.import.strategy.section"))
+        XCTAssertTrue(identifiers.contains("share.import.preview.section"))
     }
 }

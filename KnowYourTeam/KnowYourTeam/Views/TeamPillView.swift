@@ -83,7 +83,7 @@ struct TeamPillView: View {
             .padding(.vertical, DesignTokens.Layout.pillVerticalPadding)
             .background(backgroundView)
             .scaleEffect(isHovered ? 1.02 : 1.0)
-            .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+            .animation(reduceMotion ? nil : DesignTokens.Animation.springStandard, value: isHovered)
             .onHover { hovering in
                 isHovered = hovering
             }

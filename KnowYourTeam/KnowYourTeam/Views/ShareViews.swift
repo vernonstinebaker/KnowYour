@@ -334,7 +334,7 @@ struct ShareButtonStyle: ButtonStyle {
             .overlay(overlayView)
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)
-            .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: configuration.isPressed)
+            .animation(reduceMotion ? nil : DesignTokens.Animation.springQuick, value: configuration.isPressed)
     }
     
     @ViewBuilder

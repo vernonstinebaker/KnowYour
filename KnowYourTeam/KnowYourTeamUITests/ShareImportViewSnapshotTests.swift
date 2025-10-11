@@ -7,8 +7,17 @@ import SwiftUI
 class ShareImportViewSnapshotTests: XCTestCase {
     func testShareImportViewInitialAccessibility() async throws {
         // Create test data for ShareImportView
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
+        
         let testData = TeamDataExport(people: [], teams: [])
         let view = ShareImportView(importData: testData)
+            .environmentObject(personService)
+            .environmentObject(teamService)
+            .environmentObject(settingsService)
         let identifiers = AccessibilityProbe.identifiers(of: view)
 
         // Should surface import UI identifiers
@@ -17,8 +26,17 @@ class ShareImportViewSnapshotTests: XCTestCase {
     }
 
     func testShareImportViewWithDataAccessibility() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
+        
         let export = try await TestDataFactory.createSampleExport()
         let view = ShareImportView(importData: export)
+            .environmentObject(personService)
+            .environmentObject(teamService)
+            .environmentObject(settingsService)
         let identifiers = AccessibilityProbe.identifiers(of: view)
 
         // Should surface import UI identifiers

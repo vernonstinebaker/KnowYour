@@ -295,22 +295,7 @@ struct TeamManagementView: View {
     
     // MARK: - Sidebar Components
     private var emptyTeamsSidebar: some View {
-        VStack(spacing: DesignTokens.Spacing.l) {
-            Image(systemName: "person.3")
-                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
-                .foregroundColor(.secondary)
-            
-            Text("No Teams")
-                .font(DesignTokens.Typography.title2)
-                .fontWeight(.semibold)
-            
-            Text("Create your first team to get started.")
-                .font(DesignTokens.Typography.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        EmptyStateComponent(configuration: .managementNoTeams())
     }
     
     private var teamsListSidebar: some View {
@@ -597,27 +582,9 @@ struct TeamManagementView: View {
     }
     
     private var emptyMembersView: some View {
-        VStack(spacing: DesignTokens.Spacing.l) {
-            Image(systemName: "person.2")
-                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
-                .foregroundColor(.secondary)
-            
-            Text("No Members")
-                .font(DesignTokens.Typography.title3)
-                .fontWeight(.semibold)
-            
-            Text("Add your first team member to get started.")
-                .font(DesignTokens.Typography.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-            
-            Button("Add Member") {
-                showingAddMemberSheet = true
-            }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("team.management.add.member.empty")
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        EmptyStateComponent(configuration: .managementNoMembers(
+            onAddMember: { showingAddMemberSheet = true }
+        ))
         .padding()
     }
     

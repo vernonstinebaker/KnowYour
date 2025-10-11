@@ -1808,6 +1808,7 @@ Spacer()
     // MARK: - Liquid Glass Toolbar Button Style
     private struct LiquidGlassToolbarButtonStyle: ButtonStyle {
         let isProminent: Bool
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
@@ -1831,7 +1832,10 @@ Spacer()
                 }
                 .opacity(configuration.isPressed ? 0.8 : 1.0)
                 .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-                .animation(.easeOut(duration: 0.1), value: configuration.isPressed)
+                .animation(
+                    reduceMotion ? nil : DesignTokens.Animation.springQuick, 
+                    value: configuration.isPressed
+                )
         }
     }
     // MARK: - Validation & Save Logic

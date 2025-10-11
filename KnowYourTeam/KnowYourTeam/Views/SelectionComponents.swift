@@ -86,8 +86,8 @@ struct SelectionActionButton: View {
          .shadow(color: .black.opacity(DesignTokens.Opacity.shadowSubtle), radius: 2, x: 0, y: 1)
         .scaleEffect(isPressed ? 0.95 : (isHovered ? 1.02 : 1.0))
          .opacity(isPressed ? DesignTokens.Opacity.buttonPressed : 1.0)
-        .animation(reduceMotion ? nil : .spring(response: 0.25, dampingFraction: 0.75), value: isPressed)
-        .animation(reduceMotion ? nil : .spring(response: 0.3, dampingFraction: 0.7), value: isHovered)
+        .animation(reduceMotion ? nil : DesignTokens.Animation.springQuick, value: isPressed)
+        .animation(reduceMotion ? nil : DesignTokens.Animation.springStandard, value: isHovered)
         .onHover { hovering in
             isHovered = hovering
         }

@@ -1,5 +1,4 @@
 import Foundation
-import SwiftUI
 import SwiftData
 
 /// Protocol defining the interface for data persistence across different storage backends

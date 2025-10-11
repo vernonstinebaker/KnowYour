@@ -30,8 +30,17 @@ final class UIErrorHandlingTests: XCTestCase {
     
     func testShareImportViewHandlesInvalidFileSelection() throws {
         // Create test data for ShareImportView
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
+        
         let testData = TeamDataExport(people: [], teams: [])
         let view = ShareImportView(importData: testData)
+            .environmentObject(personService)
+            .environmentObject(teamService)
+            .environmentObject(settingsService)
         let identifiers = AccessibilityProbe.identifiers(of: view)
 
         // Should show import UI with strategy selection
@@ -40,7 +49,7 @@ final class UIErrorHandlingTests: XCTestCase {
     
     func testShareImportViewDisplaysImportErrors() throws {
         // Create mock TeamDataExport with invalid data
-        let invalidExport = TeamDataExport(
+        _ = TeamDataExport(
             people: [],
             teams: [TeamDTO(
                 name: "", // Invalid: empty name
@@ -52,8 +61,17 @@ final class UIErrorHandlingTests: XCTestCase {
         
 
         // ShareImportView uses environment objects, create test data
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
+        
         let testData = TeamDataExport(people: [], teams: [])
         let view = ShareImportView(importData: testData)
+            .environmentObject(personService)
+            .environmentObject(teamService)
+            .environmentObject(settingsService)
         let identifiers = AccessibilityProbe.identifiers(of: view)
 
         // Should show import UI with strategy selection
@@ -121,10 +139,13 @@ final class UIErrorHandlingTests: XCTestCase {
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
         
-        let view = TeamGridView(selectedPerson: .constant(nil), openManageTeams: { })
-            .environmentObject(personService)
-            .environmentObject(teamService)
-            .environmentObject(settingsService)
+        let view = TeamGridView(
+            selectedPerson: .constant(nil), 
+            openManageTeams: { },
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
         
         let identifiers = AccessibilityProbe.identifiers(of: view)
         
@@ -212,13 +233,18 @@ final class UIErrorHandlingTests: XCTestCase {
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
         
         // Test UI can handle displaying many people/teams without crashing
         // This is a lightweight test that checks UI structure with many items
         
-        let view = TeamGridView(selectedPerson: .constant(nil), openManageTeams: { })
-            .environmentObject(personService)
-            .environmentObject(teamService)
+        let view = TeamGridView(
+            selectedPerson: .constant(nil), 
+            openManageTeams: { },
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
         
         let identifiers = AccessibilityProbe.identifiers(of: view)
         

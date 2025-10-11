@@ -62,7 +62,19 @@ struct KnowYourTeamTests {
     }
     
     @Test @MainActor func testTeamGridViewCreation() async throws {
-        let teamGridView = TeamGridView(selectedPerson: .constant(nil), openManageTeams: {})
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
+        
+        let teamGridView = TeamGridView(
+            selectedPerson: .constant(nil), 
+            openManageTeams: {},
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
         
         // Test that the view can be created without crashing
         _ = teamGridView

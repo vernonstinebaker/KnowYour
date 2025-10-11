@@ -95,25 +95,7 @@ struct TeamHistoryView: View {
     // MARK: - Empty State
     
     private var emptyStateView: some View {
-        VStack(spacing: DesignTokens.Spacing.m) {
-            Image.safeSystemName("person.2.slash")
-                .font(.system(size: 48))
-                .foregroundColor(.secondary)
-            
-            Text("No Team History")
-                .font(DesignTokens.Typography.headline)
-                .foregroundColor(.primary)
-            
-            Text("This person hasn't been assigned to any teams yet.")
-                .font(DesignTokens.Typography.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .padding(DesignTokens.Spacing.xl)
-        .cardMaterial()
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
-        .cardShadow()
-        .accessibilityIdentifier("team.history.empty.state")
+        EmptyStateComponent(configuration: .noTeamHistory())
     }
 }
 

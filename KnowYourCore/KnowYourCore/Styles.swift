@@ -110,6 +110,12 @@ public enum DesignTokens {
         public static let quick: SwiftUI.Animation = .easeInOut(duration: 0.2)
         public static let standard: SwiftUI.Animation = .easeInOut(duration: 0.3)
         public static let slow: SwiftUI.Animation = .easeInOut(duration: 0.5)
+        
+        // Spring animations for smooth interactive feedback
+        public static let springQuick: SwiftUI.Animation = .spring(response: 0.25, dampingFraction: 0.75)
+        public static let springStandard: SwiftUI.Animation = .spring(response: 0.3, dampingFraction: 0.7) 
+        public static let springGentle: SwiftUI.Animation = .spring(response: 0.4, dampingFraction: 0.8)
+        public static let springBouncy: SwiftUI.Animation = .spring(response: 0.4, dampingFraction: 0.85)
     }
     /// Error and validation styling tokens for consistent error presentation.
     public enum Validation {

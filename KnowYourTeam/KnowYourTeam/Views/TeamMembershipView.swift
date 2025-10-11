@@ -55,9 +55,12 @@ struct TeamMembershipView: View {
                 // Main content
                 if filteredMembers.isEmpty {
                     if searchText.isEmpty {
-                        emptyState
+                        EmptyStateComponent(configuration: .teamMembershipEmpty(
+                            hasAvailablePeople: !availablePeople.isEmpty,
+                            onAddMembers: availablePeople.isEmpty ? nil : { showingAddMembers = true }
+                        ))
                     } else {
-                        searchEmptyState
+                        EmptyStateComponent(configuration: .teamMemberSearchEmpty(searchText: searchText))
                     }
                 } else {
                     membersList
@@ -184,67 +187,7 @@ struct TeamMembershipView: View {
         #endif
     }
     
-    // MARK: - Empty States
-    @ViewBuilder
-    private var emptyState: some View {
-        VStack(spacing: DesignTokens.Spacing.xxxl) {
-            Spacer()
-            
-            Image(systemName: "person.3.fill")
-                .font(DesignTokens.Typography.scaledSystem(size: 64, weight: .regular, for: dynamicTypeSize))
-                .foregroundColor(.secondary)
-            
-            VStack(spacing: DesignTokens.Spacing.s) {
-                Text("No Members")
-                    .font(.title2)
-                    .fontWeight(.semibold)
-                
-                Text("This team doesn't have any members yet. Add people to this team to get started.")
-                    .font(DesignTokens.Typography.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, DesignTokens.Spacing.xxxl)
-            }
-            
-            if !availablePeople.isEmpty {
-                Button("Add Members") {
-                    showingAddMembers = true
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .accessibilityHint("Opens sheet to add people to this team")
-                .animation(reduceMotion ? nil : .default, value: showingAddMembers)
-            }
-            
-            Spacer()
-        }
-        .padding(.horizontal, DesignTokens.Spacing.l)
-    }
-    
-    @ViewBuilder
-    private var searchEmptyState: some View {
-        VStack(spacing: DesignTokens.Spacing.xl) {
-            Spacer()
-            
-            Image(systemName: "magnifyingglass")
-                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
-                .foregroundColor(.secondary)
-            
-            VStack(spacing: DesignTokens.Spacing.s) {
-                Text("No Results")
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                
-                Text("No team members match '\(searchText)'")
-                    .font(DesignTokens.Typography.body)
-                    .foregroundColor(.secondary)
-                    .accessibilityLabel("No team members found matching \(searchText)")
-            }
-            
-            Spacer()
-        }
-        .padding(.horizontal, DesignTokens.Spacing.l)
-    }
+
     
     // MARK: - Helper Functions
     private func confirmRemove(_ member: Person) {
@@ -338,9 +281,9 @@ private struct AddMembersToTeamView: View {
             VStack(spacing: 0) {
                 if filteredPeople.isEmpty {
                     if searchText.isEmpty {
-                        noAvailablePeopleEmptyState
+                        EmptyStateComponent(configuration: .allPeopleAssigned())
                     } else {
-                        searchEmptyState
+                        EmptyStateComponent(configuration: .availablePeopleSearchEmpty(searchText: searchText))
                     }
                 } else {
                     availablePeopleList
@@ -414,55 +357,7 @@ private struct AddMembersToTeamView: View {
         #endif
     }
     
-    @ViewBuilder
-    private var noAvailablePeopleEmptyState: some View {
-        VStack(spacing: DesignTokens.Spacing.xl) {
-            Spacer()
-            
-            Image(systemName: "person.3.sequence.fill")
-                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
-                .foregroundColor(.secondary)
-            
-            VStack(spacing: DesignTokens.Spacing.s) {
-                Text("All People Assigned")
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                
-                Text("Everyone is already a member of this team.")
-                    .font(DesignTokens.Typography.body)
-                    .foregroundColor(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            
-            Spacer()
-        }
-        .padding(.horizontal, DesignTokens.Spacing.l)
-    }
-    
-    @ViewBuilder
-    private var searchEmptyState: some View {
-        VStack(spacing: DesignTokens.Spacing.xl) {
-            Spacer()
-            
-            Image(systemName: "magnifyingglass")
-                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
-                .foregroundColor(.secondary)
-            
-            VStack(spacing: DesignTokens.Spacing.s) {
-                Text("No Results")
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                
-                Text("No people match '\(searchText)'")
-                    .font(DesignTokens.Typography.body)
-                    .foregroundColor(.secondary)
-                    .accessibilityLabel("No people found matching \(searchText)")
-            }
-            
-            Spacer()
-        }
-        .padding(.horizontal, DesignTokens.Spacing.l)
-    }
+
 }
 
 // MARK: - Selectable Member Row View
