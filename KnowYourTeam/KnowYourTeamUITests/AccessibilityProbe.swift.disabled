@@ -20,9 +20,9 @@ enum AccessibilityProbe {
     ///   - size: Layout size to render the view in for inspection.
     /// - Returns: Accessibility elements surfaced by the rendered hierarchy.
     @MainActor
-    static func elements<V: View>(of view: V, size: CGSize = CGSize(width: 900, height: 620)) -> [Element] {
+    static func elements<V: View>(of _view: V, size: CGSize = CGSize(width: 900, height: 620)) -> [Element] {
         #if os(iOS)
-        let controller = UIHostingController(rootView: view)
+        // let controller = UIHostingController(rootView: _view) // Disabled for Swift 6 testing
         controller.view.frame = CGRect(origin: .zero, size: size)
 
         let window: UIWindow

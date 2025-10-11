@@ -92,7 +92,20 @@ public struct PersonRowComponent: View {
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
         .cardShadows()
         .cardBorder()
-        .hoverEffects()
+        #if os(macOS)
+        .scaleEffect(isHovered ? 1.02 : 1.0)
+        .animation(
+            reduceMotion ? nil : DesignTokens.Animation.springGentle,
+            value: isHovered
+        )
+        .onHover { hovering in
+            isHovered = hovering
+        }
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                .stroke(isHovered ? DesignTokens.Gradients.cardStrokeHover : DesignTokens.Gradients.cardStroke, lineWidth: isHovered ? 1.2 : 0.8)
+        )
+        #endif
     }
 
     // MARK: - Row Style (TeamMemberRowView replacement)
@@ -340,27 +353,6 @@ private extension View {
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                     .stroke(DesignTokens.Gradients.cardStroke, lineWidth: 0.8)
             )
-        #endif
-    }
-
-    @ViewBuilder
-    func hoverEffects() -> some View {
-        #if os(macOS)
-        self
-            .scaleEffect(isHovered ? 1.02 : 1.0)
-            .animation(
-                reduceMotion ? nil : DesignTokens.Animation.springGentle,
-                value: isHovered
-            )
-            .onHover { hovering in
-                isHovered = hovering
-            }
-            .overlay(
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                    .stroke(isHovered ? DesignTokens.Gradients.cardStrokeHover : DesignTokens.Gradients.cardStroke, lineWidth: isHovered ? 1.2 : 0.8)
-            )
-        #else
-        self
         #endif
     }
 }
