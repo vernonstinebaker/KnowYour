@@ -32,6 +32,7 @@ struct ContentView: View {
                     PersonProfileView(person: person)
                 }
         }
+        .toolbarMaterial()
         .sheet(isPresented: $showingAddPerson) {
             AddPersonView(onSave: { _ in showingAddPerson = false })
                 .environmentObject(personService)
