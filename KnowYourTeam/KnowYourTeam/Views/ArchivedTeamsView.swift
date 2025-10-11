@@ -70,23 +70,7 @@ struct ArchivedTeamsView: View {
     // MARK: - Empty State
     
     private var emptyArchivedTeamsView: some View {
-        VStack(spacing: DesignTokens.Spacing.l) {
-            Image(systemName: "archivebox")
-                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
-                .foregroundColor(.secondary)
-            
-            Text("No Archived Teams")
-                .font(DesignTokens.Typography.title2)
-                .fontWeight(.semibold)
-            
-            Text("When you archive teams, they'll appear here where you can restore or permanently delete them.")
-                .font(DesignTokens.Typography.body)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityIdentifier("archived.teams.empty.state")
+        EmptyStateComponent(configuration: .archivedTeamsEmpty())
     }
     
     // MARK: - Teams List

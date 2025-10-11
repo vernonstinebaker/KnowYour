@@ -628,15 +628,10 @@ Spacer()
 
      // MARK: - Activity (Read Mode)
      private var activityReadView: some View {
-         Group {
-             if person.activities.isEmpty {
-                 emptyStateView(
-                     icon: "clock.badge.questionmark",
-                     title: "No Activity",
-                     message: "Add activities to build a timeline of key interactions."
-                 )
-                 .accessibilityIdentifier("profile.activity.empty")
-             } else {
+          Group {
+              if person.activities.isEmpty {
+                  EmptyStateComponent(configuration: .personActivityEmpty())
+              } else {
                   infoCard {
                       VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
                         let activities = person.activities.sorted { $0.startDate > $1.startDate }
@@ -985,12 +980,7 @@ Spacer()
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 if person.interests.isEmpty {
-                    emptyStateView(
-                        icon: "sparkles",
-                        title: "No Interests",
-                        message: "Add interests to better understand engagement topics."
-                    )
-                    .accessibilityIdentifier("profile.interests.empty")
+                    EmptyStateComponent(configuration: .personInterestsEmpty())
                 } else {
                     infoCard {
                          let columns = [GridItem(.adaptive(minimum: 80), spacing: DesignTokens.Spacing.s)]
@@ -1019,12 +1009,7 @@ Spacer()
     private var relationshipsReadView: some View {
         Group {
             if person.relationships.isEmpty {
-                emptyStateView(
-                    icon: "heart.text.square",
-                    title: "No Relationships",
-                    message: "Add family or personal relationships to better understand context."
-                )
-                .accessibilityIdentifier("profile.relationships.empty")
+                EmptyStateComponent(configuration: .personRelationshipsEmpty())
             } else {
                 infoCard {
          VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
@@ -1326,12 +1311,7 @@ Spacer()
     private var employmentReadView: some View {
         Group {
             if person.employmentHistory.isEmpty {
-                emptyStateView(
-                    icon: "building.2",
-                    title: "No Employment History",
-                    message: "Add past and current companies with roles to build a full timeline."
-                )
-                .accessibilityIdentifier("profile.employment.empty")
+                EmptyStateComponent(configuration: .personEmploymentEmpty())
             } else {
                 infoCard {
                     VStack(alignment: .leading, spacing: 16) {
@@ -1972,33 +1952,7 @@ Spacer()
         }
     }
 
-    // MARK: - Local Helpers (Temporary)
-    // These helper implementations unblock compilation after extracting PersonProfileView.
-    // If more sophisticated styling is needed later, migrate to shared components.
-    private func emptyStateView(icon: String, title: String, message: String) -> some View {
-        VStack(spacing: DesignTokens.Spacing.m) {
-             Image.safeSystemName(icon)
-                 .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .light, for: dynamicTypeSize))
-                 .foregroundColor(.secondary)
-            Text(title)
-                .font(.headline.weight(.semibold))
-                .foregroundColor(.primary)
-            Text(message)
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(DesignTokens.Spacing.xxl)
-        .cardMaterial()
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
-                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-        )
-        .cardShadow()
-    }
+
 
 
 }

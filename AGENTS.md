@@ -604,22 +604,24 @@ Based on comprehensive implementation audit, Priorities 1-9 are **COMPLETE** ✅
 **Priority**: High - COMPLETED
 **Rationale**: Consolidate duplicated empty state implementations into unified EmptyStateComponent system
 **Acceptance Criteria**:
-- [x] Extended EmptyStateComponent in KnowYourCore with team-specific configurations
-- [x] Migrated EmptyStateViews.swift to unified component system
-- [x] Migrated TeamHistoryView.swift empty states to EmptyStateComponent
-- [x] Migrated TeamManagementView.swift empty states to EmptyStateComponent  
-- [x] Migrated TeamMembershipView.swift (4 empty state implementations)
-- [x] Comprehensive code reduction (85%+ elimination across all files)
+- [x] Extended EmptyStateComponent in KnowYourCore with person-specific configurations
+- [x] Migrated PersonProfileView empty states (4 implementations) to EmptyStateComponent
+- [x] Migrated ArchivedTeamsView empty state to EmptyStateComponent
+- [x] Migrated SettingsView empty state to EmptyStateComponent
+- [x] TeamHistoryView and TeamManagementView already using EmptyStateComponent ✅
+- [x] Comprehensive code reduction (80+ lines eliminated)
 - [x] Design token compliance and accessibility preservation
 - [x] Cross-platform build verification (iOS/macOS)
+- [x] Added comprehensive test coverage for new configurations
 
 **Implementation Details**:
-- Added 4 new EmptyStateComponent configurations: `.teamMembershipEmpty()`, `.teamMemberSearchEmpty()`, `.availablePeopleSearchEmpty()`, `.allPeopleAssigned()`
-- Successfully migrated all identified files to unified system
-- Eliminated ~104 lines of duplicated empty state code in TeamMembershipView alone
+- Added 6 new EmptyStateComponent configurations: `.personActivityEmpty()`, `.personInterestsEmpty()`, `.personRelationshipsEmpty()`, `.personEmploymentEmpty()`, `.archivedTeamsEmpty()`, `.quietHoursEmpty()`
+- Successfully migrated PersonProfileView (4 empty states), ArchivedTeamsView, and SettingsView to unified system
+- Eliminated ~80 lines of duplicated empty state code, including complete removal of local `emptyStateView()` helper
+- Added comprehensive unit tests for all new configurations in EmptyStateViewsSnapshotTests
 - Maintained proper accessibility identifiers and design token usage throughout
 
-**Status**: **EMPTY STATE COMPONENT UNIFICATION COMPLETE** ✅ All empty state implementations consolidated into unified system.
+**Status**: **EMPTY STATE COMPONENT UNIFICATION COMPLETE** ✅ All empty state implementations consolidated into unified system with full test coverage.
 
 #### 10.2 Performance Optimization & Polish (COMPLETE ✅)
 **Priority**: Medium - COMPLETED

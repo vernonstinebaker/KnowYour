@@ -95,4 +95,64 @@ final class EmptyStateViewsSnapshotTests: XCTestCase {
         XCTAssertTrue(identifiers.contains("empty.state.add.member.button"))
         XCTAssertTrue(identifiers.contains("empty.state.add.team.button"))
     }
+
+    func testPersonActivityEmptyState() {
+        let emptyState = EmptyStateComponent(configuration: .personActivityEmpty())
+
+        let labels = AccessibilityProbe.labels(of: emptyState)
+        XCTAssertTrue(labels.contains { $0.contains("No Activity") })
+        XCTAssertTrue(labels.contains { $0.contains("Add important dates and events for this person") })
+        let identifiers = AccessibilityProbe.identifiers(of: emptyState)
+        XCTAssertTrue(identifiers.contains("profile.activity.empty"))
+    }
+
+    func testPersonInterestsEmptyState() {
+        let emptyState = EmptyStateComponent(configuration: .personInterestsEmpty())
+
+        let labels = AccessibilityProbe.labels(of: emptyState)
+        XCTAssertTrue(labels.contains { $0.contains("No Interests") })
+        XCTAssertTrue(labels.contains { $0.contains("Add hobbies and interests to learn more about this person") })
+        let identifiers = AccessibilityProbe.identifiers(of: emptyState)
+        XCTAssertTrue(identifiers.contains("profile.interests.empty"))
+    }
+
+    func testPersonRelationshipsEmptyState() {
+        let emptyState = EmptyStateComponent(configuration: .personRelationshipsEmpty())
+
+        let labels = AccessibilityProbe.labels(of: emptyState)
+        XCTAssertTrue(labels.contains { $0.contains("No Relationships") })
+        XCTAssertTrue(labels.contains { $0.contains("Add family members and close relationships") })
+        let identifiers = AccessibilityProbe.identifiers(of: emptyState)
+        XCTAssertTrue(identifiers.contains("profile.relationships.empty"))
+    }
+
+    func testPersonEmploymentEmptyState() {
+        let emptyState = EmptyStateComponent(configuration: .personEmploymentEmpty())
+
+        let labels = AccessibilityProbe.labels(of: emptyState)
+        XCTAssertTrue(labels.contains { $0.contains("No Employment History") })
+        XCTAssertTrue(labels.contains { $0.contains("Add current and past employment history") })
+        let identifiers = AccessibilityProbe.identifiers(of: emptyState)
+        XCTAssertTrue(identifiers.contains("profile.employment.empty"))
+    }
+
+    func testArchivedTeamsEmptyState() {
+        let emptyState = EmptyStateComponent(configuration: .archivedTeamsEmpty())
+
+        let labels = AccessibilityProbe.labels(of: emptyState)
+        XCTAssertTrue(labels.contains { $0.contains("No Archived Teams") })
+        XCTAssertTrue(labels.contains { $0.contains("When you archive teams, they'll appear here") })
+        let identifiers = AccessibilityProbe.identifiers(of: emptyState)
+        XCTAssertTrue(identifiers.contains("archived.teams.empty.state"))
+    }
+
+    func testQuietHoursEmptyState() {
+        let emptyState = EmptyStateComponent(configuration: .quietHoursEmpty())
+
+        let labels = AccessibilityProbe.labels(of: emptyState)
+        XCTAssertTrue(labels.contains { $0.contains("No quiet hours configured") })
+        XCTAssertTrue(labels.contains { $0.contains("Add quiet hours to prevent notifications during specific times") })
+        let identifiers = AccessibilityProbe.identifiers(of: emptyState)
+        XCTAssertTrue(identifiers.contains("quiet.hours.empty.state"))
+    }
 }

@@ -543,22 +543,7 @@ struct QuietHoursInlineEditor: View {
     
     @ViewBuilder
     private var emptyStateView: some View {
-        VStack(spacing: DesignTokens.Spacing.m) {
-             Image(systemName: "moon.zzz")
-                 .font(DesignTokens.Typography.scaledSystem(size: 32, weight: .regular, for: dynamicTypeSize))
-                 .foregroundColor(.secondary)
-            
-            Text("No quiet hours configured")
-                .font(DesignTokens.Typography.subheadline)
-                .foregroundColor(.secondary)
-            
-            Text("Add quiet hours to prevent notifications during specific times.")
-                .font(.caption)
-                .foregroundColor(.secondary)
-                .multilineTextAlignment(.center)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, DesignTokens.Spacing.xl)
+        EmptyStateComponent(configuration: .quietHoursEmpty())
     }
     
     @ViewBuilder
