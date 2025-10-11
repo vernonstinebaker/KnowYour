@@ -77,12 +77,11 @@ struct TeamGridView: View {
             GridItem(.adaptive(minimum: minCardWidth + spacing, maximum: .infinity), spacing: spacing)
         ]
         #else
-        // macOS: fixed grid with larger cards
+        // macOS: adaptive grid with larger cards
+        let minCardWidth: CGFloat = 180
         let spacing: CGFloat = DesignTokens.Layout.gridSpacing
         return [
-            GridItem(.fixed(180 + spacing), spacing: spacing),
-            GridItem(.fixed(180 + spacing), spacing: spacing),
-            GridItem(.fixed(180 + spacing), spacing: spacing)
+            GridItem(.adaptive(minimum: minCardWidth + spacing, maximum: .infinity), spacing: spacing)
         ]
         #endif
     }
@@ -368,6 +367,7 @@ struct TeamGridView: View {
                      }
                 }
             }
+            .padding(.top, DesignTokens.Spacing.m)
         }
         .scrollContentBackground(.hidden)
     }
