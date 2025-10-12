@@ -329,6 +329,22 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "quiet.hours.empty.state"
         )
     }
+
+    /// Person search empty for selection screens
+    public static func personSearchEmpty(searchText: String, isSearching: Bool) -> Self {
+        let title = isSearching ? "No Results" : "Start Searching"
+        let message: String = isSearching
+            ? "No people match '\(searchText)'"
+            : "Search by name or title to find someone."
+        return EmptyStateComponent.Configuration(
+            iconName: "magnifyingglass",
+            title: title,
+            titleFont: DesignTokens.Typography.title3,
+            message: message,
+            padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.l),
+            accessibilityIdentifier: "person.search.empty"
+        )
+    }
 }
 
 // MARK: - Style Application
