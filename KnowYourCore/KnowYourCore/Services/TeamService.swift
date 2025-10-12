@@ -114,14 +114,44 @@ public class TeamService: ObservableObject {
     
     // MARK: - Member Management
     
-    /// Add a person to a team and create membership record
+    /// Add a person to a team and create membership record (idempotent)
     public func addPersonToTeam(personId: UUID, teamId: UUID) {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
         
-        // Add to team memberIds set
-        team.addMember(personId)
+        // If already a member, ensure consistency and return (idempotent)
+        if team.memberIds.contains(personId) {
+            // Optionally ensure there is an active membership; if found, nothing to do
+            let existingActive = try? context.fetch(FetchDescriptor<TeamMembership>(
+                predicate: #Predicate<TeamMembership> { m in
+                    m.personId == personId && m.teamId == teamId && m.isActive == true
+                }
+            )).first
+            if existingActive != nil {
+                return
+            }
+            // Fall through to create a membership record to reflect state if missing
+        } else {
+            // Add to team memberIds set
+            team.addMember(personId)
+        }
         
-        // Create membership record
+        // Prevent duplicate active membership records
+        let activeMembershipFetch = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { m in
+                m.personId == personId && m.teamId == teamId && m.isActive == true
+            }
+        )
+        if let _ = try? context.fetch(activeMembershipFetch).first {
+            // Already has an active membership; ensure memberIds contains the person and exit
+            if !team.memberIds.contains(personId) {
+                team.addMember(personId)
+            }
+            saveChanges()
+            loadTeams()
+            return
+        }
+        
+        // Create new membership record
         let membership = TeamMembership(
             personId: personId,
             teamId: teamId,
@@ -130,6 +160,7 @@ public class TeamService: ObservableObject {
         context.insert(membership)
         
         saveChanges()
+        loadTeams() // Refresh published teams so UI updates member list
     }
     
     /// Remove a person from a team and close membership record
@@ -153,6 +184,7 @@ public class TeamService: ObservableObject {
         }
         
         saveChanges()
+        loadTeams() // Refresh published teams so UI updates member list
     }
     
     /// Close all membership records for a team when team is deleted

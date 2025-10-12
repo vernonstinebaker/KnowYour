@@ -4,19 +4,31 @@ import KnowYourCore
 /// View for selecting an existing person to add to a team
 struct PersonSelectionView: View {
     let onPersonSelected: (Person) -> Void
+    /// Optional team context; when provided, exclude people already in that team
+    var teamId: UUID? = nil
     
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var personService: PersonService
+    @EnvironmentObject private var teamService: TeamService
     
     @State private var searchText = ""
     @State private var isLoading = false
     @State private var people: [Person] = []
     
     private var filteredPeople: [Person] {
-        if searchText.isEmpty {
-            return people
+        // Exclude existing members if teamId provided
+        let base: [Person]
+        if let teamId = teamId {
+            let existingIds = Set(teamService.getTeamMembers(teamId: teamId))
+            base = people.filter { !existingIds.contains($0.id) }
         } else {
-            return people.filter { person in
+            base = people
+        }
+        
+        if searchText.isEmpty {
+            return base
+        } else {
+            return base.filter { person in
                 person.fullName.localizedCaseInsensitiveContains(searchText) ||
                 person.currentTitle.localizedCaseInsensitiveContains(searchText)
             }

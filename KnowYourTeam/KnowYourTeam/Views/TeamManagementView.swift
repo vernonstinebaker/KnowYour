@@ -65,6 +65,7 @@ struct TeamManagementView: View {
     @State private var selectedTeamColor: TeamColor = .blue
     @State private var showingAddTeamSheet = false
     @State private var showingAddMemberSheet = false
+    @State private var showingSelectPersonSheet = false
     @State private var showingDeleteTeamAlert = false
     @State private var showingArchivedTeamsView = false
     
@@ -149,6 +150,15 @@ struct TeamManagementView: View {
                     Text("Select a team first")
                 }
             }
+                .sheet(isPresented: $showingSelectPersonSheet) {
+                    if let team = selectedTeam {
+                        PersonSelectionView(onPersonSelected: { selectedPerson in
+                            teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
+                        }, teamId: team.id)
+                    } else {
+                        Text("Select a team first")
+                    }
+                }
             .sheet(isPresented: $showingArchivedTeamsView) {
                 ArchivedTeamsView()
                     .environmentObject(teamService)
@@ -214,6 +224,15 @@ struct TeamManagementView: View {
                 AddPersonView { person in
                     teamService.addPersonToTeam(personId: person.id, teamId: team.id)
                 }
+            } else {
+                Text("Select a team first")
+            }
+        }
+        .sheet(isPresented: $showingSelectPersonSheet) {
+            if let team = selectedTeam {
+                PersonSelectionView(onPersonSelected: { selectedPerson in
+                    teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
+                }, teamId: team.id)
             } else {
                 Text("Select a team first")
             }
@@ -521,6 +540,11 @@ struct TeamManagementView: View {
             } else {
                 membersGridView(team: team)
             }
+            
+            // Add member buttons (when not in selection mode)
+            if !isSelectionMode {
+                addMemberButtonsView()
+            }
         }
     }
     
@@ -564,19 +588,7 @@ struct TeamManagementView: View {
                 .background(.regularMaterial)
             }
             
-            // Add member button (when not in selection mode)
-            if !isSelectionMode {
-                Button {
-                    showingAddMemberSheet = true
-                } label: {
-                    HStack {
-                        Image(systemName: "plus")
-                        Text("Add Member")
-                    }
-                }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("team.management.add.member")
-            }
+            
         }
         .padding()
     }
@@ -586,6 +598,38 @@ struct TeamManagementView: View {
             onAddMember: { showingAddMemberSheet = true }
         ))
         .padding()
+    }
+    
+    private func addMemberButtonsView() -> some View {
+        VStack(spacing: DesignTokens.Spacing.s) {
+            HStack(spacing: DesignTokens.Spacing.s) {
+                // Button to create new person
+                Button {
+                    showingAddMemberSheet = true
+                } label: {
+                    HStack {
+                        Image(systemName: "person.badge.plus")
+                        Text("Create New Person")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("team.management.add.member.new")
+                
+                // Button to select from existing people
+                Button {
+                    showingSelectPersonSheet = true
+                } label: {
+                    HStack {
+                        Image(systemName: "person.2")
+                        Text("Add Existing Person")
+                    }
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("team.management.add.member.existing")
+            }
+        }
+        .padding()
+        .background(.thinMaterial)
     }
     
     private func membersGridView(team: Team) -> some View {
