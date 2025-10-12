@@ -73,26 +73,29 @@ struct AddPersonView: View {
     @ViewBuilder
     private var profileImagePreview: some View {
         if let imageData = profileImageData,
-           let platformImage = ImageProcessing.imageFromData(imageData) {
+            let platformImage = ImageProcessing.imageFromData(imageData) {
 #if os(iOS)
             Image(uiImage: platformImage)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 80, height: 80)
                 .clipShape(Circle())
+                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
 #else
             Image(nsImage: platformImage)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
                 .frame(width: 80, height: 80)
                 .clipShape(Circle())
+                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
 #endif
         } else {
             ZStack {
                 Circle()
                     .fill(Color.gray.opacity(DesignTokens.Opacity.placeholderBackground))
                     .frame(width: 80, height: 80)
-                
+                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+
                 Image(systemName: "person.fill")
                     .font(DesignTokens.Typography.scaledSystem(size: 30, weight: .regular, for: dynamicTypeSize))
                     .foregroundColor(.secondary)
@@ -107,7 +110,7 @@ struct AddPersonView: View {
                     HStack {
                         // Profile image preview
                         profileImagePreview
-                        
+
                         // Photo selection buttons
                         VStack(alignment: .leading, spacing: 8) {
 #if os(iOS)
@@ -119,7 +122,7 @@ struct AddPersonView: View {
                                 }
                                 .buttonStyle(.bordered)
                             }
-                            
+
                             PhotosPicker(
                                 selection: $selectedPhotoItem,
                                 matching: .images,
@@ -141,7 +144,7 @@ struct AddPersonView: View {
                             }
                             .buttonStyle(.bordered)
 #endif
-                            
+
                             if profileImageData != nil {
                                 Button("Remove Photo") {
                                     profileImageData = nil
@@ -151,22 +154,23 @@ struct AddPersonView: View {
                             }
                         }
                     }
-                    .padding(.vertical, 8)
-                    .disabled(isSelectingImage)
-                }
-                
+                     .padding(.vertical, 8)
+                     .disabled(isSelectingImage)
+                 }
+
                 Section("Basic Information") {
                     TextField("First Name", text: $firstName)
                         .textContentType(.givenName)
-                    
+
                     TextField("Last Name", text: $lastName)
                         .textContentType(.familyName)
-                    
+
                     TextField("Job Title", text: $currentTitle)
                         .textContentType(.jobTitle)
-                }
-            }
-            .padding(DesignTokens.Spacing.xxl)
+                 }
+             }
+             .padding(DesignTokens.Spacing.xxl)
+             .background(.ultraThinMaterial)
             .navigationTitle("Add Team Member")
 #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -215,6 +219,8 @@ struct AddPersonView: View {
                     .foregroundColor(.red)
                     .padding(DesignTokens.Spacing.s)
                     .background(.thinMaterial, in: Capsule())
+//                    .overlay(Color.red.opacity(0.1))
+//                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
                     .padding()
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }

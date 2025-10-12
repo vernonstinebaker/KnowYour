@@ -74,6 +74,9 @@ struct TeamManagementView: View {
     @State private var selectedMemberIds: Set<UUID> = []
     @State private var showingRemoveMembersAlert = false
     
+    // Layout measurement for adaptive grid
+    @State private var gridWidth: CGFloat = 0
+    
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamManagementView")
     
     var body: some View {
@@ -189,6 +192,15 @@ struct TeamManagementView: View {
                     AddPersonView { person in
                         teamService.addPersonToTeam(personId: person.id, teamId: team.id)
                     }
+                } else {
+                    Text("Select a team first")
+                }
+            }
+            .sheet(isPresented: $showingSelectPersonSheet) {
+                if let team = selectedTeam {
+                    PersonSelectionView(onPersonSelected: { selectedPerson in
+                        teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
+                    }, teamId: team.id)
                 } else {
                     Text("Select a team first")
                 }
@@ -398,30 +410,32 @@ struct TeamManagementView: View {
     }
     
     // MARK: - Detail Components
-    private var adaptiveMemberColumns: [GridItem] {
-        // Heuristic: derive column count from approximate screen width using size class + platform
+    private func adaptiveMemberColumns(for availableWidth: CGFloat) -> [GridItem] {
+        // Dynamically determine column count from available width to avoid squished rows
+        // and keep rows wide enough to prevent frequent wrapping on iPad.
+        // Account for outer padding used by the grid container.
+        let horizontalPadding = DesignTokens.Spacing.m * 2
+        let usableWidth = max(availableWidth - horizontalPadding, 0)
+
+        // Choose a reasonable minimum width per column by platform/size class
         #if os(iOS)
-        // On iPhone compact width keep 2 columns; on regular width (iPad landscape) escalate
-        let widthClass = horizontalSizeClass
-        let count: Int
-        switch widthClass {
-        case .regular:
-            // Further refine with dynamic type size (fewer columns for very large sizes)
-            if dynamicTypeSize >= .accessibility2 { count = 2 }
-            else if dynamicTypeSize >= .xxxLarge { count = 3 }
-            else { count = 4 }
-        case .compact: fallthrough
-        default:
-            count = dynamicTypeSize >= .accessibility2 ? 1 : 2
-        }
+        let baseMinWidth: CGFloat = (horizontalSizeClass == .compact) ? 280 : 340
         #else
-        // macOS: allow more columns; adjust with dynamic type.
-        let count: Int
-        if dynamicTypeSize >= .accessibility3 { count = 2 }
-        else if dynamicTypeSize >= .accessibility1 { count = 3 }
-        else { count = 5 }
+        let baseMinWidth: CGFloat = 320
         #endif
-        return Array(repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.m), count: count)
+        let minWidth = dynamicTypeSize >= .accessibility2 ? baseMinWidth + 80 : baseMinWidth
+
+        var count = Int(floor(usableWidth / minWidth))
+        count = max(1, count)
+
+        // Cap extremely wide layouts to maintain comfortable row widths
+        #if os(iOS)
+        if horizontalSizeClass == .regular { count = min(count, 4) }
+        #else
+        count = min(count, 6)
+        #endif
+
+        return Array(repeating: GridItem(.flexible(minimum: minWidth), spacing: DesignTokens.Spacing.m), count: count)
     }
     
     private func teamHeaderView(team: Team) -> some View {
@@ -624,29 +638,41 @@ struct TeamManagementView: View {
                         Text("Add Existing Person")
                     }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("team.management.add.member.existing")
             }
         }
-        .padding()
-        .background(.thinMaterial)
     }
     
     private func membersGridView(team: Team) -> some View {
-        ScrollView {
-            LazyVGrid(columns: adaptiveMemberColumns, spacing: DesignTokens.Spacing.m) {
-                 ForEach(filteredMembers) { member in
-                     PersonRowComponent(
-                         person: member,
-                         style: .row,
-                         isSelected: selectedMemberIds.contains(member.id),
-                         showSelectionIndicator: isSelectionMode,
-                         onTap: { toggleMemberSelection(member.id) }
-                     )
-                     .transition(.opacity.combined(with: .scale))
-                 }
+        let columns = adaptiveMemberColumns(for: gridWidth)
+        return ScrollView {
+            LazyVGrid(columns: columns, spacing: DesignTokens.Spacing.m) {
+                ForEach(filteredMembers) { member in
+                    PersonRowComponent(
+                        person: member,
+                        style: .row,
+                        isSelected: selectedMemberIds.contains(member.id),
+                        showSelectionIndicator: isSelectionMode,
+                        onTap: {
+                            if isSelectionMode { toggleMemberSelection(member.id) }
+                        }
+                    )
+                    .transition(.opacity.combined(with: .scale))
+                }
             }
             .padding()
+            .background(
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { gridWidth = proxy.size.width }
+                        .onChange(of: proxy.size.width) { _, newWidth in
+                            gridWidth = newWidth
+                        }
+                        .allowsHitTesting(false)
+                }
+                .allowsHitTesting(false)
+            )
         }
         .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: isSelectionMode)
     }

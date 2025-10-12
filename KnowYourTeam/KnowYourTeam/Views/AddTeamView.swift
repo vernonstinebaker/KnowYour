@@ -20,11 +20,11 @@ struct AddTeamView: View {
                 Section("Team Information") {
                     TextField("Team Name", text: $name)
                         .textContentType(.organizationName)
-                    
+
                     TextField("Description (Optional)", text: $teamDescription, axis: .vertical)
                         .lineLimit(3...6)
                 }
-                
+
                 Section("Team Color") {
                     VStack(spacing: DesignTokens.Spacing.m) {
                         // First row: Blue, Green, Orange, Red, Purple
@@ -39,7 +39,7 @@ struct AddTeamView: View {
                             }
                             Spacer() // Ensures even spacing
                         }
-                        
+
                         // Second row: Yellow, Pink, Indigo, Teal, Mint
                         HStack(spacing: DesignTokens.Spacing.s) {
                             ForEach([TeamColor.yellow, TeamColor.pink, TeamColor.indigo, TeamColor.teal, TeamColor.mint], id: \.self) { color in
@@ -57,6 +57,7 @@ struct AddTeamView: View {
                 }
             }
             .padding(DesignTokens.Spacing.xxl)
+            .background(.ultraThinMaterial)
             .navigationTitle("Add Team")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

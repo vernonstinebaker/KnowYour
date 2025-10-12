@@ -243,6 +243,11 @@ type(scope): description
 - Do not apply `.opacity()` to any Material; use gradient overlays for depth. Strokes ≤ 0.30.
 - Prefer composition (Material + gradient + stroke) via shared styles (planned) rather than reimplemented stacks
 
+### Liquid Glass Implementation Principles
+- **Avoid Over-Modification**: Do not layer excessive modifiers (overlays, shadows, backgrounds) on every element, as this clutters code and deviates from native SwiftUI intent. Apply glassy effects minimally to primary containers.
+- **Correct Pattern**: Use system materials like `.ultraThinMaterial` directly on primary containers (e.g., `Form`) for a clean, glassy effect. Avoid custom overlays and shadows unless absolutely necessary for specific visual requirements.
+- **Native First**: Stick to SwiftUI's built-in modifiers and materials as intended, rather than layering custom effects. Prioritize system materials over complex compositions.
+
 ### Core Token Usage
 
 - Spacing: use `DesignTokens.Spacing` sizes (`xs` 4, `s` 8, `m` 12, `l` 16, `xl` 20, `xxl` 24). Semantic paddings: `cardPadding` (cards/rows), `sectionPadding` (form sections), `toolbarPadding` (toolbars/menus). Default stack spacing uses `m` unless otherwise specified; use `s` for dense inline controls and `l` for section spacing and outer containers.

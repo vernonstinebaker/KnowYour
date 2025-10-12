@@ -100,6 +100,14 @@ struct TeamGridView: View {
     @State private var cachedFilteredPeople: [Person] = []
     @State private var filteringTask: Task<Void, Never>?
 
+    private struct FilterKey: Equatable {
+        let searchText: String
+        let selectedTeamId: UUID?
+        let sortField: SortField
+        let sortAscending: Bool
+        let peopleCount: Int
+    }
+
     // Sendable projection used for background filtering/sorting
     private struct PersonIndex: Sendable {
         let id: UUID
@@ -278,20 +286,14 @@ struct TeamGridView: View {
                 logger.error("Failed to load people: \(error.localizedDescription)")
             }
         }
-        // State change observers to trigger filtering updates
-        .onChange(of: searchText) { _, _ in
-            updateFilteredPeople()
-        }
-        .onChange(of: selectedTeam?.id) { _, _ in
-            updateFilteredPeople()
-        }
-        .onChange(of: sortField) { _, _ in
-            updateFilteredPeople()
-        }
-        .onChange(of: sortAscending) { _, _ in
-            updateFilteredPeople()
-        }
-        .onChange(of: personService.people.count) { _, _ in
+        // State change observer to trigger filtering updates
+        .onChange(of: FilterKey(
+            searchText: searchText,
+            selectedTeamId: selectedTeam?.id,
+            sortField: sortField,
+            sortAscending: sortAscending,
+            peopleCount: personService.people.count
+        )) {
             updateFilteredPeople()
         }
     }
