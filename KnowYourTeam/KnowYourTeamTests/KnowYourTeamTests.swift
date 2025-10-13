@@ -139,7 +139,7 @@ struct KnowYourTeamTests {
     
     @Test @MainActor func testTeamManagementViewCreation() async throws {
         // Ensure new unified TeamManagementView can be created
-        let view = TeamManagementView()
+        let view = TeamManagementView(onDismiss: {})
         _ = view
     }
     

@@ -14,10 +14,7 @@ final class TeamManagementViewSnapshotTests: XCTestCase {
         // Teardown
     }
     
-    @Test func testTeamManagementView_EmptyTeams_NoSelection() async throws {
-        let teamService = MockTeamService()
-        let personService = MockPersonService()
-        let view = TeamManagementView()
+        let view = TeamManagementView(onDismiss: {})
             .environmentObject(teamService)
             .environmentObject(personService)
             .environment(\.horizontalSizeClass, .compact)
@@ -35,7 +32,7 @@ final class TeamManagementViewSnapshotTests: XCTestCase {
     @Test func testTeamManagementView_WithTeams_CompactLayout() async throws {
         let teamService = MockTeamService()
         let personService = MockPersonService()
-        let view = TeamManagementView()
+        let view = TeamManagementView(onDismiss: {})
             .environmentObject(teamService)
             .environmentObject(personService)
             .environment(\.horizontalSizeClass, .compact)
@@ -52,7 +49,7 @@ final class TeamManagementViewSnapshotTests: XCTestCase {
     @Test func testTeamManagementView_SelectedTeam_RegularLayout() async throws {
         let teamService = MockTeamService()
         let personService = MockPersonService()
-        let view = TeamManagementView()
+        let view = TeamManagementView(onDismiss: {})
             .environmentObject(teamService)
             .environmentObject(personService)
             .environment(\.horizontalSizeClass, .regular)

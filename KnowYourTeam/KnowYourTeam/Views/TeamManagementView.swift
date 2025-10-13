@@ -48,7 +48,6 @@ struct TeamManagementView: View {
     @Environment(\.dismiss) private var dismiss
     
     // Accessibility and layout environments
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -56,6 +55,7 @@ struct TeamManagementView: View {
     
     // State
     @State private var searchText = ""
+    @State private var memberSearchText = ""
     @State private var selectedTeam: Team?
     @State private var isEditingTeam: Bool = false
     @State private var isLoading = true
@@ -74,152 +74,16 @@ struct TeamManagementView: View {
     @State private var selectedMemberIds: Set<UUID> = []
     @State private var showingRemoveMembersAlert = false
     
-    // Layout measurement for adaptive grid
-    @State private var gridWidth: CGFloat = 0
-    
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamManagementView")
     
     var body: some View {
-        iOSSplitViewLayout
-            .accessibilityIdentifier("team.management.root")
-            // Archive team alert
-            .alert("Archive Team?", isPresented: $showingDeleteTeamAlert) {
-                Button("Cancel", role: .cancel) {}
-                if let team = selectedTeam {
-                    Button("Archive", role: .destructive) {
-                        teamService.softDeleteTeam(id: team.id)
-                        // Clear selection and editing state after archive
-                        selectedTeam = nil
-                        isEditingTeam = false
-                        teamNameDraft = ""
-                        teamDescriptionDraft = ""
-                    }
-                }
-            } message: {
-                Text("This will archive the team and preserve membership history. You can restore it later from Archived Teams.")
-            }
-            // Remove members alert
-            .alert("Remove selected members?", isPresented: $showingRemoveMembersAlert) {
-                Button("Cancel", role: .cancel) {}
-                Button("Remove", role: .destructive) {
-                    removeSelectedMembers()
-                }
-            } message: {
-                Text("This will remove \(selectedMemberIds.count) selected member\(selectedMemberIds.count == 1 ? "" : "s") from the team. Membership history will be preserved.")
-            }
-            // Sync drafts when team selection changes
-            .onChange(of: selectedTeam) { _, newTeam in
-                if let team = newTeam {
-                    teamNameDraft = team.name
-                    teamDescriptionDraft = team.teamDescription ?? ""
-                    selectedTeamColor = team.color
-                } else {
-                    isEditingTeam = false
-                    teamNameDraft = ""
-                    teamDescriptionDraft = ""
-                }
-            }
-    }
-    
-    // MARK: - Layout Helpers
-    @ViewBuilder
-    private var iOSSplitViewLayout: some View {
-        #if os(iOS)
-        if horizontalSizeClass == .compact {
-            // iOS compact - use scrolling layout
-            NavigationStack {
-                iOSCompatibileLayout
-            }
-            .navigationTitle("Manage Teams")
-            .navigationBarTitleDisplayMode(.large)
-            .searchable(text: $searchText, prompt: "Search teams or members...")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-            .sheet(isPresented: $showingAddTeamSheet) {
-                AddTeamView { newTeam in
-                    teamService.addTeam(newTeam)
-                    selectedTeam = newTeam
-                }
-            }
-            .sheet(isPresented: $showingAddMemberSheet) {
-                if let team = selectedTeam {
-                    AddPersonView { person in
-                        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
-                    }
-                } else {
-                    Text("Select a team first")
-                }
-            }
-                .sheet(isPresented: $showingSelectPersonSheet) {
-                    if let team = selectedTeam {
-                        PersonSelectionView(onPersonSelected: { selectedPerson in
-                            teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
-                        }, teamId: team.id)
-                    } else {
-                        Text("Select a team first")
-                    }
-                }
-            .sheet(isPresented: $showingArchivedTeamsView) {
-                ArchivedTeamsView()
-                    .environmentObject(teamService)
-                    .frame(minWidth: 500, idealWidth: 600, maxWidth: 800, minHeight: 400, idealHeight: 500, maxHeight: 700)
-            }
-        } else {
-            // iOS regular - can use split view on iPad
-            NavigationSplitView {
-                teamManagementSidebar
-            } detail: {
-                memberManagementDetail
-            }
-            .navigationTitle("Manage Teams")
-            .searchable(text: $searchText, prompt: "Search teams or members...")
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-            .sheet(isPresented: $showingAddTeamSheet) {
-                AddTeamView { newTeam in
-                    teamService.addTeam(newTeam)
-                    selectedTeam = newTeam
-                }
-            }
-            .sheet(isPresented: $showingAddMemberSheet) {
-                if let team = selectedTeam {
-                    AddPersonView { person in
-                        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
-                    }
-                } else {
-                    Text("Select a team first")
-                }
-            }
-            .sheet(isPresented: $showingSelectPersonSheet) {
-                if let team = selectedTeam {
-                    PersonSelectionView(onPersonSelected: { selectedPerson in
-                        teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
-                    }, teamId: team.id)
-                } else {
-                    Text("Select a team first")
-                }
-            }
-            .sheet(isPresented: $showingArchivedTeamsView) {
-                ArchivedTeamsView()
-                    .environmentObject(teamService)
-                    .frame(minWidth: 500, idealWidth: 600, maxWidth: 800, minHeight: 400, idealHeight: 500, maxHeight: 700)
-            }
-        }
-        #else
-        // macOS - use split view
         NavigationSplitView {
             teamManagementSidebar
         } detail: {
             memberManagementDetail
         }
+        .accessibilityIdentifier("team.management.root")
         .navigationTitle("Manage Teams")
-        .searchable(text: $searchText, prompt: "Search teams or members...")
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done") { dismiss() }
@@ -254,8 +118,46 @@ struct TeamManagementView: View {
                 .environmentObject(teamService)
                 .frame(minWidth: 500, idealWidth: 600, maxWidth: 800, minHeight: 400, idealHeight: 500, maxHeight: 700)
         }
-        #endif
+        // Archive team alert
+        .alert("Archive Team?", isPresented: $showingDeleteTeamAlert) {
+            Button("Cancel", role: .cancel) {}
+            if let team = selectedTeam {
+                Button("Archive", role: .destructive) {
+                    teamService.softDeleteTeam(id: team.id)
+                    // Clear selection and editing state after archive
+                    selectedTeam = nil
+                    isEditingTeam = false
+                    teamNameDraft = ""
+                    teamDescriptionDraft = ""
+                }
+            }
+        } message: {
+            Text("This will archive the team and preserve membership history. You can restore it later from Archived Teams.")
+        }
+        // Remove members alert
+        .alert("Remove selected members?", isPresented: $showingRemoveMembersAlert) {
+            Button("Cancel", role: .cancel) {}
+            Button("Remove", role: .destructive) {
+                removeSelectedMembers()
+            }
+        } message: {
+            Text("This will remove \(selectedMemberIds.count) selected member\(selectedMemberIds.count == 1 ? "" : "s") from the team. Membership history will be preserved.")
+        }
+        // Sync drafts when team selection changes
+        .onChange(of: selectedTeam) { _, newTeam in
+            if let team = newTeam {
+                teamNameDraft = team.name
+                teamDescriptionDraft = team.teamDescription ?? ""
+                selectedTeamColor = team.color
+            } else {
+                isEditingTeam = false
+                teamNameDraft = ""
+                teamDescriptionDraft = ""
+            }
+        }
     }
+    
+
     
     // MARK: - Computed Properties
     private var filteredTeams: [Team] {
@@ -266,20 +168,29 @@ struct TeamManagementView: View {
         }
     }
     
-    private var filteredMembers: [Person] {
-        guard let team = selectedTeam else { return [] }
-        let memberIds = teamService.getTeamMembers(teamId: team.id)
-        let members = personService.people.filter { memberIds.contains($0.id) }
-        if searchText.isEmpty {
-            return members
-        } else {
-            return members.filter { $0.fullName.localizedCaseInsensitiveContains(searchText) }
-        }
-    }
-    
     // MARK: - Sidebar View (Left) - Team Management
     private var teamManagementSidebar: some View {
         VStack(spacing: 0) {
+            // Search field for teams
+            HStack {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.secondary)
+                TextField("Search teams...", text: $searchText)
+                    .textFieldStyle(.plain)
+                if !searchText.isEmpty {
+                    Button("Clear") {
+                        searchText = ""
+                    }
+                    .buttonStyle(.plain)
+                    .foregroundColor(.secondary)
+                    .font(DesignTokens.Typography.caption)
+                }
+            }
+            .padding(DesignTokens.Spacing.m)
+            .background(.regularMaterial)
+            
+            Divider()
+            
             // Teams List
             if filteredTeams.isEmpty {
                 emptyTeamsSidebar
@@ -330,50 +241,46 @@ struct TeamManagementView: View {
     }
     
     private var teamsListSidebar: some View {
-        ScrollView {
-            LazyVStack(spacing: DesignTokens.Spacing.s) {
-                ForEach(filteredTeams) { team in
-                    Button(action: {
-                        withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
-                            selectedTeam = team
+        List(filteredTeams, id: \.id, selection: $selectedTeam) { team in
+            Button(action: {
+                selectedTeam = team
+            }) {
+                HStack(spacing: DesignTokens.Spacing.m) {
+                    TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
+                    
+                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                        Text(team.name)
+                            .font(DesignTokens.Typography.subheadline)
+                            .fontWeight(.medium)
+                            .foregroundColor(.primary)
+                        
+                        if let description = team.teamDescription, !description.isEmpty {
+                            Text(description)
+                                .font(DesignTokens.Typography.caption)
+                                .foregroundColor(.secondary)
+                                .lineLimit(2)
                         }
-                    }) {
-                        HStack(spacing: DesignTokens.Spacing.m) {
-                            TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
-                            
-                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
-                                Text(team.name)
-                                    .font(DesignTokens.Typography.subheadline)
-                                    .fontWeight(.medium)
-                                    .foregroundColor(.primary)
-                                
-                                Text(team.teamDescription ?? "")
-                                    .font(DesignTokens.Typography.caption)
-                                    .foregroundColor(.secondary)
-                                    .lineLimit(2)
-                            }
-                            
-                            Spacer()
-                        }
-                        .padding(.horizontal, DesignTokens.Spacing.m)
-                        .padding(.vertical, DesignTokens.Spacing.s)
-                        .background(
-                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                                .fill(selectedTeam?.id == team.id ? Color.accentColor.opacity(0.1) : Color.clear)
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                                .stroke(selectedTeam?.id == team.id ? Color.accentColor.opacity(DesignTokens.Opacity.selectionStroke) : Color.clear, lineWidth: 1)
-                        )
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityIdentifier("team.management.team.select.\(team.id)")
-                    .accessibilityLabel("Select \(team.name) team")
-                    .accessibilityAddTraits(selectedTeam?.id == team.id ? .isSelected : [])
+                    
+                    Spacer()
+                    
+                    // Selection indicator
+                    if selectedTeam?.id == team.id {
+                        Image(systemName: "checkmark.circle.fill")
+                            .foregroundColor(.accentColor)
+                            .font(DesignTokens.Typography.subheadline)
+                    }
                 }
+                .padding(.vertical, DesignTokens.Spacing.xs)
+                .contentShape(Rectangle())
             }
-            .padding(.horizontal, DesignTokens.Spacing.s)
+            .buttonStyle(.plain)
+            .background(selectedTeam?.id == team.id ? Color.accentColor.opacity(0.1) : Color.clear)
+            .accessibilityIdentifier("team.management.team.select.\(team.id)")
+            .accessibilityLabel("Select \(team.name) team")
+            .tag(team)
         }
+        .listStyle(.sidebar)
     }
     
     // MARK: - Detail View (Right) - Member Management
@@ -410,32 +317,21 @@ struct TeamManagementView: View {
     }
     
     // MARK: - Detail Components
-    private func adaptiveMemberColumns(for availableWidth: CGFloat) -> [GridItem] {
-        // Dynamically determine column count from available width to avoid squished rows
-        // and keep rows wide enough to prevent frequent wrapping on iPad.
-        // Account for outer padding used by the grid container.
-        let horizontalPadding = DesignTokens.Spacing.m * 2
-        let usableWidth = max(availableWidth - horizontalPadding, 0)
-
-        // Choose a reasonable minimum width per column by platform/size class
+    private var adaptiveMemberColumns: [GridItem] {
+        // Adaptive column count based on platform and dynamic type
+        let count: Int
         #if os(iOS)
-        let baseMinWidth: CGFloat = (horizontalSizeClass == .compact) ? 280 : 340
+        // iOS: Fewer columns, NavigationSplitView handles layout automatically
+        if dynamicTypeSize >= .accessibility2 { count = 1 }
+        else if dynamicTypeSize >= .xxxLarge { count = 2 }
+        else { count = 3 }
         #else
-        let baseMinWidth: CGFloat = 320
+        // macOS: More columns for larger screens
+        if dynamicTypeSize >= .accessibility3 { count = 2 }
+        else if dynamicTypeSize >= .accessibility1 { count = 3 }
+        else { count = 5 }
         #endif
-        let minWidth = dynamicTypeSize >= .accessibility2 ? baseMinWidth + 80 : baseMinWidth
-
-        var count = Int(floor(usableWidth / minWidth))
-        count = max(1, count)
-
-        // Cap extremely wide layouts to maintain comfortable row widths
-        #if os(iOS)
-        if horizontalSizeClass == .regular { count = min(count, 4) }
-        #else
-        count = min(count, 6)
-        #endif
-
-        return Array(repeating: GridItem(.flexible(minimum: minWidth), spacing: DesignTokens.Spacing.m), count: count)
+        return Array(repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.m), count: count)
     }
     
     private func teamHeaderView(team: Team) -> some View {
@@ -449,7 +345,7 @@ struct TeamManagementView: View {
                         .font(DesignTokens.Typography.title2)
                         .fontWeight(.semibold)
                     
-                    Text("\(team.memberCount) member\(team.memberCount == 1 ? "" : "s")")
+                    Text("\(members(for: team).count) member\(members(for: team).count == 1 ? "" : "s")")
                         .font(DesignTokens.Typography.caption)
                         .foregroundColor(.secondary)
                 }
@@ -544,15 +440,16 @@ struct TeamManagementView: View {
     }
     
     private func membersContentView(team: Team) -> some View {
-        VStack(spacing: 0) {
+        let membersList = members(for: team)
+        return VStack(spacing: 0) {
             // Members toolbar with selection controls
             membersToolbarView(team: team)
             
             // Members list
-            if filteredMembers.isEmpty {
+            if membersList.isEmpty {
                 emptyMembersView
             } else {
-                membersGridView(team: team)
+                membersGridView(team: team, members: membersList)
             }
             
             // Add member buttons (when not in selection mode)
@@ -560,6 +457,7 @@ struct TeamManagementView: View {
                 addMemberButtonsView()
             }
         }
+        .searchable(text: $memberSearchText, prompt: "Search members...")
     }
     
     private func membersToolbarView(team: Team) -> some View {
@@ -577,14 +475,12 @@ struct TeamManagementView: View {
                 
                 Spacer()
                 
-                #if os(iOS)
                 // Selection mode toggle button
                 Button(isSelectionMode ? "Cancel" : "Select") {
                     toggleSelectionMode()
                 }
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("team.management.select.toggle")
-                #endif
             }
             
             // Selection action bar
@@ -638,41 +534,29 @@ struct TeamManagementView: View {
                         Text("Add Existing Person")
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.bordered)
                 .accessibilityIdentifier("team.management.add.member.existing")
             }
         }
+        .padding()
+        .background(.thinMaterial)
     }
     
-    private func membersGridView(team: Team) -> some View {
-        let columns = adaptiveMemberColumns(for: gridWidth)
-        return ScrollView {
-            LazyVGrid(columns: columns, spacing: DesignTokens.Spacing.m) {
-                ForEach(filteredMembers) { member in
-                    PersonRowComponent(
-                        person: member,
-                        style: .row,
-                        isSelected: selectedMemberIds.contains(member.id),
-                        showSelectionIndicator: isSelectionMode,
-                        onTap: {
-                            if isSelectionMode { toggleMemberSelection(member.id) }
-                        }
-                    )
-                    .transition(.opacity.combined(with: .scale))
-                }
+    private func membersGridView(team: Team, members: [Person]) -> some View {
+        ScrollView {
+            LazyVGrid(columns: adaptiveMemberColumns, spacing: DesignTokens.Spacing.m) {
+                 ForEach(members) { member in
+                     PersonRowComponent(
+                         person: member,
+                         style: .row,
+                         isSelected: selectedMemberIds.contains(member.id),
+                         showSelectionIndicator: isSelectionMode,
+                         onTap: { toggleMemberSelection(member.id) }
+                     )
+                     .transition(.opacity.combined(with: .scale))
+                 }
             }
             .padding()
-            .background(
-                GeometryReader { proxy in
-                    Color.clear
-                        .onAppear { gridWidth = proxy.size.width }
-                        .onChange(of: proxy.size.width) { _, newWidth in
-                            gridWidth = newWidth
-                        }
-                        .allowsHitTesting(false)
-                }
-                .allowsHitTesting(false)
-            )
         }
         .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: isSelectionMode)
     }
@@ -706,72 +590,18 @@ struct TeamManagementView: View {
         logger.info("🗑️ Removed \(removedCount) members from team: \(team.name)")
     }
     
-    // MARK: - iOS Layout Support (for smaller screens)
-    private var iOSCompatibileLayout: some View {
-        VStack(spacing: 0) {
-            if let team = selectedTeam {
-                // Team header on iOS
-                teamHeaderView(team: team)
-                
-                // Members content on iOS
-                membersContentView(team: team)
-            } else {
-                // No team selected on iOS - show teams list instead
-                VStack(spacing: DesignTokens.Spacing.l) {
-                    Text("Select a Team")
-                        .font(DesignTokens.Typography.title2)
-                        .fontWeight(.semibold)
-                    
-                    Text("Choose a team to manage its members.")
-                        .font(DesignTokens.Typography.body)
-                        .foregroundColor(.secondary)
-                        .multilineTextAlignment(.center)
-                    
-                    // Simplified teams list for iOS
-                    ScrollView {
-                        LazyVStack(spacing: DesignTokens.Spacing.s) {
-                            ForEach(filteredTeams) { team in
-                                Button(action: {
-                                    withAnimation(reduceMotion ? nil : DesignTokens.Animation.standard) {
-                                        selectedTeam = team
-                                    }
-                                }) {
-                                    HStack(spacing: DesignTokens.Spacing.m) {
-                                        TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
-                                        
-                                        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
-                                            Text(team.name)
-                                                .font(DesignTokens.Typography.subheadline)
-                                                .fontWeight(.medium)
-                                                .foregroundColor(.primary)
-                                            
-                                            Text(team.teamDescription ?? "")
-                                                .font(DesignTokens.Typography.caption)
-                                                .foregroundColor(.secondary)
-                                                .lineLimit(2)
-                                        }
-                                        
-                                        Spacer()
-                                        
-                                        Image(systemName: "chevron.right")
-                                            .font(.caption)
-                                            .foregroundColor(.secondary)
-                                    }
-                                    .padding(DesignTokens.Spacing.m)
-                                    .background(.regularMaterial)
-                                    .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding()
-                    }
-                }
-                .padding()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            }
+
+    
+    // MARK: - Members Helper
+    private func members(for team: Team) -> [Person] {
+        let memberIds = teamService.getTeamMembers(teamId: team.id)
+        let members = personService.people.filter { memberIds.contains($0.id) }
+        
+        if memberSearchText.isEmpty {
+            return members
+        } else {
+            return members.filter { $0.fullName.localizedCaseInsensitiveContains(memberSearchText) }
         }
-        .background(Color.secondary.opacity(0.1))
     }
 }
 

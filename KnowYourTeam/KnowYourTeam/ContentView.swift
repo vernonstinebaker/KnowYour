@@ -26,6 +26,8 @@ struct ContentView: View {
                     switch route {
                     case .manageTeams:
                         TeamManagementView()
+                            .environmentObject(teamService)
+                            .environmentObject(personService)
                     }
                 }
                         .navigationDestination(item: $selectedPerson) { person in

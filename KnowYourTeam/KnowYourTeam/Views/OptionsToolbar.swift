@@ -14,7 +14,7 @@ struct OptionsToolbar: View {
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.s) {
             Menu {
-                Button("Manage Teams") { openManageTeams() }
+                NavigationLink("Manage Teams", value: Route.manageTeams)
                 Divider()
                 Picker("Sort by", selection: $sortField) {
                     Text("First Name").tag(SortField.firstName)

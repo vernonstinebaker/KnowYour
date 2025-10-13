@@ -14,7 +14,7 @@ final class TeamManagementViewTests: XCTestCase {
     override func setUp() async throws {
         teamService = MockTeamService()
         personService = MockPersonService()
-        sut = TeamManagementView()
+        sut = TeamManagementView(onDismiss: {})
             .environmentObject(teamService)
             .environmentObject(personService)
     }

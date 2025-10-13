@@ -207,7 +207,7 @@ public struct PersonRowComponent: View {
         VStack {
             Spacer()
             VStack(spacing: DesignTokens.Spacing.xs) {
-                Text(person.displayName)
+                Text(person.fullName)
                     .font(DesignTokens.Typography.subheadline.weight(.semibold))
                     .foregroundColor(.white)
                     .lineLimit(1)
