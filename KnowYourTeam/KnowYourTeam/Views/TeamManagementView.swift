@@ -84,11 +84,6 @@ struct TeamManagementView: View {
         }
         .accessibilityIdentifier("team.management.root")
         .navigationTitle("Manage Teams")
-        .toolbar {
-            ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { dismiss() }
-            }
-        }
         .sheet(isPresented: $showingAddTeamSheet) {
             AddTeamView { newTeam in
                 teamService.addTeam(newTeam)
@@ -242,40 +237,26 @@ struct TeamManagementView: View {
     
     private var teamsListSidebar: some View {
         List(filteredTeams, id: \.id, selection: $selectedTeam) { team in
-            Button(action: {
-                selectedTeam = team
-            }) {
-                HStack(spacing: DesignTokens.Spacing.m) {
-                    TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
-                    
-                    VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
-                        Text(team.name)
-                            .font(DesignTokens.Typography.subheadline)
-                            .fontWeight(.medium)
-                            .foregroundColor(.primary)
-                        
-                        if let description = team.teamDescription, !description.isEmpty {
-                            Text(description)
-                                .font(DesignTokens.Typography.caption)
-                                .foregroundColor(.secondary)
-                                .lineLimit(2)
-                        }
-                    }
-                    
-                    Spacer()
-                    
-                    // Selection indicator
-                    if selectedTeam?.id == team.id {
-                        Image(systemName: "checkmark.circle.fill")
-                            .foregroundColor(.accentColor)
-                            .font(DesignTokens.Typography.subheadline)
+            HStack(spacing: DesignTokens.Spacing.m) {
+                TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
+
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    Text(team.name)
+                        .font(DesignTokens.Typography.subheadline)
+                        .fontWeight(.medium)
+                        .foregroundColor(.primary)
+
+                    if let description = team.teamDescription, !description.isEmpty {
+                        Text(description)
+                            .font(DesignTokens.Typography.caption)
+                            .foregroundColor(.secondary)
+                            .lineLimit(2)
                     }
                 }
-                .padding(.vertical, DesignTokens.Spacing.xs)
-                .contentShape(Rectangle())
+
+                Spacer()
             }
-            .buttonStyle(.plain)
-            .background(selectedTeam?.id == team.id ? Color.accentColor.opacity(0.1) : Color.clear)
+            .padding(.vertical, DesignTokens.Spacing.xs)
             .accessibilityIdentifier("team.management.team.select.\(team.id)")
             .accessibilityLabel("Select \(team.name) team")
             .tag(team)
@@ -285,12 +266,13 @@ struct TeamManagementView: View {
     
     // MARK: - Detail View (Right) - Member Management
     private var memberManagementDetail: some View {
-        Group {
+        ZStack {
+            Color.secondary.opacity(0.1)
             if let team = selectedTeam {
                 VStack(spacing: 0) {
                     // Team Header
                     teamHeaderView(team: team)
-                    
+
                     // Members List/Selection
                     membersContentView(team: team)
                 }
@@ -300,11 +282,11 @@ struct TeamManagementView: View {
                     Image(systemName: "person.3")
                         .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
                         .foregroundColor(.secondary)
-                    
+
                     Text("Select a Team")
                         .font(DesignTokens.Typography.title2)
                         .fontWeight(.semibold)
-                    
+
                     Text("Choose a team from the sidebar to view and manage its members.")
                         .font(DesignTokens.Typography.body)
                         .foregroundColor(.secondary)
@@ -313,7 +295,6 @@ struct TeamManagementView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .background(Color.secondary.opacity(0.1))
     }
     
     // MARK: - Detail Components
@@ -444,16 +425,18 @@ struct TeamManagementView: View {
         return VStack(spacing: 0) {
             // Members toolbar with selection controls
             membersToolbarView(team: team)
-            
+
             // Members list
             if membersList.isEmpty {
                 emptyMembersView
             } else {
                 membersGridView(team: team, members: membersList)
             }
-            
-            // Add member buttons (when not in selection mode)
-            if !isSelectionMode {
+
+            // Bottom actions
+            if isSelectionMode && !selectedMemberIds.isEmpty {
+                removeMembersButtonView()
+            } else if !isSelectionMode {
                 addMemberButtonsView()
             }
         }
@@ -472,9 +455,9 @@ struct TeamManagementView: View {
                         .font(DesignTokens.Typography.headline)
                         .fontWeight(.semibold)
                 }
-                
+
                 Spacer()
-                
+
                 // Selection mode toggle button
                 Button(isSelectionMode ? "Cancel" : "Select") {
                     toggleSelectionMode()
@@ -482,23 +465,6 @@ struct TeamManagementView: View {
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("team.management.select.toggle")
             }
-            
-            // Selection action bar
-            if isSelectionMode && !selectedMemberIds.isEmpty {
-                HStack(spacing: DesignTokens.Spacing.s) {
-                    Button("Remove \(selectedMemberIds.count)") {
-                        showingRemoveMembersAlert = true
-                    }
-                    .buttonStyle(.bordered)
-                    .accessibilityIdentifier("team.management.remove.selected")
-                    
-                    Spacer()
-                }
-                .padding()
-                .background(.regularMaterial)
-            }
-            
-            
         }
         .padding()
     }
@@ -524,7 +490,7 @@ struct TeamManagementView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("team.management.add.member.new")
-                
+
                 // Button to select from existing people
                 Button {
                     showingSelectPersonSheet = true
@@ -534,12 +500,22 @@ struct TeamManagementView: View {
                         Text("Add Existing Person")
                     }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("team.management.add.member.existing")
             }
         }
         .padding()
-        .background(.thinMaterial)
+    }
+
+    private func removeMembersButtonView() -> some View {
+        VStack(spacing: DesignTokens.Spacing.s) {
+            Button("Remove \(selectedMemberIds.count) Member\(selectedMemberIds.count == 1 ? "" : "s")") {
+                showingRemoveMembersAlert = true
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("team.management.remove.selected")
+        }
+        .padding()
     }
     
     private func membersGridView(team: Team, members: [Person]) -> some View {
