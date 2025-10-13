@@ -52,11 +52,12 @@ struct TeamManagementView: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     
     // State
     @State private var searchText = ""
     @State private var memberSearchText = ""
-    @State private var selectedTeam: Team?
+    @State private var selectedTeamId: UUID?
     @State private var isEditingTeam: Bool = false
     @State private var isLoading = true
     @State private var errorMessages: [String] = []
@@ -68,6 +69,8 @@ struct TeamManagementView: View {
     @State private var showingSelectPersonSheet = false
     @State private var showingDeleteTeamAlert = false
     @State private var showingArchivedTeamsView = false
+    @State private var isInitialLoad = true
+    @State private var displayedTeams: [Team] = []
     
     // Multi-select state for member management
     @State private var isSelectionMode = false
@@ -82,12 +85,13 @@ struct TeamManagementView: View {
         } detail: {
             memberManagementDetail
         }
-        .accessibilityIdentifier("team.management.root")
-        .navigationTitle("Manage Teams")
-        .sheet(isPresented: $showingAddTeamSheet) {
+         .accessibilityIdentifier("team.management.root")
+         .navigationTitle("Manage Teams")
+         .sheet(isPresented: $showingAddTeamSheet) {
             AddTeamView { newTeam in
                 teamService.addTeam(newTeam)
-                selectedTeam = newTeam
+                selectedTeamId = newTeam.id
+                teamService.selectTeam(id: newTeam.id)
             }
         }
         .sheet(isPresented: $showingAddMemberSheet) {
@@ -120,7 +124,8 @@ struct TeamManagementView: View {
                 Button("Archive", role: .destructive) {
                     teamService.softDeleteTeam(id: team.id)
                     // Clear selection and editing state after archive
-                    selectedTeam = nil
+                    selectedTeamId = nil
+                    teamService.selectTeam(id: nil)
                     isEditingTeam = false
                     teamNameDraft = ""
                     teamDescriptionDraft = ""
@@ -150,44 +155,55 @@ struct TeamManagementView: View {
                 teamDescriptionDraft = ""
             }
         }
+        .onChange(of: selectedTeamId) { _, newId in
+            if teamService.selectedTeamId != newId { teamService.selectTeam(id: newId) }
+        }
+        .onChange(of: teamService.selectedTeamId) { _, newId in
+            if selectedTeamId != newId { selectedTeamId = newId }
+        }
+        .onAppear {
+            if isInitialLoad {
+                updateDisplayedTeams()
+                // Clear invalid service selection first
+                if let serviceId = teamService.selectedTeamId,
+                   teamService.team(for: serviceId) == nil {
+                    teamService.selectTeam(id: nil)
+                }
+                
+                // Auto-select only on split platforms (macOS/iPad); start fresh on iPhone
+                if selectedTeamId == nil && horizontalSizeClass != .compact {
+                    selectedTeamId = teamService.selectedTeamId ?? displayedTeams.first?.id
+                }
+                isInitialLoad = false
+            }
+        }
+        .onChange(of: teamService.teams) {
+            updateDisplayedTeams()
+        }
+        .onChange(of: searchText) {
+            updateDisplayedTeams()
+        }
     }
     
-
+    private func updateDisplayedTeams() {
+        if searchText.isEmpty {
+            displayedTeams = teamService.teams.sorted { $0.name < $1.name }
+        } else {
+            displayedTeams = teamService.teams.filter { $0.name.localizedCaseInsensitiveContains(searchText) }.sorted { $0.name < $1.name }
+        }
+    }
     
     // MARK: - Computed Properties
-    private var filteredTeams: [Team] {
-        if searchText.isEmpty {
-            return teamService.teams.sorted { $0.name < $1.name }
-        } else {
-            return teamService.teams.filter { $0.name.localizedCaseInsensitiveContains(searchText) }.sorted { $0.name < $1.name }
-        }
+    private var selectedTeam: Team? {
+        guard let id = selectedTeamId else { return nil }
+        return teamService.team(for: id)
     }
     
     // MARK: - Sidebar View (Left) - Team Management
     private var teamManagementSidebar: some View {
         VStack(spacing: 0) {
-            // Search field for teams
-            HStack {
-                Image(systemName: "magnifyingglass")
-                    .foregroundColor(.secondary)
-                TextField("Search teams...", text: $searchText)
-                    .textFieldStyle(.plain)
-                if !searchText.isEmpty {
-                    Button("Clear") {
-                        searchText = ""
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundColor(.secondary)
-                    .font(DesignTokens.Typography.caption)
-                }
-            }
-            .padding(DesignTokens.Spacing.m)
-            .background(.regularMaterial)
-            
-            Divider()
-            
-            // Teams List
-            if filteredTeams.isEmpty {
+
+            if displayedTeams.isEmpty {
                 emptyTeamsSidebar
             } else {
                 teamsListSidebar
@@ -236,7 +252,7 @@ struct TeamManagementView: View {
     }
     
     private var teamsListSidebar: some View {
-        List(filteredTeams, id: \.id, selection: $selectedTeam) { team in
+        List(displayedTeams, id: \.id, selection: $selectedTeamId) { team in
             HStack(spacing: DesignTokens.Spacing.m) {
                 TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
 
@@ -250,7 +266,7 @@ struct TeamManagementView: View {
                         Text(description)
                             .font(DesignTokens.Typography.caption)
                             .foregroundColor(.secondary)
-                            .lineLimit(2)
+                            .lineLimit(1)
                     }
                 }
 
@@ -259,7 +275,8 @@ struct TeamManagementView: View {
             .padding(.vertical, DesignTokens.Spacing.xs)
             .accessibilityIdentifier("team.management.team.select.\(team.id)")
             .accessibilityLabel("Select \(team.name) team")
-            .tag(team)
+            .contentShape(Rectangle())
+            .tag(team.id)
         }
         .listStyle(.sidebar)
     }
@@ -267,7 +284,7 @@ struct TeamManagementView: View {
     // MARK: - Detail View (Right) - Member Management
     private var memberManagementDetail: some View {
         ZStack {
-            Color.secondary.opacity(0.1)
+//            Color.secondary.opacity(0.1)
             if let team = selectedTeam {
                 VStack(spacing: 0) {
                     // Team Header
@@ -298,23 +315,6 @@ struct TeamManagementView: View {
     }
     
     // MARK: - Detail Components
-    private var adaptiveMemberColumns: [GridItem] {
-        // Adaptive column count based on platform and dynamic type
-        let count: Int
-        #if os(iOS)
-        // iOS: Fewer columns, NavigationSplitView handles layout automatically
-        if dynamicTypeSize >= .accessibility2 { count = 1 }
-        else if dynamicTypeSize >= .xxxLarge { count = 2 }
-        else { count = 3 }
-        #else
-        // macOS: More columns for larger screens
-        if dynamicTypeSize >= .accessibility3 { count = 2 }
-        else if dynamicTypeSize >= .accessibility1 { count = 3 }
-        else { count = 5 }
-        #endif
-        return Array(repeating: GridItem(.flexible(), spacing: DesignTokens.Spacing.m), count: count)
-    }
-    
     private func teamHeaderView(team: Team) -> some View {
         VStack(spacing: DesignTokens.Spacing.l) {
             // Team info
@@ -519,20 +519,22 @@ struct TeamManagementView: View {
     }
     
     private func membersGridView(team: Team, members: [Person]) -> some View {
-        ScrollView {
-            LazyVGrid(columns: adaptiveMemberColumns, spacing: DesignTokens.Spacing.m) {
-                 ForEach(members) { member in
-                     PersonRowComponent(
-                         person: member,
-                         style: .row,
-                         isSelected: selectedMemberIds.contains(member.id),
-                         showSelectionIndicator: isSelectionMode,
-                         onTap: { toggleMemberSelection(member.id) }
-                     )
-                     .transition(.opacity.combined(with: .scale))
-                 }
+        // Adaptive grid of compact row-style member tiles (previous look), wraps by width
+        let columns = [GridItem(.adaptive(minimum: 260, maximum: 340), spacing: DesignTokens.Spacing.m)]
+        return ScrollView {
+            LazyVGrid(columns: columns, alignment: .leading, spacing: DesignTokens.Spacing.m) {
+                ForEach(members) { member in
+                    PersonRowComponent(
+                        person: member,
+                        style: .row,
+                        isSelected: selectedMemberIds.contains(member.id),
+                        showSelectionIndicator: isSelectionMode,
+                        onTap: { toggleMemberSelection(member.id) }
+                    )
+                    .transition(.opacity.combined(with: .scale))
+                }
             }
-            .padding()
+            .padding(DesignTokens.Spacing.m)
         }
         .animation(reduceMotion ? nil : DesignTokens.Animation.standard, value: isSelectionMode)
     }

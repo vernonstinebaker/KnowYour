@@ -214,6 +214,15 @@ type(scope): description
 
 ---
 
+## Navigation Patterns
+
+- Split view: use `NavigationSplitView` with `@State private var selectedTeamId: UUID?`, bind `.navigationSplitViewColumnVisibility($columnVisibility)`, and set `.navigationSplitViewPreferredColumn(.sidebar)` for compact-width sidebar-first behavior.
+- Selection: drive the sidebar `List` with `List(filteredTeams, id: \.id, selection: $selectedTeamId)`; apply `.tag(team.id)` to each row and add `.contentShape(Rectangle()).onTapGesture { selectedTeamId = team.id }` as an iOS tap fallback.
+- Selected model: compute `selectedTeam` from the service (`teamService.team(for:)`) via `selectedTeamId` instead of binding to a `Team` instance directly.
+- Sync service: keep selection synchronized with `TeamService` using three hooks: `onChange(selectedTeam)` (update drafts and call `teamService.selectTeam(id:)`), `onChange(selectedTeamId)` (mirror to service), and `onChange(teamService.selectedTeamId)` (mirror to local state).
+- Lifecycle: on appear, initialize `selectedTeamId` from `teamService.selectedTeamId ?? filteredTeams.first?.id` to ensure a deterministic selection.
+- Mutations: after creating a team set both `selectedTeamId` and `teamService.selectTeam(id:)`; after archiving, clear both and reset editing/draft state.
+
 ## Liquid Glass Tokenization
 
 ### Goals

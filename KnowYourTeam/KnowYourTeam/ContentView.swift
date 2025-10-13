@@ -28,6 +28,9 @@ struct ContentView: View {
                         TeamManagementView()
                             .environmentObject(teamService)
                             .environmentObject(personService)
+                        #if os(iOS)
+                            .navigationBarTitleDisplayMode(.inline)
+                        #endif
                     }
                 }
                         .navigationDestination(item: $selectedPerson) { person in
