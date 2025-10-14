@@ -47,7 +47,7 @@ public class DataExportService {
     }
     
     /// Creates an export for specific team
-    public enum ExportScope: Equatable {
+    public enum ExportScope: Equatable, Hashable {
         case all
         case team(UUID)
     }

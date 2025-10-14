@@ -51,6 +51,7 @@ struct KnowYourTeamApp: App {
     private let notificationService: NotificationService
     private let reminderService: ReminderService
     private let profileImageSelector: ProfileImageSelecting
+    private let router: Router
     
     @MainActor
     init() {
@@ -96,7 +97,11 @@ struct KnowYourTeamApp: App {
         #endif
         Self.logger.info("✅ ProfileImageSelector created")
 
-        
+        Self.logger.info("🧭 Creating Router")
+        router = Router()
+        Self.logger.info("✅ Router created")
+
+
         Self.logger.info("🎉 KnowYourTeamApp.init() completed successfully")
     }
     
@@ -109,6 +114,7 @@ struct KnowYourTeamApp: App {
                 .environmentObject(settingsService)
                 .environmentObject(notificationService)
                 .environmentObject(reminderService)
+                .environmentObject(router)
                 .environment(\.profileImageSelector, profileImageSelector)
         }
         
@@ -121,6 +127,7 @@ struct KnowYourTeamApp: App {
                 .environmentObject(settingsService)
                 .environmentObject(notificationService)
                 .environmentObject(reminderService)
+                .environmentObject(router)
                 .environment(\.profileImageSelector, profileImageSelector)
         }
         .menuBarExtraStyle(.window)

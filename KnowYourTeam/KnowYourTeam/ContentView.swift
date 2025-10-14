@@ -3,7 +3,7 @@ import SwiftData
 import KnowYourCore
 import os.log
 
-enum Route: Hashable, Sendable { case manageTeams }
+public 
 
 struct ContentView: View {
     @EnvironmentObject private var reminderService: ReminderService
@@ -11,17 +11,16 @@ struct ContentView: View {
     @EnvironmentObject private var settingsService: SettingsService
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
+    @EnvironmentObject private var router: Router
 
-    @State private var selectedPerson: Person? = nil
-    @State private var path = NavigationPath() // holds Person + Route destinations
     @State private var showingAddTeam = false
     @State private var showingAddPerson = false
 
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
     
-    var body: some View {
-        NavigationStack(path: $path) {
-            TeamGridView(selectedPerson: $selectedPerson, openManageTeams: { path.append(Route.manageTeams) }, personService: personService, teamService: teamService, settingsService: settingsService)
+    public var body: some View {
+        NavigationStack(path: $router.path) {
+            TeamGridView(personService: personService, teamService: teamService, settingsService: settingsService)
                 .navigationDestination(for: Route.self) { route in
                     switch route {
                     case .manageTeams:
@@ -31,22 +30,22 @@ struct ContentView: View {
                         #if os(iOS)
                             .navigationBarTitleDisplayMode(.inline)
                         #endif
+                     case .personProfile(let personId):
+                         PersonProfileDestination(personId: personId)
+                    case .addPerson:
+                        AddPersonView { person in
+                            Task { try await personService.savePerson(person) }
+                            showingAddPerson = false
+                        }
+                    case .addTeam:
+                        AddTeamView { team in
+                            Task { try await teamService.saveTeam(team) }
+                            showingAddTeam = false
+                        }
+                    case .settings:
+                        SettingsView()
                     }
                 }
-                        .navigationDestination(item: $selectedPerson) { person in
-                            PersonProfileView(person: person)
-                        }
-                }
-                .sheet(isPresented: $showingAddPerson) {
-                    AddPersonView(onSave: { _ in showingAddPerson = false })
-                        .environmentObject(personService)                .environmentObject(teamService)
-        }
-        .sheet(isPresented: $showingAddTeam) {
-            AddTeamView(onSave: { team in
-                teamService.addTeam(team)
-                showingAddTeam = false
-            })
-                .environmentObject(teamService)
         }
         .onAppear {
             logger.info("👁️ ContentView appeared")
@@ -56,23 +55,36 @@ struct ContentView: View {
             // Listen for notifications from menubar
             NotificationCenter.default.addObserver(forName: NSNotification.Name("OpenPersonProfile"), object: nil, queue: .main) { notification in
                 if let personId = notification.object as? UUID {
-                    Task { @MainActor in
-                        if let person = try? await personService.getPerson(withId: personId) {
-                                selectedPerson = person
-                        }
-                    }
+                    router.showPersonProfileId(personId)
                 }
             }
             NotificationCenter.default.addObserver(forName: NSNotification.Name("AddPerson"), object: nil, queue: .main) { _ in
-                showingAddPerson = true
+                router.showAddPerson()
             }
             NotificationCenter.default.addObserver(forName: NSNotification.Name("AddTeam"), object: nil, queue: .main) { _ in
-                showingAddTeam = true
+                router.showAddTeam()
             }
             NotificationCenter.default.addObserver(forName: NSNotification.Name("OpenManageTeams"), object: nil, queue: .main) { _ in
-                Task { @MainActor in
-                    path.append(Route.manageTeams)
-                }
+                router.showTeamManagement()
+            }
+        }
+    }
+
+    /// Async destination view for person profile that loads the person
+    private struct PersonProfileDestination: View {
+        let personId: Person.ID
+        @EnvironmentObject private var personService: PersonService
+
+        @State private var person: Person?
+
+        var body: some View {
+            if let person = person {
+                PersonProfileView(person: person)
+            } else {
+                ProgressView("Loading person...")
+                    .task {
+                        person = try? await personService.getPerson(withId: personId)
+                    }
             }
         }
     }
@@ -105,10 +117,10 @@ struct ContentView: View {
     let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
-    
+
     // Create persistence service and services
     let persistenceService = InMemoryPersistenceService()
-    
+
     ContentView()
         .environmentObject(PersonService(persistenceService: persistenceService))
         .environmentObject(TeamService(container: container))
@@ -120,4 +132,5 @@ struct ContentView: View {
             settingsService: SettingsService(persistenceService: persistenceService),
             quietHoursEngine: QuietHoursEngine()
         ))
+        .environmentObject(Router())
 }

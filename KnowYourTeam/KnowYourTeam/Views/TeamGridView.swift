@@ -10,13 +10,12 @@ import UIKit
 
 /// Main view displaying the team members in a grid layout
 struct TeamGridView: View {
-    @Binding var selectedPerson: Person?
-    let openManageTeams: () -> Void
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamGridView")
 
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
+    @EnvironmentObject private var router: Router
 
     // Accessibility environment variables
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
@@ -51,12 +50,10 @@ struct TeamGridView: View {
     @State private var sortAscending = true
     @State private var showingShareExport = false
     @State private var showingAddMenu = false
-    
+
     @StateObject private var importCoordinator: ImportCoordinator
-    
-    init(selectedPerson: Binding<Person?>, openManageTeams: @escaping () -> Void, personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
-        self._selectedPerson = selectedPerson
-        self.openManageTeams = openManageTeams
+
+    init(personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
         self._importCoordinator = StateObject(wrappedValue: ImportCoordinator(
             personService: personService,
             teamService: teamService,
@@ -363,9 +360,9 @@ struct TeamGridView: View {
                                   } else {
                                       selectedPeople.insert(person.id)
                                   }
-                              } else {
-                                  selectedPerson = person
-                              }
+                               } else {
+                                   router.showPersonProfile(person)
+                               }
                           }
                      }
                 }
@@ -420,15 +417,14 @@ struct TeamGridView: View {
             )
         }
          ToolbarItemGroup(placement: .navigationBarTrailing) {
-            OptionsToolbar(
-                showingSettings: $showingSettings,
-                sortField: $sortField,
-                sortAscending: $sortAscending,
-                selectedTeam: selectedTeam,
-                 openShareExport: { showingShareExport = true },
-                 showImportDialog: { importCoordinator.showingImportPicker = true },
-                 openManageTeams: { openManageTeams() }
-            )
+             OptionsToolbar(
+                  showingSettings: $showingSettings,
+                  sortField: $sortField,
+                  sortAscending: $sortAscending,
+                  selectedTeam: selectedTeam,
+                   openShareExport: { showingShareExport = true },
+                   showImportDialog: { importCoordinator.showingImportPicker = true }
+             )
         }
         #else
         ToolbarItemGroup(placement: .automatic) {
@@ -441,15 +437,14 @@ struct TeamGridView: View {
             )
         }
          ToolbarItemGroup(placement: .automatic) {
-            OptionsToolbar(
-                showingSettings: $showingSettings,
-                sortField: $sortField,
-                sortAscending: $sortAscending,
-                selectedTeam: selectedTeam,
-                 openShareExport: { showingShareExport = true },
-                 showImportDialog: { importCoordinator.startImport() },
-                 openManageTeams: { openManageTeams() }
-            )
+             OptionsToolbar(
+                 showingSettings: $showingSettings,
+                  sortField: $sortField,
+                  sortAscending: $sortAscending,
+                  selectedTeam: selectedTeam,
+                   openShareExport: { showingShareExport = true },
+                   showImportDialog: { importCoordinator.startImport() }
+             )
         }
         #endif
     }
@@ -474,8 +469,9 @@ struct TeamGridView: View {
     let teamService = TeamService(container: container)
     let settingsService = SettingsService(persistenceService: persistenceService)
 
-    TeamGridView(selectedPerson: .constant(nil), openManageTeams: {}, personService: personService, teamService: teamService, settingsService: settingsService)
+    TeamGridView(personService: personService, teamService: teamService, settingsService: settingsService)
         .environmentObject(personService)
         .environmentObject(teamService)
         .environmentObject(settingsService)
+        .environmentObject(Router())
 }

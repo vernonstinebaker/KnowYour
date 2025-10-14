@@ -69,8 +69,6 @@ struct KnowYourTeamTests {
         let settingsService = SettingsService(persistenceService: persistence)
         
         let teamGridView = TeamGridView(
-            selectedPerson: .constant(nil), 
-            openManageTeams: {},
             personService: personService,
             teamService: teamService,
             settingsService: settingsService
@@ -139,7 +137,7 @@ struct KnowYourTeamTests {
     
     @Test @MainActor func testTeamManagementViewCreation() async throws {
         // Ensure new unified TeamManagementView can be created
-        let view = TeamManagementView(onDismiss: {})
+        let view = TeamManagementView()
         _ = view
     }
     

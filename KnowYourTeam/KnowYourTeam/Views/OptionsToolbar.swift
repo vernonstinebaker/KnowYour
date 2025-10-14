@@ -6,15 +6,15 @@ struct OptionsToolbar: View {
     @Binding var sortField: SortField
     @Binding var sortAscending: Bool
     @EnvironmentObject private var settingsService: SettingsService
+    @EnvironmentObject private var router: Router
     let selectedTeam: Team?
     let openShareExport: () -> Void
     let showImportDialog: () -> Void
-    let openManageTeams: () -> Void
     
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.s) {
             Menu {
-                NavigationLink("Manage Teams", value: Route.manageTeams)
+                Button { router.showTeamManagement() } label: { Label("Manage Teams", systemImage: "person.3") }
                 Divider()
                 Picker("Sort by", selection: $sortField) {
                     Text("First Name").tag(SortField.firstName)
