@@ -107,16 +107,19 @@ public final class Router: ObservableObject {
 
     /// Navigate to team management
     public func showTeamManagement() {
+        logger.info("showTeamManagement called")
         navigate(to: .manageTeams)
     }
 
     /// Navigate to add person
     public func showAddPerson() {
+        logger.info("showAddPerson called")
         navigate(to: .addPerson)
     }
 
     /// Navigate to add team
     public func showAddTeam() {
+        logger.info("showAddTeam called")
         navigate(to: .addTeam)
     }
 
