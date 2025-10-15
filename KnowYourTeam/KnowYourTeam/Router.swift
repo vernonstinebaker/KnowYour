@@ -46,6 +46,53 @@ public final class Router: ObservableObject {
         navigate(to: route)
     }
 
+    // MARK: - Deep Linking
+
+    /// Handle deep link URL and navigate accordingly
+    public func handleDeepLink(_ url: URL) -> Bool {
+        guard url.scheme == "knowyour" else { return false }
+
+        let pathComponents = url.pathComponents
+        guard pathComponents.count >= 2 else { return false }
+
+        let routeType = pathComponents[1] // e.g., "person", "team"
+
+        switch routeType {
+        case "person":
+            if pathComponents.count >= 3,
+               let personId = UUID(uuidString: pathComponents[2]) {
+                navigate(to: .personProfile(personId))
+                logger.info("Handled deep link to person: \(personId)")
+                return true
+            }
+        case "team":
+            if pathComponents.count >= 3,
+               let teamId = UUID(uuidString: pathComponents[2]) {
+                // For now, navigate to team management - could be expanded to specific team view
+                navigate(to: .manageTeams)
+                logger.info("Handled deep link to team: \(teamId)")
+                return true
+            }
+        case "addPerson":
+            navigate(to: .addPerson)
+            logger.info("Handled deep link to add person")
+            return true
+        case "addTeam":
+            navigate(to: .addTeam)
+            logger.info("Handled deep link to add team")
+            return true
+        case "settings":
+            navigate(to: .settings)
+            logger.info("Handled deep link to settings")
+            return true
+        default:
+            break
+        }
+
+        logger.warning("Unhandled deep link: \(url)")
+        return false
+    }
+
     // MARK: - Convenience Methods
 
     /// Navigate to person profile

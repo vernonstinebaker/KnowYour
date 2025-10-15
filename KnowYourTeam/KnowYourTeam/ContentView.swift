@@ -13,6 +13,7 @@ struct ContentView: View {
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var commandCenter: CommandCenter
+    @Environment(\.openURL) private var openURL
 
     @SceneStorage("navigationPath") private var storedPathData: Data?
 
@@ -46,6 +47,16 @@ struct ContentView: View {
                         SettingsView()
                     }
                 }
+        }
+        .onOpenURL { url in
+            logger.info("🔗 Received openURL: \(url)")
+            if router.handleDeepLink(url) {
+                logger.info("✅ Deep link handled successfully")
+            } else {
+                logger.warning("❌ Failed to handle deep link: \(url)")
+                // Fall back to default behavior
+                openURL(url)
+            }
         }
         .onReceive(commandCenter.$latestCommand) { command in
             guard let command = command else { return }

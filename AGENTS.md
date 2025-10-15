@@ -350,10 +350,10 @@ Text(subtitle)
   - Restore path in ContentView.onAppear with validation
   - Handle invalid routes (missing entities) by filtering them out
   - Test app relaunch with preserved navigation state
-- [ ] **Deep Linking**: Implement URL → Route mapping for universal links
-  - Add URL parsing logic in Router or separate DeepLinkHandler
-  - Support knowyour://person/{id}, knowyour://team/{id}, etc.
-  - Integrate with ScenePhase or openURL environment
+- [x] **Deep Linking**: Implement URL → Route mapping for universal links
+  - Add URL parsing logic in Router.handleDeepLink()
+  - Support knowyour://person/{id}, knowyour://team/{id}, knowyour://addPerson, knowyour://addTeam, knowyour://settings
+  - Integrate with ContentView.onOpenURL environment
   - Test universal link handling
 - [ ] **Multi-Window Support**: Enable independent macOS windows
   - Modify router to support multiple NavigationPath instances
