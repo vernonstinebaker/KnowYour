@@ -50,6 +50,7 @@ public class DataExportService {
     public enum ExportScope: Equatable, Hashable {
         case all
         case team(UUID)
+        case person(UUID)
     }
     
     public struct ExportOptions: Equatable {
@@ -192,6 +193,16 @@ public class DataExportService {
             let filteredMemberships = teamMembershipDTOs.filter { $0.teamId == id }
             let settings = options.includeSettings ? settingsDTO : nil
             return TeamDataExport(people: filteredPeople, teams: filteredTeams, teamMemberships: filteredMemberships, settings: settings)
+        case .person(let id):
+            let filteredPeople = personDTOs.filter { $0.id == id }
+            // Include teams that this person is a member of
+            let personTeams = teamDTOs.filter { team in
+                team.memberIds.contains(id)
+            }
+            // Include membership history for this person
+            let filteredMemberships = teamMembershipDTOs.filter { $0.personId == id }
+            let settings = options.includeSettings ? settingsDTO : nil
+            return TeamDataExport(people: filteredPeople, teams: personTeams, teamMemberships: filteredMemberships, settings: settings)
         }
     }
     
@@ -274,6 +285,16 @@ public class DataExportService {
             let filteredMemberships = snapshot.teamMemberships.filter { $0.teamId == id }
             let filteredSettings = options.includeSettings ? settingsDTO : nil
             result = TeamDataExport(people: filteredPeople, teams: filteredTeams, teamMemberships: filteredMemberships, settings: filteredSettings)
+        case .person(let id):
+            let filteredPeople = snapshot.peopleData.filter { $0.id == id }
+            // Include teams that this person is a member of
+            let personTeams = snapshot.teamsData.filter { team in
+                team.memberIds.contains(id)
+            }
+            // Include membership history for this person
+            let filteredMemberships = snapshot.teamMemberships.filter { $0.personId == id }
+            let filteredSettings = options.includeSettings ? settingsDTO : nil
+            result = TeamDataExport(people: filteredPeople, teams: personTeams, teamMemberships: filteredMemberships, settings: filteredSettings)
         }
         
         progress?(1.0) // 100% - Export complete

@@ -34,7 +34,9 @@ struct PersonProfileView: View {
     }
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
-    
+
+    private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "PersonProfileView")
+
     // Editing State
     @State private var isEditing = false
     @State private var session: PersonEditSession? = nil
@@ -57,9 +59,9 @@ struct PersonProfileView: View {
     
     private enum ProfileTab: String, CaseIterable {
         case overview = "Overview"
+        case teams = "Teams"
         case relationships = "Relationships"
         case employment = "Employment"
-        case teams = "Teams"
         case activity = "Activity"
     }
     
@@ -233,8 +235,9 @@ struct PersonProfileView: View {
              // Quick Actions
              VStack(spacing: DesignTokens.Spacing.l) {
                 quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile)
-                quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
-                quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
+                // TODO: Consider adding back email/calendar integration later
+                // quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
+                // quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
             }
             .padding(.horizontal, DesignTokens.Spacing.xxl)
             .padding(.vertical, DesignTokens.Spacing.xxl)
@@ -1872,19 +1875,56 @@ Spacer()
     
     // MARK: - Quick Actions
     private func shareProfile() {
-        #if os(macOS)
-        let pasteboard = NSPasteboard.general
-        pasteboard.clearContents()
-        let shareText = "\(person.fullName)\n\(person.currentTitle)"
-        pasteboard.setString(shareText, forType: .string)
-        #else
-        let shareText = "\(person.fullName)\n\(person.currentTitle)"
-        let activityVC = UIActivityViewController(activityItems: [shareText], applicationActivities: nil)
-        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-           let rootViewController = windowScene.windows.first?.rootViewController {
-            rootViewController.present(activityVC, animated: true)
+        Task {
+            do {
+                let dataExportService = DataExportService(
+                    personService: personService,
+                    teamService: teamService,
+                    settingsService: settingsService
+                )
+
+                let options = DataExportService.ExportOptions(
+                    scope: .person(person.id),
+                    includeSettings: false,
+                    prettyPrint: true
+                )
+
+                let export = try await dataExportService.buildExport(options: options)
+                let jsonData = try dataExportService.exportAsJSON(export, prettyPrinted: true)
+
+                #if os(macOS)
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                pasteboard.setData(jsonData, forType: .json)
+                // Also set as string for compatibility
+                if let jsonString = String(data: jsonData, encoding: .utf8) {
+                    pasteboard.setString(jsonString, forType: .string)
+                }
+                #else
+                let activityVC = UIActivityViewController(activityItems: [jsonData], applicationActivities: nil)
+                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                   let rootViewController = windowScene.windows.first?.rootViewController {
+                    rootViewController.present(activityVC, animated: true)
+                }
+                #endif
+            } catch {
+                logger.error("Failed to export person data: \(error)")
+                // Fallback to simple text sharing
+                #if os(macOS)
+                let pasteboard = NSPasteboard.general
+                pasteboard.clearContents()
+                let shareText = "\(person.fullName)\n\(person.currentTitle)"
+                pasteboard.setString(shareText, forType: .string)
+                #else
+                let shareText = "\(person.fullName)\n\(person.currentTitle)"
+                let activityVC = UIActivityViewController(activityItems: [shareText], applicationActivities: nil)
+                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+                   let rootViewController = windowScene.windows.first?.rootViewController {
+                    rootViewController.present(activityVC, animated: true)
+                }
+                #endif
+            }
         }
-        #endif
     }
     
     private func composeEmail() {
