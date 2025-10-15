@@ -46,7 +46,10 @@ struct PersonProfileView: View {
     @State private var showSaveErrorAlert = false
     @State private var isSaving = false
     @State private var previousValidationErrorCount = 0
-    
+
+    // Share State
+    @State private var showingShareExport = false
+
     // Tab Navigation
     @State private var selectedTab: ProfileTab = .overview
     
@@ -140,6 +143,15 @@ struct PersonProfileView: View {
                 )
                 .presentationDetents([.medium])
             }
+        }
+        .sheet(isPresented: $showingShareExport) {
+            ShareExportView(
+                personService: personService,
+                teamService: teamService,
+                settingsService: settingsService,
+                onDismiss: { showingShareExport = false },
+                initialScope: .person(person.id)
+            )
         }
         .toolbar { toolbarContent }
         #if os(macOS)
@@ -1877,55 +1889,7 @@ Spacer()
     
     // MARK: - Quick Actions
     private func shareProfile() {
-        Task {
-            do {
-                let dataExportService = DataExportService(
-                    personService: personService,
-                    teamService: teamService,
-                    settingsService: settingsService
-                )
-
-                let options = DataExportService.ExportOptions(
-                    scope: .person(person.id),
-                    includeSettings: false,
-                    prettyPrint: true
-                )
-
-                let export = try await dataExportService.buildExport(options: options)
-                let jsonData = try dataExportService.exportAsJSON(export, prettyPrinted: true)
-
-                #if os(macOS)
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                // Share as string since .json pasteboard type doesn't exist
-                if let jsonString = String(data: jsonData, encoding: .utf8) {
-                    pasteboard.setString(jsonString, forType: .string)
-                }
-                #else
-                let activityVC = UIActivityViewController(activityItems: [jsonData], applicationActivities: nil)
-                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                   let rootViewController = windowScene.windows.first?.rootViewController {
-                    rootViewController.present(activityVC, animated: true)
-                }
-                #endif
-            } catch {
-                logger.error("Failed to export person data: \(error)")
-                // Fallback to simple text sharing
-                #if os(macOS)
-                let pasteboard = NSPasteboard.general
-                pasteboard.clearContents()
-                let shareText = "\(person.fullName)\n\(person.currentTitle)"
-                pasteboard.setString(shareText, forType: .string)
-                #else
-                let shareText = "\(person.fullName)\n\(person.currentTitle)"
-                let activityVC = UIActivityViewController(activityItems: [shareText], applicationActivities: nil)
-                if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-                   let rootViewController = windowScene.windows.first?.rootViewController {
-                    rootViewController.present(activityVC, animated: true)
-                }
-                #endif
-            }
-        }
+        showingShareExport = true
     }
     
     private func composeEmail() {

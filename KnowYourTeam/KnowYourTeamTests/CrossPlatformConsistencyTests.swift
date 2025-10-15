@@ -12,7 +12,6 @@ enum PersonFactory {
         title: String = "Engineer",
         onboard: Date = Date(timeIntervalSince1970: 0),
         preferred: String? = nil,
-        teamId: UUID? = nil,
         imageData: Data? = nil
     ) -> Person {
         Person(
@@ -21,7 +20,6 @@ enum PersonFactory {
             currentTitle: title,
             onboardDate: onboard,
             onboardTitle: title,
-            teamId: teamId,
             profileImageData: imageData
         )
     }
