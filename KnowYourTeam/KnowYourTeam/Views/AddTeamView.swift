@@ -15,7 +15,8 @@ struct AddTeamView: View {
     }
     
     var body: some View {
-        Form {
+        NavigationStack {
+            Form {
                 Section("Team Information") {
                     TextField("Team Name", text: $name)
                         .textContentType(.organizationName)
@@ -90,6 +91,7 @@ struct AddTeamView: View {
                 }
             }
             #endif
+        }
         #if os(macOS)
         .frame(minWidth: 450, minHeight: 350)
         #endif

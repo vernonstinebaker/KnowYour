@@ -104,7 +104,8 @@ struct AddPersonView: View {
     }
     
     var body: some View {
-        Form {
+        NavigationStack {
+            Form {
                 Section("Photo") {
                     HStack {
                         // Profile image preview
@@ -210,6 +211,7 @@ struct AddPersonView: View {
                 }
             }
 #endif
+        }
         .overlay(alignment: .bottom) {
             if let saveError = saveError {
                 Text(saveError)
