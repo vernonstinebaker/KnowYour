@@ -37,8 +37,7 @@ struct TeamGridView: View {
     }
 
 
-    @State private var showingAddPerson = false
-    @State private var showingAddTeam = false
+
     @State private var showingSettings = false
     @State private var selectedTeam: Team?
     @State private var searchText = ""
@@ -235,16 +234,6 @@ struct TeamGridView: View {
                 Text(importCoordinator.importErrorMessage ?? "An unknown error occurred.")
             }
         )
-        .sheet(isPresented: $showingAddPerson) {
-            AddPersonView { person in
-                Task { try await personService.savePerson(person) }
-            }
-        }
-        .sheet(isPresented: $showingAddTeam) {
-            AddTeamView { team in
-                Task { try await teamService.saveTeam(team) }
-            }
-        }
         .sheet(isPresented: $showingSettings) { SettingsView() }
         .sheet(isPresented: $showingAddToTeamSheet) {
             AddToTeamSheet(
@@ -325,14 +314,14 @@ struct TeamGridView: View {
             teamGridView
         } else if teamService.teams.isEmpty {
             CombinedNoTeamsAndMembersEmptyState(
-                showingAddPerson: $showingAddPerson,
-                showingAddTeam: $showingAddTeam,
+                onAddPerson: { router.showAddPerson() },
+                onAddTeam: { router.showAddTeam() },
                 searchText: searchText
             )
-            
+
         } else {
             NoTeamMembersEmptyState(
-                showingAddPerson: $showingAddPerson,
+                onAddPerson: { router.showAddPerson() },
                 searchText: searchText
             )
             
@@ -373,10 +362,10 @@ struct TeamGridView: View {
     
     private var addMenuButton: some View {
         Menu {
-            Button { showingAddPerson = true } label: {
+            Button { router.showAddPerson() } label: {
                 Label("Add Person", systemImage: "person.fill.badge.plus")
             }
-            Button { showingAddTeam = true } label: {
+            Button { router.showAddTeam() } label: {
                 Label("Add Team", systemImage: "person.3.sequence.fill")
             }
         } label: {

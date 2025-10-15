@@ -371,29 +371,29 @@ private extension View {
 
 /// Special component for showing both no teams and no members simultaneously
 public struct CombinedEmptyStateComponent: View {
-    @Binding public var showingAddPerson: Bool
-    @Binding public var showingAddTeam: Bool
+    public let onAddPerson: () -> Void
+    public let onAddTeam: () -> Void
     public let searchText: String
-    
-    public init(showingAddPerson: Binding<Bool>, showingAddTeam: Binding<Bool>, searchText: String) {
-        self._showingAddPerson = showingAddPerson
-        self._showingAddTeam = showingAddTeam
+
+    public init(onAddPerson: @escaping () -> Void, onAddTeam: @escaping () -> Void, searchText: String) {
+        self.onAddPerson = onAddPerson
+        self.onAddTeam = onAddTeam
         self.searchText = searchText
     }
-    
+
     public var body: some View {
         VStack(spacing: DesignTokens.Spacing.xxxl) {
             // No Members Section
             EmptyStateComponent(configuration: .noMembers(
                 searchText: searchText,
-                onAddPerson: { showingAddPerson = true }
+                onAddPerson: onAddPerson
             ))
-            
-            // No Teams Section  
+
+            // No Teams Section
             EmptyStateComponent(configuration: .noTeams(
-                onAddTeam: { showingAddTeam = true }
+                onAddTeam: onAddTeam
             ))
-            
+
             Spacer()
         }
         .padding(.top, DesignTokens.Spacing.profileTopPadding)

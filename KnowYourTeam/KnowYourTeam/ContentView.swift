@@ -13,9 +13,6 @@ struct ContentView: View {
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var router: Router
 
-    @State private var showingAddTeam = false
-    @State private var showingAddPerson = false
-
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
     
     public var body: some View {
@@ -32,16 +29,16 @@ struct ContentView: View {
                         #endif
                      case .personProfile(let personId):
                          PersonProfileDestination(personId: personId)
-                    case .addPerson:
-                        AddPersonView { person in
-                            Task { try await personService.savePerson(person) }
-                            showingAddPerson = false
-                        }
-                    case .addTeam:
-                        AddTeamView { team in
-                            Task { try await teamService.saveTeam(team) }
-                            showingAddTeam = false
-                        }
+                     case .addPerson:
+                         AddPersonView { person in
+                             Task { try await personService.savePerson(person) }
+                             router.navigateBack()
+                         }
+                     case .addTeam:
+                         AddTeamView { team in
+                             Task { try await teamService.saveTeam(team) }
+                             router.navigateBack()
+                         }
                     case .settings:
                         SettingsView()
                     }

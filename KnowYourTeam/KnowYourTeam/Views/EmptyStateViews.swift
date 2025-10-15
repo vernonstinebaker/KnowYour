@@ -4,31 +4,31 @@ import KnowYourCore
 // MARK: - Empty State Views
 
 struct CombinedNoTeamsAndMembersEmptyState: View {
-    @Binding var showingAddPerson: Bool
-    @Binding var showingAddTeam: Bool
+    let onAddPerson: () -> Void
+    let onAddTeam: () -> Void
     let searchText: String
-    
+
     var body: some View {
         CombinedEmptyStateComponent(
-            showingAddPerson: $showingAddPerson,
-            showingAddTeam: $showingAddTeam,
+            onAddPerson: onAddPerson,
+            onAddTeam: onAddTeam,
             searchText: searchText
         )
     }
 }
 
 struct NoTeamMembersEmptyState: View {
-    @Binding var showingAddPerson: Bool
+    let onAddPerson: () -> Void
     let searchText: String
-    
+
     var body: some View {
         VStack {
             EmptyStateComponent(configuration: .noMembers(
                 searchText: searchText,
-                onAddPerson: { showingAddPerson = true }
+                onAddPerson: onAddPerson
             ))
             .padding()
-            
+
             Spacer()
         }
     }

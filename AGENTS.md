@@ -300,6 +300,96 @@ Text(subtitle)
 - Update any related docs / diagrams
 - Increment design change section in future `DesignTokens.md`
 
+### Navigation Refinement Plan (Priority 1)
+
+**Rationale**: The Navigation Architecture Refactor is functionally complete but requires refinement to align with modern SwiftUI patterns, improve maintainability, and prepare for future scalability. This plan addresses critical issues identified in the architectural review.
+
+**Goals**:
+- Eliminate namespace leakage and improve modular boundaries
+- Enhance thread safety and concurrency compliance
+- Remove redundant navigation stacks and unify patterns
+- Add state restoration and deep linking capabilities
+- Improve testability and accessibility
+
+#### Phase 1: Critical Foundation (High Priority)
+- [x] **Move Route to UI Module**: Relocate Route enum from KnowYourCore to KnowYourTeam module to eliminate UI-specific routes from core module
+  - Create new file `KnowYourTeam/KnowYourTeam/Routes.swift`
+  - Move Route enum definition from `KnowYourCore/Router.swift` to new file
+  - Move Router class to `KnowYourTeam/KnowYourTeam/Router.swift` due to dependency constraints
+  - Update imports in ContentView.swift and KnowYourTeamApp.swift
+- [ ] **Add @MainActor to Router**: Ensure thread safety for Swift 6 strict concurrency
+  - Mark Router class as `@MainActor`
+  - Verify all router methods run on main thread
+  - Test for concurrency warnings
+- [ ] **Unify Creation Flows**: Choose unified pattern for add/edit flows (sheets vs routes)
+  - Decision: Use routes for all creation flows (remove sheet duplication)
+  - Remove @State showingAddPerson/Team from TeamGridView
+  - Remove sheet presentations for add flows
+  - Ensure AddPersonView/AddTeamView use router.navigateBack() for dismissal
+  - Update ContentView to handle Route.addPerson/addTeam as navigation destinations
+  - Test navigation flow consistency
+
+#### Phase 2: Navigation Stack Cleanup (Medium Priority)
+- [ ] **Remove Redundant NavigationStacks**: Eliminate nested stacks in modal/sheet flows
+  - Audit all sheet/modal views: AddPersonView, AddTeamView, ShareExportView, AddToTeamSheet, ArchivedTeamsView, TeamMembershipView, PersonSelectionView
+  - Remove NavigationStack wrappers where internal navigation isn't required
+  - For views needing internal pushes, accept NavigationPath binding parameter or use sub-router
+  - Test back gesture behavior and toolbar consistency
+- [ ] **Replace NotificationCenter**: Implement typed command bus for imperative navigation
+  - Create AppCommand enum with cases: openPerson(id), addPerson, addTeam, manageTeams, settings
+  - Create CommandCenter @ObservableObject with @Published var latestCommand: AppCommand?
+  - Inject CommandCenter into environment in KnowYourTeamApp
+  - Update MenuBarContent to set commandCenter.latest instead of posting notifications
+  - Update ContentView to observe commandCenter and call router methods
+  - Remove NotificationCenter observers
+  - Test all menu bar navigation flows
+
+#### Phase 3: Advanced Features (Lower Priority)
+- [ ] **State Restoration**: Add SceneStorage/AppStorage for navigation persistence
+  - Implement Codable conformance for Route enum
+  - Add SceneStorage binding to persist router.path
+  - Restore path in ContentView.onAppear with validation
+  - Handle invalid routes (missing entities) by filtering them out
+  - Test app relaunch with preserved navigation state
+- [ ] **Deep Linking**: Implement URL → Route mapping for universal links
+  - Add URL parsing logic in Router or separate DeepLinkHandler
+  - Support knowyour://person/{id}, knowyour://team/{id}, etc.
+  - Integrate with ScenePhase or openURL environment
+  - Test universal link handling
+- [ ] **Multi-Window Support**: Enable independent macOS windows
+  - Modify router to support multiple NavigationPath instances
+  - Add window-specific routing for team management vs main grid
+  - Test multi-window scenarios on macOS
+
+#### Phase 4: Testing & Polish (Ongoing)
+- [ ] **Router Testing Utilities**: Add test helpers for navigation scenarios
+  - Create RouterTestHelper with methods to seed router with route arrays
+  - Add convenience methods for common test scenarios
+  - Update existing UI tests to use router introspection instead of accessibility IDs where appropriate
+- [ ] **Accessibility Improvements**: Enhance test reliability and user experience
+  - Add debug overlay option to display current navigation stack
+  - Improve accessibility identifiers for navigation elements
+  - Test VoiceOver navigation and keyboard accessibility
+
+**Success Metrics**:
+- [ ] Zero namespace leakage (Route moved to UI module)
+- [ ] Full @MainActor compliance (no concurrency warnings)
+- [ ] Unified creation flow pattern (no sheet/route duplication)
+- [ ] Zero redundant NavigationStacks in sheets/modals
+- [ ] Typed command bus (no NotificationCenter strings)
+- [ ] State restoration working across app launches
+- [ ] Deep linking functional for basic routes
+- [ ] Comprehensive router testing utilities
+- [ ] Improved accessibility compliance
+
+**Risk Mitigation**:
+- Incremental implementation with testing at each phase
+- Backward compatibility maintained during transitions
+- Rollback procedures documented for each change
+- Comprehensive testing before marking phases complete
+
+**Status**: **PHASE 1 READY** - Detailed checklist complete. Ready to begin implementation.
+
 ### Navigation Architecture Refactor
 
 **Rationale**: Eliminates navigation container conflicts causing TeamManagementView display issues on iOS. Establishes centralized, type-safe navigation management for scalable, maintainable app architecture.
@@ -357,15 +447,15 @@ App
 - [x] Add router to app environment in `KnowYourTeamApp.swift`
 - [x] Update `ContentView` to use router instead of local `path` state
 
-#### Phase 2: Router Implementation
-- [ ] Implement navigation methods in `Router`:
+#### Phase 2: Router Implementation ✅ COMPLETE
+- [x] Implement navigation methods in `Router`:
   ```swift
   func navigate(to route: Route)
   func navigateBack()
   func navigateToRoot()
   func replaceCurrent(with route: Route)
   ```
-- [ ] Add convenience methods for common flows:
+- [x] Add convenience methods for common flows:
   ```swift
   func showPersonProfile(_ person: Person)
   func showTeamManagement()
