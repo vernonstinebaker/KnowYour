@@ -1897,8 +1897,7 @@ Spacer()
                 #if os(macOS)
                 let pasteboard = NSPasteboard.general
                 pasteboard.clearContents()
-                pasteboard.setData(jsonData, forType: .json)
-                // Also set as string for compatibility
+                // Share as string since .json pasteboard type doesn't exist
                 if let jsonString = String(data: jsonData, encoding: .utf8) {
                     pasteboard.setString(jsonString, forType: .string)
                 }
