@@ -22,13 +22,30 @@ struct TeamHistoryView: View {
         teamService.getEnrichedTeamHistory(for: personId)
             .sorted { $0.membership.startDate > $1.membership.startDate } // Most recent first
     }
-    
-    private var currentTeams: [(membership: TeamMembership, team: Team?)] {
-        enrichedHistory.filter { $0.membership.isActive }
+
+    private var currentTeams: [(membership: TeamMembership?, team: Team)] {
+        // Get teams from active memberships
+        let teamsFromActiveMemberships = enrichedHistory
+            .filter { $0.membership.isActive }
+            .compactMap { $0.team }
+
+        // Get teams from memberIds (for legacy data without membership records)
+        let teamsFromMemberIds = teamService.teams(for: personId)
+
+        // Combine and deduplicate
+        let allCurrentTeams = Set(teamsFromActiveMemberships + teamsFromMemberIds)
+
+        return allCurrentTeams.map { team in
+            let membership = enrichedHistory.first { $0.membership.isActive && $0.team?.id == team.id }?.membership
+            return (membership: membership, team: team)
+        }
     }
-    
-    private var archivedTeams: [(membership: TeamMembership, team: Team?)] {
-        enrichedHistory.filter { !$0.membership.isActive }
+
+    private var archivedTeams: [(membership: TeamMembership, team: Team)] {
+        enrichedHistory.filter { !$0.membership.isActive }.compactMap { item in
+            guard let team = item.team else { return nil }
+            return (membership: item.membership, team: team)
+        }
     }
     
     var body: some View {
@@ -58,13 +75,13 @@ struct TeamHistoryView: View {
                 .accessibilityIdentifier("team.history.current.title")
             
             LazyVStack(spacing: DesignTokens.Spacing.s) {
-                ForEach(currentTeams, id: \.membership.id) { item in
+                ForEach(currentTeams, id: \.team.id) { item in
                     TeamHistoryRow(
                         membership: item.membership,
                         team: item.team,
                         isCurrent: true
                     )
-                    .accessibilityIdentifier("team.history.current.row.\(item.membership.id)")
+                    .accessibilityIdentifier("team.history.current.row.\(item.team.id)")
                 }
             }
         }
@@ -102,29 +119,29 @@ struct TeamHistoryView: View {
 // MARK: - Team History Row
 
 private struct TeamHistoryRow: View {
-    let membership: TeamMembership
-    let team: Team?
+    let membership: TeamMembership?
+    let team: Team
     let isCurrent: Bool
     
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     private var teamName: String {
-        team?.name ?? "Unknown Team"
+        team.name
     }
-    
+
     private var teamColor: Color {
-        if let team = team {
-            return team.color.color
-        }
-        return .gray
+        team.color.color
     }
     
     private var durationText: String {
+        guard let membership = membership else {
+            return "Current"
+        }
         let formatter = DateFormatter()
         formatter.dateStyle = .medium
-        
+
         let startText = formatter.string(from: membership.startDate)
-        
+
         if let endDate = membership.endDate {
             let endText = formatter.string(from: endDate)
             return "\(startText) - \(endText)"
@@ -132,13 +149,16 @@ private struct TeamHistoryRow: View {
             return "\(startText) - Present"
         }
     }
-    
+
     private var tenureText: String {
+        guard let membership = membership else {
+            return "Current member"
+        }
         let endDate = membership.endDate ?? Date()
-        let tenure = Calendar.current.dateComponents([.year, .month], 
-                                                   from: membership.startDate, 
-                                                   to: endDate)
-        
+        let tenure = Calendar.current.dateComponents([.year, .month],
+                                                    from: membership.startDate,
+                                                    to: endDate)
+
         var parts: [String] = []
         if let years = tenure.year, years > 0 {
             parts.append("\(years) year\(years == 1 ? "" : "s")")
@@ -146,7 +166,7 @@ private struct TeamHistoryRow: View {
         if let months = tenure.month, months > 0 {
             parts.append("\(months) month\(months == 1 ? "" : "s")")
         }
-        
+
         if parts.isEmpty {
             return "Less than a month"
         } else {
