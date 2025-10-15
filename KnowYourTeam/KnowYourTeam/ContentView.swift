@@ -80,35 +80,14 @@ struct ContentView: View {
                 case .settings:
                     router.showSettings()
                 }
-                }
-        }
-        .onReceive(commandCenter.$latestCommand) { command in
-            guard let command = command else { return }
-            Task { @MainActor in
-                switch command {
-                case .openPerson(let id):
-                    if let person = try? await personService.getPerson(withId: id) {
-                        router.showPersonProfile(person)
-                    }
-                case .addPerson:
-                    router.showAddPerson()
-                case .addTeam:
-                    router.showAddTeam()
-                case .manageTeams:
-                    router.showTeamManagement()
-                case .settings:
-                    router.showSettings()
-                }
-                commandCenter.clear()
+                // Clear the command after processing to prevent re-triggering
+                commandCenter.latestCommand = nil
             }
         }
         .onAppear {
             logger.info("👁️ ContentView appeared")
-            // Restore navigation state from SceneStorage
-            if let data = storedPathData,
-               let codable = try? JSONDecoder().decode(NavigationPath.CodableRepresentation.self, from: data) {
-                router.path = NavigationPath(codable)
-            }
+            // Note: Navigation state restoration disabled to prevent starting in wrong view
+            // TODO: Implement proper navigation state management for fresh app launches
             Task {
                 await handleAppLaunch()
             }
