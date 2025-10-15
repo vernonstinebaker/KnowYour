@@ -15,8 +15,6 @@ struct ContentView: View {
     @EnvironmentObject private var commandCenter: CommandCenter
     @Environment(\.openURL) private var openURL
 
-    @SceneStorage("navigationPath") private var storedPathData: Data?
-
     @State private var showingAddPerson = false
     @State private var showingAddTeam = false
 
@@ -86,15 +84,9 @@ struct ContentView: View {
         }
         .onAppear {
             logger.info("👁️ ContentView appeared")
-            // Note: Navigation state restoration disabled to prevent starting in wrong view
-            // TODO: Implement proper navigation state management for fresh app launches
             Task {
                 await handleAppLaunch()
             }
-        }
-        .onChange(of: router.path) { _, newPath in
-            // Save navigation state to SceneStorage
-            storedPathData = try? JSONEncoder().encode(newPath.codable)
         }
     }
 
