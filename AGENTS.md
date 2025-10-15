@@ -341,14 +341,7 @@ Text(subtitle)
   - Updated ContentView to observe commandCenter and call router methods
   - Removed NotificationCenter observers
   - Tested all menu bar navigation flows
-- [ ] **Replace NotificationCenter**: Implement typed command bus for imperative navigation
-  - Create AppCommand enum with cases: openPerson(id), addPerson, addTeam, manageTeams, settings
-  - Create CommandCenter @ObservableObject with @Published var latestCommand: AppCommand?
-  - Inject CommandCenter into environment in KnowYourTeamApp
-  - Update MenuBarContent to set commandCenter.latest instead of posting notifications
-  - Update ContentView to observe commandCenter and call router methods
-  - Remove NotificationCenter observers
-  - Test all menu bar navigation flows
+  - **Note**: _UIReparentingView warnings observed during addPerson/addTeam navigation due to NavigationStack nesting in destination views. NavigationStacks maintained in AddPersonView/AddTeamView to preserve functionality; warnings acceptable for current implementation.
 
 #### Phase 3: Advanced Features (Lower Priority)
 - [ ] **State Restoration**: Add SceneStorage/AppStorage for navigation persistence
