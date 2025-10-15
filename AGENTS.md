@@ -322,12 +322,11 @@ Text(subtitle)
   - Verify all router methods run on main thread
   - Test for concurrency warnings
 - [x] **Unify Creation Flows**: Choose unified pattern for add/edit flows (sheets vs routes)
-  - Decision: Use routes for all creation flows (remove sheet duplication)
-  - Remove @State showingAddPerson/Team from TeamGridView
-  - Remove sheet presentations for add flows
-  - Ensure AddPersonView/AddTeamView use router.navigateBack() for dismissal
-  - Update ContentView to handle Route.addPerson/addTeam as navigation destinations
-  - Test navigation flow consistency
+  - **REVISED Decision**: Use sheets for creation/edit flows, routes for navigation-only views
+  - Keep @State showingAddPerson/Team in ContentView for sheet presentation
+  - AddPersonView/AddTeamView use dismiss() for sheet dismissal
+  - Remove Route.addPerson/addTeam from navigation destinations
+  - Test sheet presentation consistency
 
 #### Phase 2: Navigation Stack Cleanup (Medium Priority) ✅ COMPLETE
 - [x] **Remove Redundant NavigationStacks**: Audited all sheet/modal views. Removed NavigationStack from views without navigation titles/toolbars (ShareExportView). Kept NavigationStack for views requiring navigation context (AddPersonView, AddTeamView, AddToTeamSheet, SettingsView, ArchivedTeamsView, TeamMembershipView, PersonSelectionView).

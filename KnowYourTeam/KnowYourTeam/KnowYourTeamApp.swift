@@ -98,13 +98,13 @@ struct KnowYourTeamApp: App {
         #endif
         Self.logger.info("✅ ProfileImageSelector created")
 
-        Self.logger.info("🧭 Creating Router")
-        router = Router()
-        Self.logger.info("✅ Router created")
-
         Self.logger.info("🎛️ Creating CommandCenter")
         commandCenter = CommandCenter()
         Self.logger.info("✅ CommandCenter created")
+
+        Self.logger.info("🧭 Creating Router")
+        router = Router(commandCenter: commandCenter)
+        Self.logger.info("✅ Router created")
 
         Self.logger.info("🎉 KnowYourTeamApp.init() completed successfully")
     }

@@ -17,6 +17,9 @@ struct ContentView: View {
 
     @SceneStorage("navigationPath") private var storedPathData: Data?
 
+    @State private var showingAddPerson = false
+    @State private var showingAddTeam = false
+
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
 
     public var body: some View {
@@ -33,20 +36,22 @@ struct ContentView: View {
                         #endif
                      case .personProfile(let personId):
                          PersonProfileDestination(personId: personId)
-                     case .addPerson:
-                         AddPersonView { person in
-                             Task { try await personService.savePerson(person) }
-                             router.navigateBack()
-                         }
-                     case .addTeam:
-                         AddTeamView { team in
-                             Task { try await teamService.saveTeam(team) }
-                             router.navigateBack()
-                         }
                     case .settings:
                         SettingsView()
                     }
                 }
+        }
+        .sheet(isPresented: $showingAddPerson) {
+            AddPersonView { person in
+                Task { try await personService.savePerson(person) }
+                showingAddPerson = false
+            }
+        }
+        .sheet(isPresented: $showingAddTeam) {
+            AddTeamView { team in
+                Task { try await teamService.saveTeam(team) }
+                showingAddTeam = false
+            }
         }
         .onOpenURL { url in
             logger.info("🔗 Received openURL: \(url)")
@@ -57,6 +62,25 @@ struct ContentView: View {
                 // Fall back to default behavior
                 openURL(url)
             }
+        }
+        .onReceive(commandCenter.$latestCommand) { command in
+            guard let command = command else { return }
+            Task { @MainActor in
+                switch command {
+                case .openPerson(let id):
+                    if let person = try? await personService.getPerson(withId: id) {
+                        router.showPersonProfile(person)
+                    }
+                case .addPerson:
+                    showingAddPerson = true
+                case .addTeam:
+                    showingAddTeam = true
+                case .manageTeams:
+                    router.showTeamManagement()
+                case .settings:
+                    router.showSettings()
+                }
+                }
         }
         .onReceive(commandCenter.$latestCommand) { command in
             guard let command = command else { return }

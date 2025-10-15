@@ -11,8 +11,13 @@ public final class Router: ObservableObject {
     /// Navigation path managed by this router
     @Published public var path: NavigationPath = NavigationPath()
 
+    /// Command center for imperative actions
+    private weak var commandCenter: CommandCenter?
+
     /// Public initializer
-    public init() {}
+    init(commandCenter: CommandCenter? = nil) {
+        self.commandCenter = commandCenter
+    }
 
     // MARK: - Navigation Methods
 
@@ -74,11 +79,11 @@ public final class Router: ObservableObject {
                 return true
             }
         case "addPerson":
-            navigate(to: .addPerson)
+            commandCenter?.latestCommand = .addPerson
             logger.info("Handled deep link to add person")
             return true
         case "addTeam":
-            navigate(to: .addTeam)
+            commandCenter?.latestCommand = .addTeam
             logger.info("Handled deep link to add team")
             return true
         case "settings":
@@ -111,16 +116,16 @@ public final class Router: ObservableObject {
         navigate(to: .manageTeams)
     }
 
-    /// Navigate to add person
+    /// Show add person sheet
     public func showAddPerson() {
         logger.info("showAddPerson called")
-        navigate(to: .addPerson)
+        commandCenter?.latestCommand = .addPerson
     }
 
-    /// Navigate to add team
+    /// Show add team sheet
     public func showAddTeam() {
         logger.info("showAddTeam called")
-        navigate(to: .addTeam)
+        commandCenter?.latestCommand = .addTeam
     }
 
     /// Navigate to settings
