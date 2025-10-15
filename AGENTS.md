@@ -344,7 +344,7 @@ Text(subtitle)
   - **Note**: _UIReparentingView warnings observed during addPerson/addTeam navigation due to NavigationStack nesting in destination views. NavigationStacks maintained in AddPersonView/AddTeamView to preserve functionality; warnings acceptable for current implementation.
 
 #### Phase 3: Advanced Features (Lower Priority)
-- [ ] **State Restoration**: Add SceneStorage/AppStorage for navigation persistence
+- [x] **State Restoration**: Add SceneStorage/AppStorage for navigation persistence
   - Implement Codable conformance for Route enum
   - Add SceneStorage binding to persist router.path
   - Restore path in ContentView.onAppear with validation

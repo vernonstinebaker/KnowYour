@@ -14,8 +14,10 @@ struct ContentView: View {
     @EnvironmentObject private var router: Router
     @EnvironmentObject private var commandCenter: CommandCenter
 
+    @SceneStorage("navigationPath") private var storedPathData: Data?
+
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
-    
+
     public var body: some View {
         NavigationStack(path: $router.path) {
             TeamGridView(personService: personService, teamService: teamService, settingsService: settingsService)
@@ -67,9 +69,18 @@ struct ContentView: View {
         }
         .onAppear {
             logger.info("👁️ ContentView appeared")
+            // Restore navigation state from SceneStorage
+            if let data = storedPathData,
+               let codable = try? JSONDecoder().decode(NavigationPath.CodableRepresentation.self, from: data) {
+                router.path = NavigationPath(codable)
+            }
             Task {
                 await handleAppLaunch()
             }
+        }
+        .onChange(of: router.path) { _, newPath in
+            // Save navigation state to SceneStorage
+            storedPathData = try? JSONEncoder().encode(newPath.codable)
         }
     }
 

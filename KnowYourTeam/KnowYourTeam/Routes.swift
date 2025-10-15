@@ -2,7 +2,7 @@ import SwiftUI
 import KnowYourCore
 
 /// Navigation routes for the KnowYourTeam app
-public enum Route: Hashable, Sendable {
+public enum Route: Hashable, Sendable, Codable {
     case manageTeams
     case personProfile(Person.ID)
     case addPerson
