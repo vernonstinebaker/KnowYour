@@ -664,4 +664,88 @@ App
 - Interactive team knowledge building exercises
 **Rationale**: Enhances user engagement and helps managers build stronger team relationships through gamified learning
 
+### Priority 13.1: Team Membership Functionality Integration (Current Focus)
+**Status**: Partially implemented - requires verification, testing, and cleanup
+**Scope**: Review, enhance, and fully integrate team membership functionality with proper historical tracking
+
+#### Team Membership Requirements
+- When a person is added to a team, a team membership record should be opened (startDate, isActive=true)
+- When the person is removed from the team, the team membership record should be closed (endDate set, isActive=false)
+- A person can belong to more than one team simultaneously
+- A person can have multiple non-consecutive membership periods in the same team
+- Current members are those with active (unclosed) membership records
+
+#### Implementation Plan
+
+##### Phase 1: Codebase Analysis & Verification
+- [ ] Confirm `TeamMembership` model exists with correct properties: `personId`, `teamId`, `startDate`, `endDate?`, `isActive`
+- [ ] Verify `Team` model has `memberIds: Set<UUID>` for current membership tracking
+- [ ] Check that `Person.teamId` is legacy/unused (appears to be from single-team era)
+- [ ] Confirm `TeamService.addPersonToTeam(personId:teamId)` creates new `TeamMembership` record with `startDate = Date()`, `isActive = true`
+- [ ] Verify `TeamService.removePersonFromTeam(personId:teamId)` closes active membership with `endDate = Date()`, `isActive = false`
+- [ ] Check idempotency: re-adding existing active member doesn't create duplicate records
+- [ ] Verify `TeamService.getActiveMembershipsForPerson(_:)` returns only `isActive = true` records
+- [ ] Confirm `TeamService.getTeamMembershipHistory(for:)` returns all records (active/inactive) sorted by `startDate DESC`
+- [ ] Confirm `PersonProfileView` Teams tab displays `TeamHistoryView` showing current and archived memberships
+- [ ] Check `TeamManagementView` allows adding/removing members via "Create New Person"/"Add Existing Person" buttons
+- [ ] Verify member removal uses selection mode with confirmation dialog
+- [ ] Ensure membership history shows duration and tenure calculations correctly
+- [ ] Check `DataExportService` includes `TeamMembership` records in exports
+- [ ] Confirm import restores membership records and updates `Team.memberIds` accordingly
+- [ ] Verify membership history preservation across export/import cycles
+
+##### Phase 2: Data Integrity & Edge Cases
+- [ ] Test adding person to same team after previous removal creates new membership record
+- [ ] Verify non-consecutive periods: Person joins Team A (Jan-Mar), leaves, rejoins (Sep-Oct)
+- [ ] Confirm multiple simultaneous teams work correctly
+- [ ] Verify `TeamService.deleteTeam()` calls `closeAllMembershipsForTeam()`
+- [ ] Check `TeamService.softDeleteTeam()` also closes all memberships
+- [ ] Confirm person soft deletion doesn't break membership queries (soft deleted people filtered out)
+- [ ] Ensure no orphaned memberships (membership without corresponding team/person)
+- [ ] Verify `Team.memberIds` stays in sync with active `TeamMembership` records
+- [ ] Check for duplicate active memberships (should be prevented)
+
+##### Phase 3: Testing Enhancement
+- [ ] Add test: `testRejoinSameTeamCreatesNewMembership()`
+- [ ] Add test: `testMultipleSimultaneousTeams()`
+- [ ] Add test: `testNonConsecutiveMembershipPeriods()`
+- [ ] Add test: `testMembershipHistorySorting()`
+- [ ] Add test: `testTeamDeletionClosesMemberships()`
+- [ ] Add test: `testMembershipUIUpdatesAfterAddRemove()`
+- [ ] Add test: `testPersonProfileShowsCorrectMembershipHistory()`
+- [ ] Add test: `testExportImportPreservesMembershipHistory()`
+- [ ] Add test: `testNoOrphanedMembershipsAfterPersonDeletion()`
+- [ ] Add test: `testTeamMemberIdsSyncWithActiveMemberships()`
+- [ ] Add test: `testMembershipIdempotency()`
+
+##### Phase 4: Code Cleanup & Documentation
+- [ ] Deprecate/remove `Person.teamId` field (not used in current system)
+- [ ] Update `PersonDTO` to exclude `teamId` if still present
+- [ ] Clean up any references to single-team logic
+- [ ] Document membership record lifecycle in code comments
+- [ ] Add API documentation for `TeamService` membership methods
+- [ ] Update AGENTS.md with membership system details
+- [ ] Review membership queries for performance with large datasets
+- [ ] Consider adding indexes if needed for membership queries
+
+##### Phase 5: User Acceptance Testing
+- [ ] Add person to team, verify membership record created and appears in profile
+- [ ] Remove person from team, verify membership closed and history preserved
+- [ ] Re-add person to same team, verify new membership period created
+- [ ] Add person to multiple teams simultaneously
+- [ ] Delete team, verify all memberships closed
+- [ ] Export/import data, verify memberships preserved
+- [ ] Test with large number of teams/memberships
+- [ ] Test rapid add/remove operations
+- [ ] Test concurrent operations (if applicable)
+
+##### Success Criteria
+- [ ] All membership operations (add/remove) create/update records correctly
+- [ ] Multiple teams and non-consecutive periods supported
+- [ ] UI shows accurate current/archived membership status
+- [ ] Data export/import preserves full membership history
+- [ ] All new tests pass
+- [ ] No data integrity issues or orphaned records
+- [ ] Performance acceptable with realistic data volumes
+
 *This document should be updated as the project evolves and new patterns or requirements emerge.*

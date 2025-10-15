@@ -114,7 +114,10 @@ public class TeamService: ObservableObject {
     
     // MARK: - Member Management
     
-    /// Add a person to a team and create membership record (idempotent)
+    /// Add a person to a team and create membership record (idempotent).
+    /// Creates a new TeamMembership with startDate = Date() and isActive = true.
+    /// If person is already an active member, does nothing.
+    /// Updates Team.memberIds to include the person.
     public func addPersonToTeam(personId: UUID, teamId: UUID) {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
         
@@ -163,7 +166,9 @@ public class TeamService: ObservableObject {
         loadTeams() // Refresh published teams so UI updates member list
     }
     
-    /// Remove a person from a team and close membership record
+    /// Remove a person from a team and close membership record.
+    /// Closes the active TeamMembership by setting endDate = Date() and isActive = false.
+    /// Updates Team.memberIds to exclude the person.
     public func removePersonFromTeam(personId: UUID, teamId: UUID) {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
         
@@ -211,7 +216,8 @@ public class TeamService: ObservableObject {
         return (try? context.fetch(fetchDescriptor)) ?? []
     }
     
-    /// Get active memberships for a person
+    /// Get active memberships for a person (isActive = true).
+    /// Returns memberships sorted by startDate descending.
     public func getActiveMembershipsForPerson(_ personId: UUID) -> [TeamMembership] {
         let fetchDescriptor = FetchDescriptor<TeamMembership>(
             predicate: #Predicate<TeamMembership> { membership in
@@ -222,7 +228,8 @@ public class TeamService: ObservableObject {
         return (try? context.fetch(fetchDescriptor)) ?? []
     }
     
-    /// Get complete team membership history for a person (all memberships, active and inactive)
+    /// Get complete team membership history for a person (all memberships, active and inactive).
+    /// Returns all TeamMembership records for the person, sorted by startDate descending.
     public func getTeamMembershipHistory(for personId: UUID) -> [TeamMembership] {
         let fetchDescriptor = FetchDescriptor<TeamMembership>(
             predicate: #Predicate<TeamMembership> { membership in

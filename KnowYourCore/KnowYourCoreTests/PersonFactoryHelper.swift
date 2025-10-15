@@ -10,7 +10,6 @@ enum PersonFactory {
         title: String = "Engineer",
         onboard: Date = Date(timeIntervalSince1970: 0),
         preferred: String? = nil,
-        teamId: UUID? = nil,
         imageData: Data? = nil
     ) -> Person {
         Person(
@@ -19,7 +18,6 @@ enum PersonFactory {
             currentTitle: title,
             onboardDate: onboard,
             onboardTitle: title,
-            teamId: teamId,
             profileImageData: imageData
         )
     }
@@ -39,16 +37,14 @@ enum PersonFactoryHelper {
         title: String = "Engineer",
         onboard: Date = Date(timeIntervalSince1970: 0),
         preferred: String? = nil,
-        teamId: UUID? = nil,
         imageData: Data? = nil
     ) -> Person {
         PersonFactory.make(
             first: firstName,
-            last: lastName,
+            lastName: lastName,
             title: title,
             onboard: onboard,
             preferred: preferred,
-            teamId: teamId,
             imageData: imageData
         )
     }

@@ -11,8 +11,8 @@ final class PersonProfileViewTests: XCTestCase {
     var settingsService: SettingsService!
     var testPerson: Person!
 
-    override func setUp() async throws {
-        try await super.setUp()
+    override func setUp() {
+        super.setUp()
         mockContainer = TestModelContainerFactoryHelper()
         teamService = TeamService(modelContext: mockContainer.context)
         personService = PersonService(modelContext: mockContainer.context)
@@ -47,16 +47,16 @@ final class PersonProfileViewTests: XCTestCase {
         )
         mockContainer.context.insert(relationship)
 
-        try mockContainer.context.save()
+        try! mockContainer.context.save()
     }
 
-    override func tearDown() async throws {
+    override func tearDown() {
         mockContainer = nil
         teamService = nil
         personService = nil
         settingsService = nil
         testPerson = nil
-        try await super.tearDown()
+        super.tearDown()
     }
 
     // MARK: - Share Functionality Tests

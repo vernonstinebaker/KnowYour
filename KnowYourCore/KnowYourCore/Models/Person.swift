@@ -13,12 +13,12 @@ public final class Person: Identifiable, Codable, Hashable {
     @Attribute public var lastName: String
     @Attribute public var preferredName: String?
     
-    // Professional information
-    @Attribute public var currentTitle: String
-    @Attribute public var onboardDate: Date
-    @Attribute public var onboardTitle: String
-    // (titleHistory deprecated and fully removed in Implementation Note AA)
-    @Attribute public var teamId: UUID?
+     // Professional information
+     @Attribute public var currentTitle: String
+     @Attribute public var onboardDate: Date
+     @Attribute public var onboardTitle: String
+     // (titleHistory deprecated and fully removed in Implementation Note AA)
+     // (teamId deprecated - team membership now handled via TeamMembership model)
     
     // Personal information
     @Attribute public var birthday: Date?
@@ -55,8 +55,7 @@ public final class Person: Identifiable, Codable, Hashable {
         preferredName: String? = nil,
         currentTitle: String,
         onboardDate: Date,
-        onboardTitle: String,
-        teamId: UUID? = nil,
+         onboardTitle: String,
         birthday: Date? = nil,
         profileImageData: Data? = nil,
         email: String? = nil,
@@ -78,9 +77,7 @@ public final class Person: Identifiable, Codable, Hashable {
         self.preferredName = preferredName
         self.currentTitle = currentTitle
         self.onboardDate = onboardDate
-        self.onboardTitle = onboardTitle
-
-        self.teamId = teamId
+         self.onboardTitle = onboardTitle
         self.birthday = birthday
         self.profileImageData = profileImageData
         self.email = email
@@ -106,9 +103,7 @@ public final class Person: Identifiable, Codable, Hashable {
         case preferredName
         case currentTitle
         case onboardDate
-        case onboardTitle
-
-        case teamId
+         case onboardTitle
         case birthday
         case profileImageData
         case email
@@ -133,9 +128,7 @@ public final class Person: Identifiable, Codable, Hashable {
         self.preferredName = try container.decodeIfPresent(String.self, forKey: .preferredName)
         self.currentTitle = try container.decode(String.self, forKey: .currentTitle)
         self.onboardDate = try container.decode(Date.self, forKey: .onboardDate)
-        self.onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
-
-        self.teamId = try container.decodeIfPresent(UUID.self, forKey: .teamId)
+         self.onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
         self.birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
         self.profileImageData = try container.decodeIfPresent(Data.self, forKey: .profileImageData)
         self.email = try container.decodeIfPresent(String.self, forKey: .email)
@@ -161,9 +154,7 @@ public final class Person: Identifiable, Codable, Hashable {
         try container.encodeIfPresent(preferredName, forKey: .preferredName)
         try container.encode(currentTitle, forKey: .currentTitle)
         try container.encode(onboardDate, forKey: .onboardDate)
-        try container.encode(onboardTitle, forKey: .onboardTitle)
-
-        try container.encodeIfPresent(teamId, forKey: .teamId)
+         try container.encode(onboardTitle, forKey: .onboardTitle)
         try container.encodeIfPresent(birthday, forKey: .birthday)
         try container.encodeIfPresent(profileImageData, forKey: .profileImageData)
         try container.encodeIfPresent(email, forKey: .email)

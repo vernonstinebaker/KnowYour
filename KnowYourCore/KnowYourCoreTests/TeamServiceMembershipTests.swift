@@ -64,4 +64,157 @@ struct TeamServiceMembershipTests {
         // After deletion, selection should move to remaining team (if any)
         if teamService.teams.count == 1 { #expect(teamService.selectedTeamId == teamService.teams.first?.id) }
     }
+
+    @Test func testRejoinSameTeamCreatesNewMembership() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "Rejoin", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        let team = TeamFactory.make(name: "RejoinTeam", color: .green)
+        teamService.addTeam(team)
+
+        // First join
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        let initialHistory = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(initialHistory.count == 1)
+        #expect(initialHistory[0].isActive == true)
+
+        // Leave
+        teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
+        let afterLeaveHistory = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(afterLeaveHistory.count == 1)
+        #expect(afterLeaveHistory[0].isActive == false)
+        #expect(afterLeaveHistory[0].endDate != nil)
+
+        // Rejoin - should create new membership
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        let finalHistory = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(finalHistory.count == 2)
+        #expect(finalHistory.filter { $0.isActive }.count == 1)
+        #expect(finalHistory.filter { !$0.isActive }.count == 1)
+    }
+
+    @Test func testMultipleSimultaneousTeams() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "Multi", last: "TeamPerson", title: "Engineer")
+        try await personService.savePerson(person)
+        let team1 = TeamFactory.make(name: "Team1", color: .blue)
+        let team2 = TeamFactory.make(name: "Team2", color: .red)
+        let team3 = TeamFactory.make(name: "Team3", color: .green)
+        teamService.addTeam(team1)
+        teamService.addTeam(team2)
+        teamService.addTeam(team3)
+
+        // Add to multiple teams
+        teamService.addPersonToTeam(personId: person.id, teamId: team1.id)
+        teamService.addPersonToTeam(personId: person.id, teamId: team2.id)
+        teamService.addPersonToTeam(personId: person.id, teamId: team3.id)
+
+        let activeMemberships = teamService.getActiveMembershipsForPerson(person.id)
+        #expect(activeMemberships.count == 3)
+        let teamIds = Set(activeMemberships.map { $0.teamId })
+        #expect(teamIds == Set([team1.id, team2.id, team3.id]))
+
+        let currentTeams = teamService.getCurrentTeams(for: person.id)
+        #expect(currentTeams.count == 3)
+    }
+
+    @Test func testNonConsecutiveMembershipPeriods() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "NonConsec", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        let team = TeamFactory.make(name: "NonConsecTeam", color: .purple)
+        teamService.addTeam(team)
+
+        // First period: Jan 1 - Mar 1
+        let start1 = Calendar.current.date(from: DateComponents(year: 2024, month: 1, day: 1))!
+        let end1 = Calendar.current.date(from: DateComponents(year: 2024, month: 3, day: 1))!
+        let membership1 = TeamMembership(personId: person.id, teamId: team.id, startDate: start1, endDate: end1, isActive: false)
+        teamService.context.insert(membership1)
+
+        // Second period: Sep 18 - Oct 1
+        let start2 = Calendar.current.date(from: DateComponents(year: 2024, month: 9, day: 18))!
+        let end2 = Calendar.current.date(from: DateComponents(year: 2024, month: 10, day: 1))!
+        let membership2 = TeamMembership(personId: person.id, teamId: team.id, startDate: start2, endDate: end2, isActive: false)
+        teamService.context.insert(membership2)
+
+        let history = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(history.count == 2)
+        #expect(history.allSatisfy { !$0.isActive }) // Both closed
+        #expect(history[0].startDate > history[1].startDate) // Sorted descending
+    }
+
+    @Test func testMembershipHistorySorting() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "Sort", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        let team = TeamFactory.make(name: "SortTeam", color: .mint)
+        teamService.addTeam(team)
+
+        // Create memberships out of order
+        let dates = [
+            Calendar.current.date(from: DateComponents(year: 2024, month: 3, day: 1))!,
+            Calendar.current.date(from: DateComponents(year: 2024, month: 1, day: 1))!,
+            Calendar.current.date(from: DateComponents(year: 2024, month: 5, day: 1))!
+        ]
+
+        for date in dates {
+            let membership = TeamMembership(personId: person.id, teamId: team.id, startDate: date, endDate: nil, isActive: true)
+            teamService.context.insert(membership)
+        }
+
+        let history = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(history.count == 3)
+        // Should be sorted by startDate descending
+        #expect(history[0].startDate > history[1].startDate)
+        #expect(history[1].startDate > history[2].startDate)
+    }
+
+    @Test func testTeamDeletionClosesMemberships() async throws {
+        let (personService, teamService) = try makeServices()
+        let person1 = PersonFactory.make(first: "Delete", last: "Test1", title: "Engineer")
+        let person2 = PersonFactory.make(first: "Delete", last: "Test2", title: "Engineer")
+        try await personService.savePerson(person1)
+        try await personService.savePerson(person2)
+        let team = TeamFactory.make(name: "DeleteTeam", color: .teal)
+        teamService.addTeam(team)
+
+        teamService.addPersonToTeam(personId: person1.id, teamId: team.id)
+        teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
+
+        // Verify active memberships
+        let activeBefore = teamService.getActiveMembershipsForPerson(person1.id).filter { $0.teamId == team.id }
+        #expect(activeBefore.count == 1)
+        #expect(activeBefore[0].isActive == true)
+
+        // Delete team
+        teamService.deleteTeam(id: team.id)
+
+        // Verify memberships are closed
+        let history1 = teamService.getTeamMembershipHistory(for: person1.id)
+        let history2 = teamService.getTeamMembershipHistory(for: person2.id)
+        #expect(history1.count == 1)
+        #expect(history2.count == 1)
+        #expect(history1[0].isActive == false)
+        #expect(history2[0].isActive == false)
+        #expect(history1[0].endDate != nil)
+        #expect(history2[0].endDate != nil)
+    }
+
+    @Test func testMembershipIdempotency() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "Idempotent", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        let team = TeamFactory.make(name: "IdempotentTeam", color: .indigo)
+        teamService.addTeam(team)
+
+        // Add multiple times - should not create duplicate memberships
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+
+        let history = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(history.count == 1)
+        #expect(history[0].isActive == true)
+        #expect(teamService.getTeamMembers(teamId: team.id).contains(person.id))
+    }
 }
