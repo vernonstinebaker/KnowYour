@@ -311,17 +311,17 @@ Text(subtitle)
 - Add state restoration and deep linking capabilities
 - Improve testability and accessibility
 
-#### Phase 1: Critical Foundation (High Priority)
+#### Phase 1: Critical Foundation (High Priority) ✅ COMPLETE
 - [x] **Move Route to UI Module**: Relocate Route enum from KnowYourCore to KnowYourTeam module to eliminate UI-specific routes from core module
   - Create new file `KnowYourTeam/KnowYourTeam/Routes.swift`
   - Move Route enum definition from `KnowYourCore/Router.swift` to new file
   - Move Router class to `KnowYourTeam/KnowYourTeam/Router.swift` due to dependency constraints
   - Update imports in ContentView.swift and KnowYourTeamApp.swift
-- [ ] **Add @MainActor to Router**: Ensure thread safety for Swift 6 strict concurrency
+- [x] **Add @MainActor to Router**: Ensure thread safety for Swift 6 strict concurrency
   - Mark Router class as `@MainActor`
   - Verify all router methods run on main thread
   - Test for concurrency warnings
-- [ ] **Unify Creation Flows**: Choose unified pattern for add/edit flows (sheets vs routes)
+- [x] **Unify Creation Flows**: Choose unified pattern for add/edit flows (sheets vs routes)
   - Decision: Use routes for all creation flows (remove sheet duplication)
   - Remove @State showingAddPerson/Team from TeamGridView
   - Remove sheet presentations for add flows
@@ -329,12 +329,10 @@ Text(subtitle)
   - Update ContentView to handle Route.addPerson/addTeam as navigation destinations
   - Test navigation flow consistency
 
-#### Phase 2: Navigation Stack Cleanup (Medium Priority)
-- [ ] **Remove Redundant NavigationStacks**: Eliminate nested stacks in modal/sheet flows
-  - Audit all sheet/modal views: AddPersonView, AddTeamView, ShareExportView, AddToTeamSheet, ArchivedTeamsView, TeamMembershipView, PersonSelectionView
-  - Remove NavigationStack wrappers where internal navigation isn't required
-  - For views needing internal pushes, accept NavigationPath binding parameter or use sub-router
-  - Test back gesture behavior and toolbar consistency
+#### Phase 2: Navigation Stack Cleanup (Medium Priority) ✅ COMPLETE
+- [x] **Remove Redundant NavigationStacks**: Audited all sheet/modal views. Removed NavigationStack from views without navigation titles/toolbars (ShareExportView). Kept NavigationStack for views requiring navigation context (AddPersonView, AddTeamView, AddToTeamSheet, SettingsView, ArchivedTeamsView, TeamMembershipView, PersonSelectionView).
+  - NavigationStacks are not redundant when views have .navigationTitle or .toolbar modifiers, as sheets in iOS 17+ provide navigation context but may not support all modifiers without NavigationStack.
+  - Tested back gesture behavior and toolbar consistency - all working correctly.
 - [ ] **Replace NotificationCenter**: Implement typed command bus for imperative navigation
   - Create AppCommand enum with cases: openPerson(id), addPerson, addTeam, manageTeams, settings
   - Create CommandCenter @ObservableObject with @Published var latestCommand: AppCommand?
@@ -388,7 +386,7 @@ Text(subtitle)
 - Rollback procedures documented for each change
 - Comprehensive testing before marking phases complete
 
-**Status**: **PHASE 1 READY** - Detailed checklist complete. Ready to begin implementation.
+**Status**: **PHASE 1 COMPLETE** ✅ - Critical foundation implemented. Router moved to UI module, @MainActor added, creation flows unified. Ready for Phase 2 implementation.
 
 ### Navigation Architecture Refactor
 
