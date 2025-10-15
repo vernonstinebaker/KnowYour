@@ -15,21 +15,20 @@ struct SettingsView: View {
     @State private var showingPermissionAlert = false
     @State private var permissionAlertMessage = ""
     @State private var showingNotificationSettings = false
-    
+
     var body: some View {
-        NavigationStack {
-            ZStack {
-                #if os(iOS)
-                Color(.systemGroupedBackground)
-                    .ignoresSafeArea()
-                #else
-                LiquidGlassSheetBackground()
-                #endif
-                
-                Form {
-                    Section {
-                        HStack {
-                             Image(systemName: "gift.fill")
+        ZStack {
+            #if os(iOS)
+            Color(.systemGroupedBackground)
+                .ignoresSafeArea()
+            #else
+            LiquidGlassSheetBackground()
+            #endif
+
+            Form {
+                Section {
+                    HStack {
+                         Image(systemName: "gift.fill")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
@@ -304,7 +303,6 @@ struct SettingsView: View {
             } message: {
                 Text(permissionAlertMessage)
             }
-        }
         .sheet(isPresented: $showingNotificationSettings) {
             NotificationSettingsDetailView()
         }
