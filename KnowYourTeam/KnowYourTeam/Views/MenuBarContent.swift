@@ -7,6 +7,7 @@ struct MenuBarContent: View {
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
+    @EnvironmentObject private var commandCenter: CommandCenter
     @State private var searchQuery = ""
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "MenuBar")
 
@@ -61,20 +62,20 @@ struct MenuBarContent: View {
     }
 
     private func openPerson(_ person: Person) {
-        // Post notification to open the person profile in the main app
-        NotificationCenter.default.post(name: NSNotification.Name("OpenPersonProfile"), object: person.id)
+        // Send command to open the person profile in the main app
+        commandCenter.send(.openPerson(id: person.id))
         activateMainAppWindow()
     }
 
     private func addPerson() {
-        // Post notification to show add person sheet in main app
-        NotificationCenter.default.post(name: NSNotification.Name("AddPerson"), object: nil)
+        // Send command to show add person sheet in main app
+        commandCenter.send(.addPerson)
         activateMainAppWindow()
     }
 
     private func addTeam() {
-        // Post notification to add a new team in the main app
-        NotificationCenter.default.post(name: NSNotification.Name("AddTeam"), object: nil)
+        // Send command to add a new team in the main app
+        commandCenter.send(.addTeam)
         activateMainAppWindow()
     }
 

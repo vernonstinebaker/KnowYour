@@ -12,6 +12,7 @@ struct ContentView: View {
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var router: Router
+    @EnvironmentObject private var commandCenter: CommandCenter
 
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
     
@@ -44,25 +45,30 @@ struct ContentView: View {
                     }
                 }
         }
+        .onReceive(commandCenter.$latestCommand) { command in
+            guard let command = command else { return }
+            Task { @MainActor in
+                switch command {
+                case .openPerson(let id):
+                    if let person = try? await personService.getPerson(withId: id) {
+                        router.showPersonProfile(person)
+                    }
+                case .addPerson:
+                    router.showAddPerson()
+                case .addTeam:
+                    router.showAddTeam()
+                case .manageTeams:
+                    router.showTeamManagement()
+                case .settings:
+                    router.showSettings()
+                }
+                commandCenter.clear()
+            }
+        }
         .onAppear {
             logger.info("👁️ ContentView appeared")
             Task {
                 await handleAppLaunch()
-            }
-            // Listen for notifications from menubar
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("OpenPersonProfile"), object: nil, queue: .main) { notification in
-                if let personId = notification.object as? UUID {
-                    router.showPersonProfileId(personId)
-                }
-            }
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("AddPerson"), object: nil, queue: .main) { _ in
-                router.showAddPerson()
-            }
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("AddTeam"), object: nil, queue: .main) { _ in
-                router.showAddTeam()
-            }
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("OpenManageTeams"), object: nil, queue: .main) { _ in
-                router.showTeamManagement()
             }
         }
     }

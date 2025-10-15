@@ -333,6 +333,14 @@ Text(subtitle)
 - [x] **Remove Redundant NavigationStacks**: Audited all sheet/modal views. Removed NavigationStack from views without navigation titles/toolbars (ShareExportView). Kept NavigationStack for views requiring navigation context (AddPersonView, AddTeamView, AddToTeamSheet, SettingsView, ArchivedTeamsView, TeamMembershipView, PersonSelectionView).
   - NavigationStacks are not redundant when views have .navigationTitle or .toolbar modifiers, as sheets in iOS 17+ provide navigation context but may not support all modifiers without NavigationStack.
   - Tested back gesture behavior and toolbar consistency - all working correctly.
+- [x] **Replace NotificationCenter**: Implemented typed command bus for imperative navigation
+  - Created AppCommand enum with cases: openPerson(id), addPerson, addTeam, manageTeams, settings
+  - Created CommandCenter @ObservableObject with @Published var latestCommand: AppCommand?
+  - Injected CommandCenter into environment in KnowYourTeamApp
+  - Updated MenuBarContent to set commandCenter.latest instead of posting notifications
+  - Updated ContentView to observe commandCenter and call router methods
+  - Removed NotificationCenter observers
+  - Tested all menu bar navigation flows
 - [ ] **Replace NotificationCenter**: Implement typed command bus for imperative navigation
   - Create AppCommand enum with cases: openPerson(id), addPerson, addTeam, manageTeams, settings
   - Create CommandCenter @ObservableObject with @Published var latestCommand: AppCommand?
@@ -386,7 +394,7 @@ Text(subtitle)
 - Rollback procedures documented for each change
 - Comprehensive testing before marking phases complete
 
-**Status**: **PHASE 1 COMPLETE** ✅ - Critical foundation implemented. Router moved to UI module, @MainActor added, creation flows unified. Ready for Phase 2 implementation.
+**Status**: **PHASE 2 COMPLETE** ✅ - Navigation stack cleanup and NotificationCenter replacement implemented. Ready for Phase 3 implementation.
 
 ### Navigation Architecture Refactor
 
