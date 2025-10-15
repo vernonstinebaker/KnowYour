@@ -2,6 +2,7 @@
 import SwiftUI
 import KnowYourCore
 import SwiftData
+import os.log
 
 /// Enhanced profile view with improved visual hierarchy and additional functionality.
 /// Features dynamic hero section, tabbed navigation, and enhanced visual design.
@@ -34,6 +35,7 @@ struct PersonProfileView: View {
     }
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
+    @EnvironmentObject private var settingsService: SettingsService
 
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "PersonProfileView")
 

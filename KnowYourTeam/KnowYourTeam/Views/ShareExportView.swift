@@ -229,6 +229,7 @@ struct ShareExportView: View {
             switch selectedScope {
             case .all: options = .init(scope: .all, includeSettings: includeSettings, prettyPrint: false)
             case .team(let t): options = .init(scope: .team(t), includeSettings: includeSettings, prettyPrint: false)
+            case .person(let p): options = .init(scope: .person(p), includeSettings: includeSettings, prettyPrint: false)
             }
             let built = try await dataExportService.buildExport(options: options)
             export = built
