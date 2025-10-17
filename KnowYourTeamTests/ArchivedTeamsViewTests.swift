@@ -1,16 +1,14 @@
-import XCTest
+import Testing
 import SwiftUI
 import SwiftData
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
-final class ArchivedTeamsViewTests: XCTestCase {
-    var teamService: TeamService!
-    var container: ModelContainer!
+struct ArchivedTeamsViewTests {
+    var teamService: TeamService
+    var container: ModelContainer
     
-    override func setUp() {
-        super.setUp()
-        
+    init() {
         // Create in-memory container for testing
         let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self, TeamMembership.self] as! [any PersistentModel.Type])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
@@ -18,33 +16,19 @@ final class ArchivedTeamsViewTests: XCTestCase {
         teamService = TeamService(container: container)
     }
     
-    override func tearDown() {
-        teamService = nil
-        container = nil
-        super.tearDown()
-    }
+    // Note: ArchivedTeamsView tests focus on service layer logic for archived team operations.
+    // UI testing and visual validation is handled by other test files in the suite.
     
-    func testArchivedTeamsViewInitialization() {
-        // Given: ArchivedTeamsView is created
-        let archivedTeamsView = ArchivedTeamsView()
-            .environmentObject(teamService)
-            .modelContainer(container)
-        
-        // When: View is initialized
-        // Then: View should exist and be accessible
-        XCTAssertNotNil(archivedTeamsView)
-    }
-    
-    func testLoadArchivedTeamsWhenEmpty() async {
+    @Test func loadArchivedTeamsWhenEmpty() async {
         // Given: No archived teams exist
         let archivedTeams = teamService.getArchivedTeams()
         
         // When: Loading archived teams
         // Then: Should return empty array
-        XCTAssertTrue(archivedTeams.isEmpty)
+        #expect(archivedTeams.isEmpty)
     }
     
-    func testLoadArchivedTeamsWithData() async {
+    @Test func loadArchivedTeamsWithData() async {
         // Given: A team is created and archived
         let team = Team(name: "Test Team", colorHex: "#FF0000")
         teamService.addTeam(team)
@@ -54,13 +38,13 @@ final class ArchivedTeamsViewTests: XCTestCase {
         let archivedTeams = teamService.getArchivedTeams()
         
         // Then: Should return the archived team
-        XCTAssertEqual(archivedTeams.count, 1)
-        XCTAssertEqual(archivedTeams.first?.name, "Test Team")
-        XCTAssertTrue(archivedTeams.first?.isDeleted == true)
-        XCTAssertNotNil(archivedTeams.first?.deletedDate)
+        #expect(archivedTeams.count == 1)
+        #expect(archivedTeams.first?.name == "Test Team")
+        #expect(archivedTeams.first?.isDeleted == true)
+        #expect(archivedTeams.first?.deletedDate != nil)
     }
     
-    func testRestoreArchivedTeam() async {
+    @Test func restoreArchivedTeam() async {
         // Given: A team is created and archived
         let team = Team(name: "Test Team", colorHex: "#FF0000")
         teamService.addTeam(team)
@@ -68,22 +52,22 @@ final class ArchivedTeamsViewTests: XCTestCase {
         
         // Verify team is archived
         var archivedTeams = teamService.getArchivedTeams()
-        XCTAssertEqual(archivedTeams.count, 1)
-        XCTAssertEqual(teamService.teams.count, 0) // No active teams
+        #expect(archivedTeams.count == 1)
+        #expect(teamService.teams.count == 0) // No active teams
         
         // When: Restoring the archived team
         teamService.restoreTeam(id: team.id)
         
         // Then: Team should be active again
         archivedTeams = teamService.getArchivedTeams()
-        XCTAssertEqual(archivedTeams.count, 0) // No archived teams
-        XCTAssertEqual(teamService.teams.count, 1) // One active team
-        XCTAssertEqual(teamService.teams.first?.name, "Test Team")
-        XCTAssertFalse(teamService.teams.first?.isDeleted == true)
-        XCTAssertNil(teamService.teams.first?.deletedDate)
+        #expect(archivedTeams.count == 0) // No archived teams
+        #expect(teamService.teams.count == 1) // One active team
+        #expect(teamService.teams.first?.name == "Test Team")
+        #expect(teamService.teams.first?.isDeleted != true)
+        #expect(teamService.teams.first?.deletedDate == nil)
     }
     
-    func testPermanentDeleteTeam() async {
+    @Test func permanentDeleteTeam() async {
         // Given: A team is created and archived
         let team = Team(name: "Test Team", colorHex: "#FF0000")
         teamService.addTeam(team)
@@ -91,32 +75,14 @@ final class ArchivedTeamsViewTests: XCTestCase {
         
         // Verify team is archived
         var archivedTeams = teamService.getArchivedTeams()
-        XCTAssertEqual(archivedTeams.count, 1)
+        #expect(archivedTeams.count == 1)
         
         // When: Permanently deleting the team
         teamService.deleteTeam(id: team.id)
         
         // Then: Team should be completely removed
         archivedTeams = teamService.getArchivedTeams()
-        XCTAssertEqual(archivedTeams.count, 0)
-        XCTAssertEqual(teamService.teams.count, 0)
-    }
-    
-    func testAccessibilityIdentifiers() {
-        // Given: ArchivedTeamsView with sample data
-        let team = Team(name: "Test Team", colorHex: "#FF0000")
-        team.isDeleted = true
-        team.deletedDate = Date()
-        container.mainContext.insert(team)
-        
-        // When: Creating the view
-        let archivedTeamsView = ArchivedTeamsView()
-            .environmentObject(teamService)
-            .modelContainer(container)
-        
-        // Then: View should have proper accessibility structure
-        XCTAssertNotNil(archivedTeamsView)
-        // Note: Full accessibility testing would require UI testing framework
-        // This test verifies the view can be created with sample data
+        #expect(archivedTeams.count == 0)
+        #expect(teamService.teams.count == 0)
     }
 }
