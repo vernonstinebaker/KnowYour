@@ -49,6 +49,7 @@ struct TeamGridView: View {
     @State private var sortAscending = true
     @State private var showingShareExport = false
     @State private var showingAddMenu = false
+    @State private var isLoading = true
 
     @StateObject private var importCoordinator: ImportCoordinator
 
@@ -271,6 +272,7 @@ struct TeamGridView: View {
             } catch {
                 logger.error("Failed to load people: \(error.localizedDescription)")
             }
+            isLoading = false
         }
         // State change observer to trigger filtering updates
         .onChange(of: FilterKey(
@@ -310,7 +312,9 @@ struct TeamGridView: View {
     
     @ViewBuilder
     private var mainContentView: some View {
-        if !filteredPeople.isEmpty {
+        if isLoading {
+            ProgressView("Loading...")
+        } else if !filteredPeople.isEmpty {
             teamGridView
         } else if teamService.teams.isEmpty {
             CombinedNoTeamsAndMembersEmptyState(

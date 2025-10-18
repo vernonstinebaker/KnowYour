@@ -66,6 +66,7 @@ Every development task must meet the following criteria before being considered 
 ### 4. Version Control
 - [ ] Build successful with zero errors, zero warnings, and all tests passing
 - [ ] AGENTS.md updated for this change
+- [ ] **WAIT FOR USER CONFIRMATION** before committing and pushing
 - [ ] Code committed with meaningful, descriptive commit message
 - [ ] Code pushed directly to main branch (mainline development)
 - [ ] Follow conventional commit format: `type(scope): description`
