@@ -48,9 +48,13 @@ final class AddTeamFlowUITests: XCTestCase {
         XCTAssertTrue(manageTeamsButton.waitForExistence(timeout: 5), "Manage Teams menu item not found")
         manageTeamsButton.tap()
 
-        // Verify we're in team management
+        // Verify we're in team management by checking for navigation title
+        let manageTeamsTitle = app.navigationBars["Manage Teams"]
+        XCTAssertTrue(manageTeamsTitle.waitForExistence(timeout: 10), "Manage Teams navigation title not found after navigation")
+
+        // Also verify the root element exists
         let teamManagementRoot = app.otherElements["team.management.root"]
-        XCTAssertTrue(teamManagementRoot.waitForExistence(timeout: 10), "TeamManagementView root not found after navigation")
+        XCTAssertTrue(teamManagementRoot.exists, "TeamManagementView root element should exist")
 
         // Find and tap add team button in team management
         let addTeamButton = app.buttons["team.management.add.team"]
