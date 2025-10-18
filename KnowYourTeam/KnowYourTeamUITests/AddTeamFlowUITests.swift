@@ -9,10 +9,14 @@ final class AddTeamFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        // Ensure there are no teams (empty state)
-        let addTeamButton = app.buttons["empty.state.add.team.button"]
-        XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
-        addTeamButton.tap()
+        // Use the floating add button to add a team (similar to adding a person)
+        let floatingAddButton = app.buttons["add.person.button"]
+        XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 10), "Floating add button should exist")
+        floatingAddButton.tap()
+
+        let addTeamMenuItem = app.buttons["Add Team"].firstMatch
+        XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 3), "Add Team menu item should appear")
+        addTeamMenuItem.tap()
 
         let addTeamNavigationBar = app.navigationBars["Add Team"]
         XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
@@ -27,10 +31,6 @@ final class AddTeamFlowUITests: XCTestCase {
         saveTeamButton.tap()
 
         XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-
-        // Verify team was added - floating add button should now exist
-        let floatingAddButton = app.buttons["add.person.button"]
-        XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist after adding team")
     }
 
     func testAddAdditionalTeamFlow() throws {
@@ -100,10 +100,14 @@ final class AddTeamFlowUITests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        // Navigate to add team form via empty state
-        let addTeamButton = app.buttons["empty.state.add.team.button"]
-        XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
-        addTeamButton.tap()
+        // Navigate to add team form via floating add button
+        let floatingAddButton = app.buttons["add.person.button"]
+        XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 10), "Floating add button should exist")
+        floatingAddButton.tap()
+
+        let addTeamMenuItem = app.buttons["Add Team"].firstMatch
+        XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 3), "Add Team menu item should appear")
+        addTeamMenuItem.tap()
 
         let addTeamNavigationBar = app.navigationBars["Add Team"]
         XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
