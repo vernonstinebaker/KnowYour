@@ -9,7 +9,7 @@ public final class Router: ObservableObject {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "Router")
 
     /// Navigation path managed by this router
-    @Published public var path: NavigationPath = NavigationPath()
+    public var path: NavigationPath = NavigationPath()
 
     /// Command center for imperative actions
     private weak var commandCenter: CommandCenter?

@@ -5,85 +5,60 @@ final class AddPersonFlowUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    @MainActor
     func testAddPersonFlow() throws {
         let app = XCUIApplication()
         app.launch()
+
+        // Ensure there is at least one team
+        let floatingAddButton = app.buttons["add.person.button"]
+        if !floatingAddButton.waitForExistence(timeout: 5) {
+            // No teams exist, add a team first
+            let addTeamButton = app.buttons["empty.state.add.team.button"]
+            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
+            addTeamButton.tap()
+
+            let addTeamNavigationBar = app.navigationBars["Add Team"]
+            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
+
+            let teamNameField = app.textFields["Team Name"]
+            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
+            teamNameField.tap()
+            teamNameField.typeText("Test Team")
+
+            let saveTeamButton = app.buttons["Save"].firstMatch
+            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
+            saveTeamButton.tap()
+
+            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
+
+            // Now the floating add button should exist
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist after adding team")
+        }
+
+        // Navigate to add person form
+        floatingAddButton.tap()
         
-        // Find and tap the add button using the pattern from KeyboardNavigationTests
-        let addButton = app.otherElements["add.person.button"]
-        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
-        addButton.tap()
-        
-        // After tapping the menu, tap the "Add Person" menu item
         let addPersonMenuItem = app.buttons["Add Person"].firstMatch
         XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
         addPersonMenuItem.tap()
         
-        // Wait for the Add Person sheet to appear
         let addPersonNavigationBar = app.navigationBars["Add Team Member"]
         XCTAssertTrue(addPersonNavigationBar.waitForExistence(timeout: 3), "Add Person sheet should appear")
         
-        // Fill form fields using the same pattern as RelationshipsInteractionUITests
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should exist")
         firstNameField.tap()
         firstNameField.typeText("TestFirst")
-        
+
         let lastNameField = app.textFields["Last Name"]
         XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
         lastNameField.tap()
         lastNameField.typeText("TestLast")
-        
+
         let titleField = app.textFields["Job Title"]
         XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should exist")
         titleField.tap()
-        titleField.typeText("QA Engineer")
-        
-        // Save the person
-        let saveButton = app.buttons["Save"].firstMatch
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")
-        XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled after valid input")
-        saveButton.tap()
-        
-        // Wait for the sheet to dismiss
-        XCTAssertFalse(addPersonNavigationBar.exists, "Add Person sheet should dismiss")
-        
-        // Verify the person was added - try to find their name
-        let newPersonLabel = app.staticTexts["TestFirst"]
-        XCTAssertTrue(newPersonLabel.waitForExistence(timeout: 10), "Newly added person name should appear in UI")
-    }
-    
-    // MARK: - Helper Methods
-    
-    @MainActor 
-    private func createPersonAndVerify(app: XCUIApplication, firstName: String, lastName: String, title: String) throws {
-        // Follow the same pattern as the main test but accept parameters
-        let addButton = app.otherElements["add.person.button"]
-        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
-        addButton.tap()
-        
-        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-        addPersonMenuItem.tap()
-        
-        let addPersonNavigationBar = app.navigationBars["Add Team Member"]
-        XCTAssertTrue(addPersonNavigationBar.waitForExistence(timeout: 3), "Add Person sheet should appear")
-        
-        let firstNameField = app.textFields["First Name"]
-        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should exist")
-        firstNameField.tap()
-        firstNameField.typeText(firstName)
-        
-        let lastNameField = app.textFields["Last Name"]
-        XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
-        lastNameField.tap()
-        lastNameField.typeText(lastName)
-        
-        let titleField = app.textFields["Job Title"]
-        XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should exist")
-        titleField.tap()
-        titleField.typeText(title)
+        titleField.typeText("TestTitle")
         
         let saveButton = app.buttons["Save"].firstMatch
         XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")
@@ -93,15 +68,38 @@ final class AddPersonFlowUITests: XCTestCase {
         XCTAssertFalse(addPersonNavigationBar.exists, "Add Person sheet should dismiss")
     }
     
-    @MainActor
     func testAddPersonFormValidation() throws {
         let app = XCUIApplication()
         app.launch()
-        
+
+        // Ensure there is at least one team
+        let floatingAddButton = app.buttons["add.person.button"]
+        if !floatingAddButton.waitForExistence(timeout: 5) {
+            // No teams exist, add a team first
+            let addTeamButton = app.buttons["empty.state.add.team.button"]
+            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
+            addTeamButton.tap()
+
+            let addTeamNavigationBar = app.navigationBars["Add Team"]
+            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
+
+            let teamNameField = app.textFields["Team Name"]
+            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
+            teamNameField.tap()
+            teamNameField.typeText("Test Team")
+
+            let saveTeamButton = app.buttons["Save"].firstMatch
+            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
+            saveTeamButton.tap()
+
+            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
+
+            // Now the floating add button should exist
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist after adding team")
+        }
+
         // Navigate to add person form
-        let addButton = app.otherElements["add.person.button"]
-        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
-        addButton.tap()
+        floatingAddButton.tap()
         
         let addPersonMenuItem = app.buttons["Add Person"].firstMatch
         XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")

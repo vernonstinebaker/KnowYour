@@ -1,0 +1,320 @@
+import Testing
+import SwiftUI
+import SwiftData
+@testable import KnowYourTeam
+@testable import KnowYourCore
+
+@MainActor
+struct ServiceIntegrationTests {
+    
+    // MARK: - PersonService + TeamService Integration
+    
+    @Test func testPersonServiceTeamServiceMembershipIntegration() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        
+        // Create test people
+        let alice = PersonFactory.make(first: "Alice", last: "Engineer", title: "Senior Engineer")
+        let bob = PersonFactory.make(first: "Bob", last: "Designer", title: "UX Designer")
+        let charlie = PersonFactory.make(first: "Charlie", last: "Manager", title: "Engineering Manager")
+        
+        try await personService.savePerson(alice)
+        try await personService.savePerson(bob)
+        try await personService.savePerson(charlie)
+        
+        #expect(personService.people.count == 3)
+        
+        // Create teams
+        let engineeringTeam = TeamFactory.make(name: "Engineering", color: .blue)
+        let designTeam = TeamFactory.make(name: "Design", color: .green)
+        
+        teamService.addTeam(engineeringTeam)
+        teamService.addTeam(designTeam)
+        
+        #expect(teamService.teams.count == 2)
+        
+        // Test adding people to teams
+        teamService.addPersonToTeam(personId: alice.id, teamId: engineeringTeam.id)
+        teamService.addPersonToTeam(personId: charlie.id, teamId: engineeringTeam.id)
+        teamService.addPersonToTeam(personId: bob.id, teamId: designTeam.id)
+        
+        // Verify team membership
+        let updatedEngineering = teamService.team(for: engineeringTeam.id)
+        let updatedDesign = teamService.team(for: designTeam.id)
+        
+        #expect(updatedEngineering?.memberIds.count == 2)
+        #expect(updatedEngineering?.memberIds.contains(alice.id) == true)
+        #expect(updatedEngineering?.memberIds.contains(charlie.id) == true)
+        
+        #expect(updatedDesign?.memberIds.count == 1)
+        #expect(updatedDesign?.memberIds.contains(bob.id) == true)
+        
+        // Test removing person from team
+        teamService.removePersonFromTeam(personId: alice.id, teamId: engineeringTeam.id)
+        
+        let finalEngineering = teamService.team(for: engineeringTeam.id)
+        #expect(finalEngineering?.memberIds.count == 1)
+        #expect(finalEngineering?.memberIds.contains(charlie.id) == true)
+        #expect(finalEngineering?.memberIds.contains(alice.id) == false)
+        
+        // Test person deletion affects team membership
+        try await personService.deletePerson(withId: charlie.id)
+        
+        #expect(personService.people.count == 2)
+        // Note: Team membership cleanup on person deletion would need to be tested
+        // if that functionality is implemented in the services
+    }
+    
+    @Test func testMultipleTeamMembership() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        
+        // Create person
+        let alice = PersonFactory.make(first: "Alice", last: "Johnson", title: "Full Stack Engineer")
+        try await personService.savePerson(alice)
+        
+        // Create multiple teams
+        let frontendTeam = TeamFactory.make(name: "Frontend", color: .blue)
+        let backendTeam = TeamFactory.make(name: "Backend", color: .red)
+        let devopsTeam = TeamFactory.make(name: "DevOps", color: .orange)
+        
+        teamService.addTeam(frontendTeam)
+        teamService.addTeam(backendTeam)
+        teamService.addTeam(devopsTeam)
+        
+        // Add person to multiple teams
+        teamService.addPersonToTeam(personId: alice.id, teamId: frontendTeam.id)
+        teamService.addPersonToTeam(personId: alice.id, teamId: backendTeam.id)
+        teamService.addPersonToTeam(personId: alice.id, teamId: devopsTeam.id)
+        
+        // Verify person is in all teams
+        #expect(teamService.team(for: frontendTeam.id)?.memberIds.contains(alice.id) == true)
+        #expect(teamService.team(for: backendTeam.id)?.memberIds.contains(alice.id) == true)
+        #expect(teamService.team(for: devopsTeam.id)?.memberIds.contains(alice.id) == true)
+        
+        // Test removing from one team doesn't affect others
+        teamService.removePersonFromTeam(personId: alice.id, teamId: backendTeam.id)
+        
+        #expect(teamService.team(for: frontendTeam.id)?.memberIds.contains(alice.id) == true)
+        #expect(teamService.team(for: backendTeam.id)?.memberIds.contains(alice.id) == false)
+        #expect(teamService.team(for: devopsTeam.id)?.memberIds.contains(alice.id) == true)
+    }
+    
+    // MARK: - Service + DataExportService Integration
+    
+    @Test func testPersonTeamDataExportServiceIntegration() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
+        
+        // Create integrated test data
+        let people = [
+            PersonFactory.make(first: "Alice", last: "Anderson", title: "Senior Engineer"),
+            PersonFactory.make(first: "Bob", last: "Brown", title: "Product Manager"),
+            PersonFactory.make(first: "Carol", last: "Chen", title: "Designer")
+        ]
+        
+        for person in people {
+            try await personService.savePerson(person)
+        }
+        
+        let teams = [
+            TeamFactory.make(name: "Engineering", color: .blue, members: [people[0].id, people[1].id]),
+            TeamFactory.make(name: "Design", color: .green, members: [people[2].id])
+        ]
+        
+        for team in teams {
+            teamService.addTeam(team)
+        }
+        
+        // Test full data export
+        let fullExport = try await exportService.buildExport(options: .init(scope: .all))
+        
+        #expect(fullExport.people.count == 3)
+        #expect(fullExport.teams.count == 2)
+        #expect(fullExport.validateIntegrity())
+        
+        // Verify people are exported correctly
+        let exportedAlice = fullExport.people.first { $0.firstName == "Alice" }
+        #expect(exportedAlice != nil)
+        #expect(exportedAlice?.lastName == "Anderson")
+        #expect(exportedAlice?.currentTitle == "Senior Engineer")
+        
+        // Verify teams are exported correctly
+        let exportedEngineering = fullExport.teams.first { $0.name == "Engineering" }
+        #expect(exportedEngineering != nil)
+        #expect(exportedEngineering?.colorName == "blue")
+        #expect(exportedEngineering?.memberIds.count == 2)
+        
+        // Test team-scoped export
+        let engineeringTeam = teams[0]
+        let teamExport = try await exportService.buildExport(options: .init(scope: .team(engineeringTeam.id)))
+        
+        #expect(teamExport.people.count == 2) // Alice and Bob
+        #expect(teamExport.teams.count == 1) // Engineering team only
+        #expect(teamExport.validateIntegrity())
+        
+        // Test round-trip integrity
+        let jsonData = try exportService.exportAsJSON(fullExport)
+        let importedExport = try await exportService.importFromJSON(jsonData)
+        
+        #expect(importedExport.people.count == fullExport.people.count)
+        #expect(importedExport.teams.count == fullExport.teams.count)
+        #expect(importedExport.validateIntegrity())
+    }
+    
+    // MARK: - Concurrent Operations Integration
+    
+    @Test func testConcurrentServiceOperations() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        
+        // Create multiple teams concurrently (return IDs to avoid non-Sendable models)
+        let createdTeamIDs = try await withThrowingTaskGroup(of: UUID.self) { group in
+            for index in 1...5 {
+                group.addTask { () async -> UUID in
+                    return await MainActor.run {
+                        let team = TeamFactory.make(name: "Team \(index)", color: .blue)
+                        teamService.addTeam(team)
+                        return team.id
+                    }
+                }
+            }
+            var ids: [UUID] = []
+            for try await id in group {
+                ids.append(id)
+            }
+            return ids
+        }
+        
+        #expect(createdTeamIDs.count == 5)
+        #expect(teamService.teams.count == 5)
+        
+        // Create multiple people concurrently (return IDs to avoid non-Sendable models)
+        let createdPeopleIDs = try await withThrowingTaskGroup(of: UUID.self) { group in
+            for index in 1...10 {
+                group.addTask {
+                    let person = PersonFactory.make(first: "Person", last: "\(index)", title: "Role \(index)")
+                    try await personService.savePerson(person)
+                    return person.id
+                }
+            }
+            var ids: [UUID] = []
+            for try await id in group {
+                ids.append(id)
+            }
+            return ids
+        }
+        
+        #expect(createdPeopleIDs.count == 10)
+        #expect(personService.people.count == 10)
+        
+        // Test concurrent team membership operations
+        _ = try await withThrowingTaskGroup(of: Void.self) { group in
+            for (personId, teamId) in zip(createdPeopleIDs.prefix(5), createdTeamIDs) {
+                group.addTask {
+                    await MainActor.run {
+                        teamService.addPersonToTeam(personId: personId, teamId: teamId)
+                    }
+                }
+            }
+            for try await _ in group {
+                // Complete all membership operations
+            }
+        }
+        
+        // Verify all memberships were created
+        for (index, teamId) in createdTeamIDs.enumerated() {
+            let updatedTeam = teamService.team(for: teamId)
+            #expect(updatedTeam?.memberIds.count == 1)
+            #expect(updatedTeam?.memberIds.contains(createdPeopleIDs[index]) == true)
+        }
+    }
+    
+    // MARK: - Error Handling Integration
+    
+    @Test func testServiceErrorHandlingIntegration() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        
+        // Test adding person to non-existent team
+        let person = PersonFactory.make(first: "Alice", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        
+        let nonExistentTeamId = UUID()
+        
+        // Adding to non-existent team should not crash
+        teamService.addPersonToTeam(personId: person.id, teamId: nonExistentTeamId)
+        
+        // Verify person wasn't added to any team
+        let allTeams = teamService.teams
+        for team in allTeams {
+            #expect(team.memberIds.contains(person.id) == false)
+        }
+        
+        // Test removing person from non-existent team
+        teamService.removePersonFromTeam(personId: person.id, teamId: nonExistentTeamId)
+        
+        // Should not crash and no state should change
+        #expect(personService.people.count == 1)
+        #expect(teamService.teams.count == 0)
+    }
+    
+    // MARK: - State Synchronization Integration
+    
+    @Test func testServiceStateSynchronization() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        
+        // Create person and team
+        let person = PersonFactory.make(first: "Alice", last: "Johnson", title: "Engineer")
+        try await personService.savePerson(person)
+        
+        let team = TeamFactory.make(name: "Engineering", color: .blue)
+        teamService.addTeam(team)
+        
+        // Initial state
+        #expect(personService.people.count == 1)
+        #expect(teamService.teams.count == 1)
+        #expect(teamService.teams.first?.memberIds.isEmpty == true)
+        
+        // Add person to team
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        
+        // Verify state is synchronized
+        let updatedTeam = teamService.team(for: team.id)
+        #expect(updatedTeam?.memberIds.count == 1)
+        #expect(updatedTeam?.memberIds.contains(person.id) == true)
+        
+        // Update person
+        person.currentTitle = "Senior Engineer"
+        person.updateLastModified()
+        try await personService.savePerson(person)
+        
+        // Verify person update doesn't affect team membership
+        let stillUpdatedTeam = teamService.team(for: team.id)
+        #expect(stillUpdatedTeam?.memberIds.count == 1)
+        #expect(stillUpdatedTeam?.memberIds.contains(person.id) == true)
+        
+        // Verify person was actually updated
+        let updatedPerson = personService.people.first { $0.id == person.id }
+        #expect(updatedPerson?.currentTitle == "Senior Engineer")
+    }
+}

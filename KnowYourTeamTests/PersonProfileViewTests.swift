@@ -1,29 +1,30 @@
 import SwiftUI
-import XCTest
+import Testing
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
 @MainActor
-final class PersonProfileViewTests: XCTestCase {
-    var mockContainer: TestModelContainerFactoryHelper!
-    var teamService: TeamService!
-    var personService: PersonService!
-    var settingsService: SettingsService!
-    var testPerson: Person!
+struct PersonProfileViewTests {
+    var mockContainer: TestModelContainerFactoryHelper
+    var teamService: TeamService
+    var personService: PersonService
+    var settingsService: SettingsService
+    var testPerson: Person
 
-    override func setUp() {
-        super.setUp()
+    init() {
         mockContainer = TestModelContainerFactoryHelper()
         teamService = TeamService(modelContext: mockContainer.context)
         personService = PersonService(modelContext: mockContainer.context)
         settingsService = SettingsService(modelContext: mockContainer.context)
 
         // Create test person with comprehensive data
-        testPerson = Person(
+        testPerson = PersonFactoryHelper.createPerson(
             firstName: "John",
             lastName: "Doe",
-            birthday: Calendar.current.date(from: DateComponents(year: 1985, month: 3, day: 20)),
-            onboardDate: Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 15))!
+            currentTitle: "Software Engineer",
+            onboardDate: Calendar.current.date(from: DateComponents(year: 2020, month: 1, day: 15))!,
+            onboardTitle: "Software Engineer",
+            birthday: Calendar.current.date(from: DateComponents(year: 1985, month: 3, day: 20))
         )
         mockContainer.context.insert(testPerson)
 
@@ -50,18 +51,9 @@ final class PersonProfileViewTests: XCTestCase {
         try! mockContainer.context.save()
     }
 
-    override func tearDown() {
-        mockContainer = nil
-        teamService = nil
-        personService = nil
-        settingsService = nil
-        testPerson = nil
-        super.tearDown()
-    }
-
     // MARK: - Share Functionality Tests
 
-    func testShareProfileButtonExists() throws {
+    @Test func shareProfileButtonExists() throws {
         // Given: PersonProfileView
         let view = PersonProfileView(person: testPerson)
             .environment(teamService)
@@ -72,12 +64,12 @@ final class PersonProfileViewTests: XCTestCase {
         let hostingController = UIHostingController(rootView: view)
 
         // Then: Share Profile button should be accessible
-        let probe = AccessibilityProbe(hostingController: hostingController)
-        XCTAssertTrue(probe.exists(identifier: "profile.share.button"),
-                     "Share Profile button should be accessible")
+        let identifiers = AccessibilityProbe.identifiers(of: view)
+        #expect(identifiers.contains("profile.share.button"), 
+                "Share Profile button should be accessible")
     }
 
-    func testShareProfileExportsPersonData() async throws {
+    @Test func shareProfileExportsPersonData() async throws {
         // Given: PersonProfileView with data export service
         let dataExportService = DataExportService(
             personService: personService,
@@ -94,16 +86,16 @@ final class PersonProfileViewTests: XCTestCase {
         let export = try await dataExportService.buildExport(options: options)
 
         // Then: Export should contain the person
-        XCTAssertEqual(export.people.count, 1, "Export should contain exactly one person")
-        XCTAssertEqual(export.people.first?.id, testPerson.id, "Exported person should match test person")
-        XCTAssertEqual(export.people.first?.firstName, "John", "Person first name should be exported")
-        XCTAssertEqual(export.people.first?.lastName, "Doe", "Person last name should be exported")
+        #expect(export.people.count == 1, "Export should contain exactly one person")
+        #expect(export.people.first?.id == testPerson.id, "Exported person should match test person")
+        #expect(export.people.first?.firstName == "John", "Person first name should be exported")
+        #expect(export.people.first?.lastName == "Doe", "Person last name should be exported")
 
         // Should include related teams
-        XCTAssertFalse(export.teams.isEmpty, "Export should include teams the person belongs to")
+        #expect(!export.teams.isEmpty, "Export should include teams the person belongs to")
     }
 
-    func testShareProfileJSONFormat() async throws {
+    @Test func shareProfileJSONFormat() async throws {
         // Given: Data export service
         let dataExportService = DataExportService(
             personService: personService,
@@ -122,12 +114,12 @@ final class PersonProfileViewTests: XCTestCase {
         let jsonString = String(data: jsonData, encoding: .utf8)
 
         // Then: JSON should be valid and contain expected data
-        XCTAssertNotNil(jsonString, "JSON export should produce valid string")
-        XCTAssertTrue(jsonString!.contains("\"firstName\":\"John\""), "JSON should contain person's first name")
-        XCTAssertTrue(jsonString!.contains("\"lastName\":\"Doe\""), "JSON should contain person's last name")
+        #expect(jsonString != nil, "JSON export should produce valid string")
+        #expect(jsonString!.contains("\"firstName\":\"John\""), "JSON should contain person's first name")
+        #expect(jsonString!.contains("\"lastName\":\"Doe\""), "JSON should contain person's last name")
     }
 
-    func testShareProfileIncludesRelatedData() async throws {
+    @Test func shareProfileIncludesRelatedData() async throws {
         // Given: Person with relationships and employment
         let dataExportService = DataExportService(
             personService: personService,
@@ -144,13 +136,13 @@ final class PersonProfileViewTests: XCTestCase {
         let export = try await dataExportService.buildExport(options: options)
 
         // Then: Should include related teams and employment data
-        XCTAssertFalse(export.teams.isEmpty, "Should include teams the person belongs to")
-        XCTAssertFalse(export.teamMemberships.isEmpty, "Should include team membership history")
+        #expect(!export.teams.isEmpty, "Should include teams the person belongs to")
+        #expect(!export.teamMemberships.isEmpty, "Should include team membership history")
     }
 
     // MARK: - Tab Order Tests
 
-    func testTabOrderIsCorrect() throws {
+    @Test func tabOrderIsCorrect() throws {
         // Given: PersonProfileView
         let view = PersonProfileView(person: testPerson)
             .environment(teamService)
@@ -161,11 +153,10 @@ final class PersonProfileViewTests: XCTestCase {
         let hostingController = UIHostingController(rootView: view)
 
         // Then: Tabs should be in correct order (Overview, Teams, Relationships, Employment, Activity)
-        let probe = AccessibilityProbe(hostingController: hostingController)
+        let labels = AccessibilityProbe.labels(of: view)
 
-        // Check that we can find the segmented control (picker)
-        let segmentedControls = probe.findElements(of: .button, withLabel: "Overview")
-        XCTAssertFalse(segmentedControls.isEmpty, "Should find Overview tab")
+        // Check that we can find the Overview tab label
+        #expect(labels.contains("Overview"), "Should find Overview tab")
 
         // Note: More detailed tab order testing would require deeper UI inspection
         // This basic test ensures the view renders without crashing
@@ -173,7 +164,7 @@ final class PersonProfileViewTests: XCTestCase {
 
     // MARK: - Quick Actions Tests
 
-    func testQuickActionsArePresent() throws {
+    @Test func quickActionsArePresent() throws {
         // Given: PersonProfileView
         let view = PersonProfileView(person: testPerson)
             .environment(teamService)
@@ -184,8 +175,8 @@ final class PersonProfileViewTests: XCTestCase {
         let hostingController = UIHostingController(rootView: view)
 
         // Then: Share Profile button should be present (email/calendar actions are commented out)
-        let probe = AccessibilityProbe(hostingController: hostingController)
-        XCTAssertTrue(probe.exists(identifier: "profile.share.button"),
-                     "Share Profile button should be present")
+        let identifiers = AccessibilityProbe.identifiers(of: view)
+        #expect(identifiers.contains("profile.share.button"),
+                "Share Profile button should be present")
     }
 }

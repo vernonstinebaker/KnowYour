@@ -64,11 +64,9 @@ class TeamPillViewSnapshotTests: XCTestCase {
     
     func testTeamSelectionLogic() {
         // Test team selection state logic without UI
-        let team = sampleTeam
-        
         // Simulate selection state changes
         var isSelected = false
-        
+
         // Test selection toggle logic
         isSelected.toggle()
         XCTAssertTrue(isSelected)
@@ -104,8 +102,6 @@ class TeamPillViewSnapshotTests: XCTestCase {
     
     func testTeamColorAccessibility() {
         // Test color accessibility handling
-        let team = sampleTeam
-        
         // Test that team colors are different for visual distinction
         let colors = [TeamColor.blue, TeamColor.green, TeamColor.red, TeamColor.purple]
         XCTAssertEqual(colors.count, 4)
@@ -118,7 +114,6 @@ class TeamPillViewSnapshotTests: XCTestCase {
     
     func testTeamViewStateCalculation() {
         // Test view state calculations without actual view rendering
-        let team = sampleTeam
         let isSelected = true
         
         // Simulate what TeamPillView would calculate

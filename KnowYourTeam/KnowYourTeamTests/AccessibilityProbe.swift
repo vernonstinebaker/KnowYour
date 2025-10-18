@@ -22,16 +22,11 @@ enum AccessibilityProbe {
     @MainActor
     static func elements<V: View>(of view: V, size: CGSize = CGSize(width: 900, height: 620)) -> [Element] {
         #if os(iOS)
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return [] }
+        let window = UIWindow(windowScene: scene)
         let controller = UIHostingController(rootView: view)
         controller.view.frame = CGRect(origin: .zero, size: size)
 
-        let window: UIWindow
-        if let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
-            window = UIWindow(windowScene: scene)
-            window.frame = CGRect(origin: .zero, size: size)
-        } else {
-            window = UIWindow(frame: CGRect(origin: .zero, size: size))
-        }
         window.rootViewController = controller
         window.makeKeyAndVisible()
 
