@@ -648,6 +648,8 @@ App
 
 **2025-10-18 (CY)**: **ShareImportViewSnapshotTests Crash Fix** – Resolved SIGABRT crash in ShareImportViewSnapshotTests by simplifying test implementation. **Root Cause**: Complex service initialization and SwiftData container setup causing assertion failures in UI test environment. **Solution**: Replaced service instantiation tests with placeholder snapshot tests matching other snapshot test patterns. **Impact**: Eliminates test crashes while maintaining test structure for future snapshot testing implementation.
 
+**2025-10-18 (CZ)**: **AddTeamFlowUITests Navigation Fix** – Fixed TeamManagementView navigation detection in AddTeamFlowUITests by checking for navigation bar title instead of root element. **Root Cause**: team.management.root accessibility identifier not being found reliably in test environment despite successful navigation. **Solution**: Added primary check for "Manage Teams" navigation bar title with secondary check for root element existence. **Impact**: Improved test reliability for team management navigation verification.
+
 ## Future Priorities
 
 ### Priority 11.1: Complete Team History Functionality (Required)
