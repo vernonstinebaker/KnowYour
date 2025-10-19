@@ -79,7 +79,45 @@ Your relationship data is personal and important. KnowYourTeam is designed with 
 - **iOS**: iOS 16.0 or later
 - **iPadOS**: iPadOS 16.0 or later
 
-## Development Roadmap
+## Development
+
+### Building the Project
+
+1. **Prerequisites**:
+   - Xcode 15.0 or later
+   - macOS 14.0 or later for development
+   - iOS 16.0 or later for testing
+
+2. **Clone the Repository**:
+   ```
+   git clone <repo-url>
+   cd KnowYour
+   ```
+
+3. **Open in Xcode**:
+   - Open `KnowYourTeam.xcworkspace` in Xcode
+   - Select the appropriate scheme (KnowYourTeam for iOS/macOS)
+
+4. **Build**:
+   - Select target device/simulator
+   - Press Cmd+B to build
+
+### Running Tests
+
+1. **Unit Tests**:
+   - In Xcode, go to Product > Test (or Cmd+U)
+   - This runs all unit tests in KnowYourCoreTests and KnowYourTeamTests
+
+2. **UI Tests**:
+   - Ensure a simulator is selected
+   - Run UI tests from the test navigator or Product > Test
+
+3. **Command Line**:
+   ```
+   xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 15'
+   ```
+
+For detailed development guidelines, see `AGENTS.md`.
 
 The authoritative, maintained feature & accessibility backlog now lives in `AGENTS.md` under "Feature Backlog (Canonical)". This README provides only a high‑level snapshot.
 

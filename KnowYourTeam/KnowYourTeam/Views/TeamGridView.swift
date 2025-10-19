@@ -49,7 +49,7 @@ struct TeamGridView: View {
     @State private var sortAscending = true
     @State private var showingShareExport = false
     @State private var showingAddMenu = false
-    @State private var isLoading = true
+    @State private var isLoading = false
 
     @StateObject private var importCoordinator: ImportCoordinator
 
@@ -189,16 +189,18 @@ struct TeamGridView: View {
             mainContentView
 
             // Floating add button
-               if !(personService.people.isEmpty && teamService.teams.isEmpty) {
-                   VStack {
-                       Spacer()
-                       HStack {
-                           Spacer()
-                           addMenuButton
-                       }
-                   }
-               }
-           }
+                if !(personService.people.isEmpty && teamService.teams.isEmpty) {
+                     VStack {
+                         Spacer()
+                         HStack {
+                             Spacer()
+                             addMenuButton
+                         }
+                     }
+                 }
+            }
+        .accessibilityElement(children: .combine)
+    .accessibilityIdentifier("team.grid")
         .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)
@@ -264,6 +266,7 @@ struct TeamGridView: View {
         }
         
         .task {
+            isLoading = true
             do {
                 _ = try await personService.getAllPeople()
                 logger.info("Loaded \(personService.people.count) people")
@@ -312,23 +315,27 @@ struct TeamGridView: View {
     
     @ViewBuilder
     private var mainContentView: some View {
-        if isLoading {
-            ProgressView("Loading...")
-        } else if !filteredPeople.isEmpty {
+        if !filteredPeople.isEmpty {
             teamGridView
         } else if teamService.teams.isEmpty {
-            CombinedNoTeamsAndMembersEmptyState(
-                onAddPerson: { router.showAddPerson() },
-                onAddTeam: { router.showAddTeam() },
-                searchText: searchText
-            )
-
+            if isLoading {
+                ProgressView("Loading...")
+            } else {
+                CombinedNoTeamsAndMembersEmptyState(
+                    onAddPerson: { router.showAddPerson() },
+                    onAddTeam: { router.showAddTeam() },
+                    searchText: searchText
+                )
+            }
         } else {
-            NoTeamMembersEmptyState(
-                onAddPerson: { router.showAddPerson() },
-                searchText: searchText
-            )
-            
+            if isLoading {
+                ProgressView("Loading...")
+            } else {
+                NoTeamMembersEmptyState(
+                    onAddPerson: { router.showAddPerson() },
+                    searchText: searchText
+                )
+            }
         }
     }
     
@@ -341,24 +348,24 @@ struct TeamGridView: View {
                     spacing: gridSpacing
                 ) {
                      ForEach(filteredPeople) { person in
-                          PersonRowComponent(
-                              person: person,
-                              style: .card(cardSize: cardSize),
-                              isSelected: selectedPeople.contains(person.id),
-                              showSelectionIndicator: isSelectionMode
-                          ) {
-                              if isSelectionMode {
-                                  if selectedPeople.contains(person.id) {
-                                      selectedPeople.remove(person.id)
-                                  } else {
-                                      selectedPeople.insert(person.id)
-                                  }
-                               } else {
-                                   router.showPersonProfile(person)
-                               }
-                          }
-                     }
-                }
+                           PersonRowComponent(
+                               person: person,
+                               style: .card(cardSize: cardSize),
+                               isSelected: selectedPeople.contains(person.id),
+                               showSelectionIndicator: isSelectionMode
+                           ) {
+                               if isSelectionMode {
+                                   if selectedPeople.contains(person.id) {
+                                       selectedPeople.remove(person.id)
+                                   } else {
+                                       selectedPeople.insert(person.id)
+                                   }
+                                } else {
+                                    router.showPersonProfile(person)
+                                }
+                           }
+                      }
+                 }
             }
         }
         .scrollContentBackground(.hidden)

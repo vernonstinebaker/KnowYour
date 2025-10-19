@@ -41,7 +41,7 @@ enum PersonFactoryHelper {
     ) -> Person {
         PersonFactory.make(
             first: firstName,
-            lastName: lastName,
+            last: lastName,
             title: title,
             onboard: onboard,
             preferred: preferred,

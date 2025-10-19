@@ -9,7 +9,7 @@ public final class Router: ObservableObject {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "Router")
 
     /// Navigation path managed by this router
-    public var path: NavigationPath = NavigationPath()
+    @Published public var path: NavigationPath = NavigationPath()
 
     /// Command center for imperative actions
     private weak var commandCenter: CommandCenter?
@@ -24,7 +24,9 @@ public final class Router: ObservableObject {
     /// Navigate to a specific route
     public func navigate(to route: Route) {
         logger.info("Navigating to: \(route.description)")
+        logger.info("Current path count: \(self.path.count)")
         path.append(route)
+        logger.info("New path count: \(self.path.count)")
     }
 
     /// Navigate back one level

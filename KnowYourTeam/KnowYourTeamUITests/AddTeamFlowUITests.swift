@@ -5,114 +5,155 @@ final class AddTeamFlowUITests: XCTestCase {
         continueAfterFailure = false
     }
 
+    // Helper: open the Add Team sheet using any available entry point
+    private func openAddTeamSheet(app: XCUIApplication, appearTimeout: TimeInterval = 10) {
+        // 1) Prefer empty-state Add Team button when database is empty
+        let emptyStateAddTeam = app.buttons["empty.state.add.team.button"]
+        if emptyStateAddTeam.waitForExistence(timeout: 3) {
+            emptyStateAddTeam.tap()
+        } else {
+            // 2) Try floating add button menu path
+            let floatingAddButton = app.buttons["add.person.button"]
+            if floatingAddButton.waitForExistence(timeout: 10) {
+                floatingAddButton.tap()
+
+                let addTeamMenuItem = app.buttons["Add Team"].firstMatch
+                XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 5), "Add Team menu item should appear from floating + menu")
+                addTeamMenuItem.tap()
+            } else {
+                // 3) Fallback to Manage Teams toolbar menu path
+                let moreMenuButton = app.buttons["More actions menu"]
+                XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 10), "Ellipsis more actions menu button not found")
+                moreMenuButton.tap()
+
+                let manageTeamsButton = app.buttons["Manage Teams"]
+                XCTAssertTrue(manageTeamsButton.waitForExistence(timeout: 5), "Manage Teams menu item not found")
+                manageTeamsButton.tap()
+
+                let addTeamButton = app.buttons["team.management.add.team"]
+                XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add team button should exist in team management")
+                addTeamButton.tap()
+            }
+        }
+
+        let addTeamNavigationBar = app.navigationBars["Add Team"]
+        XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: appearTimeout), "Add Team sheet should appear")
+    }
+
+// Helper: Ensure at least one team exists
+private func seedInitialTeamIfNeeded(app: XCUIApplication) {
+    let emptyStateNoTeams = app.otherElements["empty.state.no.teams"]
+    if emptyStateNoTeams.waitForExistence(timeout: 5) {
+        let addTeamButton = app.buttons["empty.state.add.team.button"]
+        XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add Team button should exist in empty state")
+        addTeamButton.tap()
+        
+let teamNameField = app.textFields["add.team.name.field"]
+XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should appear")
+teamNameField.tap()
+teamNameField.typeText("Initial Team")
+
+let saveButton = app.buttons["add.team.save.button"]
+XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
+saveButton.tap()
+        
+        // Wait for grid to appear
+        let gridView = app.otherElements["team.grid"]
+        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Grid should appear after adding team")
+    }
+}
+
+// Helper: wait for element to disappear to avoid race conditions with dismiss animations
+private func waitForDisappearance(_ element: XCUIElement, timeout: TimeInterval = 5, file: StaticString = #file, line: UInt = #line) {
+    let predicate = NSPredicate(format: "exists == false")
+    let exp = expectation(for: predicate, evaluatedWith: element)
+    let result = XCTWaiter.wait(for: [exp], timeout: timeout)
+    XCTAssertEqual(result, .completed, "Element did not disappear in time", file: file, line: line)
+}
+
     func testAddFirstTeamFlow() throws {
         let app = XCUIApplication()
         app.launch()
 
-        // Use the floating add button to add a team (similar to adding a person)
-        let floatingAddButton = app.buttons["add.person.button"]
-        XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 10), "Floating add button should exist")
-        floatingAddButton.tap()
+        openAddTeamSheet(app: app)
 
-        let addTeamMenuItem = app.buttons["Add Team"].firstMatch
-        XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 3), "Add Team menu item should appear")
-        addTeamMenuItem.tap()
+let teamNameField = app.textFields["add.team.name.field"]
+XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should exist")
+teamNameField.tap()
+teamNameField.typeText("Test Team")
 
-        let addTeamNavigationBar = app.navigationBars["Add Team"]
-        XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-        let teamNameField = app.textFields["Team Name"]
-        XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-        teamNameField.tap()
-        teamNameField.typeText("Test Team")
-
-        let saveTeamButton = app.buttons["Save"].firstMatch
-        XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-        saveTeamButton.tap()
-
-        XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-    }
-
-    func testAddAdditionalTeamFlow() throws {
-        // Test team management navigation in isolation (similar to TeamManagementNavigationTests)
-        // This avoids UI state issues from prior interactions
-        let app = XCUIApplication()
-        app.launch()
-
-        // Navigate to team management directly (don't modify app state first)
-        let moreMenuButton = app.buttons["More actions menu"]
-        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 10), "Ellipsis more actions menu button not found")
-        moreMenuButton.tap()
-
-        let manageTeamsButton = app.buttons["Manage Teams"]
-        XCTAssertTrue(manageTeamsButton.waitForExistence(timeout: 5), "Manage Teams menu item not found")
-        manageTeamsButton.tap()
-
-        // Verify we're in team management by checking for navigation title
-        let manageTeamsTitle = app.navigationBars["Manage Teams"]
-        XCTAssertTrue(manageTeamsTitle.waitForExistence(timeout: 10), "Manage Teams navigation title not found after navigation")
-
-        // Also verify the root element exists
-        let teamManagementRoot = app.otherElements["team.management.root"]
-        XCTAssertTrue(teamManagementRoot.exists, "TeamManagementView root element should exist")
-
-        // Find and tap add team button in team management
-        let addTeamButton = app.buttons["team.management.add.team"]
-        XCTAssertTrue(addTeamButton.waitForExistence(timeout: 3), "Add team button should exist in team management")
-        addTeamButton.tap()
+let saveTeamButton = app.buttons["add.team.save.button"]
+XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 5), "Save button should exist")
+saveTeamButton.tap()
 
         let addTeamNavigationBar = app.navigationBars["Add Team"]
-        XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-        let teamNameField = app.textFields["Team Name"]
-        XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-        teamNameField.tap()
-        teamNameField.typeText("Additional Team")
-
-        let saveTeamButton = app.buttons["Save"].firstMatch
-        XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-        saveTeamButton.tap()
-
-        XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
+        waitForDisappearance(addTeamNavigationBar, timeout: 10)
     }
+
+func testAddAdditionalTeamFlow() throws {
+    let app = XCUIApplication()
+    app.launch()
+
+    seedInitialTeamIfNeeded(app: app)
+
+    // Navigate to team management directly
+    let moreMenuButton = app.buttons["More actions menu"]
+    XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 10), "Ellipsis more actions menu button not found")
+    moreMenuButton.tap()
+
+    let manageTeamsButton = app.buttons["Manage Teams"]
+    XCTAssertTrue(manageTeamsButton.waitForExistence(timeout: 5), "Manage Teams menu item not found")
+    manageTeamsButton.tap()
+
+    let manageTeamsTitle = app.navigationBars["Manage Teams"]
+    XCTAssertTrue(manageTeamsTitle.waitForExistence(timeout: 10), "Manage Teams navigation title not found after navigation")
+
+    let addTeamButton = app.buttons["team.management.add.team"]
+    XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add team button should exist in team management")
+    addTeamButton.tap()
+
+    let addTeamNavigationBar = app.navigationBars["Add Team"]
+    XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 10), "Add Team sheet should appear")
+
+let teamNameField = app.textFields["add.team.name.field"]
+XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should exist")
+teamNameField.tap()
+teamNameField.typeText("Additional Team")
+
+let saveTeamButton = app.buttons["add.team.save.button"]
+XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 5), "Save button should exist")
+saveTeamButton.tap()
+
+    waitForDisappearance(addTeamNavigationBar, timeout: 10)
+}
 
     func testAddTeamFormValidation() throws {
         let app = XCUIApplication()
         app.launch()
 
-        // Navigate to add team form via floating add button
-        let floatingAddButton = app.buttons["add.person.button"]
-        XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 10), "Floating add button should exist")
-        floatingAddButton.tap()
+        openAddTeamSheet(app: app)
 
-        let addTeamMenuItem = app.buttons["Add Team"].firstMatch
-        XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 3), "Add Team menu item should appear")
-        addTeamMenuItem.tap()
+let saveButton = app.buttons["add.team.save.button"]
+XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should exist")
+
+// Initially save button should be disabled
+XCTAssertFalse(saveButton.isEnabled, "Save button should be disabled when form is empty")
+
+// Fill team name - save button should now be enabled
+let teamNameField = app.textFields["add.team.name.field"]
+XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should exist")
+teamNameField.tap()
+teamNameField.typeText("Valid Team Name")
+
+XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled when team name is filled")
+
+// Test cancel button functionality
+let cancelButton = app.buttons["add.team.cancel.button"]
+XCTAssertTrue(cancelButton.waitForExistence(timeout: 5), "Cancel button should exist")
+XCTAssertTrue(cancelButton.isEnabled, "Cancel button should always be enabled")
+cancelButton.tap()
 
         let addTeamNavigationBar = app.navigationBars["Add Team"]
-        XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-        let saveButton = app.buttons["Save"].firstMatch
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")
-
-        // Initially save button should be disabled
-        XCTAssertFalse(saveButton.isEnabled, "Save button should be disabled when form is empty")
-
-        // Fill team name - save button should now be enabled
-        let teamNameField = app.textFields["Team Name"]
-        XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-        teamNameField.tap()
-        teamNameField.typeText("Valid Team Name")
-
-        XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled when team name is filled")
-
-        // Test cancel button functionality
-        let cancelButton = app.buttons["Cancel"].firstMatch
-        XCTAssertTrue(cancelButton.waitForExistence(timeout: 3), "Cancel button should exist")
-        XCTAssertTrue(cancelButton.isEnabled, "Cancel button should always be enabled")
-        cancelButton.tap()
-
-        // Verify sheet dismissed
-        XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss after cancel")
+        waitForDisappearance(addTeamNavigationBar, timeout: 10)
     }
 }

@@ -107,7 +107,7 @@ struct ServiceFailureTests {
         
         // Test removing non-existent team
         let nonExistentId = UUID()
-        teamService.removeTeam(id: nonExistentId) // Should not crash
+        teamService.deleteTeam(id: nonExistentId) // Should not crash
         #expect(teamService.teams.count == 1) // Still have the invalid team
     }
     
@@ -382,7 +382,7 @@ struct ServiceFailureTests {
         #expect(export.teams.first?.memberIds.contains(person.id) == true)
         
         // Test what happens when we remove the person but keep team reference
-        try await personService.deletePerson(person.id)
+        try await personService.deletePerson(withId: person.id)
         #expect(!personService.people.contains { $0.id == person.id })
         
         // Team should still exist but getTeamMembers should handle missing person gracefully

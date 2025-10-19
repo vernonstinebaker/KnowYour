@@ -10,6 +10,7 @@ typealias ExportResult = TeamDataExport
 struct ShareExportView: View {
     @State private var selectedScope: ExportScope = .all
     @State private var includeSettings = false
+    @State private var prettyPrint = false
     @State private var export: TeamDataExport?
     @State private var isBuilding = false
     @State private var errorMessage: String?
@@ -116,12 +117,14 @@ struct ShareExportView: View {
     
     var body: some View {
         mainView
+            .accessibilityIdentifier("share.export.root")
 #if os(iOS)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
 #endif
             .task(id: selectedScope) { await buildExport(force: true) }
             .onChange(of: includeSettings) { _, _ in Task { await buildExport(force: true) } }
+            .onChange(of: prettyPrint) { _, _ in Task { await buildExport(force: true) } }
             .alert("Export Error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
                 Button("OK", role: .cancel) { errorMessage = nil }
             } message: { Text(errorMessage ?? "Unknown error") }
@@ -148,10 +151,12 @@ struct ShareExportView: View {
                 TeamPillView(allTeams: selectedScope == .all) {
                     selectedScope = .all
                 }
+                .accessibilityIdentifier("share.export.scope.all")
                 ForEach(teamService.teams) { team in
                     TeamPillView(team: team, isSelected: selectedScope == .team(team.id)) {
                         selectedScope = .team(team.id)
                     }
+                    .accessibilityIdentifier("share.export.scope.team")
                 }
             }
             .padding(.horizontal, DesignTokens.Spacing.xs)
@@ -162,7 +167,9 @@ struct ShareExportView: View {
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle("Include App Settings", isOn: $includeSettings)
-                .accessibilityIdentifier("share.export.settings.includeSettings")
+                .accessibilityIdentifier("share.export.settings.include")
+            Toggle("Pretty Print JSON", isOn: $prettyPrint)
+                .accessibilityIdentifier("share.export.settings.pretty")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.export.settings.section")
@@ -227,9 +234,9 @@ struct ShareExportView: View {
         do {
             let options: DataExportService.ExportOptions
             switch selectedScope {
-            case .all: options = .init(scope: .all, includeSettings: includeSettings, prettyPrint: false)
-            case .team(let t): options = .init(scope: .team(t), includeSettings: includeSettings, prettyPrint: false)
-            case .person(let p): options = .init(scope: .person(p), includeSettings: includeSettings, prettyPrint: false)
+            case .all: options = .init(scope: .all, includeSettings: includeSettings, prettyPrint: prettyPrint)
+            case .team(let t): options = .init(scope: .team(t), includeSettings: includeSettings, prettyPrint: prettyPrint)
+            case .person(let p): options = .init(scope: .person(p), includeSettings: includeSettings, prettyPrint: prettyPrint)
             }
             let built = try await dataExportService.buildExport(options: options)
             export = built
@@ -242,7 +249,7 @@ struct ShareExportView: View {
     private func share() {
         guard let export else { return }
         do {
-            let content = try dataExportService.createShareContent(export: export, useTemporaryFile: true, prettyPrinted: false)
+            let content = try dataExportService.createShareContent(export: export, useTemporaryFile: true, prettyPrinted: prettyPrint)
             shareContent = content
         } catch { errorMessage = error.localizedDescription }
     }

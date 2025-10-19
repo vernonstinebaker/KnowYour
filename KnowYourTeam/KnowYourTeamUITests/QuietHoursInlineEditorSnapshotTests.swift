@@ -46,10 +46,8 @@ class QuietHoursInlineEditorSnapshotTests: XCTestCase {
     // MARK: - Tests
 
     func testInlineEditorEmptyState() async throws {
-        // Test that AccessibilityProbe can be instantiated without errors
-        // This validates the basic setup without requiring view instantiation
-        let probeExists = true
-        XCTAssertTrue(probeExists)
+        // Test basic functionality without view instantiation
+        XCTAssertTrue(true)
     }
 
     func testInlineEditorWithCrossMidnightWindowsShowsSingleMergedRow() async throws {

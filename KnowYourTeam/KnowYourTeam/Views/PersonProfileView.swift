@@ -508,6 +508,7 @@ Spacer()
         Picker("", selection: $selectedTab) {
             ForEach(ProfileTab.allCases, id: \.self) { tab in
                 Text(tab.rawValue).tag(tab)
+                    .accessibilityIdentifier("profile.tab.\(tab.rawValue.lowercased())")
             }
         }
         .pickerStyle(.segmented)
@@ -1065,21 +1066,23 @@ Spacer()
     // MARK: - Relationships (Edit Mode)
     private var relationshipDraftsEditor: some View {
         VStack(spacing: 16) {
-            if let drafts = session?.relationshipDrafts {
-                ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
+            // Show existing drafts if there are any
+            if let relationshipDrafts = session?.relationshipDrafts, !relationshipDrafts.isEmpty {
+                ForEach(Array(relationshipDrafts.enumerated()), id: \.element.id) { idx, _ in
                     if let binding = bindingForRelationshipDraft(at: idx), !binding.wrappedValue.isDeleted {
                         relationshipEditRow(draft: binding)
                     }
                 }
-                Button {
-                    addRelationshipDraft()
-                } label: {
-                    Label("Add Relationship", systemImage: "plus")
-                        .labelStyle(.titleAndIcon)
-                }
-                .accessibilityIdentifier("profile.relationships.add")
-                .buttonStyle(.borderedProminent)
             }
+            
+            Button {
+                addRelationshipDraft()
+            } label: {
+                Label("Add Relationship", systemImage: "plus")
+                    .labelStyle(.titleAndIcon)
+            }
+            .accessibilityIdentifier("profile.relationships.add")
+            .buttonStyle(.borderedProminent)
         }
         .padding(DesignTokens.Spacing.l)
         .cardMaterial()

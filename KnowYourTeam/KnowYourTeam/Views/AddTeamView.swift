@@ -18,8 +18,9 @@ struct AddTeamView: View {
         NavigationStack {
             Form {
                 Section("Team Information") {
-                    TextField("Team Name", text: $name)
-                        .textContentType(.organizationName)
+TextField("Team Name", text: $name)
+    .textContentType(.organizationName)
+    .accessibilityIdentifier("add.team.name.field")
 
                     TextField("Description (Optional)", text: $teamDescription, axis: .vertical)
                         .lineLimit(3...6)
@@ -62,33 +63,37 @@ struct AddTeamView: View {
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
+ToolbarItem(placement: .navigationBarLeading) {
+    Button("Cancel") {
+        dismiss()
+    }
+    .accessibilityIdentifier("add.team.cancel.button")
+}
                 
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save") {
-                        saveTeam()
-                    }
-                    .disabled(!isFormValid)
-                }
+ToolbarItem(placement: .navigationBarTrailing) {
+    Button("Save") {
+        saveTeam()
+    }
+    .disabled(!isFormValid)
+    .accessibilityIdentifier("add.team.save.button")
+}
             }
             #else
             .toolbar {
-                ToolbarItem {
-                    Button("Cancel") {
-                        dismiss()
-                    }
-                }
+ToolbarItem {
+    Button("Cancel") {
+        dismiss()
+    }
+    .accessibilityIdentifier("add.team.cancel.button")
+}
                 
-                ToolbarItem {
-                    Button("Save") {
-                        saveTeam()
-                    }
-                    .disabled(!isFormValid)
-                }
+ToolbarItem {
+    Button("Save") {
+        saveTeam()
+    }
+    .disabled(!isFormValid)
+    .accessibilityIdentifier("add.team.save.button")
+}
             }
             #endif
         }

@@ -18,7 +18,7 @@ struct KnowYourTeamApp: App {
     private static let container: ModelContainer = {
         let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "App")
         logger.info("🏗️ Starting ModelContainer creation")
-        
+
         let schema = Schema([
             Person.self,
             Team.self,
@@ -29,10 +29,10 @@ struct KnowYourTeamApp: App {
             EmploymentRole.self
         ] as! [any PersistentModel.Type])
         logger.info("📋 Schema created with \(schema.entities.count) entities")
-        
+
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
         logger.info("⚙️ ModelConfiguration created (isStoredInMemoryOnly: false)")
-        
+
         do {
             let container = try ModelContainer(for: schema, configurations: [configuration])
             logger.info("✅ ModelContainer created successfully")
@@ -112,6 +112,7 @@ struct KnowYourTeamApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .accessibilityIdentifier("content.view")
                 .modelContainer(Self.container)
                 .environmentObject(personService)
                 .environmentObject(teamService)

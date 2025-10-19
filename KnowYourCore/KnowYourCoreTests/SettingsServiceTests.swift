@@ -517,7 +517,7 @@ struct SettingsServiceTests {
         #expect(earlyMorningRange.contains(hour: 23, minute: 59) == false)
         
         // Test disabled range
-        let disabledRange = QuietHoursRange(startHour: 22, endHour: 24, label: "Disabled", isEnabled: false)
+        let disabledRange = QuietHoursRange(startHour: 22, endHour: 24, isEnabled: false, label: "Disabled")
         #expect(disabledRange.contains(hour: 23, minute: 0) == false)
     }
     

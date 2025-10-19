@@ -10,6 +10,7 @@ import AppKit
 
 // MARK: - Adaptive Team Management Entry Point
 struct TeamManagementView: View {
+    private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamManagementView")
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     var body: some View {
@@ -23,6 +24,9 @@ struct TeamManagementView: View {
                 TeamManagementStackView()
             }
             #endif
+        }
+        .onAppear {
+            logger.info("TeamManagementView appeared")
         }
         .accessibilityIdentifier("team.management.root")
         .navigationTitle("Manage Teams")

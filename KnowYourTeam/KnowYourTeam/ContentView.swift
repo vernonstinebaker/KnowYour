@@ -24,6 +24,7 @@ struct ContentView: View {
         NavigationStack(path: $router.path) {
             TeamGridView(personService: personService, teamService: teamService, settingsService: settingsService)
                 .navigationDestination(for: Route.self) { route in
+                    let _ = logger.info("Navigation destination triggered for route: \(route.description)")
                     switch route {
                     case .manageTeams:
                         TeamManagementView()
@@ -84,6 +85,7 @@ struct ContentView: View {
         }
         .onAppear {
             logger.info("👁️ ContentView appeared")
+            // Don't await handleAppLaunch to avoid blocking UI rendering
             Task {
                 await handleAppLaunch()
             }
