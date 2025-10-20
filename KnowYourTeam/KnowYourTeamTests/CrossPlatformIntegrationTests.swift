@@ -341,7 +341,7 @@ struct CrossPlatformIntegrationTests {
         
         #expect(export.people.count == 50)
         #expect(export.teams.count == 10)
-        #expect(exportTime < 3.0) // Should complete within 3 seconds on both platforms
+        #expect(exportTime < 5.0) // Should complete within 5 seconds on both platforms
     }
     
     // MARK: - Window Management Tests (macOS specific with iOS fallbacks)

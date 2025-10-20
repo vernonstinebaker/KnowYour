@@ -1,27 +1,24 @@
-import XCTest
+import Testing
 import SwiftUI
 import SwiftData
 @testable import KnowYourTeam
 import KnowYourCore
 
-final class ContentViewTests: XCTestCase {
+struct ContentViewTests {
 
+    @Test
     func testNotificationHandlingForAddPerson() {
         // Test that AddPerson notification opens the sheet
-        let expectation = XCTestExpectation(description: "AddPerson sheet opens")
-
         // This would require setting up a test host for SwiftUI views
         // For now, verify the notification name constants
-        XCTAssertEqual(Notification.Name("AddPerson").rawValue, "AddPerson")
-        XCTAssertEqual(Notification.Name("AddTeam").rawValue, "AddTeam")
-        XCTAssertEqual(Notification.Name("OpenPersonProfile").rawValue, "OpenPersonProfile")
-
-        expectation.fulfill()
-        wait(for: [expectation], timeout: 1.0)
+        #expect(Notification.Name("AddPerson").rawValue == "AddPerson")
+        #expect(Notification.Name("AddTeam").rawValue == "AddTeam")
+        #expect(Notification.Name("OpenPersonProfile").rawValue == "OpenPersonProfile")
     }
 
     @MainActor
-    func testProfileNavigationViaNotification() async {
+    @Test
+    func testProfileNavigationViaNotification() async throws {
         // Test that OpenPersonProfile notification sets selectedPerson
         // Create test services
         let persistenceService = InMemoryPersistenceService()
@@ -37,12 +34,12 @@ final class ContentViewTests: XCTestCase {
         )
 
         // Persist the person on MainActor
-        try? await personService.savePerson(testPerson)
+        try await personService.savePerson(testPerson)
 
         // Create ContentView with services
         let contentView = ContentView()
             .environmentObject(personService)
-            .environmentObject(TeamService(container: try! TestModelContainerFactory.make()))
+            .environmentObject(TeamService(container: try TestModelContainerFactory.make()))
             .environmentObject(SettingsService(persistenceService: persistenceService))
             .environmentObject(NotificationService())
             .environmentObject(ReminderService(
@@ -61,21 +58,22 @@ final class ContentViewTests: XCTestCase {
         )
 
         // Allow async notification handling to process
-        try? await Task.sleep(nanoseconds: 100_000_000) // 0.1s
+        try await Task.sleep(nanoseconds: 100_000_000) // 0.1s
 
         // Basic assertion: test completes without crashes
-        XCTAssertTrue(true)
+        #expect(true)
     }
 
     #if os(macOS)
     @MainActor
-    func testMenuBarContentStability() {
+    @Test
+    func testMenuBarContentStability() async throws {
         // Test that menubar content remains stable and doesn't change unexpectedly
         // This serves as a snapshot test to prevent accidental menubar modifications
 
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
-        let teamService = TeamService(container: try! TestModelContainerFactory.make())
+        let teamService = TeamService(container: try TestModelContainerFactory.make())
         let settingsService = SettingsService(persistenceService: persistenceService)
 
         // Create test data
@@ -88,9 +86,7 @@ final class ContentViewTests: XCTestCase {
         )
 
         // Add test person
-        Task {
-            try? await personService.savePerson(testPerson)
-        }
+        try await personService.savePerson(testPerson)
 
         // Create menubar content
         let menuBarContent = MenuBarContent()
@@ -101,7 +97,7 @@ final class ContentViewTests: XCTestCase {
         // Test that we can create the menubar without crashes
         // In a full snapshot test, we'd capture the visual output
         // For now, this ensures the menubar structure remains stable
-        XCTAssertNotNil(menuBarContent)
+        #expect(menuBarContent != nil)
 
         // Test accessibility elements to ensure UI structure is consistent
         // Note: MenuBarContent may not expose accessibility elements in test context
@@ -112,12 +108,12 @@ final class ContentViewTests: XCTestCase {
         if !elements.isEmpty {
             // Check for expected button labels (this will catch if buttons are renamed or removed)
             let labels = elements.compactMap { $0.label }
-            XCTAssertTrue(labels.contains("Add Person…"), "Should contain Add Person button")
-            XCTAssertTrue(labels.contains("Add Team…"), "Should contain Add Team button")
-            XCTAssertTrue(labels.contains("Quit KnowYourTeam"), "Should contain Quit button")
+            #expect(labels.contains("Add Person…"), "Should contain Add Person button")
+            #expect(labels.contains("Add Team…"), "Should contain Add Team button")
+            #expect(labels.contains("Quit KnowYourTeam"), "Should contain Quit button")
         } else {
             // If no elements are found (expected in menubar context), just verify the view exists
-            XCTAssertNotNil(menuBarContent, "MenuBarContent should be creatable even if accessibility elements aren't exposed in test context")
+            #expect(menuBarContent != nil, "MenuBarContent should be creatable even if accessibility elements aren't exposed in test context")
         }
     }
     #endif

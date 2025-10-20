@@ -45,7 +45,7 @@ final class EmptyStateViewsSnapshotTests: XCTestCase {
         let searchText = ""
 
         // Test no team members condition
-        let shouldShowNoMembersEmptyState = personCount == 0 && teamCount > 0
+        _ = personCount == 0 && teamCount > 0
         XCTAssertTrue(teamCount > 0 ? personCount == 0 : false)
 
         // Test no teams condition  
@@ -117,12 +117,21 @@ final class EmptyStateViewsSnapshotTests: XCTestCase {
             case allAssigned
         }
 
-        let scenarios = [
-            (peopleCount: 0, teamCount: 1, expected: EmptyStateType.teamMembers),
-            (peopleCount: 5, teamCount: 0, expected: EmptyStateType.teams),
-            (peopleCount: 0, teamCount: 1, searchText: "john", expected: EmptyStateType.searchResults),
-            (peopleCount: 10, teamCount: 1, allAssigned: true, expected: EmptyStateType.allAssigned),
-            (peopleCount: 0, teamCount: 1, unassigned: true, expected: EmptyStateType.availablePeople)
+        struct Scenario {
+            let peopleCount: Int
+            let teamCount: Int
+            let searchText: String?
+            let allAssigned: Bool?
+            let unassigned: Bool?
+            let expected: EmptyStateType
+        }
+
+        let scenarios: [Scenario] = [
+            Scenario(peopleCount: 0, teamCount: 1, searchText: nil, allAssigned: nil, unassigned: nil, expected: .teamMembers),
+            Scenario(peopleCount: 5, teamCount: 0, searchText: nil, allAssigned: nil, unassigned: nil, expected: .teams),
+            Scenario(peopleCount: 0, teamCount: 1, searchText: "john", allAssigned: nil, unassigned: nil, expected: .searchResults),
+            Scenario(peopleCount: 10, teamCount: 1, searchText: nil, allAssigned: true, unassigned: nil, expected: .allAssigned),
+            Scenario(peopleCount: 0, teamCount: 1, searchText: nil, allAssigned: nil, unassigned: true, expected: .availablePeople)
         ]
 
         for scenario in scenarios {
@@ -157,7 +166,7 @@ final class EmptyStateViewsSnapshotTests: XCTestCase {
             .activeUsage: [.activeUsage] // Can stay in active state
         ]
 
-        for (fromState, toStates) in validTransitions {
+        for (_ , toStates) in validTransitions {
             for toState in toStates {
                 // Each transition should be valid
                 XCTAssertNotNil(toState)
@@ -194,7 +203,9 @@ final class EmptyStateViewsSnapshotTests: XCTestCase {
         }
 
         // Test team messages
-        if teamCount == 0 {
+        _ = 5
+        let teamTeamCount = 0
+        if teamTeamCount == 0 {
             let title = "No Teams"
             let subtitle = "Create your first team"
             XCTAssertEqual(title, "No Teams")

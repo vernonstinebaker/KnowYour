@@ -89,6 +89,7 @@ struct TeamPillView: View {
             }
         }
         .buttonStyle(.plain)
+    .accessibilityIdentifier("team.pill")
     }
     
     private var textColor: Color {

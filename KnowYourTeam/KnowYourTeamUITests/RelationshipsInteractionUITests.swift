@@ -52,38 +52,19 @@ final class RelationshipsInteractionUITests: XCTestCase {
     
     // EXACT copy of person creation from AddPersonFlowUITests - line by line
     private func createTestPerson(app: XCUIApplication) {
-        // Ensure there is at least one team (exactly like AddPersonFlowUITests)
-        let floatingAddButton = app.buttons["add.person.button"]
-        if !floatingAddButton.waitForExistence(timeout: 5) {
-            // No teams exist, add a team first
-            let addTeamButton = app.buttons["empty.state.add.team.button"]
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
-            addTeamButton.tap()
-
-            let addTeamNavigationBar = app.navigationBars["Add Team"]
-            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
-
-            let saveTeamButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-            saveTeamButton.tap()
-
-            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-
-            // Now the floating add button should exist
-            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist after adding team")
+        // Check for empty state "Add Team Member" button first
+        if app.buttons["Add Team Member"].waitForExistence(timeout: 5) {
+            app.buttons["Add Team Member"].tap()
+        } else {
+            // Use floating add button
+            let floatingAddButton = app.buttons["add.person.button"]
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button must exist")
+            floatingAddButton.tap()
+            
+            let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+            XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+            addPersonMenuItem.tap()
         }
-
-        // Navigate to add person form - EXACTLY like AddPersonFlowUITests
-        floatingAddButton.tap()
-        
-        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-        addPersonMenuItem.tap()
         
         let addPersonNavigationBar = app.navigationBars["Add Team Member"]
         XCTAssertTrue(addPersonNavigationBar.waitForExistence(timeout: 3), "Add Person sheet should appear")
@@ -91,7 +72,8 @@ final class RelationshipsInteractionUITests: XCTestCase {
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should exist")
         firstNameField.tap()
-        firstNameField.typeText("RelTest")
+        let uniqueId = Int(Date().timeIntervalSince1970 * 1000) % 100000
+        firstNameField.typeText("RelTest\(uniqueId)")
 
         let lastNameField = app.textFields["Last Name"]
         XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
@@ -103,6 +85,7 @@ final class RelationshipsInteractionUITests: XCTestCase {
         titleField.tap()
         titleField.typeText("TestTitle")
         
+        
         let savePersonButton = app.buttons["Save"].firstMatch
         XCTAssertTrue(savePersonButton.waitForExistence(timeout: 3), "Save button should exist")
         XCTAssertTrue(savePersonButton.isEnabled, "Save button should be enabled after valid input")
@@ -113,44 +96,15 @@ final class RelationshipsInteractionUITests: XCTestCase {
     
     // Helper to find and tap on the person we created
     private func findAndTapCreatedPerson(app: XCUIApplication) {
-        // Wait a moment for UI to update
-        Thread.sleep(forTimeInterval: 2.0)
+        // Find person card using card identifier on descendants
+        let personCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
         
-        // Look for person cards using the correct accessibility identifier pattern
-        let personCards = app.buttons.matching(identifier: "person.card.")
+        // Wait for the person card to appear (up to 10 seconds for UI update)
+        XCTAssertTrue(personCard.waitForExistence(timeout: 10), "Person card should exist after creating person")
         
-        // Debug: Print person card info
-        print("=== Person Cards Found: \(personCards.count) ===")
-        for i in 0..<min(personCards.count, 5) {
-            let card = personCards.element(boundBy: i)
-            print("Person Card [\(i)]: label='\(card.label)' identifier='\(card.identifier)'")
-        }
+        // Ensure it's hittable
+        XCTAssertTrue(personCard.isHittable, "Person card should be hittable")
         
-        if personCards.count > 0 {
-            // Tap the first person card (should be our newly created person)
-            let firstPersonCard = personCards.element(boundBy: 0)
-            firstPersonCard.tap()
-            return
-        }
-        
-        // Fallback: Look for the person by first name in static texts
-        if app.staticTexts["RelTest"].exists {
-            app.staticTexts["RelTest"].firstMatch.tap()
-            return
-        }
-        
-        // Try full name
-        if app.staticTexts["RelTest User"].exists {
-            app.staticTexts["RelTest User"].firstMatch.tap()
-            return
-        }
-        
-        // Last resort - tap first cell we see
-        if app.cells.count > 0 {
-            app.cells.element(boundBy: 0).tap()
-            return
-        }
-        
-        XCTFail("Could not find any person to tap on")
+        personCard.tap()
     }
 }

@@ -22,8 +22,8 @@ enum AccessibilityProbe {
     @MainActor
     static func elements<V: View>(of view: V, size: CGSize = CGSize(width: 900, height: 620)) -> [Element] {
         #if os(iOS)
-        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return [] }
-        let window = UIWindow(windowScene: scene)
+        let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
+        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(origin: .zero, size: size))
         let controller = UIHostingController(rootView: view)
         controller.view.frame = CGRect(origin: .zero, size: size)
 
@@ -34,7 +34,7 @@ enum AccessibilityProbe {
         controller.view.layoutIfNeeded()
 
         // Give SwiftUI & Accessibility a brief moment to populate elements.
-        RunLoop.current.run(until: Date().addingTimeInterval(0.3))
+        RunLoop.current.run(until: Date().addingTimeInterval(1.0))
 
         let gathered = collect(from: controller.view)
         window.isHidden = true

@@ -29,7 +29,7 @@ final class ExportImportWorkflowUITests: XCTestCase {
         app.launch()
         
         // Give the app time to load
-        Thread.sleep(forTimeInterval: 3)
+        let _ = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "exists == true"), evaluatedWith: app.windows.firstMatch)], timeout: 5)
         
         // Debug: Print all available elements
         print("=== Available UI Elements ===")
@@ -141,7 +141,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         XCTAssertTrue(mainViewLoaded, "Main view should load (either grid or empty state)")
         
         // Additional wait to ensure UI is fully settled
-        Thread.sleep(forTimeInterval: 1.0)
+        let _ = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "exists == true"), evaluatedWith: app.windows.firstMatch)], timeout: 5)
         
         // Find the "More actions menu" button (ellipsis) using button label
         let moreMenuButton = app.buttons["More actions menu"].firstMatch

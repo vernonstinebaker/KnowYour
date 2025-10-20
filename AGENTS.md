@@ -54,33 +54,11 @@ The KnowYour ecosystem is designed with a modular architecture to support future
    - macOS 14.0 or later for development
    - iOS 16.0 or later for testing
 
-2. **Clone the Repository**:
-   ```
-   git clone <repo-url>
-   cd KnowYour
-   ```
-
-3. **Open in Xcode**:
-   - Open `KnowYourTeam.xcworkspace` in Xcode
-   - Select the appropriate scheme (KnowYourTeam for iOS/macOS)
-
-4. **Build**:
-   - Select target device/simulator
-   - Press Cmd+B to build
-
 ### Running Tests
 
-1. **Unit Tests**:
-   - In Xcode, go to Product > Test (or Cmd+U)
-   - This runs all unit tests in KnowYourCoreTests and KnowYourTeamTests
-
-2. **UI Tests**:
-   - Ensure a simulator is selected
-   - Run UI tests from the test navigator or Product > Test
-
-3. **Command Line**:
+**Command Line**:
    ```
-   xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 15'
+   xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0'
    ```
 
 ## Definition of Done

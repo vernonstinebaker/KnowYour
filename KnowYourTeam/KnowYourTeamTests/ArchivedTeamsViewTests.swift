@@ -4,6 +4,7 @@ import SwiftData
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
+@MainActor
 struct ArchivedTeamsViewTests {
     var teamService: TeamService
     var container: ModelContainer
@@ -28,15 +29,15 @@ struct ArchivedTeamsViewTests {
         #expect(archivedTeams.isEmpty)
     }
     
-    @Test func loadArchivedTeamsWithData() async {
+    @Test func loadArchivedTeamsWithData() {
         // Given: A team is created and archived
-        let team = Team(name: "Test Team", colorHex: "#FF0000")
+        let team = Team(name: "Test Team", color: .red)
         teamService.addTeam(team)
         teamService.softDeleteTeam(id: team.id)
         
+        try! container.mainContext.save()
         // When: Loading archived teams
         let archivedTeams = teamService.getArchivedTeams()
-        
         // Then: Should return the archived team
         #expect(archivedTeams.count == 1)
         #expect(archivedTeams.first?.name == "Test Team")
@@ -44,9 +45,9 @@ struct ArchivedTeamsViewTests {
         #expect(archivedTeams.first?.deletedDate != nil)
     }
     
-    @Test func restoreArchivedTeam() async {
+    @Test func restoreArchivedTeam() {
         // Given: A team is created and archived
-        let team = Team(name: "Test Team", colorHex: "#FF0000")
+        let team = Team(name: "Test Team", color: .red)
         teamService.addTeam(team)
         teamService.softDeleteTeam(id: team.id)
         
@@ -67,9 +68,9 @@ struct ArchivedTeamsViewTests {
         #expect(teamService.teams.first?.deletedDate == nil)
     }
     
-    @Test func permanentDeleteTeam() async {
+    @Test func permanentDeleteTeam() {
         // Given: A team is created and archived
-        let team = Team(name: "Test Team", colorHex: "#FF0000")
+        let team = Team(name: "Test Team", color: .red)
         teamService.addTeam(team)
         teamService.softDeleteTeam(id: team.id)
         

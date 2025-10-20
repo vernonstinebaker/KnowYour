@@ -1,6 +1,7 @@
 import Testing
 import SwiftUI
 import SwiftData
+import Combine
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
@@ -16,10 +17,16 @@ struct TeamManagementViewTests {
         let teamService = MockTeamService()
         let personService = MockPersonService()
         
-        let team = Team(name: "Test Team", color: .blue)
+        let team = Team(name: "Test Team", color: .blue, memberIds: Set())
         teamService.addTeam(team)
         
-        let person = PersonFactoryHelper.createPerson(firstName: "John", lastName: "Doe")
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Developer",
+            onboardDate: Date(),
+            onboardTitle: "Developer"
+        )
         personService.people = [person]
         
         #expect(teamService.teams.count == 1)

@@ -38,12 +38,12 @@ public struct PersonRowComponent: View {
             case .personCard:
                 Button(action: onTap) {
                     content
-                        .accessibilityLabel(accessibilityLabel)
-                        .accessibilityValue(accessibilityValue)
-                        .accessibilityHint(accessibilityHint)
-                        .accessibilityAddTraits(accessibilityTraits)
-                        .accessibilityIdentifier("person.row.\(person.id)")
                 }
+                .accessibilityLabel(accessibilityLabel)
+                .accessibilityValue(accessibilityValue)
+                .accessibilityHint(accessibilityHint)
+                .accessibilityAddTraits(accessibilityTraits)
+                .accessibilityIdentifier("person.row.\(person.id)")
                 .buttonStyle(PersonCardButtonStyle())
             case .plain:
                 Button(action: onTap) {
@@ -52,7 +52,7 @@ public struct PersonRowComponent: View {
                         .accessibilityValue(accessibilityValue)
                         .accessibilityHint(accessibilityHint)
                         .accessibilityAddTraits(accessibilityTraits)
-                        .accessibilityIdentifier("person.row.\(person.id)")
+                .accessibilityIdentifier("person.card.\(person.id)")
                 }
                 .buttonStyle(PlainButtonStyle())
             }

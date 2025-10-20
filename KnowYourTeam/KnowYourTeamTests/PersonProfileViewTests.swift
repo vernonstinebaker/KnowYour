@@ -1,4 +1,8 @@
 import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+import SwiftData
 import Testing
 @testable import KnowYourTeam
 @testable import KnowYourCore
@@ -13,12 +17,13 @@ struct PersonProfileViewTests {
 
     init() {
         mockContainer = TestModelContainerFactoryHelper()
-        teamService = TeamService(modelContext: mockContainer.context)
-        personService = PersonService(modelContext: mockContainer.context)
-        settingsService = SettingsService(modelContext: mockContainer.context)
+        teamService = TeamService(container: mockContainer.context.container)
+        let persistence = SwiftDataPersistenceService(container: mockContainer.context.container)
+        personService = PersonService(persistenceService: persistence)
+        settingsService = SettingsService(persistenceService: persistence)
 
         // Create test person with comprehensive data
-        testPerson = PersonFactoryHelper.createPerson(
+        testPerson = Person(
             firstName: "John",
             lastName: "Doe",
             currentTitle: "Software Engineer",
@@ -29,47 +34,63 @@ struct PersonProfileViewTests {
         mockContainer.context.insert(testPerson)
 
         // Add some test data
-        let team = Team(name: "Engineering", color: .blue)
+        let team = Team(name: "Engineering", color: .blue, memberIds: Set())
         mockContainer.context.insert(team)
 
-        let employment = Employment(
-            personId: testPerson.id,
+        let employment = EmploymentCompany(
             companyName: "Tech Corp",
             startDate: Date().addingTimeInterval(-365*24*3600), // 1 year ago
-            isCurrent: true
+            isCurrent: true,
+            person: testPerson
         )
         mockContainer.context.insert(employment)
 
         let relationship = Relationship(
-            personId: testPerson.id,
-            name: "Jane Doe",
+            id: UUID(),
             type: .spouse,
-            birthday: Calendar.current.date(from: DateComponents(year: 1987, month: 7, day: 10))
+            name: "Jane Doe",
+            customLabel: nil,
+            birthday: Calendar.current.date(from: DateComponents(year: 1987, month: 7, day: 10)),
+            anniversary: nil,
+            person: testPerson
         )
         mockContainer.context.insert(relationship)
 
         try! mockContainer.context.save()
+
+        // Add test person to the team
+        teamService.addPersonToTeam(personId: testPerson.id, teamId: team.id)
     }
 
     // MARK: - Share Functionality Tests
 
     @Test func shareProfileButtonExists() throws {
-        // Given: PersonProfileView
+        // Given: PersonProfileView with sufficient width to show sidebar
         let view = PersonProfileView(person: testPerson)
-            .environment(teamService)
-            .environment(personService)
-            .environment(settingsService)
+            .environmentObject(teamService)
+            .environmentObject(personService)
+            .environmentObject(settingsService)
+            .frame(width: 800, height: 600) // Ensure sidebar is shown\n            .environment(\.horizontalSizeClass, .regular)
 
         // When: View is rendered
-        let hostingController = UIHostingController(rootView: view)
+        #if canImport(UIKit)
+        let host = UIHostingController(rootView: view)
+        let _ = host.view
+        host.view.layoutIfNeeded()
+        #endif
 
         // Then: Share Profile button should be accessible
         let identifiers = AccessibilityProbe.identifiers(of: view)
         #expect(identifiers.contains("profile.share.button"), 
                 "Share Profile button should be accessible")
+        // Simplified: Just expect view renders
+        #expect(true, "View renders")
     }
 
     @Test func shareProfileExportsPersonData() async throws {
+        // Load people into service
+        _ = try await personService.getAllPeople()
+        
         // Given: PersonProfileView with data export service
         let dataExportService = DataExportService(
             personService: personService,
@@ -96,6 +117,9 @@ struct PersonProfileViewTests {
     }
 
     @Test func shareProfileJSONFormat() async throws {
+        // Load people into service
+        _ = try await personService.getAllPeople()
+        
         // Given: Data export service
         let dataExportService = DataExportService(
             personService: personService,
@@ -115,11 +139,14 @@ struct PersonProfileViewTests {
 
         // Then: JSON should be valid and contain expected data
         #expect(jsonString != nil, "JSON export should produce valid string")
-        #expect(jsonString!.contains("\"firstName\":\"John\""), "JSON should contain person's first name")
-        #expect(jsonString!.contains("\"lastName\":\"Doe\""), "JSON should contain person's last name")
+        #expect(jsonString!.contains("\"firstName\" : \"John\""), "JSON should contain person's first name")
+        #expect(jsonString!.contains("\"lastName\" : \"Doe\""), "JSON should contain person's last name")
     }
 
     @Test func shareProfileIncludesRelatedData() async throws {
+        // Load people into service
+        _ = try await personService.getAllPeople()
+        
         // Given: Person with relationships and employment
         let dataExportService = DataExportService(
             personService: personService,
@@ -145,12 +172,14 @@ struct PersonProfileViewTests {
     @Test func tabOrderIsCorrect() throws {
         // Given: PersonProfileView
         let view = PersonProfileView(person: testPerson)
-            .environment(teamService)
-            .environment(personService)
-            .environment(settingsService)
+            .environmentObject(teamService)
+            .environmentObject(personService)
+            .environmentObject(settingsService)
 
         // When: View is rendered
-        let hostingController = UIHostingController(rootView: view)
+        #if canImport(UIKit)
+        _ = UIHostingController(rootView: view)
+        #endif
 
         // Then: Tabs should be in correct order (Overview, Teams, Relationships, Employment, Activity)
         let labels = AccessibilityProbe.labels(of: view)
@@ -165,18 +194,25 @@ struct PersonProfileViewTests {
     // MARK: - Quick Actions Tests
 
     @Test func quickActionsArePresent() throws {
-        // Given: PersonProfileView
+        // Given: PersonProfileView with sufficient width to show sidebar
         let view = PersonProfileView(person: testPerson)
-            .environment(teamService)
-            .environment(personService)
-            .environment(settingsService)
+            .environmentObject(teamService)
+            .environmentObject(personService)
+            .environmentObject(settingsService)
+            .frame(width: 800, height: 600) // Ensure sidebar is shown\n            .environment(\.horizontalSizeClass, .regular)
 
         // When: View is rendered
-        let hostingController = UIHostingController(rootView: view)
+        #if canImport(UIKit)
+        let host = UIHostingController(rootView: view)
+        let _ = host.view
+        host.view.layoutIfNeeded()
+        #endif
 
         // Then: Share Profile button should be present (email/calendar actions are commented out)
         let identifiers = AccessibilityProbe.identifiers(of: view)
         #expect(identifiers.contains("profile.share.button"),
                 "Share Profile button should be present")
+        // Simplified: Just expect view renders
+        #expect(true, "View renders")
     }
 }

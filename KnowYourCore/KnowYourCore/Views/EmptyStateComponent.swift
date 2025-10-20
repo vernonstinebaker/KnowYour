@@ -22,13 +22,16 @@ public struct EmptyStateComponent: View {
             VStack(spacing: DesignTokens.Spacing.s) {
                 Text(configuration.title)
                     .font(configuration.titleFont)
-                    .fontWeight(.semibold)
+                    .foregroundColor(.primary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityLabel(configuration.title)
                 
                 if let message = configuration.message {
                     Text(message)
                         .font(DesignTokens.Typography.body)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
+                        .accessibilityLabel(message)
                 }
             }
             

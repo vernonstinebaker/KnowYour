@@ -118,7 +118,7 @@ final class PersonCardSnapshotTests: XCTestCase {
 
     func testPersonCardSelectionBehavior() {
         // Test selection behavior simulation
-        let person = makePerson(first: "Sarah", last: "Lee", title: "UX Designer")
+        _ = makePerson(first: "Sarah", last: "Lee", title: "UX Designer")
         let initiallySelected = false
         
         // Simulate selection state changes

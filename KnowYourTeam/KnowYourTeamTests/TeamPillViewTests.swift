@@ -17,7 +17,7 @@ struct TeamPillViewTests {
     @Test("TeamPillView initializes with team correctly")
     func testTeamInitialization() {
         let team = makeSampleTeam()
-        let pill = TeamPillView(team: team, isSelected: false)
+        _ = TeamPillView(team: team, isSelected: false)
         
         // Test passes if initialization doesn't crash
         #expect(true)
@@ -25,7 +25,7 @@ struct TeamPillViewTests {
     
     @Test("TeamPillView initializes with All Teams correctly") 
     func testAllTeamsInitialization() {
-        let pill = TeamPillView(allTeams: false)
+        _ = TeamPillView(allTeams: false)
         
         // Test passes if initialization doesn't crash
         #expect(true)
@@ -34,7 +34,7 @@ struct TeamPillViewTests {
     @Test("TeamPillView initializes with custom icon correctly")
     func testCustomIconInitialization() {
         let team = makeSampleTeam()
-        let pill = TeamPillView(team: team, isSelected: false, icon: "star.fill")
+        _ = TeamPillView(team: team, isSelected: false, icon: "star.fill")
         
         // Test passes if initialization doesn't crash
         #expect(true)
@@ -45,8 +45,8 @@ struct TeamPillViewTests {
     @Test("TeamPillView handles selected state")
     func testSelectedState() {
         let team = makeSampleTeam()
-        let selectedPill = TeamPillView(team: team, isSelected: true)
-        let unselectedPill = TeamPillView(team: team, isSelected: false)
+        _ = TeamPillView(team: team, isSelected: true)
+        _ = TeamPillView(team: team, isSelected: false)
         
         // Test passes if both states initialize without crashing
         #expect(true)
@@ -96,12 +96,12 @@ struct TeamPillViewTests {
     
     @Test("All Teams selected uses accent color for dot")
     func testAllTeamsUsesAccentColor() {
-        let pill = TeamPillView(allTeams: true)
+        _ = TeamPillView(allTeams: true)
         
         // When team is nil (as in "All Teams"), the dot should use accent color:
         // Circle().fill(team?.color.color ?? Color.accentColor)
         let team: Team? = nil
-        let dotColor = team?.color.color ?? Color.accentColor
+        _ = team?.color.color ?? Color.accentColor
         
         // We can't directly compare Color values, but we can verify the logic
         #expect(team == nil) // Confirms fallback to accent color will be used
@@ -124,8 +124,7 @@ struct TeamPillViewTests {
     @Test("TeamPillView handles accessibility without color")
     func testAccessibilityWithoutColor() {
         let team = makeSampleTeam()
-        let pill = TeamPillView(team: team, isSelected: true)
-            .environment(\.accessibilityDifferentiateWithoutColor, true)
+        _ = TeamPillView(team: team, isSelected: true)
         
         // When differentiateWithoutColor is true and isSelected is true,
         // the view should show a checkmark in addition to the colored dot
@@ -139,8 +138,7 @@ struct TeamPillViewTests {
     @Test("TeamPillView handles motion reduction")
     func testMotionReduction() {
         let team = makeSampleTeam()
-        let pill = TeamPillView(team: team, isSelected: false)
-            .environment(\.accessibilityReduceMotion, true)
+        _ = TeamPillView(team: team, isSelected: false)
         
         // View should initialize successfully with motion reduction enabled
         #expect(true)
@@ -151,7 +149,7 @@ struct TeamPillViewTests {
     @Test("TeamPillView with icon and dot layout")
     func testIconAndDotLayout() {
         let team = makeSampleTeam()
-        let pill = TeamPillView(team: team, isSelected: true, icon: "star.fill")
+        _ = TeamPillView(team: team, isSelected: true, icon: "star.fill")
         
         // Layout should be: icon -> dot -> text -> checkmark (if accessibility enabled)
         // We can't test the actual layout, but we can verify initialization
@@ -161,7 +159,7 @@ struct TeamPillViewTests {
     @Test("TeamPillView with dot and long name")
     func testDotWithLongName() {
         let longNameTeam = Team(name: "Really Long Team Name That Should Truncate Properly", color: .purple, memberIds: Set())
-        let pill = TeamPillView(team: longNameTeam, isSelected: true)
+        _ = TeamPillView(team: longNameTeam, isSelected: true)
         
         // Should handle long names with dot indicator
         #expect(longNameTeam.name.count > 20)

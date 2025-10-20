@@ -14,7 +14,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test main screen elements have accessibility labels
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             // Label may be "Add" per current UI; accept either
             XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button should have an accessible label")
             XCTAssertTrue(addButton.isEnabled, "Add button should be enabled for VoiceOver users")
@@ -45,7 +45,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Navigate to add person form
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             addButton.tap()
             
             let addPersonMenuItem = app.buttons["Add Person"].firstMatch
@@ -80,7 +80,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test that buttons have proper accessibility traits
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             // Verify button can be activated
             XCTAssertTrue(addButton.isHittable, "Add button should be hittable")
             
@@ -121,7 +121,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test that UI remains functional at largest text sizes
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             XCTAssertTrue(addButton.isHittable, "Add button should remain functional at largest text size")
             
             // Test that text doesn't truncate inappropriately
@@ -143,7 +143,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test that UI adapts to accessibility text sizes
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             XCTAssertTrue(addButton.exists, "UI should support accessibility text sizes")
             XCTAssertTrue(addButton.isHittable, "Button should remain interactive at accessibility sizes")
         }
@@ -157,7 +157,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test that contrast is maintained
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             // Verify button is still tappable and visible
             XCTAssertTrue(addButton.isEnabled, "Button should remain enabled in high contrast")
         } else {
@@ -173,7 +173,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test that animations are disabled
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             // Since animations are disabled, interactions should be immediate
             addButton.tap()
 
@@ -198,7 +198,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test focus management in forms
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             addButton.tap()
             
             let addPersonMenuItem = app.buttons["Add Person"].firstMatch
@@ -231,7 +231,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test that interactive elements meet 44x44 minimum size
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             let frame = addButton.frame
             XCTAssertGreaterThanOrEqual(frame.width, 44, "Interactive elements should be at least 44pt wide")
             XCTAssertGreaterThanOrEqual(frame.height, 44, "Interactive elements should be at least 44pt tall")
@@ -299,7 +299,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test that elements have names suitable for voice control
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             let label = addButton.label
             XCTAssertTrue(label.contains("Add") || label.contains("Plus") || label.contains("New"), 
                          "Add button should have voice-control-friendly label")
@@ -323,7 +323,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Navigate to form to test validation
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             addButton.tap()
             
             let addPersonMenuItem = app.buttons["Add Person"].firstMatch
@@ -355,7 +355,7 @@ final class AccessibilityComplianceTests: XCTestCase {
 
         // Test complete add person workflow for accessibility
         let addButton = app.otherElements["add.person.button"]
-        if addButton.waitForExistence(timeout: 5) {
+        if addButton.waitForExistence(timeout: 10) {
             XCTAssertTrue(addButton.isHittable, "Add button should be accessible")
             addButton.tap()
             

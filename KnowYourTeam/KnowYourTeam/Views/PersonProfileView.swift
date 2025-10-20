@@ -248,7 +248,7 @@ struct PersonProfileView: View {
             
              // Quick Actions
              VStack(spacing: DesignTokens.Spacing.l) {
-                quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile)
+                quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile, accessibilityIdentifier: "profile.share.button")
                 // TODO: Consider adding back email/calendar integration later
                 // quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
                 // quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
@@ -272,7 +272,7 @@ Spacer()
     }
     
     // MARK: - Quick Action Row
-    private func quickActionRow(icon: String, title: String, action: @escaping () -> Void) -> some View {
+    private func quickActionRow(icon: String, title: String, action: @escaping () -> Void, accessibilityIdentifier: String? = nil) -> some View {
         Button(action: action) {
             HStack(spacing: DesignTokens.Spacing.m) {
                  Image.safeSystemName(icon)
@@ -296,6 +296,7 @@ Spacer()
             )
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier(accessibilityIdentifier ?? "")
     }
     
     // MARK: - macOS Background
