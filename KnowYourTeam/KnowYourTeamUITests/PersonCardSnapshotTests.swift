@@ -1,8 +1,18 @@
 import XCTest
-@testable import KnowYourTeam
-@testable import KnowYourCore
+import KnowYourCore
 
 final class PersonCardSnapshotTests: XCTestCase {
+    var app: XCUIApplication!
+    
+    override func setUpWithError() throws {
+        continueAfterFailure = false
+        app = XCUIApplication()
+    }
+    
+    override func tearDownWithError() throws {
+        app = nil
+    }
+    
     private func makePerson(first: String, last: String, title: String, imageData: Data? = nil) -> Person {
         Person(
             firstName: first,

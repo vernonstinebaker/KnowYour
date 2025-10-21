@@ -1,6 +1,8 @@
 import Foundation
-import Combine
+import SwiftUI
 import SwiftData
+import Combine
+import OSLog
 
 /// Service for managing teams and their members using SwiftData
 @MainActor
@@ -10,10 +12,13 @@ public class TeamService: ObservableObject {
     
     private let container: ModelContainer
     public let context: ModelContext
+    private let isInMemory: Bool
+    private let logger = Logger(subsystem: "com.knowyourteam", category: "TeamService")
     
     public init(container: ModelContainer) {
         self.container = container
         self.context = container.mainContext
+        self.isInMemory = container.configurations.first?.isStoredInMemoryOnly ?? false
         
         // Load initial data if needed
         loadInitialDataIfNeeded()
@@ -24,7 +29,11 @@ public class TeamService: ObservableObject {
     /// Add a new team
     public func addTeam(_ team: Team) {
         context.insert(team)
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error saving new team: \(error)")
+        }
         loadTeams() // Refresh published teams
         
         // If this is the first team, select it
@@ -43,14 +52,18 @@ public class TeamService: ObservableObject {
             selectedTeamId = team.id
         }
         
-        try context.save()
+        try saveChanges()
         loadTeams() // Refresh the published teams array
     }
 
     /// Update an existing team
     public func updateTeam(_ team: Team) {
         team.updateModifiedDate()
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error updating team: \(error)")
+        }
     }
     
     /// Delete a team (hard delete - use softDeleteTeam for soft delete)
@@ -62,7 +75,11 @@ public class TeamService: ObservableObject {
         
         // Then delete the team
         context.delete(teamToDelete)
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error deleting team: \(error)")
+        }
         
         // Refresh the teams array
         loadTeams()
@@ -85,7 +102,11 @@ public class TeamService: ObservableObject {
         team.deletedDate = Date()
         team.updateModifiedDate()
         
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error soft deleting team: \(error)")
+        }
         
         // Refresh the teams array (will exclude soft deleted teams)
         loadTeams()
@@ -149,7 +170,11 @@ public class TeamService: ObservableObject {
             if !team.memberIds.contains(personId) {
                 team.addMember(personId)
             }
-            saveChanges()
+            do {
+                try saveChanges()
+            } catch {
+                logger.error("Error saving team membership consistency: \(error)")
+            }
             loadTeams()
             return
         }
@@ -162,7 +187,11 @@ public class TeamService: ObservableObject {
         )
         context.insert(membership)
         
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error saving new team membership: \(error)")
+        }
         loadTeams() // Refresh published teams so UI updates member list
     }
     
@@ -188,7 +217,11 @@ public class TeamService: ObservableObject {
             activeMembership.closeMembership()
         }
         
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error saving membership closure: \(error)")
+        }
         loadTeams() // Refresh published teams so UI updates member list
     }
     
@@ -205,7 +238,11 @@ public class TeamService: ObservableObject {
             membership.closeMembership()
         }
         
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error saving membership closures for team deletion: \(error)")
+        }
     }
     
     /// Get all membership records (for analytics/history)
@@ -286,18 +323,22 @@ public class TeamService: ObservableObject {
             team.addMember(personId)
         }
         
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error saving member assignments: \(error)")
+        }
         loadTeams() // Refresh the published teams array to update member counts
     }
     
     // MARK: - Persistence
     
-    private func saveChanges() {
-        do {
-            try context.save()
-        } catch {
-            // Log error using proper logging mechanism in production
+    private func saveChanges() throws {
+        if isInMemory {
+            // No save needed for in-memory containers
+            return
         }
+        try context.save()
     }
     
     public func loadTeams() {
@@ -329,7 +370,11 @@ public class TeamService: ObservableObject {
         team.deletedDate = nil
         team.updateModifiedDate()
         
-        saveChanges()
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error restoring team: \(error)")
+        }
         loadTeams() // Refresh active teams
     }
     

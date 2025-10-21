@@ -1,40 +1,41 @@
-import Testing
+import XCTest
 import SwiftUI
 import SwiftData
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
-// Import test factories
-enum PersonFactory {
-    static func make(
-        first: String = "Test",
-        last: String = "User",
-        title: String = "Engineer",
-        onboard: Date = Date(timeIntervalSince1970: 0),
-        preferred: String? = nil,
-        imageData: Data? = nil
-    ) -> Person {
-        Person(
-            firstName: first,
-            lastName: last,
-            currentTitle: title,
-            onboardDate: onboard,
-            onboardTitle: title,
-            profileImageData: imageData
-        )
-    }
-}
+//// Import test factories
+//@MainActor
+//enum PersonFactory {
+//    static func make(
+//        first: String = "Test",
+//        last: String = "User",
+//        title: String = "Engineer",
+//        onboard: Date = Date(timeIntervalSince1970: 0),
+//        preferred: String? = nil,
+//        imageData: Data? = nil
+//    ) -> Person {
+//        Person(
+//            firstName: first,
+//            lastName: last,
+//            currentTitle: title,
+//            onboardDate: onboard,
+//            onboardTitle: title,
+//            profileImageData: imageData
+//        )
+//    }
+//}
 
-enum TeamFactory {
-    static func make(name: String = "Team", color: TeamColor = .blue, members: [UUID] = []) -> Team {
-        let team = Team(name: name, color: color)
-        for id in members { team.addMember(id) }
-        return team
-    }
-}
+//@MainActor
+//enum TeamFactory {
+//    static func make(name: String = "Team", color: TeamColor = .blue, members: [UUID] = []) -> Team {
+//        let team = Team(name: name, color: color, memberIds: Set(members))
+//        return team
+//    }
+//}
 
 @MainActor
-struct CrossPlatformConsistencyTests {
+class CrossPlatformConsistencyTests: XCTestCase {
 
     // Helper to create services for testing
     private func makeServices() async throws -> (PersonService, TeamService, SettingsService) {
@@ -47,27 +48,27 @@ struct CrossPlatformConsistencyTests {
         return (personService, teamService, settingsService)
     }
 
-    @Test func testPersonCardInstantiation() async throws {
+    func testPersonCardInstantiation() async throws {
         let (personService, _, _) = try await makeServices()
         let person = PersonFactory.make(first: "Alice", last: "Smith", title: "Engineer")
         try await personService.savePerson(person)
 
         // Smoke test: ensure view can be created
         _ = PersonCard(person: person, isSelected: false, onTap: {})
-        #expect(true)
+        XCTAssertTrue(true)
     }
 
-    @Test func testTeamPillViewInstantiation() async throws {
+    func testTeamPillViewInstantiation() async throws {
         let (_, teamService, _) = try await makeServices()
         let team = TeamFactory.make(name: "Engineering", color: .blue)
         teamService.addTeam(team)
 
         // Smoke test: ensure view can be created
         _ = TeamPillView(team: team, isSelected: false, onTap: {})
-        #expect(true)
+        XCTAssertTrue(true)
     }
 
-    @Test func testShareViewsSmoke() async throws {
+    func testShareViewsSmoke() async throws {
         let (personService, teamService, settingsService) = try await makeServices()
 
         let person = PersonFactory.make(first: "Alice", last: "Smith", title: "Engineer")
@@ -86,39 +87,39 @@ struct CrossPlatformConsistencyTests {
         _ = MacShareView(shareContent: shareContent)
         #endif
 
-        #expect(shareContent.fileName.contains("KnowYourTeam"))
+        XCTAssertTrue(shareContent.fileName.contains("KnowYourTeam"))
     }
 
-    @Test func testMaterialHelpersCompile() async throws {
+    func testMaterialHelpersCompile() async throws {
         let view = Rectangle()
         _ = view.backgroundMaterial()
         _ = view.cardMaterial()
-        #expect(true)
+        XCTAssertTrue(true)
     }
 
-    @Test func testDesignTokensNumericSanity() async throws {
+    func testDesignTokensNumericSanity() async throws {
         // spacing tokens
-        #expect(DesignTokens.Spacing.xs == 4)
-        #expect(DesignTokens.Spacing.s == 8)
-        #expect(DesignTokens.Spacing.m == 12)
-        #expect(DesignTokens.Spacing.l == 16)
+        XCTAssertEqual(DesignTokens.Spacing.xs, 4)
+        XCTAssertEqual(DesignTokens.Spacing.s, 8)
+        XCTAssertEqual(DesignTokens.Spacing.m, 12)
+        XCTAssertEqual(DesignTokens.Spacing.l, 16)
 
         // corner radius tokens
-        #expect(DesignTokens.CornerRadius.standard > DesignTokens.CornerRadius.small)
+        XCTAssertGreaterThan(DesignTokens.CornerRadius.standard, DesignTokens.CornerRadius.small)
 
         // opacity range sanity
-        #expect(DesignTokens.Opacity.strokeSecondary >= 0.0)
-        #expect(DesignTokens.Opacity.strokeSecondary <= 1.0)
+        XCTAssertGreaterThanOrEqual(DesignTokens.Opacity.strokeSecondary, 0.0)
+        XCTAssertLessThanOrEqual(DesignTokens.Opacity.strokeSecondary, 1.0)
     }
 
-    @Test func testDynamicTypeAccess() async throws {
+    func testDynamicTypeAccess() async throws {
         // Access typography tokens to ensure availability
         _ = DesignTokens.Typography.body
         _ = DesignTokens.Typography.headline
-        #expect(true)
+        XCTAssertTrue(true)
     }
 
-    @Test func testDataPersistenceConsistency() async throws {
+    func testDataPersistenceConsistency() async throws {
         let (personService, teamService, _) = try await makeServices()
 
         let person = PersonFactory.make(first: "Alice", last: "Smith", title: "Engineer")
@@ -127,14 +128,14 @@ struct CrossPlatformConsistencyTests {
         let team = TeamFactory.make(name: "Engineering", color: .blue, members: [person.id])
         teamService.addTeam(team)
 
-        #expect(personService.people.count == 1)
-        #expect(teamService.teams.count == 1)
+        XCTAssertEqual(personService.people.count, 1)
+        XCTAssertEqual(teamService.teams.count, 1)
 
         let savedPerson = personService.people.first
         let savedTeam = teamService.teams.first
 
-        #expect(savedPerson?.firstName == "Alice")
-        #expect(savedTeam?.name == "Engineering")
-        #expect(savedTeam?.memberIds.contains(person.id) == true)
+        XCTAssertEqual(savedPerson?.firstName, "Alice")
+        XCTAssertEqual(savedTeam?.name, "Engineering")
+        XCTAssertTrue(savedTeam?.memberIds.contains(person.id) ?? false)
     }
 }

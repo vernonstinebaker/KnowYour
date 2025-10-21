@@ -4,6 +4,25 @@ import SwiftData
 @testable import KnowYourTeam
 @testable import KnowYourCore
 
+enum PersonFactory {
+    static func make(first: String = "John", last: String = "Doe", title: String = "Engineer") -> Person {
+        Person(
+            firstName: first,
+            lastName: last,
+            currentTitle: title,
+            onboardDate: Date(),
+            onboardTitle: title
+        )
+    }
+}
+
+enum TeamFactory {
+    static func make(name: String = "Team", color: TeamColor = .blue, members: [UUID] = [], description: String? = nil) -> Team {
+        let team = Team(name: name, teamDescription: description, color: color, memberIds: Set(members))
+        return team
+    }
+}
+
 @MainActor
 struct ShareFlowIntegrationTests {
 
@@ -17,17 +36,17 @@ struct ShareFlowIntegrationTests {
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
 
         // Seed with test data
-        let p1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
-        let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
-        let p3 = PersonFactory.make(first: "Charlie", last: "Xray", title: "Manager")
+        let p1 = PersonFactory.make(first: "Alice", last: "Zephyr")
+        let p2 = PersonFactory.make(first: "Bob", last: "Yellow")
+        let p3 = PersonFactory.make(first: "Charlie", last: "Xray")
         try await personService.savePerson(p1)
         try await personService.savePerson(p2)
         try await personService.savePerson(p3)
 
-        let team1 = TeamFactory.make(name: "Engineering", color: .blue, members: [p1.id, p2.id])
-        let team2 = TeamFactory.make(name: "Leadership", color: .green, members: [p3.id])
-        teamService.addTeam(team1)
-        teamService.addTeam(team2)
+        let team1 = TeamFactory.make(name: "Engineering", color: TeamColor.blue, members: [p1.id, p2.id])
+        let team2 = TeamFactory.make(name: "Leadership", color: TeamColor.green, members: [p3.id])
+        try await teamService.saveTeam(team1)
+        try await teamService.saveTeam(team2)
 
         return (personService, teamService, settingsService, exportService)
     }

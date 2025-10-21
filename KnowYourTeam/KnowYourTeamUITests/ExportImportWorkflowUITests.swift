@@ -1,9 +1,9 @@
 import XCTest
-@testable import KnowYourTeam
 @testable import KnowYourCore
 
 @MainActor
 final class ExportImportWorkflowUITests: XCTestCase {
+
     var app: XCUIApplication!
     var testExportFileURL: URL!
     

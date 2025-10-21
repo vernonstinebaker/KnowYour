@@ -156,4 +156,70 @@ cancelButton.tap()
         let addTeamNavigationBar = app.navigationBars["Add Team"]
         waitForDisappearance(addTeamNavigationBar, timeout: 10)
     }
+    
+    func testTeamCreationWithColor() throws {
+        let app = XCUIApplication()
+        app.launch()
+        
+        openAddTeamSheet(app: app)
+        
+        // Fill in team name
+        let teamNameField = app.textFields["add.team.name.field"]
+        XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should exist")
+        teamNameField.tap()
+        teamNameField.typeText("Green Team")
+        
+        // Select a color (look for color picker)
+        let colorPicker = app.buttons.matching(identifier: "team.color.picker").firstMatch
+        if colorPicker.waitForExistence(timeout: 3) {
+            colorPicker.tap()
+            
+            // Select green color
+            let greenColorButton = app.buttons["color.green"]
+            if greenColorButton.waitForExistence(timeout: 3) {
+                greenColorButton.tap()
+            }
+        }
+        
+        // Save the team
+        let saveButton = app.buttons["add.team.save.button"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should exist")
+        XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled")
+        saveButton.tap()
+        
+        // Verify sheet dismisses
+        let addTeamNavigationBar = app.navigationBars["Add Team"]
+        waitForDisappearance(addTeamNavigationBar, timeout: 10)
+        
+        // Verify team was created (look for team pill)
+        let teamPills = app.buttons.matching(identifier: "team.pill")
+        XCTAssertTrue(teamPills.firstMatch.waitForExistence(timeout: 5), "Team should be created")
+    }
+    
+    func testTeamColorEnum() throws {
+        let app = XCUIApplication()
+        app.launch()
+        
+        openAddTeamSheet(app: app)
+        
+        // Verify color picker exists and has multiple color options
+        let colorPicker = app.buttons.matching(identifier: "team.color.picker").firstMatch
+        if colorPicker.waitForExistence(timeout: 3) {
+            colorPicker.tap()
+            
+            // Verify multiple color options are available
+            let colorButtons = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'color.'"))
+            XCTAssertGreaterThanOrEqual(colorButtons.count, 10, "Should have at least 10 color options")
+            
+            // Test a specific color
+            let blueColorButton = app.buttons["color.blue"]
+            XCTAssertTrue(blueColorButton.exists, "Blue color option should exist")
+        }
+        
+        // Cancel the sheet
+        let cancelButton = app.buttons["add.team.cancel.button"]
+        if cancelButton.waitForExistence(timeout: 3) {
+            cancelButton.tap()
+        }
+    }
 }

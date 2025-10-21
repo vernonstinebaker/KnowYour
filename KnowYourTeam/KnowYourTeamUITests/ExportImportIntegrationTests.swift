@@ -1,10 +1,10 @@
 import XCTest
 import UniformTypeIdentifiers
-@testable import KnowYourTeam
 @testable import KnowYourCore
 
 @MainActor
 final class ExportImportIntegrationTests: XCTestCase {
+
     var app: XCUIApplication!
     var testFileURL: URL!
     

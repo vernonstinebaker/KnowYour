@@ -23,7 +23,10 @@ enum AccessibilityProbe {
     static func elements<V: View>(of view: V, size: CGSize = CGSize(width: 900, height: 620)) -> [Element] {
         #if os(iOS)
         let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene
-        let window = scene.map { UIWindow(windowScene: $0) } ?? UIWindow(frame: CGRect(origin: .zero, size: size))
+        guard let scene = scene else {
+            fatalError("No window scene available for testing")
+        }
+        let window = UIWindow(windowScene: scene)
         let controller = UIHostingController(rootView: view)
         controller.view.frame = CGRect(origin: .zero, size: size)
 
