@@ -360,7 +360,7 @@ private extension View {
             self
         case .card:
             self
-                .cardMaterial()
+                .background(Color.secondary)
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
                 .cardShadow()
         case .fullFrame:

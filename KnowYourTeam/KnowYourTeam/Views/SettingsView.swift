@@ -621,7 +621,7 @@ struct QuietHoursInlineEditor: View {
         }
         .padding(.horizontal, DesignTokens.Spacing.m)
         .padding(.vertical, DesignTokens.Spacing.s)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quiet.hours.range.\(range.id)")
@@ -720,7 +720,7 @@ struct QuietHoursInlineEditor: View {
         .padding(DesignTokens.Spacing.m)
         .background(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
-                .cardMaterial()
+                .background(Color(.systemBackground))
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)

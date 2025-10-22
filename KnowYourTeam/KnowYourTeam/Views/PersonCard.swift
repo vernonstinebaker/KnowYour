@@ -39,7 +39,7 @@ struct PersonCard: View {
     // Reusable placeholder view
     private var placeholderView: some View {
         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-            .cardMaterial()
+            .background(Color(.systemBackground))
             .frame(width: cardWidth, height: cardHeight)
             .overlay(
                 Image(systemName: "person.fill")

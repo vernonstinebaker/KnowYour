@@ -8,7 +8,7 @@ import KnowYourCore
 struct GlassCardStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .cardMaterial()
+            .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)

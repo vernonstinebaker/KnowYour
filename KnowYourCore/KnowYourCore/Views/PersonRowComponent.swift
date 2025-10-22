@@ -176,7 +176,7 @@ public struct PersonRowComponent: View {
             switch style {
             case .card:
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                    .cardMaterial()
+                    .background(Color.secondary)
                     .overlay(
                         Image.safeSystemName("person.fill")
                             .font(DesignTokens.Typography.scaledSystem(size: style.iconSize, weight: .regular, dynamicTypeSize: dynamicTypeSize))

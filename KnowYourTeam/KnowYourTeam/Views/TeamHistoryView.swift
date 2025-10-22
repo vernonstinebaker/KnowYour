@@ -222,7 +222,7 @@ private struct TeamHistoryRow: View {
             }
         }
         .padding(DesignTokens.Spacing.m)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)

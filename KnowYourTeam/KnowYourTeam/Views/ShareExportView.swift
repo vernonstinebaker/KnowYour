@@ -141,7 +141,7 @@ struct ShareExportView: View {
         }
         .padding(DesignTokens.Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .animation(reduceMotion ? nil : .default, value: export?.peopleCount)
     }
     

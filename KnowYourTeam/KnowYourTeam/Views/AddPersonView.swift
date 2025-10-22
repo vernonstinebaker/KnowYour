@@ -168,9 +168,9 @@ struct AddPersonView: View {
                     TextField("Job Title", text: $currentTitle)
                         .textContentType(.jobTitle)
                  }
-             }
-             .padding(DesignTokens.Spacing.xxl)
-             .background(.ultraThinMaterial)
+              }
+              .padding(DesignTokens.Spacing.xxl)
+              .background(Color(.systemBackground))
             .navigationTitle("Add Team Member")
 #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

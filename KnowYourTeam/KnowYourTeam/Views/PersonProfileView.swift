@@ -269,7 +269,7 @@ Spacer()
             }
             .padding(.vertical, DesignTokens.Spacing.m)
             .padding(.horizontal, DesignTokens.Spacing.l)
-            .cardMaterial()
+            .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
@@ -738,13 +738,13 @@ Spacer()
              }
         }
         .padding(DesignTokens.Spacing.m)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
-          .overlay(alignment: .topTrailing) {
+           .overlay(alignment: .topTrailing) {
                if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
                    Text("Date order invalid")
                        .font(.caption2.weight(.semibold))
@@ -909,7 +909,7 @@ Spacer()
                     }
                 }
                 .padding(DesignTokens.Spacing.xl)
-                .cardMaterial()
+                .background(Color(.systemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 infoCard {
@@ -968,12 +968,12 @@ Spacer()
                             Label("Add Interest", systemImage: "plus")
                                 .labelStyle(.titleAndIcon)
                         }
-                        .accessibilityIdentifier("profile.interests.add")
-                        .buttonStyle(.borderedProminent)
-                    }
-                }
-          .padding(DesignTokens.Spacing.l)
-                .cardMaterial()
+                         .accessibilityIdentifier("profile.interests.add")
+                         .buttonStyle(.borderedProminent)
+                     }
+                 }
+           .padding(DesignTokens.Spacing.l)
+                .background(Color(.systemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 if person.interests.isEmpty {
@@ -987,7 +987,7 @@ Spacer()
                                     .font(.caption)
                                     .padding(.horizontal, DesignTokens.Spacing.m)
                                     .padding(.vertical, DesignTokens.Spacing.xs)
-                                    .cardMaterial()
+                                    .background(Color(.systemBackground))
                                     .clipShape(Capsule(style: .continuous))
                                     .overlay(
                                         Capsule(style: .continuous)
@@ -1016,7 +1016,7 @@ Spacer()
                                     .font(.caption.weight(.semibold))
                                     .padding(.horizontal, DesignTokens.Spacing.s)
                                     .padding(.vertical, DesignTokens.Spacing.xs)
-                                    .cardMaterial()
+                                    .background(Color(.systemBackground))
                                     .clipShape(Capsule(style: .continuous))
                                     .overlay(
                                         Capsule(style: .continuous)
@@ -1067,7 +1067,7 @@ Spacer()
             .buttonStyle(.borderedProminent)
         }
         .padding(DesignTokens.Spacing.l)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
     }
     
@@ -1237,7 +1237,7 @@ Spacer()
             }
         }
         .padding(DesignTokens.Spacing.m)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
@@ -1281,7 +1281,7 @@ Spacer()
                 .accessibilityIdentifier("profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
         }
         .padding(DesignTokens.Spacing.s)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
@@ -1386,7 +1386,7 @@ Spacer()
             }
         }
         .padding(DesignTokens.Spacing.l)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .accessibilityIdentifier("profile.employment.editor")
     }
@@ -1412,7 +1412,7 @@ Spacer()
             .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
         }
         .padding(DesignTokens.Spacing.s)
-        .cardMaterial()
+        .background(Color(.systemBackground))
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
@@ -1565,7 +1565,7 @@ Spacer()
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DesignTokens.Spacing.xxl)
-            .cardMaterial()
+            .background(Color(.systemBackground))
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
@@ -1624,7 +1624,7 @@ Spacer()
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
-                            .cardMaterial()
+                            .background(Color(.systemBackground))
                      Image(systemName: "person.fill")
                           .font(DesignTokens.Typography.scaledSystem(size: size * 0.4, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                          .foregroundColor(.secondary)
@@ -1649,7 +1649,7 @@ Spacer()
                             Image(systemName: "pencil")
                                 .font(.caption.weight(.bold))
                                 .padding(6)
-                                .cardMaterial()
+                                .background(Color(.systemBackground))
                                 .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
@@ -1661,7 +1661,7 @@ Spacer()
                                 Image(systemName: "trash")
                                     .font(.caption.weight(.bold))
                                     .padding(6)
-                                    .cardMaterial()
+                                    .background(Color(.systemBackground))
                                     .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
@@ -1732,7 +1732,7 @@ Spacer()
                   .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                  .foregroundColor(.primary)
                 .frame(width: 36, height: 36)
-                .cardMaterial()
+                .background(Color(.systemBackground))
                 .clipShape(Circle())
                 .overlay(
                     Circle()
