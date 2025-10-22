@@ -14,9 +14,8 @@ struct PersonProfileView: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    
-    // MARK: - Dynamic Type Helpers
     private func scaledFont(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> Font {
         let baseFont = Font.system(style, design: .default)
         return weight.map { baseFont.weight($0) } ?? baseFont
@@ -97,19 +96,17 @@ struct PersonProfileView: View {
     
     // MARK: - Body
     var body: some View {
-        GeometryReader { geometry in
-            ZStack {
-                #if os(iOS)
-                Color(.systemBackground).ignoresSafeArea()
-                #else
-                macOSBackground
-                #endif
-                
-                if shouldUseTwoColumnLayout(size: geometry.size) {
-                    twoColumnLayout(availableWidth: geometry.size.width)
-                } else {
-                    singleColumnLayout(availableWidth: geometry.size.width)
-                }
+        ZStack {
+            #if os(iOS)
+            Color(.systemBackground).ignoresSafeArea()
+            #else
+            macOSBackground
+            #endif
+            
+            if sizeClass == .regular {
+                twoColumnLayout(availableWidth: 800)
+            } else {
+                singleColumnLayout(availableWidth: 400)
             }
         }
         .onChange(of: session) { oldValue, newValue in
@@ -159,23 +156,7 @@ struct PersonProfileView: View {
         #endif
     }
     
-    // MARK: - Layout Detection
-    private func shouldUseTwoColumnLayout(size: CGSize) -> Bool {
-        // Minimum width needed for comfortable two-column layout:
-        // - Sidebar: 280px minimum
-        // - Main content: 400px minimum for editing
-        // - Spacing and margins: ~40px
-        // Total: ~720px
-        let minTwoColumnWidth: CGFloat = 720
 
-        #if os(macOS)
-        // macOS: Use two-column when window is wide enough
-        return size.width >= minTwoColumnWidth
-        #else
-        // iOS: Only iPad in landscape or larger orientations
-        return UIDevice.current.userInterfaceIdiom == .pad && size.width >= minTwoColumnWidth
-        #endif
-    }
     
     // MARK: - Two Column Layout (macOS & iPad)
     private func twoColumnLayout(availableWidth: CGFloat) -> some View {
@@ -276,7 +257,7 @@ Spacer()
         Button(action: action) {
             HStack(spacing: DesignTokens.Spacing.m) {
                  Image.safeSystemName(icon)
-                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                      .foregroundColor(.primary)
                     .frame(width: 24)
                 
@@ -763,17 +744,17 @@ Spacer()
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
-         .overlay(alignment: .topTrailing) {
-              if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
-                  Text("Date order invalid")
-                      .font(.caption2.weight(.semibold))
-                      .foregroundColor(.red)
-                      .padding(DesignTokens.Spacing.xs)
-                                     .cardMaterial()
-                                     .clipShape(Capsule(style: .continuous))
-                      .padding(DesignTokens.Spacing.xs)
-              }
-         }
+          .overlay(alignment: .topTrailing) {
+               if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
+                   Text("Date order invalid")
+                       .font(.caption2.weight(.semibold))
+                       .foregroundColor(.red)
+                       .padding(DesignTokens.Spacing.xs)
+                       .background(Color.red.opacity(0.1))
+                       .clipShape(Capsule(style: .continuous))
+                       .padding(DesignTokens.Spacing.xs)
+               }
+          }
          .accessibilityIdentifier("profile.activity.container.\(draft.wrappedValue.id.uuidString)")
      }
 
@@ -1645,7 +1626,7 @@ Spacer()
                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
                             .cardMaterial()
                      Image(systemName: "person.fill")
-                         .font(DesignTokens.Typography.scaledSystem(size: size * 0.4, weight: .regular, for: dynamicTypeSize))
+                          .font(DesignTokens.Typography.scaledSystem(size: size * 0.4, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                          .foregroundColor(.secondary)
                     }
                 }
@@ -1748,7 +1729,7 @@ Spacer()
     private func quickActionButton(icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
              Image.safeSystemName(icon)
-                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                  .foregroundColor(.primary)
                 .frame(width: 36, height: 36)
                 .cardMaterial()

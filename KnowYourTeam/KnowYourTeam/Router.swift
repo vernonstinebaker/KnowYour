@@ -8,8 +8,19 @@ import KnowYourCore
 public final class Router: ObservableObject {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "Router")
 
+    /// Sheets that can be presented
+    public enum Sheet: Identifiable, Hashable {
+        case addPerson
+        case addTeam
+
+        public var id: Self { self }
+    }
+
     /// Navigation path managed by this router
     @Published public var path: NavigationPath = NavigationPath()
+
+    /// The sheet to be presented
+    @Published public var presentedSheet: Sheet?
 
     /// Command center for imperative actions
     private weak var commandCenter: CommandCenter?
@@ -121,13 +132,13 @@ public final class Router: ObservableObject {
     /// Show add person sheet
     public func showAddPerson() {
         logger.info("showAddPerson called")
-        commandCenter?.latestCommand = .addPerson
+        presentedSheet = .addPerson
     }
 
     /// Show add team sheet
     public func showAddTeam() {
         logger.info("showAddTeam called")
-        commandCenter?.latestCommand = .addTeam
+        presentedSheet = .addTeam
     }
 
     /// Navigate to settings

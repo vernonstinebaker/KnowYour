@@ -132,7 +132,7 @@ private struct ColorSelectionView: View {
                     
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, for: dynamicTypeSize))
+                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, dynamicTypeSize: dynamicTypeSize))
                             .foregroundColor(.white)
                     }
                 }

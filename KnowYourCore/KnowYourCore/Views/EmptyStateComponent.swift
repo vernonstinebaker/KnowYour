@@ -14,7 +14,7 @@ public struct EmptyStateComponent: View {
         VStack(spacing: DesignTokens.Spacing.l) {
             // Icon
             Image.safeSystemName(configuration.iconName)
-                .font(DesignTokens.Typography.scaledSystem(size: configuration.iconSize, weight: .regular, for: dynamicTypeSize))
+                .font(DesignTokens.Typography.scaledSystem(size: configuration.iconSize, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                 .foregroundColor(.secondary)
                 .accessibilityHidden(true)
             

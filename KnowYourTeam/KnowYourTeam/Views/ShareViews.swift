@@ -26,7 +26,7 @@ struct IOSShareView: View {
             VStack(spacing: DesignTokens.Spacing.xxl) {
                 VStack(spacing: DesignTokens.Spacing.s) {
                     Image(systemName: "square.and.arrow.up")
-                         .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: dynamicTypeSize))
+                         .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                         .foregroundColor(.accentColor)
                     
                     Text("Share Team Data")

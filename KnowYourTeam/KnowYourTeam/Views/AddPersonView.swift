@@ -97,7 +97,7 @@ struct AddPersonView: View {
                     .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
 
                 Image(systemName: "person.fill")
-                    .font(DesignTokens.Typography.scaledSystem(size: 30, weight: .regular, for: dynamicTypeSize))
+                    .font(DesignTokens.Typography.scaledSystem(size: 30, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                     .foregroundColor(.secondary)
             }
         }

@@ -148,7 +148,7 @@ private struct TeamManagementSplitView: View {
     private var selectTeamPlaceholder: some View {
         VStack(spacing: DesignTokens.Spacing.l) {
             Image(systemName: "person.3")
-                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, for: .large))
+                .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, dynamicTypeSize: .large))
                 .foregroundColor(.secondary)
             Text("Select a Team")
                 .font(DesignTokens.Typography.title2)
@@ -573,7 +573,7 @@ private struct ColorSelectionView: View {
                         .frame(width: 30, height: 30)
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, for: dynamicTypeSize))
+                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, dynamicTypeSize: dynamicTypeSize))
                             .foregroundColor(.white)
                     }
                 }

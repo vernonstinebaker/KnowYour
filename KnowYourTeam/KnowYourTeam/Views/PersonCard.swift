@@ -44,9 +44,9 @@ struct PersonCard: View {
             .overlay(
                 Image(systemName: "person.fill")
                     #if os(iOS)
-                     .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .regular, for: dynamicTypeSize))
+                     .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                     #else
-                     .font(DesignTokens.Typography.scaledSystem(size: 50, weight: .regular, for: dynamicTypeSize))
+                     .font(DesignTokens.Typography.scaledSystem(size: 50, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                     #endif
                     .foregroundColor(.secondary)
             )
@@ -99,7 +99,7 @@ struct PersonCard: View {
                 HStack {
                     Spacer()
                     Image(systemName: "checkmark.circle.fill")
-                         .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, for: dynamicTypeSize))
+                         .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                         .foregroundColor(.green)
                         .background(Color.white, in: Circle())
                         .padding(.trailing, 6)

@@ -179,7 +179,7 @@ public struct PersonRowComponent: View {
                     .cardMaterial()
                     .overlay(
                         Image.safeSystemName("person.fill")
-                            .font(DesignTokens.Typography.scaledSystem(size: style.iconSize, weight: .regular, for: dynamicTypeSize))
+                            .font(DesignTokens.Typography.scaledSystem(size: style.iconSize, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                             .foregroundColor(.secondary)
                     )
             case .row, .compact:
@@ -230,7 +230,7 @@ public struct PersonRowComponent: View {
             HStack {
                 Spacer()
                 Image.safeSystemName("checkmark.circle.fill")
-                    .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, for: dynamicTypeSize))
+                    .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                     .foregroundColor(.green)
                     .background(Color.white, in: Circle())
                     .padding(.trailing, 6)
@@ -250,7 +250,7 @@ public struct PersonRowComponent: View {
                     .foregroundColor(.secondary)
             }
         }
-        .font(DesignTokens.Typography.scaledSystem(size: DesignTokens.IconSize.small, weight: .regular, for: dynamicTypeSize))
+        .font(DesignTokens.Typography.scaledSystem(size: DesignTokens.IconSize.small, weight: .regular, dynamicTypeSize: dynamicTypeSize))
         .transition(.scale.combined(with: .opacity))
     }
 

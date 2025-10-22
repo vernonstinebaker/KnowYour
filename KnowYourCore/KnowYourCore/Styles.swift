@@ -281,7 +281,7 @@ public enum DesignTokens {
             size base: CGFloat,
             weight: Font.Weight = .regular,
             design: Font.Design = .default,
-            for dynamicTypeSize: DynamicTypeSize
+            dynamicTypeSize: DynamicTypeSize
         ) -> Font {
             let scaledSize: CGFloat
             switch dynamicTypeSize {
@@ -686,7 +686,7 @@ public struct ValidationBanner: View {
         HStack(alignment: .top, spacing: 12) {
             Image.safeSystemName(severity.iconName)
                 .foregroundColor(severity.color.opacity(severity.textOpacity))
-                .font(DesignTokens.Typography.scaledSystem(size: scaledIconSize, weight: .semibold, for: dynamicTypeSize))
+                .font(DesignTokens.Typography.scaledSystem(size: scaledIconSize, weight: .semibold, dynamicTypeSize: dynamicTypeSize))
                 .accessibilityHidden(true)
             
             VStack(alignment: .leading, spacing: 8) {
@@ -837,7 +837,7 @@ public struct DiscardChangesDialog: View {
             // Header
             VStack(spacing: DesignTokens.Spacing.s) {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(DesignTokens.Typography.scaledSystem(size: 32, weight: .light, for: dynamicTypeSize))
+                    .font(DesignTokens.Typography.scaledSystem(size: 32, weight: .light, dynamicTypeSize: dynamicTypeSize))
                     .foregroundColor(.secondary)
                     .accessibilityHidden(true)
                 

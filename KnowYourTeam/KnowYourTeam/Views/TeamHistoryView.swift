@@ -203,7 +203,7 @@ private struct TeamHistoryRow: View {
                     
                     if isCurrent {
                         Text("ACTIVE")
-                            .font(DesignTokens.Typography.scaledSystem(size: 10, weight: .semibold, for: dynamicTypeSize))
+                            .font(DesignTokens.Typography.scaledSystem(size: 10, weight: .semibold, dynamicTypeSize: dynamicTypeSize))
                             .foregroundColor(.white)
                             .padding(.horizontal, DesignTokens.Spacing.xs)
                             .padding(.vertical, 2)

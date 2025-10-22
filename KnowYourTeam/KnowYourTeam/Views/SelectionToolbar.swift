@@ -28,7 +28,7 @@ struct SelectionToolbar: View {
                     }
                 } label: {
                      Image(systemName: isSelectionMode ? "xmark.circle" : "checkmark.circle")
-                         .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                         .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
 #if os(iOS)
                          .symbolRenderingMode(.hierarchical)
 #endif
@@ -49,7 +49,7 @@ struct SelectionToolbar: View {
                 HStack(spacing: DesignTokens.Spacing.m) {
                      Button { showAddToTeamSheet() } label: {
  Image(systemName: "person.3")
-                              .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                              .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                               .foregroundColor(.accentColor)
                               .accessibilityLabel("Add selected to team")
                      }
@@ -60,7 +60,7 @@ struct SelectionToolbar: View {
 
                       Button { showDeleteConfirmation() } label: {
                           Image(systemName: "trash")
-                              .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                              .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                               .foregroundColor(.red)
                               .accessibilityLabel("Delete selected people")
                       }

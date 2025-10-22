@@ -29,7 +29,7 @@ struct SettingsView: View {
                 Section {
                     HStack {
                          Image(systemName: "gift.fill")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
@@ -53,7 +53,7 @@ struct SettingsView: View {
                         
                         HStack {
                              Image(systemName: "calendar.badge.clock")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
@@ -77,7 +77,7 @@ struct SettingsView: View {
                         
                         HStack {
                              Image(systemName: "calendar.badge.plus")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
@@ -101,7 +101,7 @@ struct SettingsView: View {
                         
                         HStack {
                              Image(systemName: "building.2.fill")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
@@ -125,7 +125,7 @@ struct SettingsView: View {
                         
                         HStack {
                              Image(systemName: "person.2.fill")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
@@ -149,7 +149,7 @@ struct SettingsView: View {
                         
                         HStack {
                              Image(systemName: "slider.horizontal.3")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
@@ -177,7 +177,7 @@ struct SettingsView: View {
                     Section {
                         HStack {
                              Image(systemName: "bell.fill")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
                             
@@ -233,7 +233,7 @@ struct SettingsView: View {
                         Button(action: { showingNotificationSettings = true }) {
                             HStack {
                                  Image(systemName: "bell.badge.fill")
-                                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
                                 
@@ -258,7 +258,7 @@ struct SettingsView: View {
                     Section {
                         HStack {
                              Image(systemName: "info.circle.fill")
-                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .regular, for: dynamicTypeSize))
+                                 .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                             
                             Text("Version")
@@ -386,7 +386,7 @@ struct NotificationSettingsDetailView: View {
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
                                  Image(systemName: iconForCategory(category))
-                                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, for: dynamicTypeSize))
+                                     .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
                                 

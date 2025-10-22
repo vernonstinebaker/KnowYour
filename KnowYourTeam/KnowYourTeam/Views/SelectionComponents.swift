@@ -71,7 +71,7 @@ struct SelectionActionButton: View {
         Button(action: action) {
             VStack(spacing: 4) {
                 Image(systemName: systemImage)
-                    .font(DesignTokens.Typography.scaledSystem(size: 18, weight: .medium, for: dynamicTypeSize))
+                    .font(DesignTokens.Typography.scaledSystem(size: 18, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                     .foregroundColor(color)
                 Text(title)
                     .font(.caption2)

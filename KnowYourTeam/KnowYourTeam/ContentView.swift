@@ -15,9 +15,6 @@ struct ContentView: View {
     @EnvironmentObject private var commandCenter: CommandCenter
     @Environment(\.openURL) private var openURL
 
-    @State private var showingAddPerson = false
-    @State private var showingAddTeam = false
-
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
 
     public var body: some View {
@@ -40,16 +37,18 @@ struct ContentView: View {
                     }
                 }
         }
-        .sheet(isPresented: $showingAddPerson) {
-            AddPersonView { person in
-                Task { try await personService.savePerson(person) }
-                showingAddPerson = false
-            }
-        }
-        .sheet(isPresented: $showingAddTeam) {
-            AddTeamView { team in
-                Task { try await teamService.saveTeam(team) }
-                showingAddTeam = false
+        .sheet(item: $router.presentedSheet) { sheet in
+            switch sheet {
+            case .addPerson:
+                AddPersonView { person in
+                    Task { try await personService.savePerson(person) }
+                    router.presentedSheet = nil
+                }
+            case .addTeam:
+                AddTeamView { team in
+                    Task { try await teamService.saveTeam(team) }
+                    router.presentedSheet = nil
+                }
             }
         }
         .onOpenURL { url in
@@ -70,14 +69,12 @@ struct ContentView: View {
                     if let person = try? await personService.getPerson(withId: id) {
                         router.showPersonProfile(person)
                     }
-                case .addPerson:
-                    showingAddPerson = true
-                case .addTeam:
-                    showingAddTeam = true
                 case .manageTeams:
                     router.showTeamManagement()
                 case .settings:
                     router.showSettings()
+                default:
+                    break
                 }
                 // Clear the command after processing to prevent re-triggering
                 commandCenter.latestCommand = nil
