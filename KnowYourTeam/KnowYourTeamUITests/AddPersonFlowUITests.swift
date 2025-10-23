@@ -8,7 +8,7 @@ final class AddPersonFlowUITests: XCTestCase {
     func testAddPersonFlow() throws {
         let app = XCUIApplication()
         app.launch()
-
+        
         // Handle both possible app states: empty state or with existing data
         let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
         if emptyStateAddButton.waitForExistence(timeout: 5) {

@@ -199,8 +199,8 @@ struct TeamGridView: View {
                      }
                  }
             }
-        .accessibilityElement(children: .combine)
-    .accessibilityIdentifier("team.grid")
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("team.grid")
         .navigationTitle(isSelectionMode ? "Select People" : "KnowYourTeam")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.large)

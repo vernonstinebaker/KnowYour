@@ -44,6 +44,7 @@ public struct PersonRowComponent: View {
                 .accessibilityHint(accessibilityHint)
                 .accessibilityAddTraits(accessibilityTraits)
                 .accessibilityIdentifier("person.row.\(person.id)")
+                .accessibilityIdentifier("person.\(person.firstName).\(person.lastName)")
                 .buttonStyle(PersonCardButtonStyle())
             case .plain:
                 Button(action: onTap) {

@@ -620,7 +620,6 @@ Spacer()
                   activityReadView
               }
           }
-          .accessibilityIdentifier("profile.section.activity")
       }
 
      // MARK: - Activity (Read Mode)
@@ -678,7 +677,6 @@ Spacer()
         .padding(DesignTokens.Spacing.l)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
-          .accessibilityIdentifier("profile.activity.editor")
      }
 
       private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
@@ -755,7 +753,6 @@ Spacer()
                        .padding(DesignTokens.Spacing.xs)
                }
           }
-         .accessibilityIdentifier("profile.activity.container.\(draft.wrappedValue.id.uuidString)")
      }
 
      private func validationContainsActivityDateInversion(id: UUID) -> Bool {
