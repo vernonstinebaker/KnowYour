@@ -24,6 +24,7 @@ final class TeamPillViewUITests: XCTestCase {
         ensureTeamExists()
         
         // Look for "All Teams" pill
+        print(app.debugDescription)
         let allTeamsPill = app.buttons["team.pill.all"]
         XCTAssertTrue(allTeamsPill.waitForExistence(timeout: 5), "All Teams pill should exist")
     }
