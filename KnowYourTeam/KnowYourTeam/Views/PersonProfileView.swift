@@ -45,6 +45,8 @@ struct PersonProfileView: View {
     @State private var showSaveErrorAlert = false
     @State private var isSaving = false
     @State private var previousValidationErrorCount = 0
+    @State private var submitAttempted = false
+    @State private var touchedRelationshipDrafts: Set<UUID> = []
 
     // Share State
     @State private var showingShareExport = false
@@ -545,7 +547,7 @@ Spacer()
     private func relationshipsTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 32) {
             sectionHeader("Relationships")
-            if isEditing, let session {
+            if isEditing, let session, submitAttempted {
                 let errors = session.errorsForSection(.relationships)
                 if !errors.isEmpty {
                     ValidationBanner(
@@ -1060,7 +1062,7 @@ Spacer()
                 Label("Add Relationship", systemImage: "plus")
                     .labelStyle(.titleAndIcon)
             }
-            .accessibilityIdentifier("profile.relationships.add")
+            .accessibilityIdentifier("profile.section.relationships")
             .buttonStyle(.borderedProminent)
         }
         .padding(DesignTokens.Spacing.l)
@@ -1080,11 +1082,13 @@ Spacer()
                     .pickerStyle(.menu)
                     .accessibilityIdentifier("profile.relationship.type.\(draft.wrappedValue.id.uuidString)")
                     
-                    let hasError = draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    let isNameEmpty = draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    let hasError = isNameEmpty && (submitAttempted || touchedRelationshipDrafts.contains(draft.wrappedValue.id))
                     TextField("Name", text: draft.name)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
                         .modifier(validationModifier(hasError))
+                        .onSubmit { touchedRelationshipDrafts.insert(draft.wrappedValue.id) }
                     
                     if draft.wrappedValue.type == .other {
                         TextField("Custom Label", text: draft.customLabel)
@@ -1823,6 +1827,8 @@ Spacer()
     private func beginEditing() {
         session = PersonEditSession(person: person)
         isEditing = true
+        submitAttempted = false
+        touchedRelationshipDrafts = []
         // Notify menubar that editing started
         NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingStarted"), object: nil)
         #if os(iOS)
@@ -1833,6 +1839,9 @@ Spacer()
         if discardConfirmed || !(session?.isDirty(comparedTo: person) ?? false) {
             session = nil
             isEditing = false
+            submitAttempted = false
+            touchedRelationshipDrafts = []
+            previousValidationErrorCount = 0
             // Notify menubar that editing finished
             NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingFinished"), object: nil)
             withAnimation { isEditing = false }
@@ -1843,7 +1852,7 @@ Spacer()
     
     // MARK: - Accessibility Helpers
     private func announceValidationErrorsIfNeeded() {
-        guard isEditing, let session else { return }
+        guard isEditing, let session, submitAttempted else { return }
         let currentErrorCount = session.blockingErrors().count
         
         if currentErrorCount > previousValidationErrorCount {
@@ -1911,8 +1920,15 @@ Spacer()
             } else {
                 withAnimation { isEditing = false }
             }
+            submitAttempted = false
+            touchedRelationshipDrafts = []
+            previousValidationErrorCount = 0
             // Notify menubar that editing finished
             NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingFinished"), object: nil)
+            return
+        }
+        if session.hasBlockingErrors() {
+            submitAttempted = true
             return
         }
         isSaving = true
@@ -1926,10 +1942,14 @@ Spacer()
                 } else {
                     withAnimation { isEditing = false }
                 }
+                submitAttempted = false
+                touchedRelationshipDrafts = []
+                previousValidationErrorCount = 0
                 // Notify menubar that editing finished
                 NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingFinished"), object: nil)
             } catch {
                 showSaveErrorAlert = true
+                submitAttempted = true
             }
             isSaving = false
         }
