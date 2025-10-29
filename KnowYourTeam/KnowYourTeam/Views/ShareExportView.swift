@@ -18,6 +18,8 @@ struct ShareExportView: View {
     
     @Environment(\.accessibilityReduceMotion) var reduceMotion: Bool
     
+
+    
     let onDismiss: () -> Void
     
     let personService: PersonService
@@ -38,7 +40,6 @@ struct ShareExportView: View {
     private var dataExportService: DataExportService {
         DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
     }
-    
     
     @ViewBuilder
     private var mainView: some View {
@@ -141,7 +142,7 @@ struct ShareExportView: View {
         }
         .padding(DesignTokens.Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Color(.systemBackground))
+        .background(.ultraThinMaterial)
         .animation(reduceMotion ? nil : .default, value: export?.peopleCount)
     }
     

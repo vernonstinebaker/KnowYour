@@ -383,7 +383,7 @@ public struct GlassCapsuleStyle: ViewModifier {
             // Apple-compliant single material with system color overlay
             AnyView(
                 Capsule()
-                    .fill(.regularMaterial)
+                    .fill(.ultraThinMaterial)
                     .overlay(
                         Capsule()
                             .fill(DesignTokens.Gradients.toolbarRadial)

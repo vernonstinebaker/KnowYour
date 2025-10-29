@@ -133,6 +133,9 @@ private struct TeamHistoryRow: View {
         team.color.color
     }
     
+    // MARK: - Cross-Platform Background Colors
+
+    
     private var durationText: String {
         guard let membership = membership else {
             return "Current"
@@ -222,7 +225,7 @@ private struct TeamHistoryRow: View {
             }
         }
         .padding(DesignTokens.Spacing.m)
-        .background(Color(.systemBackground))
+        .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)

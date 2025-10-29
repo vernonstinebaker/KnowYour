@@ -1,57 +1,18 @@
 import XCTest
 
-final class AddActivityUITests: XCTestCase {
+final class AddActivityUITests: KnowYourTeamUITestBase {
     
-    private var app: XCUIApplication!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchArguments += ["-UITesting"] // Enables a clean state for each test run.
-        app.launch()
-    }
-    
-    private func createUniqueUser() -> String {
-        let floatingAddButton = app.buttons["add.person.button"]
-
-        if floatingAddButton.waitForExistence(timeout: 5) {
-            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
-            floatingAddButton.tap()
-            
-            let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-            XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-            addPersonMenuItem.tap()
-        } else {
-            let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
-            emptyStateAddButton.tap()
-        }
-        
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-
-        let firstNameField = app.textFields["First Name"]
-        firstNameField.tap()
-        firstNameField.typeText(uniqueName)
-        
-        let lastNameField = app.textFields["Last Name"]
-        lastNameField.tap()
-        lastNameField.typeText("TestLast")
-        
-        let jobTitleTextField = app.textFields["Job Title"]
-        XCTAssertTrue(jobTitleTextField.waitForExistence(timeout: 3))
-        jobTitleTextField.tap()
-        jobTitleTextField.typeText("TestTitle")
-        
-        app.buttons["Save"].tap()
-        
-        return uniqueName
+    private func navigateToPerson(_ name: String) {
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(name) should exist")
+        personCard.tap()
     }
     
     func testAddActivityFlow() throws {
-        let uniqueName = createUniqueUser()
-
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        
+        navigateToPerson(personName)
 
         // Enter edit mode
         app.buttons["profile.edit.button"].tap()
@@ -83,19 +44,16 @@ final class AddActivityUITests: XCTestCase {
         // Save the activity
         app.buttons["profile.edit.save"].tap()
         
-        print(app.debugDescription)
         // Verify activity appears
-//        XCTAssertTrue(app.staticTexts["Team building kickoff"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] 'Team building kickoff.'")).firstMatch.waitForExistence(timeout: 5))
     }
     
     func testEditActivityToggleTimeAndSave() throws {
-
-        let uniqueName = createUniqueUser()
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
         let activityNotes = "Toggle time test"
 
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+        navigateToPerson(personName)
         
         // Enter edit mode and go to activity tab
         app.buttons["profile.edit.button"].tap()
@@ -103,8 +61,6 @@ final class AddActivityUITests: XCTestCase {
         
         // Add an activity to edit
         app.buttons["profile.activity.add"].tap()
-
-        // --- MODIFICATION START ---
 
         // Find the notes field using a partial match and type text into it.
         let notesPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.notes.'")
@@ -134,26 +90,20 @@ final class AddActivityUITests: XCTestCase {
         let activityDisplayRow = app.staticTexts.matching(displayPredicate).firstMatch
         
         XCTAssertTrue(activityDisplayRow.waitForExistence(timeout: 5), "An activity display row with notes '\(activityNotes)' and no time should exist.")
-
-        // --- MODIFICATION END ---
     }
     
     func testDeleteActivityAndSave() throws {
         let noteText = "To be deleted"
-        
-        let uniqueName = createUniqueUser()
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
 
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+        navigateToPerson(personName)
         
         // Enter edit mode, go to the activity tab, and add a new activity
         app.buttons["profile.edit.button"].tap()
         app.buttons["profile.tab.activity"].tap()
         app.buttons["profile.activity.add"].tap()
         
-        // --- MODIFICATION START ---
-
         // Find the notes field using a partial match and enter the note text.
         let notesPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.notes.'")
         let notesField = app.textFields.matching(notesPredicate).firstMatch
@@ -184,19 +134,15 @@ final class AddActivityUITests: XCTestCase {
         
         // Verify deletion by confirming the specific element we found earlier no longer exists.
         XCTAssertFalse(savedActivityText.exists, "Deleted activity note should not be visible after saving.")
-        
-        // --- MODIFICATION END ---
     }
 
     
     func testAddActivityWithoutTime() throws {
         let activityNotes = "All-day conference"
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
 
-        let uniqueName = createUniqueUser()
-
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+        navigateToPerson(personName)
 
         // Enter edit mode and switch to Activity tab
         app.buttons["profile.edit.button"].tap()
@@ -204,8 +150,6 @@ final class AddActivityUITests: XCTestCase {
 
         // Add new activity
         app.buttons["profile.activity.add"].tap()
-
-        // --- MODIFICATION START ---
 
         // 1. Find the new activity's time toggle using a partial identifier match and turn it off.
         // The default state for the time toggle is ON.
@@ -230,17 +174,14 @@ final class AddActivityUITests: XCTestCase {
         let savedActivityText = app.staticTexts.matching(verificationPredicate).firstMatch
 
         XCTAssertTrue(savedActivityText.waitForExistence(timeout: 5), "Saved activity with notes '\(activityNotes)' and no time should be visible.")
-        
-        // --- MODIFICATION END ---
     }
 
     
     func testAddActivityWithEndDateOnly() throws {
-        let uniqueName = createUniqueUser()
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
 
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+        navigateToPerson(personName)
 
         app.buttons["profile.edit.button"].tap()
         app.buttons["profile.tab.activity"].tap()
@@ -275,11 +216,10 @@ final class AddActivityUITests: XCTestCase {
     }
     
     func testAddActivityValidation() throws {
-        let uniqueName = createUniqueUser()
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
         // Open the person's profile
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+        navigateToPerson(personName)
 
         // Enter edit mode and switch to Activity tab
         app.buttons["profile.edit.button"].tap()
@@ -301,20 +241,18 @@ final class AddActivityUITests: XCTestCase {
     }
     
     func testAddActivity() throws {
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
         
-        let uniqueName = createUniqueUser()
+        navigateToPerson(personName)
         
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
-        
-        let element = app/*@START_MENU_TOKEN@*/.buttons["profile.tab.activity"]/*[[".segmentedControls",".buttons[\"Activity\"]",".buttons[\"profile.tab.activity\"]"],[[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch
-        element.tap()
+        let element = app/*@START_MENU_TOKEN@*/.buttons["profile.tab.activity"]/*[[ ".segmentedControls", ".buttons[\"Activity\"]", ".buttons[\"profile.tab.activity\"]" ],[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch
+        element.tap() 
     
         let element1 = app.buttons["profile.edit.button"]
         element1.tap()
         
-        app/*@START_MENU_TOKEN@*/.staticTexts["Add Activity"]/*[[".buttons",".staticTexts",".staticTexts[\"Add Activity\"]"],[[[-1,2],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
+        app/*@START_MENU_TOKEN@*/.staticTexts["Add Activity"]/*[[ ".buttons", ".staticTexts", ".staticTexts[\"Add Activity\"]" ],[[-1,2],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
         
         // Query for a TextField with the correct prefix
         let notesTextField = app.textFields.matching(

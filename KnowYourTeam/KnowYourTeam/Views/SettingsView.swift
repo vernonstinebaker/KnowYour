@@ -498,6 +498,9 @@ struct QuietHoursInlineEditor: View {
     @State private var newRangeDraft: QuietHoursRange? = nil
     @State private var editingRangeDraft: QuietHoursRange? = nil
     @State private var errorMessage: String?
+    
+    // MARK: - Cross-Platform Background Colors
+
 
     init(showDraftEditor: Bool = false) {
         if showDraftEditor {
@@ -621,7 +624,7 @@ struct QuietHoursInlineEditor: View {
         }
         .padding(.horizontal, DesignTokens.Spacing.m)
         .padding(.vertical, DesignTokens.Spacing.s)
-        .background(Color(.systemBackground))
+        .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard))
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quiet.hours.range.\(range.id)")
@@ -720,7 +723,7 @@ struct QuietHoursInlineEditor: View {
         .padding(DesignTokens.Spacing.m)
         .background(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
-                .background(Color(.systemBackground))
+                .background(.ultraThinMaterial)
         )
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)

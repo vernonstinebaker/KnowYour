@@ -27,7 +27,6 @@ struct TeamGridView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
-
     // Selection management service
     private var selectionManager: SelectionManager {
         SelectionManager(
@@ -35,8 +34,6 @@ struct TeamGridView: View {
             teamService: teamService
         )
     }
-
-
 
     @State private var showingSettings = false
     @State private var selectedTeam: Team?
@@ -60,10 +57,6 @@ struct TeamGridView: View {
             settingsService: settingsService
         ))
     }
-
-
-
-
     
     private var gridItems: [GridItem] {
         #if os(iOS)
@@ -368,7 +361,7 @@ struct TeamGridView: View {
                  }
             }
         }
-        .scrollContentBackground(.hidden)
+//        .scrollContentBackground(.hidden)
     }
     
     private var addMenuButton: some View {

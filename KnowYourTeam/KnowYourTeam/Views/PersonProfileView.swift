@@ -96,11 +96,13 @@ struct PersonProfileView: View {
         }
     }
     
+
+    
     // MARK: - Body
     var body: some View {
         ZStack {
             #if os(iOS)
-            Color(.systemBackground).ignoresSafeArea()
+            Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
             #else
             macOSBackground
             #endif
@@ -271,7 +273,7 @@ Spacer()
             }
             .padding(.vertical, DesignTokens.Spacing.m)
             .padding(.horizontal, DesignTokens.Spacing.l)
-            .background(Color(.systemBackground))
+            .background(.ultraThinMaterial)
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
@@ -564,7 +566,7 @@ Spacer()
                 relationshipsReadView
             }
         }
-        .accessibilityIdentifier("profile.section.relationships")
+        .accessibilityIdentifier("profile.section.relationships.header")
     }
     
     // MARK: - Employment Tab
@@ -735,10 +737,10 @@ Spacer()
                  Button(role: .destructive) { draft.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
                      .buttonStyle(.borderless)
                      .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
-             }
-        }
+              }
+         }
         .padding(DesignTokens.Spacing.m)
-        .background(Color(.systemBackground))
+        .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
@@ -907,9 +909,9 @@ Spacer()
                         .accessibilityIdentifier("profile.field.birthday.toggle")
                     }
                 }
-                .padding(DesignTokens.Spacing.xl)
-                .background(Color(.systemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+                 .padding(DesignTokens.Spacing.xl)
+                 .background(.ultraThinMaterial)
+                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 infoCard {
                     VStack(spacing: DesignTokens.Spacing.l) {
@@ -971,9 +973,9 @@ Spacer()
                          .buttonStyle(.borderedProminent)
                      }
                  }
-           .padding(DesignTokens.Spacing.l)
-                .background(Color(.systemBackground))
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+            .padding(DesignTokens.Spacing.l)
+                 .background(.ultraThinMaterial)
+                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 if person.interests.isEmpty {
                     EmptyStateComponent(configuration: .personInterestsEmpty())
@@ -984,10 +986,10 @@ Spacer()
                             ForEach(person.interests.sorted { $0.name.lowercased() < $1.name.lowercased() }) { interest in
                                 Text(interest.name)
                                     .font(.caption)
-                                    .padding(.horizontal, DesignTokens.Spacing.m)
-                                    .padding(.vertical, DesignTokens.Spacing.xs)
-                                    .background(Color(.systemBackground))
-                                    .clipShape(Capsule(style: .continuous))
+                                     .padding(.horizontal, DesignTokens.Spacing.m)
+                                     .padding(.vertical, DesignTokens.Spacing.xs)
+                                     .background(.ultraThinMaterial)
+                                     .clipShape(Capsule(style: .continuous))
                                     .overlay(
                                         Capsule(style: .continuous)
                                             .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1001,48 +1003,44 @@ Spacer()
         }
     }
     
-    // MARK: - Relationships (Read Mode)
     private var relationshipsReadView: some View {
-        Group {
-            if person.relationships.isEmpty {
-                EmptyStateComponent(configuration: .personRelationshipsEmpty())
-            } else {
-                infoCard {
-         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
-                        ForEach(person.orderedRelationships) { rel in
-              HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.s) {
-                                Text(rel.displayLabel)
-                                    .font(.caption.weight(.semibold))
-                                    .padding(.horizontal, DesignTokens.Spacing.s)
-                                    .padding(.vertical, DesignTokens.Spacing.xs)
-                                    .background(Color(.systemBackground))
-                                    .clipShape(Capsule(style: .continuous))
-                                    .overlay(
-                                        Capsule(style: .continuous)
-                                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                                    )
-                                Text(rel.name)
-                                    .font(.body)
-                                if let age = rel.age {
-                                    Text("• Age \(age)")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                                if let years = rel.yearsTogether, years > 0 {
-                                    Text("• \(years) yr\(years == 1 ? "" : "s") together")
-                                        .font(.caption)
-                                        .foregroundColor(.secondary)
-                                }
-                                Spacer()
+        if person.relationships.isEmpty {
+            AnyView(EmptyStateComponent(configuration: .personRelationshipsEmpty()))
+        } else {
+            AnyView(infoCard {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+                    ForEach(person.orderedRelationships) { rel in
+                        HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.s) {
+                            Text(rel.displayLabel)
+                                .font(.caption.weight(.semibold))
+                                .padding(.horizontal, DesignTokens.Spacing.s)
+                                .padding(.vertical, DesignTokens.Spacing.xs)
+                                .background(.ultraThinMaterial)
+                                .clipShape(Capsule(style: .continuous))
+                                .overlay(
+                                    Capsule(style: .continuous)
+                                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                                )
+                            Text(rel.name)
+                                .font(.body)
+                            if let age = rel.age {
+                                Text("• Age \(age)")
+                                    .font(.caption)
+                                    .foregroundColor(.secondary)
                             }
-                            .accessibilityIdentifier("profile.relationship.display.\(rel.id.uuidString)")
-                            if rel != person.relationships.last { Divider() }
+
+                            Spacer()
                         }
+                        .accessibilityIdentifier("profile.relationship.display.\(rel.id.uuidString)")
+                        if rel != person.orderedRelationships.last { Divider() }
                     }
                 }
-            }
+            })
         }
     }
+
+
+
     
     // MARK: - Relationships (Edit Mode)
     private var relationshipDraftsEditor: some View {
@@ -1065,9 +1063,9 @@ Spacer()
             .accessibilityIdentifier("profile.section.relationships")
             .buttonStyle(.borderedProminent)
         }
-        .padding(DesignTokens.Spacing.l)
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+            .padding(DesignTokens.Spacing.l)
+                 .background(.ultraThinMaterial)
+                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
     }
     
     private func relationshipEditRow(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
@@ -1238,7 +1236,7 @@ Spacer()
             }
         }
         .padding(DesignTokens.Spacing.m)
-        .background(Color(.systemBackground))
+        .background(.ultraThinMaterial)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
@@ -1278,12 +1276,12 @@ Spacer()
                 }
             }
             Button(role: .destructive) { role.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
-                .buttonStyle(.borderless)
-                .accessibilityIdentifier("profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
-        }
-        .padding(DesignTokens.Spacing.s)
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
+             .buttonStyle(.borderless)
+             .accessibilityIdentifier("profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+         }
+         .padding(DesignTokens.Spacing.s)
+         .background(.ultraThinMaterial)
+         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1382,13 +1380,13 @@ Spacer()
                     Label("Add Company", systemImage: "plus")
                         .labelStyle(.titleAndIcon)
                 }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("profile.employment.company.add")
-            }
-        }
-        .padding(DesignTokens.Spacing.l)
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+                         .buttonStyle(.borderedProminent)
+                         .accessibilityIdentifier("profile.interests.add")
+                     }
+                 }
+             .padding(DesignTokens.Spacing.l)
+                 .background(.ultraThinMaterial)
+                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .accessibilityIdentifier("profile.employment.editor")
     }
     
@@ -1409,12 +1407,12 @@ Spacer()
             } label: {
                 Image(systemName: "trash")
             }
-            .buttonStyle(.borderless)
-            .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
-        }
-        .padding(DesignTokens.Spacing.s)
-        .background(Color(.systemBackground))
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
+             .buttonStyle(.borderless)
+             .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
+         }
+         .padding(DesignTokens.Spacing.s)
+         .background(.ultraThinMaterial)
+         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1566,7 +1564,7 @@ Spacer()
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DesignTokens.Spacing.xxl)
-            .background(Color(.systemBackground))
+            .background(.ultraThinMaterial)
             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
@@ -1625,7 +1623,7 @@ Spacer()
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
-                            .background(Color(.systemBackground))
+                            .background(.ultraThinMaterial)
                      Image(systemName: "person.fill")
                           .font(DesignTokens.Typography.scaledSystem(size: size * 0.4, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                          .foregroundColor(.secondary)
@@ -1647,11 +1645,11 @@ Spacer()
                         Button {
                             Task { await selectProfileImage() }
                         } label: {
-                            Image(systemName: "pencil")
-                                .font(.caption.weight(.bold))
-                                .padding(6)
-                                .background(Color(.systemBackground))
-                                .clipShape(Capsule())
+                             Image(systemName: "pencil")
+                                 .font(.caption.weight(.bold))
+                                 .padding(6)
+                                 .background(.ultraThinMaterial)
+                                 .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("profile.image.edit.button")
@@ -1659,11 +1657,11 @@ Spacer()
                             Button(role: .destructive) {
                                 session?.profileImageData = nil
                             } label: {
-                                Image(systemName: "trash")
-                                    .font(.caption.weight(.bold))
-                                    .padding(6)
-                                    .background(Color(.systemBackground))
-                                    .clipShape(Capsule())
+                             Image(systemName: "trash")
+                                 .font(.caption.weight(.bold))
+                                 .padding(6)
+                                 .background(.ultraThinMaterial)
+                                 .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("profile.image.remove.button")
@@ -1732,9 +1730,9 @@ Spacer()
              Image.safeSystemName(icon)
                   .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                  .foregroundColor(.primary)
-                .frame(width: 36, height: 36)
-                .background(Color(.systemBackground))
-                .clipShape(Circle())
+                 .frame(width: 36, height: 36)
+                 .background(.ultraThinMaterial)
+                 .clipShape(Circle())
                 .overlay(
                     Circle()
                         .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)

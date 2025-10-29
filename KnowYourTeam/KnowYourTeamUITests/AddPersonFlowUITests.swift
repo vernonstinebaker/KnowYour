@@ -1,9 +1,6 @@
 import XCTest
 
-final class AddPersonFlowUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+final class AddPersonFlowUITests: KnowYourTeamUITestBase {
 
     func testAddPersonFlow() throws {
         let app = XCUIApplication()
@@ -29,13 +26,17 @@ final class AddPersonFlowUITests: XCTestCase {
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "Add Person form should appear with First Name field")
         
+        let firstName = "TestFirst\(Int(Date().timeIntervalSince1970))"
+        let lastName = "TestLast"
+        personNameToDelete = "\(firstName) \(lastName)"
+        
         firstNameField.tap()
-        firstNameField.typeText("TestFirst")
+        firstNameField.typeText(firstName)
         
         let lastNameField = app.textFields["Last Name"]
         XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
         lastNameField.tap()
-        lastNameField.typeText("TestLast")
+        lastNameField.typeText(lastName)
 
         let titleField = app.textFields["Job Title"]
         XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should exist")

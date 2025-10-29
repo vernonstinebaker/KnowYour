@@ -39,15 +39,11 @@ struct PersonCard: View {
     // Reusable placeholder view
     private var placeholderView: some View {
         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-            .background(Color(.systemBackground))
+            .fill(.background) // Use the semantic background color
             .frame(width: cardWidth, height: cardHeight)
             .overlay(
                 Image(systemName: "person.fill")
-                    #if os(iOS)
-                     .font(DesignTokens.Typography.scaledSystem(size: 40, weight: .regular, dynamicTypeSize: dynamicTypeSize))
-                    #else
-                     .font(DesignTokens.Typography.scaledSystem(size: 50, weight: .regular, dynamicTypeSize: dynamicTypeSize))
-                    #endif
+                    .font(.largeTitle) // Use an adaptive font style
                     .foregroundColor(.secondary)
             )
     }
@@ -187,7 +183,7 @@ struct PersonCard: View {
             )
             .scaleEffect(isHovered ? 1.02 : 1.0)
             .animation(
-                reduceMotion ? nil : DesignTokens.Animation.springGentle, 
+                reduceMotion ? nil : DesignTokens.Animation.springGentle,
                 value: isHovered
             )
             .onHover { hovering in
@@ -215,7 +211,7 @@ struct PersonCardButtonStyle: ButtonStyle {
             #if os(iOS)
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .animation(
-                reduceMotion ? nil : DesignTokens.Animation.springStandard, 
+                reduceMotion ? nil : DesignTokens.Animation.springStandard,
                 value: configuration.isPressed
             )
             #else
@@ -223,7 +219,7 @@ struct PersonCardButtonStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)
             .animation(
-                reduceMotion ? nil : DesignTokens.Animation.springQuick, 
+                reduceMotion ? nil : DesignTokens.Animation.springQuick,
                 value: configuration.isPressed
             )
             #endif

@@ -18,9 +18,9 @@ struct AddTeamView: View {
         NavigationStack {
             Form {
                 Section("Team Information") {
-TextField("Team Name", text: $name)
-    .textContentType(.organizationName)
-    .accessibilityIdentifier("add.team.name.field")
+                    TextField("Team Name", text: $name)
+                        .textContentType(.organizationName)
+                        .accessibilityIdentifier("add.team.name.field")
 
                     TextField("Description (Optional)", text: $teamDescription, axis: .vertical)
                         .lineLimit(3...6)

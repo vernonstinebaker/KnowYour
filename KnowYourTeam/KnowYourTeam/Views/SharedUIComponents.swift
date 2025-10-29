@@ -8,24 +8,9 @@ import KnowYourCore
 struct GlassCardStyle: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .background(Color(.systemBackground))
-            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
-                    .stroke(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(DesignTokens.Opacity.glassStroke),
-                                Color.white.opacity(DesignTokens.Opacity.gradientHighlightBottom),
-                                Color.clear
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.5
-                    )
-            )
-            .cardShadow()
+            .background(.ultraThinMaterial)
+            .cornerRadius(DesignTokens.CornerRadius.card)
+            .shadow(color: DesignTokens.Shadows.card.color, radius: DesignTokens.Shadows.card.radius, x: DesignTokens.Shadows.card.x, y: DesignTokens.Shadows.card.y)
     }
 }
 

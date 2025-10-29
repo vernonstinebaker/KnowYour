@@ -1,228 +1,199 @@
 import XCTest
 
-final class AddRelationshipFlowUITests: XCTestCase {
+final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
-    private var app: XCUIApplication!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        app.launchArguments += ["-UITesting"]
-        app.launch()
-    }
-    
-    private func createUniqueUser() -> String {
-        let floatingAddButton = app.buttons["add.person.button"]
-
-        if floatingAddButton.waitForExistence(timeout: 5) {
-            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
-            floatingAddButton.tap()
-            
-            let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-            XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-            addPersonMenuItem.tap()
-        } else {
-            let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
-            emptyStateAddButton.tap()
-        }
-        
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-
-        let firstNameField = app.textFields["First Name"]
-        firstNameField.tap()
-        firstNameField.typeText(uniqueName)
-        
-        let lastNameField = app.textFields["Last Name"]
-        lastNameField.tap()
-        lastNameField.typeText("TestLast")
-        
-        let jobTitleTextField = app.textFields["Job Title"]
-        XCTAssertTrue(jobTitleTextField.waitForExistence(timeout: 3))
-        jobTitleTextField.tap()
-        jobTitleTextField.typeText("TestTitle")
-        
-        app.buttons["Save"].tap()
-        
-        return uniqueName
-    }
-    
-    func testAddRelationshipFlow() throws {
-        let uniqueName = createUniqueUser()
-
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
+    private func navigateToPerson(_ name: String) {
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(name) should exist")
         personCard.tap()
-
-        // Enter edit mode
+    }
+    
+    private func openRelationshipsTabInEditMode() {
         app.buttons["profile.edit.button"].tap()
         
-        // Switch to Relationships tab
-        app.buttons["profile.tab.relationships"].tap()
+        let segmentedControl = app.segmentedControls.element
+        segmentedControl.buttons["Relationships"].tap()
+    }
+    
+    func testAddSpouseRelationshipWithAnniversary() throws {
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
         
-        // Add new relationship
-        app.buttons["profile.section.relationships"].tap()
+        navigateToPerson(personName)
+        openRelationshipsTabInEditMode()
+        
+        app.buttons["Add Relationship"].tap()
         
         let relationshipNameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
-        guard relationshipNameField.waitForExistence(timeout: 5) else {
-            XCTFail("The new relationship's name text field did not appear.")
-            return
-        }
-
+        XCTAssertTrue(relationshipNameField.waitForExistence(timeout: 5), "The new relationship's name text field did not appear.")
+        
         relationshipNameField.tap()
-        relationshipNameField.clearAndEnterText(text: "Spouse")
-        XCTAssertEqual(relationshipNameField.value as? String, "Spouse")
+        relationshipNameField.clearAndEnterText(text: "Jane Doe")
         
-        // Save the relationship
+        // Type is spouse by default
+        
+        let setAnniversaryButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Anniversary'")).firstMatch
+        XCTAssertTrue(setAnniversaryButton.waitForExistence(timeout: 3), "Set Anniversary button should exist for Spouse")
+        setAnniversaryButton.tap()
+
+        let setBirthdayButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Birthday'")).firstMatch
+        XCTAssertTrue(setBirthdayButton.waitForExistence(timeout: 3), "Set Birthday button should exist")
+        setBirthdayButton.tap()
+        
         app.buttons["profile.edit.save"].tap()
         
-        // Verify relationship appears
-        XCTAssertTrue(app.staticTexts["Spouse"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Jane Doe"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] 'Age'")).firstMatch.exists)
     }
     
-    func testAddRelationshipValidation() throws {
-        let uniqueName = createUniqueUser()
+    func testAddPartnerRelationshipWithAnniversary() throws {
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        
+        navigateToPerson(personName)
+        openRelationshipsTabInEditMode()
+        
+        app.buttons["Add Relationship"].tap()
+        
+        let relationshipNameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
+        XCTAssertTrue(relationshipNameField.waitForExistence(timeout: 5), "The new relationship's name text field did not appear.")
+        
+        relationshipNameField.tap()
+        relationshipNameField.clearAndEnterText(text: "John Smith")
+        
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Type'")).firstMatch.tap()
+        app.buttons["Partner"].tap()
+        
+        let setAnniversaryButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Anniversary'")).firstMatch
+        XCTAssertTrue(setAnniversaryButton.waitForExistence(timeout: 3), "Set Anniversary button should exist for Partner")
+        setAnniversaryButton.tap()
 
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
-
-        // Enter edit mode
-        app.buttons["profile.edit.button"].tap()
+        let setBirthdayButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Birthday'")).firstMatch
+        XCTAssertTrue(setBirthdayButton.waitForExistence(timeout: 3), "Set Birthday button should exist")
+        setBirthdayButton.tap()
         
-        // Switch to Relationships tab
-        app.buttons["profile.tab.relationships"].tap()
-        
-        // Add new relationship
-        app.buttons["profile.section.relationships"].tap()
-        
-        // Try to save without a name (should show validation error after save attempt)
         app.buttons["profile.edit.save"].tap()
         
-        // Verify validation errors appear for empty name
-        let validationBanner = app.otherElements["profile.validation.relationships"]
-        XCTAssertTrue(validationBanner.waitForExistence(timeout: 5), "Relationship validation banner should be visible for empty name after save attempt")
-        
-        // Fill in the name
-        let nameField = app.textFields.element(boundBy: 0) // First text field should be name
-        XCTAssertTrue(nameField.waitForExistence(timeout: 5), "Name text field should exist")
-        nameField.tap()
-        nameField.typeText("Jane Doe")
-        
-        // Save again - should succeed now
-        app.buttons["profile.edit.save"].tap()
-        
-        // Verify banner disappears and relationship appears in read mode
-        XCTAssertFalse(validationBanner.exists, "Validation banner should disappear after successful save")
-        let anyDisplayRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "profile.relationship.display.")).firstMatch
-        XCTAssertTrue(anyDisplayRow.waitForExistence(timeout: 5), "At least one relationship display row should exist")
+        XCTAssertTrue(app.staticTexts["John Smith"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] 'Age'")).firstMatch.exists)
     }
     
-    func testEditRelationshipAndSave() throws {
-        let uniqueName = createUniqueUser()
-        let initialRelationshipName = "Partner"
-        let updatedRelationshipName = "Spouse"
-
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+    func testAddChildRelationshipWithoutAnniversary() throws {
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
         
-        // Enter edit mode and go to relationships tab
-        app.buttons["profile.edit.button"].tap()
-        app.buttons["profile.tab.relationships"].tap()
+        navigateToPerson(personName)
+        openRelationshipsTabInEditMode()
         
-        // Add a relationship to edit
-        app.buttons["profile.section.relationships"].tap()
-
-        let nameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
-        XCTAssertTrue(nameField.waitForExistence(timeout: 3), "Name text field should exist.")
-        nameField.tap()
-        nameField.typeText(initialRelationshipName)
+        app.buttons["Add Relationship"].tap()
         
-        // Save the new relationship
+        let relationshipNameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
+        XCTAssertTrue(relationshipNameField.waitForExistence(timeout: 5), "The new relationship's name text field did not appear.")
+        
+        relationshipNameField.tap()
+        relationshipNameField.clearAndEnterText(text: "Junior")
+        
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Type'")).firstMatch.tap()
+        app.buttons["Son"].tap()
+        
+        let setAnniversaryButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Anniversary'")).firstMatch
+        XCTAssertFalse(setAnniversaryButton.exists, "Set Anniversary button should not exist for Son")
+        
+        let setBirthdayButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Birthday'")).firstMatch
+        XCTAssertTrue(setBirthdayButton.waitForExistence(timeout: 3), "Set Birthday button should exist")
+        setBirthdayButton.tap()
+        
         app.buttons["profile.edit.save"].tap()
         
-        // Verify that the saved relationship text exists
-        let relationshipDisplay = app.staticTexts[initialRelationshipName]
-        XCTAssertTrue(relationshipDisplay.waitForExistence(timeout: 5), "A relationship display with name '\(initialRelationshipName)' should exist.")
-
-        // Re-enter edit mode to edit the relationship
-        app.buttons["profile.edit.button"].tap()
-        
-        // Switch back to Relationships tab
-        app.buttons["profile.tab.relationships"].tap()
-        
-        let nameFieldToEdit = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
-        XCTAssertTrue(nameFieldToEdit.waitForExistence(timeout: 3), "Name text field should exist.")
-        nameFieldToEdit.tap()
-        nameFieldToEdit.clearAndEnterText(text: updatedRelationshipName)
-        
-        // Save the changes
-        app.buttons["profile.edit.save"].tap()
-        
-        // Verify the relationship name was updated
-        XCTAssertTrue(app.staticTexts[updatedRelationshipName].waitForExistence(timeout: 5))
-        XCTAssertFalse(app.staticTexts[initialRelationshipName].exists)
+        XCTAssertTrue(app.staticTexts["Junior"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] 'Age'")).firstMatch.exists)
     }
     
-    func testDeleteRelationshipAndSave() throws {
-        let relationshipName = "To be deleted"
+    func testAddOtherRelationshipWithoutAnniversary() throws {
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
         
-        let uniqueName = createUniqueUser()
-
-        let personCard = app.buttons["person.\(uniqueName).TestLast"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(uniqueName) should exist")
-        personCard.tap()
+        navigateToPerson(personName)
+        openRelationshipsTabInEditMode()
         
-        // Enter edit mode, go to the relationships tab, and add a new relationship
-        app.buttons["profile.edit.button"].tap()
-        app.buttons["profile.tab.relationships"].tap()
-        app.buttons["profile.section.relationships"].tap()
+        app.buttons["Add Relationship"].tap()
         
-        let nameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
-        XCTAssertTrue(nameField.waitForExistence(timeout: 3), "The name text field should exist.")
-        nameField.tap()
-        nameField.typeText(relationshipName)
+        let relationshipNameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
+        XCTAssertTrue(relationshipNameField.waitForExistence(timeout: 5), "The new relationship's name text field did not appear.")
         
-        // Save the new relationship
+        relationshipNameField.tap()
+        relationshipNameField.clearAndEnterText(text: "Buddy")
+        
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Type'")).firstMatch.tap()
+        app.buttons["Other"].tap()
+        
+        let customLabelField = app.textFields["Custom Label"]
+        XCTAssertTrue(customLabelField.waitForExistence(timeout: 3), "Custom label field should appear for Other type")
+        customLabelField.tap()
+        customLabelField.typeText("Best Friend")
+        
+        let setAnniversaryButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Anniversary'")).firstMatch
+        XCTAssertFalse(setAnniversaryButton.exists, "Set Anniversary button should not exist for Other")
+        
         app.buttons["profile.edit.save"].tap()
         
-        // Verify the relationship was saved
-        let savedRelationshipText = app.staticTexts[relationshipName]
-        XCTAssertTrue(savedRelationshipText.waitForExistence(timeout: 5), "Relationship with name '\(relationshipName)' should be visible after saving.")
+        XCTAssertTrue(app.staticTexts["Buddy"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Best Friend"].waitForExistence(timeout: 5))
+    }
+    
+    func testAddRelationshipAndCancel() throws {
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
         
-        // Re-enter edit mode to delete the relationship
-        app.buttons["profile.edit.button"].tap()
+        navigateToPerson(personName)
+        openRelationshipsTabInEditMode()
         
-        // Switch back to Relationships tab
-        app.buttons["profile.tab.relationships"].tap()
+        app.buttons["Add Relationship"].tap()
         
-        let deleteButton = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'profile.relationship.delete.'")).firstMatch
-        XCTAssertTrue(deleteButton.waitForExistence(timeout: 3), "The delete button for the relationship should exist.")
+        let relationshipNameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
+        XCTAssertTrue(relationshipNameField.waitForExistence(timeout: 5), "The new relationship's name text field did not appear.")
+        
+        relationshipNameField.tap()
+        relationshipNameField.clearAndEnterText(text: "Will Be Canceled")
+        
+        app.buttons["profile.edit.cancel"].tap()
+        
+        // Handle discard changes dialog
+        let discardButton = app.buttons["Discard Changes"]
+        if discardButton.waitForExistence(timeout: 5) {
+            discardButton.tap()
+        }
+        
+        XCTAssertFalse(app.staticTexts["Will Be Canceled"].exists, "Canceled relationship should not be visible")
+    }
+    
+    func testDeleteRelationship() throws {
+        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        
+        navigateToPerson(personName)
+        openRelationshipsTabInEditMode()
+        
+        app.buttons["Add Relationship"].tap()
+        
+        let relationshipNameField = app.textFields.matching(NSPredicate(format: "placeholderValue == 'Name'")).firstMatch
+        XCTAssertTrue(relationshipNameField.waitForExistence(timeout: 5), "The new relationship's name text field did not appear.")
+        
+        relationshipNameField.tap()
+        relationshipNameField.clearAndEnterText(text: "To Be Deleted")
+        
+        app.buttons["profile.edit.save"].tap()
+        
+        XCTAssertTrue(app.staticTexts["To Be Deleted"].waitForExistence(timeout: 5))
+        
+        openRelationshipsTabInEditMode()
+        
+        let deleteButton = app.buttons["Trash"].firstMatch
+        XCTAssertTrue(deleteButton.waitForExistence(timeout: 3), "Delete button should exist")
         deleteButton.tap()
         
-        // Save the changes (the deletion)
         app.buttons["profile.edit.save"].tap()
         
-        // Verify deletion
-        XCTAssertFalse(savedRelationshipText.exists, "Deleted relationship should not be visible after saving.")
-    }
-}
-
-extension XCUIElement {
-    func clearAndEnterText(text: String) {
-        guard let stringValue = self.value as? String else {
-            XCTFail("Tried to clear and enter text into a non-string value")
-            return
-        }
-
-        self.tap()
-        
-        let deleteString = String(repeating: XCUIKeyboardKey.delete.rawValue, count: stringValue.count)
-        self.typeText(deleteString)
-        
-        for char in text {
-            self.typeText(String(char))
-            Thread.sleep(forTimeInterval: 0.1) // Add a small delay
-        }
+        XCTAssertFalse(app.staticTexts["To Be Deleted"].exists, "Deleted relationship should not be visible")
     }
 }

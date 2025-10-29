@@ -150,19 +150,6 @@ struct TeamPillView: View {
                  .shadow(color: selectedColor.opacity(DesignTokens.Opacity.shadowStrong), radius: 5, x: 0, y: 2)
         }
     }
-    
-    private var glassGradient: LinearGradient {
-        LinearGradient(
-            gradient: Gradient(colors: [
-                Color.white.opacity(DesignTokens.Opacity.glassHighlightTop),  // Maximum glass highlight
-                Color.white.opacity(DesignTokens.Opacity.glassHighlightMid),
-                Color.clear,
-                Color.black.opacity(DesignTokens.Opacity.glassShadow)
-            ]),
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
-    }
 }
 
 

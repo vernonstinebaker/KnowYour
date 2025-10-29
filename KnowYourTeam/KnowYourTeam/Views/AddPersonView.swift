@@ -169,8 +169,8 @@ struct AddPersonView: View {
                         .textContentType(.jobTitle)
                  }
               }
-              .padding(DesignTokens.Spacing.xxl)
-              .background(Color(.systemBackground))
+               .padding(DesignTokens.Spacing.xxl)
+                .background(.ultraThinMaterial)
             .navigationTitle("Add Team Member")
 #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -233,6 +233,9 @@ struct AddPersonView: View {
     @EnvironmentObject private var personService: PersonService
     @State private var isSaving = false
     @State private var saveError: String?
+    
+    // MARK: - Cross-Platform Background Colors
+
 
     private func savePerson() {
         guard !isSaving else { return }
