@@ -364,6 +364,7 @@ struct SettingsView: View {
 
 struct NotificationSettingsDetailView: View {
     @EnvironmentObject private var settingsService: SettingsService
+    @EnvironmentObject private var notificationService: NotificationService
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -381,6 +382,35 @@ struct NotificationSettingsDetailView: View {
                 #endif
                 
                 Form {
+                    if !notificationService.isAuthorized {
+                        Section {
+                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+                                Text("Notifications are not enabled")
+                                    .font(DesignTokens.Typography.headline)
+                                    .foregroundColor(.primary)
+                                
+                                Text("To receive reminders for birthdays and other events, you need to allow notifications.")
+                                    .font(DesignTokens.Typography.body)
+                                    .foregroundColor(.secondary)
+                                
+                                Button("Enable Notifications") {
+                                    Task {
+                                        do {
+                                            _ = try await notificationService.requestAuthorization()
+                                        } catch {
+                                            // Handle error - could show alert
+                                            print("Failed to request authorization: \(error)")
+                                        }
+                                    }
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .accessibilityIdentifier("notification.settings.enable.button")
+                            }
+                        } header: {
+                            Text("Permissions")
+                        }
+                    }
+                    
                 Section {
                     ForEach(NotificationCategory.allCases, id: \ .self) { category in
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
