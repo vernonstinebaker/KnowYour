@@ -169,7 +169,7 @@ public protocol QuietHoursEvaluating {
     func isQuiet(at date: Date, windows: [QuietHoursWindow]) -> Bool
 
     /// Find the next allowed delivery date after the given date, avoiding quiet hours
-    func nextAllowedDeliveryDate(from date: Date, windows: [QuietHoursWindow]) -> Date
+    func nextAllowedDeliveryDate(from date: Date, ranges: [QuietHoursRange]) -> Date
 
     /// Normalize a list of windows (merge overlaps, sort, remove disabled)
     func normalize(windows: [QuietHoursWindow]) -> [QuietHoursWindow]
@@ -190,26 +190,43 @@ public struct QuietHoursEngine: QuietHoursEvaluating {
         return normalized.contains { $0.contains(minutesSinceMidnight: minutesSinceMidnight) }
     }
 
-    public func nextAllowedDeliveryDate(from date: Date, windows: [QuietHoursWindow]) -> Date {
-        let normalized = normalize(windows: windows)
-        guard !normalized.isEmpty else { return date }
+    public func nextAllowedDeliveryDate(from date: Date, ranges: [QuietHoursRange]) -> Date {
+        let enabledRanges = ranges.filter { $0.isEnabled }
+        guard !enabledRanges.isEmpty else { return date }
 
-        let minutesSinceMidnight = minutesSinceMidnight(for: date)
-        let dayStart = calendar.startOfDay(for: date)
+        // If the requested time is not during quiet hours, deliver immediately
+        for range in enabledRanges {
+            if range.contains(hour: calendar.component(.hour, from: date), minute: calendar.component(.minute, from: date)) {
+                // Time is during quiet hours, find the next allowed time
+                let dayStart = calendar.startOfDay(for: date)
+                let currentMinutes = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+                let startMinutes = range.startHour * 60 + range.startMinute
+                let endMinutes = range.endHour * 60 + range.endMinute
 
-        // Find the next non-quiet time today
-        for window in normalized {
-            if minutesSinceMidnight < window.startMinutes {
-                // Before this window, so deliver at start of window
-                return calendar.date(byAdding: .minute, value: window.startMinutes, to: dayStart) ?? date
-            } else if window.contains(minutesSinceMidnight: minutesSinceMidnight) {
-                // Inside this window, deliver at end
-                return calendar.date(byAdding: .minute, value: window.endMinutes, to: dayStart) ?? date
+                if startMinutes <= endMinutes {
+                    // Same day range
+                    let endOfQuietMinutes = endMinutes
+                    if currentMinutes < endOfQuietMinutes {
+                        // Move to end of quiet period today
+                        return calendar.date(byAdding: .minute, value: endOfQuietMinutes, to: dayStart) ?? date
+                    }
+                } else {
+                    // Cross-midnight range
+                    if currentMinutes >= startMinutes {
+                        // In late portion (after midnight crossing), move to end of early portion tomorrow
+                        let tomorrow = calendar.date(byAdding: .day, value: 1, to: dayStart)!
+                        return calendar.date(byAdding: .minute, value: endMinutes, to: tomorrow) ?? date
+                    } else if currentMinutes <= endMinutes {
+                        // In early portion, move to end of early portion today
+                        return calendar.date(byAdding: .minute, value: endMinutes, to: dayStart) ?? date
+                    }
+                }
+                // If we reach here, time is not in this range, continue checking
             }
         }
 
-        // After all windows today, deliver tomorrow at same time
-        return calendar.date(byAdding: .day, value: 1, to: date) ?? date
+        // Time is not in any quiet hours range, deliver at requested time
+        return date
     }
 
     public func normalize(windows: [QuietHoursWindow]) -> [QuietHoursWindow] {
@@ -267,22 +284,26 @@ extension QuietHoursRange {
             )]
         } else {
             // Cross-midnight: split into two windows
-            return [
-                QuietHoursWindow(
-                    id: id,
-                    startMinutes: startMinutes,
-                    endMinutes: 1440, // End of day
-                    isEnabled: isEnabled,
-                    label: label + " (Late)"
-                ),
-                QuietHoursWindow(
+            var windows = [QuietHoursWindow(
+                id: id,
+                startMinutes: startMinutes,
+                endMinutes: 1440, // End of day
+                isEnabled: isEnabled,
+                label: label + " (Late)"
+            )]
+            
+            // Only create the early window if endMinutes > 0
+            if endMinutes > 0 {
+                windows.append(QuietHoursWindow(
                     id: UUID(), // New ID for second window
                     startMinutes: 0,
                     endMinutes: endMinutes,
                     isEnabled: isEnabled,
                     label: label + " (Early)"
-                )
-            ]
+                ))
+            }
+            
+            return windows
         }
     }
 }

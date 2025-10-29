@@ -182,7 +182,7 @@ public class ReminderService: ObservableObject {
         for reminder in reminders {
             let adjustedDate = quietHoursEngine.nextAllowedDeliveryDate(
                 from: reminder.date,
-                windows: settingsService.settings.notificationSettings.quietHoursWindows
+                ranges: settingsService.settings.notificationSettings.quietHoursRanges
             )
             
             do {

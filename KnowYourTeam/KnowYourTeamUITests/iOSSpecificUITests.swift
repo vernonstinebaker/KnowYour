@@ -1,20 +1,6 @@
 import XCTest
 
-final class iOSSpecificUITests: XCTestCase {
-
-    var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-
-        // Launch app
-        app = XCUIApplication()
-        app.launch()
-    }
-
-    override func tearDownWithError() throws {
-        app = nil
-    }
+final class iOSSpecificUITests: KnowYourTeamUITestBase {
 
     // Helper method to ensure minimum data exists for tests
     private func ensureMinimumDataExists() {
@@ -43,84 +29,15 @@ final class iOSSpecificUITests: XCTestCase {
         // Check if we need to add a person (no members state)
         let addPersonButton = app.buttons["empty.state.add.member.button"]
         if addPersonButton.waitForExistence(timeout: 10) {
-            // Add a person to the team
-            addPersonButton.tap()
-
-            let addPersonNavigationBar = app.navigationBars["Add Team Member"]
-            XCTAssertTrue(addPersonNavigationBar.waitForExistence(timeout: 5), "Add Person sheet should appear")
-
-            let firstNameField = app.textFields["First Name"]
-            XCTAssertTrue(firstNameField.waitForExistence(timeout: 5), "First Name field should exist")
-            firstNameField.tap()
-            firstNameField.typeText("TestFirst")
-
-            let lastNameField = app.textFields["Last Name"]
-            XCTAssertTrue(lastNameField.waitForExistence(timeout: 5), "Last Name field should exist")
-            lastNameField.tap()
-            lastNameField.typeText("TestLast")
-
-            let savePersonButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(savePersonButton.waitForExistence(timeout: 5), "Save button should exist")
-            savePersonButton.tap()
-
-            // Wait for sheet to dismiss
-            XCTAssertFalse(addPersonNavigationBar.waitForExistence(timeout: 5), "Add Person sheet should dismiss")
+            // Add a person to the team using shared method
+            _ = createTestPersonWithTeam(firstName: "TestFirst", lastName: "TestLast")
         }
     }
 
     func testNavigationStackBehavior() throws {
         // Test that navigation works properly on iOS
-        // First ensure we have data to work with (copy logic from working AddPersonFlowUITests)
-        let floatingAddButton = app.buttons["add.person.button"]
-        if !floatingAddButton.waitForExistence(timeout: 5) {
-            // No teams exist, add a team first
-            let addTeamButton = app.buttons["empty.state.add.team.button"]
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
-            addTeamButton.tap()
-
-            let addTeamNavigationBar = app.navigationBars["Add Team"]
-            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
-
-            let saveTeamButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-            saveTeamButton.tap()
-
-            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-
-            // Now the floating add button should exist
-            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist after adding team")
-        }
-
-        // Add a person to test navigation
-        floatingAddButton.tap()
-
-        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-        addPersonMenuItem.tap()
-
-        let addPersonNavigationBar = app.navigationBars["Add Team Member"]
-        XCTAssertTrue(addPersonNavigationBar.waitForExistence(timeout: 3), "Add Person sheet should appear")
-
-        let firstNameField = app.textFields["First Name"]
-        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should exist")
-        firstNameField.tap()
-        firstNameField.typeText("TestFirst")
-
-        let lastNameField = app.textFields["Last Name"]
-        XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
-        lastNameField.tap()
-        lastNameField.typeText("TestLast")
-
-        let savePersonButton = app.buttons["Save"].firstMatch
-        XCTAssertTrue(savePersonButton.waitForExistence(timeout: 3), "Save button should exist")
-        savePersonButton.tap()
-
-        XCTAssertFalse(addPersonNavigationBar.exists, "Add Person sheet should dismiss")
+        // First ensure we have data to work with
+        let personName = createTestPersonWithTeam(firstName: "TestFirst", lastName: "TestLast")
 
         // Now test navigation - the team grid should be visible with the new person
         let teamGridView = app.otherElements["team.grid"]
@@ -150,30 +67,7 @@ final class iOSSpecificUITests: XCTestCase {
     func testSheetPresentationAndDismissal() throws {
         // Test sheet presentation for adding person
         // First ensure we have data so the floating add button appears
-        let floatingAddButton = app.buttons["add.person.button"]
-        if !floatingAddButton.waitForExistence(timeout: 5) {
-            // No teams exist, add a team first
-            let addTeamButton = app.buttons["empty.state.add.team.button"]
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
-            addTeamButton.tap()
-
-            let addTeamNavigationBar = app.navigationBars["Add Team"]
-            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
-
-            let saveTeamButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-            saveTeamButton.tap()
-
-            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-
-            // Now the floating add button should exist
-            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist after adding team")
-        }
+        _ = createTestPersonWithTeam(firstName: "TestFirst", lastName: "TestLast")
 
         let addButton = app.buttons["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add person button should exist")
@@ -241,27 +135,7 @@ final class iOSSpecificUITests: XCTestCase {
     func testDynamicTypeSupport() throws {
         // Test that UI adapts to different text sizes (basic check)
         // First ensure we have data so the UI is populated
-        let floatingAddButton = app.buttons["add.person.button"]
-        if !floatingAddButton.waitForExistence(timeout: 5) {
-            // No teams exist, add a team first
-            let addTeamButton = app.buttons["empty.state.add.team.button"]
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
-            addTeamButton.tap()
-
-            let addTeamNavigationBar = app.navigationBars["Add Team"]
-            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
-
-            let saveTeamButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-            saveTeamButton.tap()
-
-            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-        }
+        _ = createTestPersonWithTeam(firstName: "TestFirst", lastName: "TestLast")
 
         let teamGridView = app.otherElements["team.grid"]
         XCTAssertTrue(teamGridView.waitForExistence(timeout: 5), "Team grid should be visible with dynamic type")

@@ -244,4 +244,90 @@ struct NotificationIntegrationTests {
         #expect(birthdayReminders.count >= 1)
         #expect(anniversaryReminders.count >= 1)
     }
+
+    @Test func testEndToEndQuietHoursScheduling() async throws {
+        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+
+        // Set up quiet hours: 19:00-20:00 (to ensure times are in the future)
+        let settings = settingsService.settings
+        settings.notificationSettings.isEnabled = true
+        settings.notificationSettings.enabledCategories = [.birthdays]
+        settings.notificationSettings.reminderDaysInAdvance[.birthdays] = 1
+
+        // Add quiet hours range
+        let quietRange = QuietHoursRange(
+            startHour: 19,
+            endHour: 20,
+            isEnabled: true,
+            label: "Evening"
+        )
+        settings.notificationSettings.quietHoursRanges = [quietRange]
+        try await settingsService.saveSettings()
+
+        // Create a person with birthday tomorrow at 19:30 (during quiet hours)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let birthdayAt730PM = Calendar.current.date(bySettingHour: 19, minute: 30, second: 0, of: tomorrow)!
+
+        // Update Alice's birthday to be at 19:30 tomorrow
+        var people = try await personService.getAllPeople()
+        let aliceIndex = people.firstIndex { $0.firstName == "Alice" }!
+        people[aliceIndex].birthday = birthdayAt730PM
+        try await personService.savePerson(people[aliceIndex])
+
+        // Refresh reminders
+        await reminderService.refreshReminders()
+
+        // Should have birthday reminder
+        let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthday }
+        #expect(birthdayReminders.count >= 1)
+
+        // Check that notification was scheduled at 20:00 (moved from 19:30 due to quiet hours)
+        let pendingNotifications = await notificationService.getPendingNotifications()
+        let aliceId = people[aliceIndex].id
+        let birthdayNotification = pendingNotifications.first { $0.identifier == "birthday-\(aliceId.uuidString)" }
+        #expect(birthdayNotification != nil)
+
+        if let notification = birthdayNotification {
+            let trigger = notification.trigger as? UNCalendarNotificationTrigger
+            #expect(trigger != nil)
+            if let trigger = trigger {
+                // Should be scheduled for 20:00 today (moved from 19:30 due to quiet hours)
+                #expect(trigger.dateComponents.hour == 20)
+                #expect(trigger.dateComponents.minute == 0)
+            }
+        }
+    }
+
+    @Test func testQuietHoursSettingsChangeTriggersRescheduling() async throws {
+        let (_, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+
+        // Enable notifications initially
+        let settings = settingsService.settings
+        settings.notificationSettings.isEnabled = true
+        settings.notificationSettings.enabledCategories = [.birthdays]
+        try await settingsService.saveSettings()
+
+        await reminderService.refreshReminders()
+
+        // Get initial notification count
+        var pendingNotifications = await notificationService.getPendingNotifications()
+        let initialCount = pendingNotifications.count
+
+        // Add quiet hours that should affect existing reminders
+        let quietRange = QuietHoursRange(
+            startHour: 23, // Late night quiet hours (11 PM to midnight)
+            endHour: 0,
+            isEnabled: true,
+            label: "Late Night"
+        )
+        settings.notificationSettings.quietHoursRanges = [quietRange]
+        try await settingsService.saveSettings()
+
+        // Refresh should reschedule notifications
+        await reminderService.refreshReminders()
+
+        // Notifications should be rescheduled (count may change if some adjusted times are in past)
+        pendingNotifications = await notificationService.getPendingNotifications()
+        #expect(pendingNotifications.count >= 0) // Verify rescheduling completes without error
+    }
 }

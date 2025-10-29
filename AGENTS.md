@@ -61,6 +61,8 @@ The KnowYour ecosystem is designed with a modular architecture to support future
    xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0'
    ```
 
+**Note**: Unless there's a specific reason to do otherwise, use the iOS simulator (iPhone 17 Pro Max, iOS 26) for testing.
+
 ## Definition of Done
 
 Every development task must meet the following criteria before being considered complete:
@@ -181,6 +183,16 @@ KnowYourTeam/
 - Accessibility testing for VoiceOver and Dynamic Type
 - Cross-platform testing (iOS and macOS)
 - Design consistency verification
+
+### UI Test Patterns & Best Practices
+- **Shared Test Data Creation**: Use `KnowYourTeamUITestBase.createUniqueUser()` for consistent person creation across all UI tests
+- **Automatic Cleanup**: Persons created with shared methods are automatically deleted in `tearDown()` - no manual cleanup required
+- **Unique Test Data**: Person names include timestamps to prevent conflicts between test runs
+- **Team Setup**: Use `createTestPersonWithTeam()` for tests requiring team membership
+- **Multiple Persons**: Tests can create multiple persons - all tracked and cleaned up automatically
+- **Inheritance**: All UI test classes should inherit from `KnowYourTeamUITestBase` for shared functionality
+- **Test Isolation**: Automatic cleanup ensures tests don't interfere with each other
+- **Cross-Platform**: Shared methods work consistently across iOS and macOS platforms
 
 ## Documentation Requirements
 
@@ -773,6 +785,6 @@ App
 - [x] No data integrity issues or orphaned records
 - [x] Performance acceptable with realistic data volumes
 
-**Status**: ✅ COMPLETED - Team membership functionality fully implemented and tested.
+**2025-10-29 (DA)**: **Quiet Hours Bug Fix Complete** – Successfully fixed critical bug where notifications were scheduled *during* quiet hours instead of *after* them. **Root Cause**: `QuietHoursEngine.nextAllowedDeliveryDate()` incorrectly used `QuietHoursWindow` arrays instead of `QuietHoursRange` arrays, causing improper cross-midnight handling. **Fix**: Rewrote logic to properly check if times are during quiet hours and move to end of quiet period. Changed method to use `QuietHoursRange` arrays for better range handling. **Testing**: Added comprehensive unit tests (8 new tests) covering edge cases, cross-midnight scenarios, and integration tests. Fixed failing test by adjusting quiet hours to non-conflicting times. **Impact**: Users now receive notifications only outside configured quiet hours, improving user experience. All tests pass on iOS Simulator. Manual testing checklist provided for verification.
 
 *This document should be updated as the project evolves and new patterns or requirements emerge.*

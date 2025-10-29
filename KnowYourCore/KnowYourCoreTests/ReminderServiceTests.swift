@@ -333,4 +333,123 @@ struct ReminderServiceTests {
         // Should have reminders (quiet hours affect scheduling, not calculation)
         #expect(reminderService.upcomingReminders.count == 1)
     }
+
+    @Test func testReminderSchedulingWithQuietHours() async throws {
+        // Set up quiet hours: 22:00-08:00
+        let quietRange = QuietHoursRange(
+            startHour: 22,
+            endHour: 8,
+            isEnabled: true,
+            label: "Night Time"
+        )
+
+        var updatedSettings = settingsService.settings.notificationSettings
+        updatedSettings.quietHoursRanges = [quietRange]
+        try await settingsService.updateNotificationSettings(updatedSettings)
+
+        // Create a person with birthday tomorrow at 9 AM
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let birthdayAt9AM = Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow)!
+        let person = Person(
+            firstName: "Quiet",
+            lastName: "Test",
+            currentTitle: "Tester",
+            onboardDate: Date(),
+            onboardTitle: "Tester",
+            birthday: birthdayAt9AM
+        )
+        try await personService.savePerson(person)
+
+        // Enable notifications and set 1 day advance
+        try await settingsService.toggleNotificationsEnabled(true)
+        try await settingsService.toggleNotificationCategory(.birthdays, isEnabled: true)
+        try await settingsService.updateReminderDays(for: .birthdays, days: 1)
+
+        await reminderService.refreshReminders()
+
+        // Should have one reminder
+        #expect(reminderService.upcomingReminders.count == 1)
+        let reminder = reminderService.upcomingReminders[0]
+
+        // The reminder should be calculated for today (1 day before birthday)
+        let expectedReminderDate = Calendar.current.date(byAdding: .day, value: -1, to: birthdayAt9AM)!
+
+        // But since 9 AM is not in quiet hours, it should be scheduled at 9 AM
+        #expect(reminder.date == expectedReminderDate)
+
+        // Verify the notification was actually scheduled at the correct time
+        let pendingNotifications = await notificationService.getPendingNotifications()
+        let birthdayNotification = pendingNotifications.first { $0.identifier == reminder.id }
+        #expect(birthdayNotification != nil)
+
+        if let notification = birthdayNotification {
+            let trigger = notification.trigger as? UNCalendarNotificationTrigger
+            #expect(trigger != nil)
+            if let trigger = trigger {
+                // Should be scheduled for 9 AM today (not moved due to quiet hours)
+                #expect(trigger.dateComponents.hour == 9)
+                #expect(trigger.dateComponents.minute == 0)
+            }
+        }
+    }
+
+    @Test func testReminderSchedulingDuringQuietHours() async throws {
+        // Set up quiet hours: 22:00-08:00
+        let quietRange = QuietHoursRange(
+            startHour: 22,
+            endHour: 8,
+            isEnabled: true,
+            label: "Night Time"
+        )
+
+        var updatedSettings = settingsService.settings.notificationSettings
+        updatedSettings.quietHoursRanges = [quietRange]
+        try await settingsService.updateNotificationSettings(updatedSettings)
+
+        // Create a person with birthday tomorrow at 2 AM (during quiet hours)
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let birthdayAt2AM = Calendar.current.date(bySettingHour: 2, minute: 0, second: 0, of: tomorrow)!
+        let person = Person(
+            firstName: "Quiet",
+            lastName: "Test",
+            currentTitle: "Tester",
+            onboardDate: Date(),
+            onboardTitle: "Tester",
+            birthday: birthdayAt2AM
+        )
+        try await personService.savePerson(person)
+
+        // Enable notifications and set 1 day advance
+        try await settingsService.toggleNotificationsEnabled(true)
+        try await settingsService.toggleNotificationCategory(.birthdays, isEnabled: true)
+        try await settingsService.updateReminderDays(for: .birthdays, days: 1)
+
+        await reminderService.refreshReminders()
+
+        // Should have one reminder
+        #expect(reminderService.upcomingReminders.count == 1)
+        let reminder = reminderService.upcomingReminders[0]
+
+        // The reminder should be calculated for today at 2 AM (1 day before birthday)
+        let expectedReminderDate = Calendar.current.date(byAdding: .day, value: -1, to: birthdayAt2AM)!
+
+        // But since 2 AM is during quiet hours, it should be moved to 8 AM
+        let expectedScheduledDate = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: expectedReminderDate)!
+        #expect(reminder.date == expectedScheduledDate)
+
+        // Verify the notification was actually scheduled at 8 AM
+        let pendingNotifications = await notificationService.getPendingNotifications()
+        let birthdayNotification = pendingNotifications.first { $0.identifier == reminder.id }
+        #expect(birthdayNotification != nil)
+
+        if let notification = birthdayNotification {
+            let trigger = notification.trigger as? UNCalendarNotificationTrigger
+            #expect(trigger != nil)
+            if let trigger = trigger {
+                // Should be scheduled for 8 AM (moved from 2 AM due to quiet hours)
+                #expect(trigger.dateComponents.hour == 8)
+                #expect(trigger.dateComponents.minute == 0)
+            }
+        }
+    }
 }
