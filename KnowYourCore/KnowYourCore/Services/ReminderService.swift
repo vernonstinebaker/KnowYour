@@ -72,6 +72,11 @@ public class ReminderService: ObservableObject {
         }
     }
     
+    /// Refresh upcoming reminders and schedule notifications with the OS
+    public func scheduleReminders() async {
+        await refreshReminders()
+    }
+    
     /// Calculate reminders for a specific person
     private func calculateReminders(for person: Person) throws -> [Reminder] {
         var reminders: [Reminder] = []

@@ -44,7 +44,7 @@ class KnowYourTeamUITestBase: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-UITesting"]
+        app.launchArguments += ["-UITesting", "-reset"]
         app.launch()
     }
     
@@ -63,8 +63,12 @@ class KnowYourTeamUITestBase: XCTestCase {
     ///   - lastName: Last name for the person
     ///   - jobTitle: Job title (defaults to "TestTitle")
     /// - Returns: Full name of the created person
+    var userCounter = 0
+
     func createUniqueUser(firstName: String, lastName: String, jobTitle: String = "TestTitle") -> String {
-        let fullName = "\(firstName) \(lastName)"
+        userCounter += 1
+        let uniqueLastName = "\(lastName)\(userCounter)"
+        let fullName = "\(firstName) \(uniqueLastName)"
         personsToDelete.append(fullName)
         
         let floatingAddButton = app.buttons["add.person.button"]
@@ -117,7 +121,7 @@ class KnowYourTeamUITestBase: XCTestCase {
     
     /// Ensures at least one team exists in the app
     /// - Parameter teamName: Name of the team to create if none exist
-    private func ensureTeamExists(name: String = "Test Team") {
+    func ensureTeamExists(name: String = "Test Team") {
         let floatingAddButton = app.buttons["add.person.button"]
         if !floatingAddButton.waitForExistence(timeout: 5) {
             // No teams exist, add one
@@ -170,12 +174,101 @@ class KnowYourTeamUITestBase: XCTestCase {
         }
     }
     
+    func deleteTeam(named teamName: String) {
+        if app.buttons["team.pill.\(teamName)"].waitForExistence(timeout: 5) {
+            app.buttons["team.pill.\(teamName)"].tap()
+            
+            let manageButton = app.buttons["Manage..."]
+            XCTAssertTrue(manageButton.waitForExistence(timeout: 5))
+            manageButton.tap()
+            
+            app.buttons["Archive Team"].tap()
+            app.alerts["Archive Team"].buttons["Archive"].tap()
+        }
+    }
+
     /// Manually cleans up all test persons (useful for complex test scenarios)
     func cleanupAllTestPersons() {
         for personName in personsToDelete {
             deletePerson(named: personName)
         }
         personsToDelete.removeAll()
+    }
+    
+    /// Navigates to the Add Person form, handling both empty state and data-present scenarios
+    func navigateToAddPersonForm() {
+        let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
+        if emptyStateAddButton.waitForExistence(timeout: 5) {
+            emptyStateAddButton.tap()
+        } else {
+            let floatingAddButton = app.buttons["add.person.button"]
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
+            floatingAddButton.tap()
+            
+            let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+            XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+            addPersonMenuItem.tap()
+        }
+    }
+    
+    /// Fills the Add Person form with the specified details
+    func fillAddPersonForm(firstName: String, lastName: String, jobTitle: String = "TestTitle") {
+        let firstNameField = app.textFields["First Name"]
+        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "Add Person form should appear with First Name field")
+        firstNameField.tap()
+        firstNameField.typeText(firstName)
+        
+        let lastNameField = app.textFields["Last Name"]
+        XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
+        lastNameField.tap()
+        lastNameField.typeText(lastName)
+
+        let titleField = app.textFields["Job Title"]
+        XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should exist")
+        titleField.tap()
+        titleField.typeText(jobTitle)
+    }
+    
+    /// Submits the Add Person form by tapping Save and verifies dismissal
+    func submitAddPersonForm() {
+        let saveButton = app.buttons["Save"].firstMatch
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")
+        XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled")
+        saveButton.tap()
+        
+        let firstNameField = app.textFields["First Name"]
+        XCTAssertFalse(firstNameField.exists, "Add Person form should dismiss")
+    }
+    
+    /// Navigates back to the main team grid view from any profile or other view
+    func navigateToMainGrid() {
+        // Try to find a back button (navigation bar back button)
+        let backButton = app.navigationBars.buttons.element(boundBy: 0)
+        if backButton.waitForExistence(timeout: 2) {
+            backButton.tap()
+        }
+        // If no back button, we might already be on the main grid
+    }
+    
+    /// Navigates to a person's profile by tapping their card on the main grid
+    func navigateToPersonProfile(_ personName: String) {
+        // Ensure we're on the main grid first
+        navigateToMainGrid()
+        
+        // Find and tap the person card
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(personName) should exist")
+        personCard.tap()
+        
+        // Verify we're now on the profile view
+        XCTAssertTrue(app.buttons["profile.edit.button"].waitForExistence(timeout: 5), "Should be on person profile view")
+    }
+    
+    /// Creates a test person and navigates to their profile
+    func createPersonAndNavigateToProfile(firstName: String, lastName: String, jobTitle: String = "TestTitle") -> String {
+        let personName = createUniqueUser(firstName: firstName, lastName: lastName, jobTitle: jobTitle)
+        navigateToPersonProfile(personName)
+        return personName
     }
 }
 

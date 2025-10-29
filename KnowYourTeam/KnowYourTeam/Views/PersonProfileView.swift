@@ -229,17 +229,16 @@ struct PersonProfileView: View {
             .padding(.top, DesignTokens.Spacing.profileTopPadding)
             .padding(.bottom, DesignTokens.Spacing.xxxl)
             
-            Divider()
-            
-             // Quick Actions
-             VStack(spacing: DesignTokens.Spacing.l) {
-                quickActionRow(icon: "square.and.arrow.up", title: "Share Profile", action: shareProfile, accessibilityIdentifier: "profile.share.button")
-                // TODO: Consider adding back email/calendar integration later
-                // quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
-                // quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
-            }
-            .padding(.horizontal, DesignTokens.Spacing.xxl)
-            .padding(.vertical, DesignTokens.Spacing.xxl)
+             Divider()
+             
+              // Quick Actions
+              VStack(spacing: DesignTokens.Spacing.l) {
+                 // TODO: Consider adding back email/calendar integration later
+                 // quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
+                 // quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
+             }
+             .padding(.horizontal, DesignTokens.Spacing.xxl)
+             .padding(.vertical, DesignTokens.Spacing.xxl)
             
 Spacer()
         }
@@ -1693,7 +1692,7 @@ Spacer()
                 saveButton
                     .accessibilityAddTraits(.isButton)
             } else {
-                doneButton
+                shareButton
                     .accessibilityAddTraits(.isButton)
             }
         }
@@ -1780,6 +1779,15 @@ Spacer()
         .disabled(!canSave)
         .accessibilityLabel("Save")
         .accessibilityIdentifier("profile.edit.save")
+    }
+
+    private var shareButton: some View {
+        Button(action: shareProfile) {
+            Image(systemName: "square.and.arrow.up")
+                .frame(width: 16, height: 16)
+        }
+        .accessibilityLabel("Share Profile")
+        .accessibilityIdentifier("profile.share.button")
     }
 
     // MARK: - Liquid Glass Toolbar Button Style

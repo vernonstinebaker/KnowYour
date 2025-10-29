@@ -248,7 +248,7 @@ struct NotificationIntegrationTests {
     @Test func testEndToEndQuietHoursScheduling() async throws {
         let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
 
-        // Set up quiet hours: 19:00-20:00 (to ensure times are in the future)
+        // Set up quiet hours: 21:00-22:00 (to ensure times are in the future)
         let settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         settings.notificationSettings.enabledCategories = [.birthdays]
@@ -256,32 +256,32 @@ struct NotificationIntegrationTests {
 
         // Add quiet hours range
         let quietRange = QuietHoursRange(
-            startHour: 19,
-            endHour: 20,
+            startHour: 21,
+            endHour: 22,
             isEnabled: true,
             label: "Evening"
         )
         settings.notificationSettings.quietHoursRanges = [quietRange]
         try await settingsService.saveSettings()
 
-        // Create a person with birthday tomorrow at 19:30 (during quiet hours)
+        // Create a person with birthday tomorrow at 21:30 (during quiet hours)
         let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
-        let birthdayAt730PM = Calendar.current.date(bySettingHour: 19, minute: 30, second: 0, of: tomorrow)!
+        let birthdayAt930PM = Calendar.current.date(bySettingHour: 21, minute: 30, second: 0, of: tomorrow)!
 
-        // Update Alice's birthday to be at 19:30 tomorrow
+        // Update Alice's birthday to be at 21:30 tomorrow
         var people = try await personService.getAllPeople()
         let aliceIndex = people.firstIndex { $0.firstName == "Alice" }!
-        people[aliceIndex].birthday = birthdayAt730PM
+        people[aliceIndex].birthday = birthdayAt930PM
         try await personService.savePerson(people[aliceIndex])
 
-        // Refresh reminders
-        await reminderService.refreshReminders()
+        // Schedule reminders
+        await reminderService.scheduleReminders()
 
         // Should have birthday reminder
         let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthday }
         #expect(birthdayReminders.count >= 1)
 
-        // Check that notification was scheduled at 20:00 (moved from 19:30 due to quiet hours)
+        // Check that notification was scheduled at 22:00 (moved from 21:30 due to quiet hours)
         let pendingNotifications = await notificationService.getPendingNotifications()
         let aliceId = people[aliceIndex].id
         let birthdayNotification = pendingNotifications.first { $0.identifier == "birthday-\(aliceId.uuidString)" }
@@ -291,8 +291,8 @@ struct NotificationIntegrationTests {
             let trigger = notification.trigger as? UNCalendarNotificationTrigger
             #expect(trigger != nil)
             if let trigger = trigger {
-                // Should be scheduled for 20:00 today (moved from 19:30 due to quiet hours)
-                #expect(trigger.dateComponents.hour == 20)
+                // Should be scheduled for 22:00 today (moved from 21:30 due to quiet hours)
+                #expect(trigger.dateComponents.hour == 22)
                 #expect(trigger.dateComponents.minute == 0)
             }
         }
