@@ -28,7 +28,7 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
         
         let firstName = "TestFirst\(Int(Date().timeIntervalSince1970))"
         let lastName = "TestLast"
-        personsToDelete.append("\(firstName) \(lastName)")
+        personNameToDelete = "\(firstName) \(lastName)"
         
         firstNameField.tap()
         firstNameField.typeText(firstName)

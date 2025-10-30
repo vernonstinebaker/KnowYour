@@ -185,7 +185,6 @@ KnowYourTeam/
 - Design consistency verification
 
 ### UI Test Patterns & Best Practices
-- **Shared Test Data Creation**: Use `KnowYourTeamUITestBase.createUniqueUser()` for consistent person creation across all UI tests
 - **Automatic Cleanup**: Persons created with shared methods are automatically deleted in `tearDown()` - no manual cleanup required
 - **Unique Test Data**: Person names include timestamps to prevent conflicts between test runs
 - **Team Setup**: Use `createTestPersonWithTeam()` for tests requiring team membership

@@ -1,6 +1,6 @@
 import XCTest
 
-final class KeyboardNavigationTests: KnowYourTeamUITestBase {
+final class KeyboardNavigationTests: XCTestCase {
 
     // Helper method to ensure minimum data exists for tests
     private func ensureMinimumDataExists(app: XCUIApplication) {
@@ -93,7 +93,32 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         ensureMinimumDataExists(app: app)
 
         // Add a person for navigation test
-        let personName = createUniqueUser(firstName: "TestFirst", lastName: "TestLast")
+        let addButton = app.buttons["add.person.button"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
+        addButton.tap()
+
+        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+        addPersonMenuItem.tap()
+
+        let firstNameField = app.textFields["First Name"]
+        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should exist")
+        firstNameField.tap()
+        firstNameField.typeText("TestFirst")
+
+        let lastNameField = app.textFields["Last Name"]
+        XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
+        lastNameField.tap()
+        lastNameField.typeText("TestLast")
+
+        let titleField = app.textFields["Job Title"]
+        XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should exist")
+        titleField.tap()
+        titleField.typeText("TestTitle")
+
+        let saveButton = app.buttons["Save"].firstMatch
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")
+        saveButton.tap()
 
         // Now there should be a person card
         let firstCard = app.buttons.matching(identifier: "person.card.").firstMatch

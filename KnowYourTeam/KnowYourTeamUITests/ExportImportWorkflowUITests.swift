@@ -1,12 +1,15 @@
 import XCTest
 @testable import KnowYourCore
 
-final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
+@MainActor
+final class ExportImportWorkflowUITests: XCTestCase {
 
+    var app: XCUIApplication!
     var testExportFileURL: URL!
     
     override func setUpWithError() throws {
-        try super.setUpWithError()
+        continueAfterFailure = false
+        app = XCUIApplication()
         
         // Create test file location for export/import testing
         let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("KnowYourTeamUITests")
@@ -22,15 +25,11 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     
     // MARK: - Export Workflow Tests
     
-    private func longWait(for element: XCUIElement) {
-        let _ = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "exists == true"), evaluatedWith: element)], timeout: 15)
-    }
-
     func testBasicUIDetection() throws {
         app.launch()
         
         // Give the app time to load
-        longWait(for: app.windows.firstMatch)
+        let _ = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "exists == true"), evaluatedWith: app.windows.firstMatch)], timeout: 5)
         
         // Debug: Print all available elements
         print("=== Available UI Elements ===")
@@ -46,61 +45,61 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         print("=== End UI Elements ===")
         
         // Check what's available
-        // Use predicate-based queries for robustness, searching descendants to handle SwiftUI nesting
-        let gridPredicate = NSPredicate(format: "identifier == 'team.grid'")
-        let gridView = app.descendants(matching: .other).element(matching: gridPredicate)
-        
-        let emptyNoTeamsPredicate = NSPredicate(format: "identifier == 'empty.state.no.teams'")
-        let emptyStateNoTeams = app.descendants(matching: .other).element(matching: emptyNoTeamsPredicate)
-        
-        let emptyNoMembersPredicate = NSPredicate(format: "identifier == 'empty.state.no.members'")
-        let emptyStateNoMembers = app.descendants(matching: .other).element(matching: emptyNoMembersPredicate)
-        
-        let addButtonPredicate = NSPredicate(format: "identifier == 'add.person.button'")
-        let floatingAddButton = app.descendants(matching: .button).element(matching: addButtonPredicate)
-        
-        let moreActionsPredicate = NSPredicate(format: "label == 'More actions menu'")
-        let moreActionsButton = app.descendants(matching: .button).element(matching: moreActionsPredicate)
-        
-        // Wait for any main UI element with increased timeout
-        let hasMainUI = XCTWaiter.wait(for: [
-            expectation(for: gridPredicate, evaluatedWith: app, handler: nil),
-            expectation(for: emptyNoTeamsPredicate, evaluatedWith: app, handler: nil),
-            expectation(for: emptyNoMembersPredicate, evaluatedWith: app, handler: nil),
-            expectation(for: addButtonPredicate, evaluatedWith: app, handler: nil)
-        ], timeout: 15) != .timedOut
-        
-        print("UI Elements Found:")
-        print("- Grid: \(gridView.exists)")
-        print("- Empty State No Teams: \(emptyStateNoTeams.exists)")
-        print("- Empty State No Members: \(emptyStateNoMembers.exists)")
-        print("- Floating Add Button: \(floatingAddButton.exists)")
-        print("- More Actions Menu: \(moreActionsButton.exists)")
-        
-        XCTAssertTrue(hasMainUI, "Should detect at least one main UI element after launch")
-        
-        // Handle empty state by adding a team (improved waits)
-        if emptyStateNoTeams.exists || emptyStateNoMembers.exists {
-            let addTeamButtonPredicate = NSPredicate(format: "identifier == 'empty.state.add.team.button'")
-            let addTeamButton = app.descendants(matching: .button).element(matching: addTeamButtonPredicate)
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 15), "Add Team button should exist in empty state")
-            addTeamButton.tap()
-            
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 15), "Team Name field should appear")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
-            
-            let saveButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveButton.waitForExistence(timeout: 15), "Save button should appear")
-            saveButton.tap()
-            
-            // Wait for navigation completion and grid appearance
-            XCTAssertTrue(gridView.waitForExistence(timeout: 15), "Grid should appear after adding team")
-        }
-        
-        // Verify more actions menu
-        XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 15), "More actions menu should be found after setup")
+// Use predicate-based queries for robustness, searching descendants to handle SwiftUI nesting
+let gridPredicate = NSPredicate(format: "identifier == 'team.grid'")
+let gridView = app.descendants(matching: .other).element(matching: gridPredicate)
+
+let emptyNoTeamsPredicate = NSPredicate(format: "identifier == 'empty.state.no.teams'")
+let emptyStateNoTeams = app.descendants(matching: .other).element(matching: emptyNoTeamsPredicate)
+
+let emptyNoMembersPredicate = NSPredicate(format: "identifier == 'empty.state.no.members'")
+let emptyStateNoMembers = app.descendants(matching: .other).element(matching: emptyNoMembersPredicate)
+
+let addButtonPredicate = NSPredicate(format: "identifier == 'add.person.button'")
+let floatingAddButton = app.descendants(matching: .button).element(matching: addButtonPredicate)
+
+let moreActionsPredicate = NSPredicate(format: "label == 'More actions menu'")
+let moreActionsButton = app.descendants(matching: .button).element(matching: moreActionsPredicate)
+
+// Wait for any main UI element with increased timeout
+let hasMainUI = XCTWaiter.wait(for: [
+    expectation(for: gridPredicate, evaluatedWith: app, handler: nil),
+    expectation(for: emptyNoTeamsPredicate, evaluatedWith: app, handler: nil),
+    expectation(for: emptyNoMembersPredicate, evaluatedWith: app, handler: nil),
+    expectation(for: addButtonPredicate, evaluatedWith: app, handler: nil)
+], timeout: 10) != .timedOut
+
+print("UI Elements Found:")
+print("- Grid: \(gridView.exists)")
+print("- Empty State No Teams: \(emptyStateNoTeams.exists)")
+print("- Empty State No Members: \(emptyStateNoMembers.exists)")
+print("- Floating Add Button: \(floatingAddButton.exists)")
+print("- More Actions Menu: \(moreActionsButton.exists)")
+
+XCTAssertTrue(hasMainUI, "Should detect at least one main UI element after launch")
+
+// Handle empty state by adding a team (improved waits)
+if emptyStateNoTeams.exists || emptyStateNoMembers.exists {
+    let addTeamButtonPredicate = NSPredicate(format: "identifier == 'empty.state.add.team.button'")
+    let addTeamButton = app.descendants(matching: .button).element(matching: addTeamButtonPredicate)
+    XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add Team button should exist in empty state")
+    addTeamButton.tap()
+    
+    let teamNameField = app.textFields["Team Name"]
+    XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should appear")
+    teamNameField.tap()
+    teamNameField.typeText("Test Team")
+    
+    let saveButton = app.buttons["Save"].firstMatch
+    XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
+    saveButton.tap()
+    
+    // Wait for navigation completion and grid appearance
+    XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Grid should appear after adding team")
+}
+
+// Verify more actions menu
+XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu should be found after setup")
     }
     
     func testBasicExportWorkflow() throws {
@@ -114,27 +113,27 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Try to establish baseline - either grid exists or we're in empty state
         var mainViewLoaded = false
-        if gridView.waitForExistence(timeout: 15) {
+        if gridView.waitForExistence(timeout: 5) {
             mainViewLoaded = true
-        } else if emptyStateNoTeams.waitForExistence(timeout: 15) || emptyStateNoMembers.waitForExistence(timeout: 15) {
+        } else if emptyStateNoTeams.waitForExistence(timeout: 5) || emptyStateNoMembers.waitForExistence(timeout: 5) {
             // We're in empty state, need to add a team first
             let addTeamButton = app.buttons["empty.state.add.team.button"]
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
+            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 3), "Add Team button should exist in empty state")
             addTeamButton.tap()
             
             let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 10), "Team Name field should exist")
+            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
             teamNameField.tap()
             teamNameField.typeText("Test Team")
             
             let saveTeamButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 10), "Save button should exist")
+            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
             saveTeamButton.tap()
             
             // Now wait for grid to appear
-            XCTAssertTrue(gridView.waitForExistence(timeout: 15), "Grid should appear after adding team")
+            XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Grid should appear after adding team")
             mainViewLoaded = true
-        } else if floatingAddButton.waitForExistence(timeout: 15) {
+        } else if floatingAddButton.waitForExistence(timeout: 5) {
             // Grid exists but might not have accessibility identifier visible yet
             mainViewLoaded = true
         }
@@ -142,40 +141,40 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(mainViewLoaded, "Main view should load (either grid or empty state)")
         
         // Additional wait to ensure UI is fully settled
-        longWait(for: app.windows.firstMatch)
+        let _ = XCTWaiter.wait(for: [expectation(for: NSPredicate(format: "exists == true"), evaluatedWith: app.windows.firstMatch)], timeout: 5)
         
         // Find the "More actions menu" button (ellipsis) using button label
         let moreMenuButton = app.buttons["More actions menu"].firstMatch
-        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 15), "More actions menu button should be accessible")
+        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 5), "More actions menu button should be accessible")
         moreMenuButton.tap()
         
         // Wait for menu to appear and find Share Data button using button label
         let shareDataButton = app.buttons["Share Data"].firstMatch
-        XCTAssertTrue(shareDataButton.waitForExistence(timeout: 15), "Share Data menu item should appear")
+        XCTAssertTrue(shareDataButton.waitForExistence(timeout: 5), "Share Data menu item should appear")
         shareDataButton.tap()
         
         // Verify export dialog appears
         let exportDialog = app.otherElements["share.export.root"]
-        XCTAssertTrue(exportDialog.waitForExistence(timeout: 15), "Export dialog should open")
+        XCTAssertTrue(exportDialog.waitForExistence(timeout: 5), "Export dialog should open")
         
         // Check scope selector - should find the "All Teams" pill
         let scopeAllOption = app.buttons["share.export.scope.all"]
-        XCTAssertTrue(scopeAllOption.waitForExistence(timeout: 10), "All data scope option should be available")
+        XCTAssertTrue(scopeAllOption.waitForExistence(timeout: 3), "All data scope option should be available")
         
         // Check integrity section appears
         let integritySection = app.otherElements["share.export.integrity.section"]
-        XCTAssertTrue(integritySection.waitForExistence(timeout: 10), "Integrity section should be visible")
+        XCTAssertTrue(integritySection.waitForExistence(timeout: 3), "Integrity section should be visible")
         
         // Check settings toggles exist
         let includeSettingsToggle = app.switches["share.export.settings.include"]
-        XCTAssertTrue(includeSettingsToggle.waitForExistence(timeout: 10), "Include settings toggle should be available")
+        XCTAssertTrue(includeSettingsToggle.waitForExistence(timeout: 3), "Include settings toggle should be available")
         
         let prettyPrintToggle = app.switches["share.export.settings.pretty"]
-        XCTAssertTrue(prettyPrintToggle.waitForExistence(timeout: 10), "Pretty print toggle should be available")
+        XCTAssertTrue(prettyPrintToggle.waitForExistence(timeout: 3), "Pretty print toggle should be available")
         
         // Check share button exists and becomes enabled
         let shareButton = app.buttons["share.export.share.button"]
-        XCTAssertTrue(shareButton.waitForExistence(timeout: 10), "Share button should be available")
+        XCTAssertTrue(shareButton.waitForExistence(timeout: 3), "Share button should be available")
         
         // Wait a moment for export to build
         Thread.sleep(forTimeInterval: 2)
@@ -188,7 +187,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         app.launch()
         
         // First add some test data by creating a person
-        _ = createUniqueUser(firstName: "Export", lastName: "TestUser")
+        addTestPerson(firstName: "Export", lastName: "TestUser")
         
         // Navigate back to main view
         let backButton = app.navigationBars.buttons.firstMatch
@@ -198,7 +197,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Wait for main view to load
         let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 15), "Should return to main grid")
+        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
         
         // Navigate to export
         navigateToExport()
@@ -252,12 +251,12 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Navigate to import via menu
         let moreMenuButton = app.buttons["More actions menu"].firstMatch
-        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 15), "More actions menu button should be accessible")
+        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 5), "More actions menu button should be accessible")
         moreMenuButton.tap()
         
         // Tap Import Data using button label
         let importDataButton = app.buttons["Import Data"].firstMatch
-        XCTAssertTrue(importDataButton.waitForExistence(timeout: 10), "Import Data menu item should appear")
+        XCTAssertTrue(importDataButton.waitForExistence(timeout: 3), "Import Data menu item should appear")
         importDataButton.tap()
         
         // Check if file picker appears (this will vary by platform)
@@ -275,7 +274,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         app.launch()
         
         // Create and export data first to have something to import
-        _ = createUniqueUser(firstName: "Import", lastName: "TestUser")
+        addTestPerson(firstName: "Import", lastName: "TestUser")
         
         // For full end-to-end testing, we would:
         // 1. Export data to a known location
@@ -293,7 +292,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         app.launch()
         
         // Step 1: Add test data
-        _ = createUniqueUser(firstName: "Cycle", lastName: "TestUser")
+        addTestPerson(firstName: "Cycle", lastName: "TestUser")
         
         // Navigate back to main view
         navigateBackToGrid()
@@ -303,7 +302,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Configure export settings
         let shareButton = app.buttons["share.export.share.button"]
-        XCTAssertTrue(shareButton.waitForExistence(timeout: 15), "Share button should be available")
+        XCTAssertTrue(shareButton.waitForExistence(timeout: 5), "Share button should be available")
         
         // Note: Full export/import cycle testing requires:
         // 1. Actual file system operations
@@ -328,7 +327,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         app.launch()
         
         // Add unique test data that can be verified after transfer
-        _ = createUniqueUser(firstName: "CrossSim", lastName: "TransferTest")
+        addTestPerson(firstName: "CrossSim", lastName: "TransferTest")
         
         // The actual cross-simulator test would require additional test harness
         XCTAssertTrue(true, "Cross-simulator test structure prepared")
@@ -340,7 +339,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         app.launch()
         
         // Add various types of data to test comprehensive export
-        _ = createUniqueUser(firstName: "John", lastName: "Doe")
+        addTestPerson(firstName: "John", lastName: "Doe")
         
         // Navigate back and add team
         navigateBackToGrid()
@@ -354,7 +353,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Check integrity stats show our added data
         let integritySection = app.otherElements["share.export.integrity.section"]
-        XCTAssertTrue(integritySection.waitForExistence(timeout: 15), "Integrity section should show data counts")
+        XCTAssertTrue(integritySection.waitForExistence(timeout: 5), "Integrity section should show data counts")
         
         // Verify people count is displayed
         let peopleCount = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'People'")).firstMatch
@@ -373,12 +372,12 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         // Step 1: Create a person through UI
         let testPersonFirstName = "WorkflowTest"
         let testPersonLastName = "Person"
-        _ = createUniqueUser(firstName: testPersonFirstName, lastName: testPersonLastName)
+        addTestPerson(firstName: testPersonFirstName, lastName: testPersonLastName)
         navigateBackToGrid()
         
         // Verify person was created and appears in grid
         let personCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 15), "Person card should appear in grid")
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card should appear in grid")
         
         // Step 2: Create a team through UI
         let testTeamName = "WorkflowTest Team"
@@ -390,7 +389,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Configure export settings
         let shareButton = app.buttons["share.export.share.button"]
-        XCTAssertTrue(shareButton.waitForExistence(timeout: 15), "Share button should be available")
+        XCTAssertTrue(shareButton.waitForExistence(timeout: 5), "Share button should be available")
         XCTAssertTrue(shareButton.isEnabled, "Export should be ready with test data")
         
         // Note: Actual file export through share sheet is complex in UI testing
@@ -401,7 +400,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // For now, verify the export UI is functional
         let integritySection = app.otherElements["share.export.integrity.section"]
-        XCTAssertTrue(integritySection.waitForExistence(timeout: 10), "Integrity section should show data counts")
+        XCTAssertTrue(integritySection.waitForExistence(timeout: 3), "Integrity section should show data counts")
         
         // Cancel export for now
         let cancelButton = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Cancel'")).firstMatch
@@ -422,7 +421,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         moreMenuButton.tap()
         
         let importDataButton = app.buttons["Import Data"]
-        XCTAssertTrue(importDataButton.waitForExistence(timeout: 10), "Import Data menu item should appear")
+        XCTAssertTrue(importDataButton.waitForExistence(timeout: 3), "Import Data menu item should appear")
         importDataButton.tap()
         
         // Note: Actual file selection and import processing would require:
@@ -440,7 +439,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Create test data
         let testPersonName = "PersistentTest"
-        _ = createUniqueUser(firstName: testPersonName, lastName: "User")
+        addTestPerson(firstName: testPersonName, lastName: "User")
         navigateBackToGrid()
         
         // Verify data was created
@@ -453,7 +452,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Verify data persists across app launches
         let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 15), "Grid should load after relaunch")
+        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Grid should load after relaunch")
         
         // Check that our test person still exists
         let persistentPersonCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
@@ -464,7 +463,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         app.launch()
         
         // Create some initial data to test merge vs replace
-        _ = createUniqueUser(firstName: "Existing", lastName: "Person")
+        addTestPerson(firstName: "Existing", lastName: "Person")
         navigateBackToGrid()
         
         // Navigate to import
@@ -472,7 +471,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         moreMenuButton.tap()
         
         let importDataButton = app.buttons["Import Data"]
-        XCTAssertTrue(importDataButton.waitForExistence(timeout: 10), "Import Data menu item should appear")
+        XCTAssertTrue(importDataButton.waitForExistence(timeout: 3), "Import Data menu item should appear")
         importDataButton.tap()
         
         // Note: In a full implementation, we would:
@@ -492,35 +491,56 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         }
         
         let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 15), "Should return to main grid")
+        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
     }
     
     private func navigateToExport() {
         let moreMenuButton = app.buttons["More actions menu"]
-        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 15), "More actions menu button should be accessible")
+        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 5), "More actions menu button should be accessible")
         moreMenuButton.tap()
         
         let shareDataButton = app.buttons["Share Data"]
-        XCTAssertTrue(shareDataButton.waitForExistence(timeout: 10), "Share Data menu item should appear")
+        XCTAssertTrue(shareDataButton.waitForExistence(timeout: 3), "Share Data menu item should appear")
         shareDataButton.tap()
     }
     
-
+    private func addTestPerson(firstName: String, lastName: String) {
+        let addButton = app.buttons["add.person.button"]
+        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be available")
+        addButton.tap()
+        
+        let addPersonMenuItem = app.buttons["Add Person"]
+        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+        addPersonMenuItem.tap()
+        
+        let firstNameField = app.textFields["First Name"]
+        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should appear")
+        firstNameField.typeText(firstName)
+        
+        let lastNameField = app.textFields["Last Name"]
+        if lastNameField.exists {
+            lastNameField.typeText(lastName)
+        }
+        
+        let saveButton = app.buttons["Save"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should be available")
+        saveButton.tap()
+    }
     
     private func addTestTeam(name: String) {
         let addButton = app.buttons["add.person.button"]
         addButton.tap()
         
         let addTeamMenuItem = app.buttons["Add Team"]
-        if addTeamMenuItem.waitForExistence(timeout: 10) {
+        if addTeamMenuItem.waitForExistence(timeout: 3) {
             addTeamMenuItem.tap()
             
             let teamNameField = app.textFields["Team Name"]
-            if teamNameField.waitForExistence(timeout: 10) {
+            if teamNameField.waitForExistence(timeout: 3) {
                 teamNameField.typeText(name)
                 
                 let saveButton = app.buttons["Save"]
-                if saveButton.waitForExistence(timeout: 10) {
+                if saveButton.waitForExistence(timeout: 3) {
                     saveButton.tap()
                 }
             }
@@ -534,7 +554,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         }
         
         let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 15), "Should return to main grid")
+        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
     }
     
     private func addPersonToTeam(personName: String, teamName: String) {
@@ -543,12 +563,12 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         moreMenuButton.tap()
         
         let manageTeamsButton = app.buttons["Manage Teams"]
-        if manageTeamsButton.waitForExistence(timeout: 10) {
+        if manageTeamsButton.waitForExistence(timeout: 3) {
             manageTeamsButton.tap()
             
             // Find and select the team
             let teamElement = app.staticTexts[teamName].firstMatch
-            if teamElement.waitForExistence(timeout: 10) {
+            if teamElement.waitForExistence(timeout: 3) {
                 teamElement.tap()
                 
                 // Add person to team (requires team member management UI)
