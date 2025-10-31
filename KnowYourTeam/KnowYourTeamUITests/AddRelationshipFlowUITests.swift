@@ -17,7 +17,7 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
     func testAddSpouseRelationshipWithAnniversary() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
         openRelationshipsTabInEditMode()
@@ -48,7 +48,7 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
     func testAddPartnerRelationshipWithAnniversary() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
         openRelationshipsTabInEditMode()
@@ -80,7 +80,7 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
     func testAddChildRelationshipWithoutAnniversary() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
         openRelationshipsTabInEditMode()
@@ -111,7 +111,7 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
     func testAddOtherRelationshipWithoutAnniversary() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
         openRelationshipsTabInEditMode()
@@ -143,7 +143,7 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
     func testAddRelationshipAndCancel() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
         openRelationshipsTabInEditMode()
@@ -169,7 +169,7 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
     func testDeleteRelationship() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
         openRelationshipsTabInEditMode()

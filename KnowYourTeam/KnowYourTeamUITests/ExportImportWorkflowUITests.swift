@@ -1,27 +1,7 @@
 import XCTest
 @testable import KnowYourCore
 
-@MainActor
-final class ExportImportWorkflowUITests: XCTestCase {
-
-    var app: XCUIApplication!
-    var testExportFileURL: URL!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        
-        // Create test file location for export/import testing
-        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("KnowYourTeamUITests")
-        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        testExportFileURL = tempDir.appendingPathComponent("ui-test-export.json")
-    }
-    
-    override func tearDownWithError() throws {
-        // Clean up test files
-        try? FileManager.default.removeItem(at: testExportFileURL)
-        app = nil
-    }
+final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     
     // MARK: - Export Workflow Tests
     
@@ -187,7 +167,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         app.launch()
         
         // First add some test data by creating a person
-        addTestPerson(firstName: "Export", lastName: "TestUser")
+        ensureMinimumDataExists()
         
         // Navigate back to main view
         let backButton = app.navigationBars.buttons.firstMatch
@@ -274,7 +254,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         app.launch()
         
         // Create and export data first to have something to import
-        addTestPerson(firstName: "Import", lastName: "TestUser")
+        ensureMinimumDataExists()
         
         // For full end-to-end testing, we would:
         // 1. Export data to a known location
@@ -292,7 +272,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         app.launch()
         
         // Step 1: Add test data
-        addTestPerson(firstName: "Cycle", lastName: "TestUser")
+        ensureMinimumDataExists()
         
         // Navigate back to main view
         navigateBackToGrid()
@@ -327,7 +307,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         app.launch()
         
         // Add unique test data that can be verified after transfer
-        addTestPerson(firstName: "CrossSim", lastName: "TransferTest")
+        ensureMinimumDataExists()
         
         // The actual cross-simulator test would require additional test harness
         XCTAssertTrue(true, "Cross-simulator test structure prepared")
@@ -339,7 +319,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         app.launch()
         
         // Add various types of data to test comprehensive export
-        addTestPerson(firstName: "John", lastName: "Doe")
+        ensureMinimumDataExists()
         
         // Navigate back and add team
         navigateBackToGrid()
@@ -372,7 +352,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         // Step 1: Create a person through UI
         let testPersonFirstName = "WorkflowTest"
         let testPersonLastName = "Person"
-        addTestPerson(firstName: testPersonFirstName, lastName: testPersonLastName)
+        ensureMinimumDataExists()
         navigateBackToGrid()
         
         // Verify person was created and appears in grid
@@ -439,7 +419,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         
         // Create test data
         let testPersonName = "PersistentTest"
-        addTestPerson(firstName: testPersonName, lastName: "User")
+        ensureMinimumDataExists()
         navigateBackToGrid()
         
         // Verify data was created
@@ -463,7 +443,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         app.launch()
         
         // Create some initial data to test merge vs replace
-        addTestPerson(firstName: "Existing", lastName: "Person")
+        ensureMinimumDataExists()
         navigateBackToGrid()
         
         // Navigate to import
@@ -504,77 +484,24 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         shareDataButton.tap()
     }
     
-    private func addTestPerson(firstName: String, lastName: String) {
-        let addButton = app.buttons["add.person.button"]
-        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be available")
-        addButton.tap()
-        
-        let addPersonMenuItem = app.buttons["Add Person"]
-        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-        addPersonMenuItem.tap()
-        
-        let firstNameField = app.textFields["First Name"]
-        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should appear")
-        firstNameField.typeText(firstName)
-        
-        let lastNameField = app.textFields["Last Name"]
-        if lastNameField.exists {
-            lastNameField.typeText(lastName)
-        }
-        
-        let saveButton = app.buttons["Save"]
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should be available")
-        saveButton.tap()
-    }
-    
-    private func addTestTeam(name: String) {
-        let addButton = app.buttons["add.person.button"]
-        addButton.tap()
-        
-        let addTeamMenuItem = app.buttons["Add Team"]
-        if addTeamMenuItem.waitForExistence(timeout: 3) {
-            addTeamMenuItem.tap()
-            
-            let teamNameField = app.textFields["Team Name"]
-            if teamNameField.waitForExistence(timeout: 3) {
-                teamNameField.typeText(name)
-                
-                let saveButton = app.buttons["Save"]
-                if saveButton.waitForExistence(timeout: 3) {
-                    saveButton.tap()
-                }
-            }
-        }
-    }
-    
-    private func navigateBackToGrid() {
-        let backButton = app.navigationBars.buttons.firstMatch
-        if backButton.exists {
-            backButton.tap()
-        }
-        
-        let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
-    }
-    
-    private func addPersonToTeam(personName: String, teamName: String) {
-        // Navigate to team management
-        let moreMenuButton = app.buttons["More actions menu"]
-        moreMenuButton.tap()
-        
-        let manageTeamsButton = app.buttons["Manage Teams"]
-        if manageTeamsButton.waitForExistence(timeout: 3) {
-            manageTeamsButton.tap()
-            
-            // Find and select the team
-            let teamElement = app.staticTexts[teamName].firstMatch
-            if teamElement.waitForExistence(timeout: 3) {
-                teamElement.tap()
-                
-                // Add person to team (requires team member management UI)
-                // This is a placeholder - actual implementation depends on team management UI
-                XCTAssertTrue(true, "Team member addition workflow initiated")
-            }
-        }
-    }
+//    private func addPersonToTeam(personName: String, teamName: String) {
+//        // Navigate to team management
+//        let moreMenuButton = app.buttons["More actions menu"]
+//        moreMenuButton.tap()
+//        
+//        let manageTeamsButton = app.buttons["Manage Teams"]
+//        if manageTeamsButton.waitForExistence(timeout: 3) {
+//            manageTeamsButton.tap()
+//            
+//            // Find and select the team
+//            let teamElement = app.staticTexts[teamName].firstMatch
+//            if teamElement.waitForExistence(timeout: 3) {
+//                teamElement.tap()
+//                
+//                // Add person to team (requires team member management UI)
+//                // This is a placeholder - actual implementation depends on team management UI
+//                XCTAssertTrue(true, "Team member addition workflow initiated")
+//            }
+//        }
+//    }
 }

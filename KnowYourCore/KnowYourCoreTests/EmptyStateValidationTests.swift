@@ -1,18 +1,12 @@
-import XCTest
+import Testing
+import KnowYourCore
 
-final class EmptyStateViewsSnapshotTests: XCTestCase {
-    var app: XCUIApplication!
+/// Unit tests for empty state message validation logic
+/// Moved from UI tests to unit tests as this tests validation logic, not UI
+@Suite(.serialized)
+struct EmptyStateValidationTests {
     
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-    }
-    
-    override func tearDownWithError() throws {
-        app = nil
-    }
-    
-    func testEmptyStateMessageValidation() {
+    @Test func testEmptyStateMessageValidation() {
         // Test empty state message validation rules
         let validEmptyStateTexts = [
             "No Team Members",
@@ -33,32 +27,32 @@ final class EmptyStateViewsSnapshotTests: XCTestCase {
 
         // Test valid texts
         for text in validEmptyStateTexts {
-            XCTAssertFalse(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            XCTAssertLessThanOrEqual(text.count, 100) // Reasonable length
+            #expect(!text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            #expect(text.count <= 100) // Reasonable length
         }
 
         // Test invalid texts
         for text in invalidTexts {
             let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if trimmed.isEmpty {
-                XCTAssertTrue(true) // Empty text should be caught
+                #expect(true) // Empty text should be caught
             } else {
-                XCTAssertLessThanOrEqual(text.count, 100) // Long text should fail length check
+                #expect(text.count <= 100) // Long text should fail length check
             }
         }
     }
 
-    func testEmptyStateTextConditions() {
+    @Test func testEmptyStateTextConditions() {
         // Test empty state condition logic
         let personCount = 0
         let teamCount = 0
 
         // Test no team members condition
-        _ = personCount == 0 && teamCount > 0
-        XCTAssertTrue(teamCount > 0 ? personCount == 0 : false)
+        let noTeamMembersCondition = personCount == 0 && teamCount > 0
+        #expect(teamCount > 0 ? personCount == 0 : false)
 
         // Test no teams condition  
-        _ = teamCount == 0
-        XCTAssertTrue(teamCount == 0)
+        let noTeamsCondition = teamCount == 0
+        #expect(noTeamsCondition)
     }
 }

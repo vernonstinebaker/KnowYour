@@ -2,17 +2,7 @@ import XCTest
 import KnowYourCore
 
 @MainActor
-class QuietHoursInlineEditorTests: XCTestCase {
-    var app: XCUIApplication!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-    }
-    
-    override func tearDownWithError() throws {
-        app = nil
-    }
+class QuietHoursInlineEditorTests: KnowYourTeamUITestBase {
     
     func testQuietHoursUIAccessibility() throws {
         app.launch()

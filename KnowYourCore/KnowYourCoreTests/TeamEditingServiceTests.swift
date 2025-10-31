@@ -1,11 +1,13 @@
-import XCTest
-import SwiftUI
+import Testing
 import SwiftData
 @testable import KnowYourCore
 
-final class TeamEditingUITests: XCTestCase {
+/// Unit tests for Team editing functionality
+/// Moved from UI tests to unit tests as this tests service functionality, not UI
+@Suite(.serialized)
+struct TeamEditingServiceTests {
     
-    @MainActor func testEditTeamSheetPresentationFix() async throws {
+    @Test func testEditTeamSheetPresentationFix() async throws {
         // Test basic team service functionality
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
@@ -18,45 +20,42 @@ final class TeamEditingUITests: XCTestCase {
         teamService.addTeam(team2)
         
         // Test that the sheet can be created and properly configured
-        XCTAssertEqual(teamService.teams.count, 2)
-        XCTAssertTrue(teamService.teams.contains { $0.id == team1.id })
-        XCTAssertTrue(teamService.teams.contains { $0.id == team2.id })
+        #expect(teamService.teams.count == 2)
+        #expect(teamService.teams.contains { $0.id == team1.id })
+        #expect(teamService.teams.contains { $0.id == team2.id })
     }
     
-    @MainActor
-    func testEditTeamViewStateInitialization() async throws {
+    @Test func testEditTeamViewStateInitialization() async throws {
         // Test that team editing properly handles team data
         let testTeam = Team(name: "State Test Team", teamDescription: "State Description", color: .purple)
         
         // Verify that the team data is properly structured for editing
-        XCTAssertEqual(testTeam.name, "State Test Team")
-        XCTAssertEqual(testTeam.teamDescription, "State Description")
-        XCTAssertEqual(testTeam.color, .purple)
+        #expect(testTeam.name == "State Test Team")
+        #expect(testTeam.teamDescription == "State Description")
+        #expect(testTeam.color == .purple)
     }
     
-    @MainActor
-    func testEditTeamViewWithNilDescription() async throws {
+    @Test func testEditTeamViewWithNilDescription() async throws {
         // Test handling of teams with nil descriptions
         let teamWithNilDescription = Team(name: "Nil Desc Team", teamDescription: nil, color: .green)
         
         // Should handle nil description gracefully
-        XCTAssertNil(teamWithNilDescription.teamDescription)
+        #expect(teamWithNilDescription.teamDescription == nil)
     }
     
-    @MainActor
-    func testEditTeamViewMultipleInstances() async throws {
+    @Test func testEditTeamViewMultipleInstances() async throws {
         // Test that multiple team editing operations can coexist (simulating the original bug scenario)
         let team1 = Team(name: "Multi Test 1", color: .blue)
         let team2 = Team(name: "Multi Test 2", color: .red)
         let team3 = Team(name: "Multi Test 3", color: .green)
         
         // All teams should be able to coexist without state interference
-        XCTAssertEqual(team1.name, "Multi Test 1")
-        XCTAssertEqual(team2.name, "Multi Test 2")
-        XCTAssertEqual(team3.name, "Multi Test 3")
+        #expect(team1.name == "Multi Test 1")
+        #expect(team2.name == "Multi Test 2")
+        #expect(team3.name == "Multi Test 3")
     }
     
-    @MainActor func testTeamEditingServiceIntegration() async throws {
+    @Test func testTeamEditingServiceIntegration() async throws {
         // Test the complete integration between UI and service layer
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
@@ -76,13 +75,12 @@ final class TeamEditingUITests: XCTestCase {
         
         // Verify the update was successful
         let updatedTeam = teamService.team(for: originalTeam.id)
-        XCTAssertEqual(updatedTeam?.name, "Updated Integration Test")
-        XCTAssertEqual(updatedTeam?.teamDescription, "Updated Description")
-        XCTAssertEqual(updatedTeam?.color, .red)
+        #expect(updatedTeam?.name == "Updated Integration Test")
+        #expect(updatedTeam?.teamDescription == "Updated Description")
+        #expect(updatedTeam?.color == .red)
     }
     
-    @MainActor
-    func testEditTeamViewSaveChangesLogic() async throws {
+    @Test func testEditTeamViewSaveChangesLogic() async throws {
         // Test the save changes logic that happens in EditTeamView
         let team = Team(name: "Save Test", teamDescription: "Original Description", color: .blue)
         
@@ -98,13 +96,12 @@ final class TeamEditingUITests: XCTestCase {
         team.teamDescription = trimmedDescription.isEmpty ? nil : trimmedDescription
         team.color = .green
         
-        XCTAssertEqual(team.name, "Updated Save Test")
-        XCTAssertEqual(team.teamDescription, "Updated Description")
-        XCTAssertEqual(team.color, .green)
+        #expect(team.name == "Updated Save Test")
+        #expect(team.teamDescription == "Updated Description")
+        #expect(team.color == .green)
     }
     
-    @MainActor
-    func testEditTeamViewEmptyDescriptionHandling() async throws {
+    @Test func testEditTeamViewEmptyDescriptionHandling() async throws {
         // Test that empty descriptions are converted to nil
         let team = Team(name: "Empty Desc Test", teamDescription: "Has Description", color: .blue)
         
@@ -114,11 +111,10 @@ final class TeamEditingUITests: XCTestCase {
         
         team.teamDescription = trimmedDescription.isEmpty ? nil : trimmedDescription
         
-        XCTAssertNil(team.teamDescription)
+        #expect(team.teamDescription == nil)
     }
     
-    @MainActor
-    func testSheetPresentationItemBased() async throws {
+    @Test func testSheetPresentationItemBased() async throws {
         // Test that the item-based sheet presentation works correctly
         // This tests the fix: .sheet(item: $teamToEdit) instead of .sheet(isPresented: $showingEditTeam)
         
@@ -130,18 +126,18 @@ final class TeamEditingUITests: XCTestCase {
         
         // First edit
         teamToEdit = team1
-        XCTAssertEqual(teamToEdit?.id, team1.id)
+        #expect(teamToEdit?.id == team1.id)
         
         // Switch to editing different team (simulating the original bug scenario)
         teamToEdit = team2
-        XCTAssertEqual(teamToEdit?.id, team2.id)
+        #expect(teamToEdit?.id == team2.id)
         
         // Back to first team
         teamToEdit = team1
-        XCTAssertEqual(teamToEdit?.id, team1.id)
+        #expect(teamToEdit?.id == team1.id)
         
         // Clear selection
         teamToEdit = nil
-        XCTAssertNil(teamToEdit)
+        #expect(teamToEdit == nil)
     }
 }

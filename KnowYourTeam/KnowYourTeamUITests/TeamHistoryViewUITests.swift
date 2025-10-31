@@ -120,7 +120,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         }
 
         // 3. Create the person
-        createUniqueUser(firstName: personFirstName, lastName: "Doe", jobTitle: "QA Tester")
+        let _ = createUniqueUser(firstName: personFirstName, lastName: "Doe", jobTitle: "QA Tester")
 
         let personIdentifier = "\(personFirstName).Doe"
         // 4. Add the person to Team Alpha

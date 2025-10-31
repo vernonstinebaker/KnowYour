@@ -1,9 +1,6 @@
 import XCTest
 
-final class AddTeamFlowUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+final class AddTeamFlowUITests: KnowYourTeamUITestBase {
 
     // Helper: open the Add Team sheet using team-related entry points only
     private func openAddTeamSheet(app: XCUIApplication, appearTimeout: TimeInterval = 10) {

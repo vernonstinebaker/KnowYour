@@ -78,6 +78,138 @@ class KnowYourTeamUITestBase: XCTestCase {
         
         return fullName
     }
+    
+    /// Helper method to ensure minimum data exists for tests
+    func ensureMinimumDataExists() {
+        // Check if we need to add a team first
+        let addTeamButton = app.buttons["empty.state.add.team.button"]
+        if addTeamButton.waitForExistence(timeout: 5) {
+            // App is in empty state, add a team
+            addTeamButton.tap()
+
+            let addTeamNavigationBar = app.navigationBars["Add Team"]
+            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
+
+            let teamNameField = app.textFields["Team Name"]
+            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
+            teamNameField.tap()
+            teamNameField.typeText("Test Team")
+
+            let saveTeamButton = app.buttons["Save"].firstMatch
+            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
+            saveTeamButton.tap()
+
+            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
+        }
+    }
+    
+    // MARK: - Team Management Helper Methods
+    
+    func createTeam(name: String) {
+        let addButton = app.buttons["add.person.button"]
+        addButton.tap()
+        
+        let addTeamMenuItem = app.buttons["Add Team"].firstMatch
+        addTeamMenuItem.tap()
+        
+        let teamNameField = app.textFields["Team Name"]
+        teamNameField.tap()
+        teamNameField.typeText(name)
+        
+        let saveButton = app.buttons["Save"].firstMatch
+        saveButton.tap()
+    }
+    
+    func deleteTeam(named teamName: String) {
+        app.navigationBars.buttons["More actions menu"].tap()
+        app.buttons["Manage Teams"].tap()
+        
+        let teamElement = app.buttons[teamName]
+        if teamElement.waitForExistence(timeout: 3) {
+            teamElement.tap()
+            
+            // Look for delete button (implementation depends on UI)
+            let deleteButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'delete' OR label CONTAINS[c] 'remove'")).firstMatch
+            if deleteButton.exists {
+                deleteButton.tap()
+            }
+        }
+    }
+    
+    func addPersonToTeam(personName: String, teamName: String) {
+        app.navigationBars.buttons["More actions menu"].tap()
+        app.buttons["Manage Teams"].tap()
+        
+        let teamElement = app.buttons[teamName]
+        if teamElement.waitForExistence(timeout: 3) {
+            teamElement.tap()
+            
+            let addMemberButton = app.buttons["management.add.member.button"]
+            if addMemberButton.waitForExistence(timeout: 3) {
+                addMemberButton.tap()
+                
+                let addExistingButton = app.buttons["team.management.add.member.existing"]
+                if addExistingButton.waitForExistence(timeout: 3) {
+                    addExistingButton.tap()
+                    
+                    let personCell = app.tables.cells.staticTexts[personName]
+                    if personCell.waitForExistence(timeout: 3) {
+                        personCell.tap()
+                        
+                        let doneButton = app.buttons["Done"]
+                        if doneButton.waitForExistence(timeout: 3) {
+                            doneButton.tap()
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    func selectPerson(named personName: String) {
+        let selectButton = app.buttons["Enter selection mode"]
+        if selectButton.waitForExistence(timeout: 5) {
+            selectButton.tap()
+            
+            let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
+            if personCard.waitForExistence(timeout: 5) {
+                personCard.tap()
+            }
+        }
+    }
+    
+    // MARK: - Navigation Helper Methods
+    
+    func navigateBackToGrid() {
+        let backButton = app.navigationBars.buttons.firstMatch
+        if backButton.exists {
+            backButton.tap()
+        }
+        
+        let gridView = app.otherElements["team.grid"]
+        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
+    }
+    
+    func addTestTeam(name: String) {
+        let addButton = app.buttons["add.person.button"]
+        addButton.tap()
+        
+        let addTeamMenuItem = app.buttons["Add Team"].firstMatch
+        if addTeamMenuItem.waitForExistence(timeout: 3) {
+            addTeamMenuItem.tap()
+            
+            let teamNameField = app.textFields["Team Name"]
+            if teamNameField.waitForExistence(timeout: 3) {
+                teamNameField.tap()
+                teamNameField.typeText(name)
+                
+                let saveButton = app.buttons["Save"]
+                if saveButton.waitForExistence(timeout: 3) {
+                    saveButton.tap()
+                }
+            }
+        }
+    }
 }
 
 extension XCUIElement {

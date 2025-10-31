@@ -23,7 +23,6 @@ final class KnowYourCoreUITests: XCTestCase {
         // Put teardown code here. This method is called after the invocation of each test method in the class.
     }
 
-    @MainActor
     func testExample() throws { throw XCTSkip("UI tests disabled for Core module - no host app.")
         // UI tests must launch the application that they test.
         let app = XCUIApplication()
@@ -32,7 +31,6 @@ final class KnowYourCoreUITests: XCTestCase {
         // Use XCTAssert and related functions to verify your tests produce the correct results.
     }
 
-    @MainActor
     func testLaunchPerformance() throws { throw XCTSkip("UI tests disabled for Core module - no host app.")
         // This measures how long it takes to launch your application.
         measure(metrics: [XCTApplicationLaunchMetric()]) {

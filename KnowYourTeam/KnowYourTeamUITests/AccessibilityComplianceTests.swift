@@ -1,9 +1,6 @@
 import XCTest
 
-final class AccessibilityComplianceTests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
 
     // MARK: - WCAG 2.1 Level A Compliance
 

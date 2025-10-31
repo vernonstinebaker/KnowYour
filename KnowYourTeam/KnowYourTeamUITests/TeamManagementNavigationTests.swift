@@ -1,6 +1,6 @@
 import XCTest
 
-final class TeamManagementNavigationTests: XCTestCase {
+final class TeamManagementNavigationTests: KnowYourTeamUITestBase {
     func testOpenManageTeamsNavigationDisplaysRootIdentifier() throws {
         let app = XCUIApplication()
         app.launch()

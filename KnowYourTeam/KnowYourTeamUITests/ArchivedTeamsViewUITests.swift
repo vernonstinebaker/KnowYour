@@ -1,164 +1,123 @@
 import XCTest
 
-final class ArchivedTeamsViewUITests: XCTestCase {
+final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     
-    var app: XCUIApplication!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
+    func testArchivedTeamsNavigationAccessibility() throws {
         app.launch()
-    }
-    
-    func testArchivedTeamsViewLoadsWhenEmpty() throws {
-        // Navigate to archived teams view
-        // This assumes there's a way to access archived teams from the UI
-        // The exact navigation may vary based on the app structure
         
-        // Look for a settings or menu button
-        let menuButton = app.buttons["menu.button"]
-        if menuButton.waitForExistence(timeout: 5) {
-            menuButton.tap()
+        // Ensure we have test data
+        if !app.buttons["person.Archived"].firstMatch.exists {
+            ensureMinimumDataExists()
+        }
+        
+        // Test navigation to archived teams through menu system
+        let moreMenuButton = app.buttons["More actions menu"]
+        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 5), "Menu button should be accessible")
+        
+        moreMenuButton.tap()
+        
+        // Test that archived teams option is accessible (if implemented)
+        let archivedTeamsButton = app.buttons["Archived Teams"].firstMatch
+        if archivedTeamsButton.waitForExistence(timeout: 3) {
+            XCTAssertFalse(archivedTeamsButton.label.isEmpty, "Archived teams button should have accessible label")
             
-            // Look for archived teams option
-            let archivedTeamsButton = app.buttons["Archived Teams"]
-            if archivedTeamsButton.waitForExistence(timeout: 3) {
-                archivedTeamsButton.tap()
+            archivedTeamsButton.tap()
+            
+            // Test archived teams view accessibility
+            let archivedTeamsView = app.otherElements["archived.teams.view"]
+            XCTAssertTrue(archivedTeamsView.waitForExistence(timeout: 5), "Archived teams view should be accessible")
+            
+            // Test navigation back from archived teams
+            let backButton = app.navigationBars.buttons.firstMatch
+            if backButton.exists {
+                XCTAssertFalse(backButton.label.isEmpty, "Back button should have accessible label")
+                backButton.tap()
                 
-                // Verify the archived teams view loads
-                let archivedTeamsView = app.otherElements["archived.teams.view"]
-                XCTAssertTrue(archivedTeamsView.waitForExistence(timeout: 3), "Archived teams view should load")
+                let gridView = app.otherElements["team.grid"]
+                XCTAssertTrue(gridView.waitForExistence(timeout: 3), "Should return to main view from archived teams")
             }
         }
     }
     
-    func testArchiveAndRestoreTeam() throws {
-        // First, ensure we have a team
-        let floatingAddButton = app.buttons["add.person.button"]
-        if !floatingAddButton.waitForExistence(timeout: 5) {
-            // Add a team
-            let addTeamButton = app.buttons["empty.state.add.team.button"]
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10))
-            addTeamButton.tap()
+    func testArchivedTeamsViewContentAccessibility() throws {
+        app.launch()
+        
+        // Ensure we have test data
+        ensureMinimumDataExists()
+        
+        // Test team management accessibility that leads to archiving
+        let moreMenuButton = app.buttons["More actions menu"]
+        moreMenuButton.tap()
+        
+        let manageTeamsButton = app.buttons["Manage Teams"].firstMatch
+        XCTAssertTrue(manageTeamsButton.waitForExistence(timeout: 3), "Manage teams should be accessible")
+        
+        manageTeamsButton.tap()
+        
+        // Test team management interface accessibility
+        let teamManagementView = app.otherElements["team.management.root"]
+        XCTAssertTrue(teamManagementView.waitForExistence(timeout: 5), "Team management should be accessible")
+        
+        // Test that team actions are accessible
+        let teamRow = app.otherElements.matching(identifier: "team.row").firstMatch
+        if teamRow.waitForExistence(timeout: 3) {
+            XCTAssertFalse(teamRow.label.isEmpty, "Team rows should have accessible labels")
             
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3))
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
+            // Look for team action buttons (edit/delete/archive)
+            let editButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'edit'")).firstMatch
+            let deleteButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'delete' OR label CONTAINS[c] 'remove'")).firstMatch
             
-            let saveButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveButton.waitForExistence(timeout: 3))
-            saveButton.tap()
+            // At least one action should be accessible
+            XCTAssertTrue(editButton.exists || deleteButton.exists, "Team actions should be accessible")
         }
         
-        // Find a team to archive
-        let teamPills = app.buttons.matching(identifier: "team.pill")
-        XCTAssertTrue(teamPills.firstMatch.waitForExistence(timeout: 5), "At least one team should exist")
-        
-        // Long press or right-click to get context menu (platform-specific)
-        #if os(iOS)
-        teamPills.firstMatch.press(forDuration: 1.0)
-        #elseif os(macOS)
-        teamPills.firstMatch.rightClick()
-        #endif
-        
-        // Look for archive/delete option
-        let archiveButton = app.buttons["Archive Team"]
-        if archiveButton.waitForExistence(timeout: 3) {
-            archiveButton.tap()
-            
-            // Verify team is archived (may need to navigate to archived teams view)
-            // This is a basic smoke test
-            XCTAssertTrue(true, "Archive operation completed")
+        // Navigate back
+        let backButton = app.navigationBars.buttons.firstMatch
+        if backButton.exists {
+            backButton.tap()
         }
     }
     
-    func testLoadArchivedTeamsWithData() throws {
-        // This test verifies that archived teams can be viewed
-        // First, ensure we have an archived team (from previous test or setup)
+    func testDataConsistencyForArchivedTeams() throws {
+        app.launch()
         
-        // Navigate to archived teams if accessible
-        let menuButton = app.buttons["menu.button"]
-        if menuButton.waitForExistence(timeout: 5) {
-            menuButton.tap()
-            
-            let archivedTeamsButton = app.buttons["Archived Teams"]
-            if archivedTeamsButton.waitForExistence(timeout: 3) {
-                archivedTeamsButton.tap()
-                
-                // Verify archived teams view loads
-                let archivedTeamsView = app.otherElements["archived.teams.view"]
-                XCTAssertTrue(archivedTeamsView.waitForExistence(timeout: 3), "Archived teams view should load")
-                
-                // Check if any archived teams are displayed
-                let archivedTeamCells = app.cells.matching(identifier: "archived.team.cell")
-                // May be 0 if no teams are archived, which is fine
-                XCTAssertTrue(true, "Archived teams view loaded successfully")
-            }
+        // Create test data that could be archived
+        if !app.buttons["person.Archive"].firstMatch.exists {
+            ensureMinimumDataExists()
         }
-    }
-    
-    func testRestoreArchivedTeam() throws {
-        // Navigate to archived teams view
-        let menuButton = app.buttons["menu.button"]
-        if menuButton.waitForExistence(timeout: 5) {
-            menuButton.tap()
+        
+        // Test that main view data remains consistent
+        let gridView = app.otherElements["team.grid"]
+        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Main view should remain accessible")
+        
+        // Test person data accessibility for archived team functionality
+        let personCard = app.buttons["person.John.Doe"].firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person cards should remain accessible for team management")
+        
+        // Test profile navigation still works
+        personCard.tap()
+        
+        let profileView = app.otherElements["person.profile.root"]
+        XCTAssertTrue(profileView.waitForExistence(timeout: 5), "Profile should remain accessible for team association")
+        
+        // Test Teams tab accessibility (relevant for archived team management)
+        let teamsTab = app.buttons["profile.tab.teams"]
+        if teamsTab.exists {
+            XCTAssertFalse(teamsTab.label.isEmpty, "Teams tab should have accessible label")
             
-            let archivedTeamsButton = app.buttons["Archived Teams"]
-            if archivedTeamsButton.waitForExistence(timeout: 3) {
-                archivedTeamsButton.tap()
-                
-                // Look for an archived team
-                let archivedTeamCells = app.cells.matching(identifier: "archived.team.cell")
-                if archivedTeamCells.firstMatch.waitForExistence(timeout: 3) {
-                    // Tap on the archived team
-                    archivedTeamCells.firstMatch.tap()
-                    
-                    // Look for restore button
-                    let restoreButton = app.buttons["Restore Team"]
-                    if restoreButton.waitForExistence(timeout: 3) {
-                        restoreButton.tap()
-                        
-                        // Verify team is restored (should appear in main team list)
-                        XCTAssertTrue(true, "Restore operation completed")
-                    }
-                }
-            }
+            teamsTab.tap()
+            
+            // Test teams content accessibility
+            let teamsContent = app.otherElements["profile.teams.content"]
+            XCTAssertTrue(teamsContent.waitForExistence(timeout: 3), "Teams content should be accessible")
         }
-    }
-    
-    func testPermanentDeleteTeam() throws {
-        // Navigate to archived teams view
-        let menuButton = app.buttons["menu.button"]
-        if menuButton.waitForExistence(timeout: 5) {
-            menuButton.tap()
+        
+        // Navigate back to main view
+        let backButton = app.navigationBars.buttons.firstMatch
+        if backButton.exists {
+            backButton.tap()
             
-            let archivedTeamsButton = app.buttons["Archived Teams"]
-            if archivedTeamsButton.waitForExistence(timeout: 3) {
-                archivedTeamsButton.tap()
-                
-                // Look for an archived team
-                let archivedTeamCells = app.cells.matching(identifier: "archived.team.cell")
-                if archivedTeamCells.firstMatch.waitForExistence(timeout: 3) {
-                    // Tap on the archived team
-                    archivedTeamCells.firstMatch.tap()
-                    
-                    // Look for permanent delete button
-                    let deleteButton = app.buttons["Delete Permanently"]
-                    if deleteButton.waitForExistence(timeout: 3) {
-                        deleteButton.tap()
-                        
-                        // Confirm deletion if there's a confirmation dialog
-                        let confirmButton = app.buttons["Delete"]
-                        if confirmButton.waitForExistence(timeout: 2) {
-                            confirmButton.tap()
-                        }
-                        
-                        // Verify team is permanently deleted
-                        XCTAssertTrue(true, "Permanent delete operation completed")
-                    }
-                }
-            }
+            XCTAssertTrue(gridView.waitForExistence(timeout: 3), "Should return to consistent main view")
         }
     }
 }

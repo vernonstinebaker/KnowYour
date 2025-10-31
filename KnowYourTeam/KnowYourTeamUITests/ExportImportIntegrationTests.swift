@@ -3,26 +3,7 @@ import UniformTypeIdentifiers
 @testable import KnowYourCore
 
 @MainActor
-final class ExportImportIntegrationTests: XCTestCase {
-
-    var app: XCUIApplication!
-    var testFileURL: URL!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        
-        // Create temporary directory for test files
-        let tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("KnowYourTeamTests")
-        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
-        testFileURL = tempDir.appendingPathComponent("test-export.json")
-    }
-    
-    override func tearDownWithError() throws {
-        // Clean up test files
-        try? FileManager.default.removeItem(at: testFileURL)
-        app = nil
-    }
+final class ExportImportIntegrationTests: KnowYourTeamUITestBase {
     
     // MARK: - Data Creation and Verification
     
@@ -335,13 +316,13 @@ final class ExportImportIntegrationTests: XCTestCase {
         }
     }
     
-    private func navigateBackToGrid() {
-        let backButton = app.navigationBars.buttons.firstMatch
-        if backButton.exists {
-            backButton.tap()
-        }
-        
-        let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
-    }
+//    private func navigateBackToGrid() {
+//        let backButton = app.navigationBars.buttons.firstMatch
+//        if backButton.exists {
+//            backButton.tap()
+//        }
+//        
+//        let gridView = app.otherElements["team.grid"]
+//        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
+//    }
 }

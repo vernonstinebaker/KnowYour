@@ -2,17 +2,7 @@ import XCTest
 import KnowYourCore
 
 @MainActor
-final class ImportFlowViewTests: XCTestCase {
-    var app: XCUIApplication!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-    }
-    
-    override func tearDownWithError() throws {
-        app = nil
-    }
+final class ImportFlowViewTests: KnowYourTeamUITestBase {
     
     func testImportDataValidation() async throws {
         // Test import data structure validation

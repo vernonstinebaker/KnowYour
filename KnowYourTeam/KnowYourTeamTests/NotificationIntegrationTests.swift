@@ -269,13 +269,15 @@ struct NotificationIntegrationTests {
         let birthdayAt930PM = Calendar.current.date(bySettingHour: 21, minute: 30, second: 0, of: tomorrow)!
 
         // Update Alice's birthday to be at 21:30 tomorrow
-        var people = try await personService.getAllPeople()
+        let people = try await personService.getAllPeople()
         let aliceIndex = people.firstIndex { $0.firstName == "Alice" }!
-        people[aliceIndex].birthday = birthdayAt930PM
-        try await personService.savePerson(people[aliceIndex])
+        let alice = people[aliceIndex]
+        let aliceModified = alice
+        aliceModified.birthday = birthdayAt930PM
+        try await personService.savePerson(aliceModified)
 
         // Schedule reminders
-        await reminderService.scheduleReminders()
+        await reminderService.refreshReminders()
 
         // Should have birthday reminder
         let birthdayReminders = reminderService.upcomingReminders.filter { $0.type == .birthday }
@@ -283,7 +285,7 @@ struct NotificationIntegrationTests {
 
         // Check that notification was scheduled at 22:00 (moved from 21:30 due to quiet hours)
         let pendingNotifications = await notificationService.getPendingNotifications()
-        let aliceId = people[aliceIndex].id
+        let aliceId = aliceModified.id
         let birthdayNotification = pendingNotifications.first { $0.identifier == "birthday-\(aliceId.uuidString)" }
         #expect(birthdayNotification != nil)
 
@@ -311,7 +313,7 @@ struct NotificationIntegrationTests {
 
         // Get initial notification count
         var pendingNotifications = await notificationService.getPendingNotifications()
-        let initialCount = pendingNotifications.count
+        let _ = pendingNotifications.count
 
         // Add quiet hours that should affect existing reminders
         let quietRange = QuietHoursRange(

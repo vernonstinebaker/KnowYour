@@ -1,10 +1,6 @@
 import XCTest
 
-final class MenuBarUITests: XCTestCase {
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+final class MenuBarUITests: KnowYourTeamUITestBase {
     
     func testMenubarDisplaysRecentPeople() throws {
         let app = XCUIApplication()

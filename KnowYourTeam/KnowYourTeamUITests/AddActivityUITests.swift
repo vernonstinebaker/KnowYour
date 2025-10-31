@@ -10,7 +10,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testAddActivityFlow() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
 
@@ -50,7 +50,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testEditActivityToggleTimeAndSave() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         let activityNotes = "Toggle time test"
 
         navigateToPerson(personName)
@@ -95,7 +95,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     func testDeleteActivityAndSave() throws {
         let noteText = "To be deleted"
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
 
         navigateToPerson(personName)
         
@@ -140,7 +140,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     func testAddActivityWithoutTime() throws {
         let activityNotes = "All-day conference"
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
 
         navigateToPerson(personName)
 
@@ -179,7 +179,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testAddActivityWithEndDateOnly() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
 
         navigateToPerson(personName)
 
@@ -217,7 +217,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testAddActivityValidation() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         // Open the person's profile
         navigateToPerson(personName)
 
@@ -242,7 +242,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testAddActivity() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast")
+        let personName = createUniqueUser(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
         navigateToPerson(personName)
         

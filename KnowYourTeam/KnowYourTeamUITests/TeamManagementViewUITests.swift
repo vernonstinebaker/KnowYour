@@ -1,9 +1,6 @@
 import XCTest
 
-final class TeamManagementViewUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+final class TeamManagementViewUITests: KnowYourTeamUITestBase {
 
     func testTeamManagementViewEmptyState() throws {
         let app = XCUIApplication()

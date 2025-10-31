@@ -1,20 +1,6 @@
 import XCTest
 
-final class macOSSpecificUITests: XCTestCase {
-
-    var app: XCUIApplication!
-
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-
-        // Launch app
-        app = XCUIApplication()
-        app.launch()
-    }
-
-    override func tearDownWithError() throws {
-        app = nil
-    }
+final class macOSSpecificUITests: KnowYourTeamUITestBase {
 
     func testWindowManagement() throws {
         // Test that the main window is properly configured

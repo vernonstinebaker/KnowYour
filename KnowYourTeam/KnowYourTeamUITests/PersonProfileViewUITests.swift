@@ -1,19 +1,13 @@
 import XCTest
 
-final class PersonProfileViewUITests: XCTestCase {
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-    }
+final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
     func testShareProfileButtonExists() throws {
-        let app = XCUIApplication()
         app.launch()
 
         // Ensure there is at least one person
-        let personCard = app.buttons["person.John.Doe"].firstMatch
-        if !personCard.waitForExistence(timeout: 5) {
-            // Add a person if none exists
-            addTestPerson(app: app)
+        if !app.buttons["person.John.Doe"].firstMatch.exists {
+            ensureMinimumDataExists()
         }
 
         // Navigate to person profile
@@ -27,14 +21,11 @@ final class PersonProfileViewUITests: XCTestCase {
     }
 
     func testQuickActionsArePresent() throws {
-        let app = XCUIApplication()
         app.launch()
 
         // Ensure there is at least one person
-        let personCard = app.buttons["person.John.Doe"].firstMatch
-        if !personCard.waitForExistence(timeout: 5) {
-            // Add a person if none exists
-            addTestPerson(app: app)
+        if !app.buttons["person.John.Doe"].firstMatch.exists {
+            ensureMinimumDataExists()
         }
 
         // Navigate to person profile
@@ -48,14 +39,11 @@ final class PersonProfileViewUITests: XCTestCase {
     }
 
     func testTabOrderIsCorrect() throws {
-        let app = XCUIApplication()
         app.launch()
 
         // Ensure there is at least one person
-        let personCard = app.buttons["person.John.Doe"].firstMatch
-        if !personCard.waitForExistence(timeout: 5) {
-            // Add a person if none exists
-            addTestPerson(app: app)
+        if !app.buttons["person.John.Doe"].firstMatch.exists {
+            ensureMinimumDataExists()
         }
 
         // Navigate to person profile
@@ -72,13 +60,11 @@ final class PersonProfileViewUITests: XCTestCase {
     }
     
     func testShareProfileExportsPersonData() throws {
-        let app = XCUIApplication()
         app.launch()
         
         // Ensure there is at least one person
-        let personCard = app.buttons["person.John.Doe"].firstMatch
-        if !personCard.waitForExistence(timeout: 5) {
-            addTestPerson(app: app)
+        if !app.buttons["person.John.Doe"].firstMatch.exists {
+            ensureMinimumDataExists()
         }
         
         // Navigate to person profile
@@ -103,13 +89,11 @@ final class PersonProfileViewUITests: XCTestCase {
     }
     
     func testShareProfileJSONFormat() throws {
-        let app = XCUIApplication()
         app.launch()
         
         // Ensure there is at least one person
-        let personCard = app.buttons["person.John.Doe"].firstMatch
-        if !personCard.waitForExistence(timeout: 5) {
-            addTestPerson(app: app)
+        if !app.buttons["person.John.Doe"].firstMatch.exists {
+            ensureMinimumDataExists()
         }
         
         // Navigate to person profile
@@ -123,13 +107,11 @@ final class PersonProfileViewUITests: XCTestCase {
     }
     
     func testShareProfileIncludesRelatedData() throws {
-        let app = XCUIApplication()
         app.launch()
         
         // Ensure there is at least one person with team membership
-        let personCard = app.buttons["person.John.Doe"].firstMatch
-        if !personCard.waitForExistence(timeout: 5) {
-            addTestPerson(app: app)
+        if !app.buttons["person.John.Doe"].firstMatch.exists {
+            ensureMinimumDataExists()
         }
         
         // Navigate to person profile
@@ -149,60 +131,5 @@ final class PersonProfileViewUITests: XCTestCase {
         XCTAssertTrue(shareButton.exists, "Share button should exist to export related data")
     }
 
-    private func addTestPerson(app: XCUIApplication) {
-        // Ensure there is at least one team
-        let floatingAddButton = app.buttons["add.person.button"]
-        if !floatingAddButton.waitForExistence(timeout: 5) {
-            // No teams exist, add a team first
-            let addTeamButton = app.buttons["empty.state.add.team.button"]
-            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10), "Add Team button should exist in empty state")
-            addTeamButton.tap()
 
-            let addTeamNavigationBar = app.navigationBars["Add Team"]
-            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
-
-            let saveTeamButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-            saveTeamButton.tap()
-
-            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-        }
-
-        // Navigate to add person form
-        floatingAddButton.tap()
-
-        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-        addPersonMenuItem.tap()
-
-        let addPersonNavigationBar = app.navigationBars["Add Team Member"]
-        XCTAssertTrue(addPersonNavigationBar.waitForExistence(timeout: 3), "Add Person sheet should appear")
-
-        let firstNameField = app.textFields["First Name"]
-        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should exist")
-        firstNameField.tap()
-        firstNameField.typeText("John")
-
-        let lastNameField = app.textFields["Last Name"]
-        XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should exist")
-        lastNameField.tap()
-        lastNameField.typeText("Doe")
-
-        let titleField = app.textFields["Job Title"]
-        XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should exist")
-        titleField.tap()
-        titleField.typeText("Software Engineer")
-
-        let saveButton = app.buttons["Save"].firstMatch
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should exist")
-        XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled after valid input")
-        saveButton.tap()
-
-        XCTAssertFalse(addPersonNavigationBar.exists, "Add Person sheet should dismiss")
-    }
 }

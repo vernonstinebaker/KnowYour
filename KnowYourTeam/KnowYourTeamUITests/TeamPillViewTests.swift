@@ -1,14 +1,6 @@
 import XCTest
 
-final class TeamPillViewUITests: XCTestCase {
-    
-    var app: XCUIApplication!
-    
-    override func setUpWithError() throws {
-        continueAfterFailure = false
-        app = XCUIApplication()
-        app.launch()
-    }
+final class TeamPillViewUITests: KnowYourTeamUITestBase {
     
     func testTeamPillInitialization() throws {
         // Ensure we have at least one team
@@ -215,6 +207,9 @@ final class TeamPillViewUITests: XCTestCase {
     // MARK: - Helper Methods
     
     private func ensureTeamExists() {
+        let app = XCUIApplication()
+        app.launch()
+        
         let floatingAddButton = app.buttons["add.person.button"]
         if !floatingAddButton.waitForExistence(timeout: 5) {
             // Add a team
@@ -235,6 +230,9 @@ final class TeamPillViewUITests: XCTestCase {
     
     private func ensureMultipleTeamsExist() {
         ensureTeamExists()
+        
+        let app = XCUIApplication()
+        app.launch()
         
         // Check if we have multiple teams
         let teamPills = app.buttons.matching(identifier: "team.pill")

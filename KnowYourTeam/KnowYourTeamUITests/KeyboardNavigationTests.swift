@@ -1,38 +1,13 @@
 import XCTest
 
-final class KeyboardNavigationTests: XCTestCase {
+final class KeyboardNavigationTests: KnowYourTeamUITestBase {
 
     // Helper method to ensure minimum data exists for tests
-    private func ensureMinimumDataExists(app: XCUIApplication) {
-        // Check if we need to add a team first
-        let addTeamButton = app.buttons["empty.state.add.team.button"]
-        if addTeamButton.waitForExistence(timeout: 5) {
-            // App is in empty state, add a team
-            addTeamButton.tap()
-
-            let addTeamNavigationBar = app.navigationBars["Add Team"]
-            XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
-
-            let teamNameField = app.textFields["Team Name"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
-
-            let saveTeamButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
-            saveTeamButton.tap()
-
-            XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
-        }
-    }
-
-    @MainActor
     func testTabOrderInAddPersonForm() throws {
-        let app = XCUIApplication()
         app.launch()
 
         // Ensure we have minimum data so the floating add button appears
-        ensureMinimumDataExists(app: app)
+        ensureMinimumDataExists()
 
         // Navigate to add person form
         let addButton = app.buttons["add.person.button"]
@@ -65,13 +40,11 @@ final class KeyboardNavigationTests: XCTestCase {
         XCTAssertTrue(lastNameField.exists, "Shift-tab should move back to Last Name")
     }
 
-    @MainActor
     func testKeyboardShortcuts() throws {
-        let app = XCUIApplication()
         app.launch()
 
         // Ensure we have minimum data so the UI is in the right state
-        ensureMinimumDataExists(app: app)
+        ensureMinimumDataExists()
 
         // Test Cmd+N for new person (assuming it's implemented)
         app.typeKey("n", modifierFlags: .command)
@@ -84,13 +57,11 @@ final class KeyboardNavigationTests: XCTestCase {
         XCTAssertFalse(firstNameField.exists, "Escape should close the form")
     }
 
-    @MainActor
     func testArrowKeyNavigationInGrid() throws {
-        let app = XCUIApplication()
         app.launch()
 
         // Ensure we have minimum data so the floating add button appears
-        ensureMinimumDataExists(app: app)
+        ensureMinimumDataExists()
 
         // Add a person for navigation test
         let addButton = app.buttons["add.person.button"]
@@ -134,13 +105,11 @@ final class KeyboardNavigationTests: XCTestCase {
         }
     }
 
-    @MainActor
     func testEnterKeyActivation() throws {
-        let app = XCUIApplication()
         app.launch()
 
         // Ensure we have minimum data so the floating add button appears
-        ensureMinimumDataExists(app: app)
+        ensureMinimumDataExists()
 
         let addButton = app.buttons["add.person.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
