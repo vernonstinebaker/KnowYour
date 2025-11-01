@@ -1,10 +1,3 @@
-//
-//  KnowYourTeamApp.swift
-//  KnowYourTeam
-//
-//  Created by Vernon Stinebaker on 9/28/25.
-//
-
 import SwiftUI
 import SwiftData
 import KnowYourCore
@@ -30,8 +23,9 @@ struct KnowYourTeamApp: App {
         ] as! [any PersistentModel.Type])
         logger.info("📋 Schema created with \(schema.entities.count) entities")
 
-        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-        logger.info("⚙️ ModelConfiguration created (isStoredInMemoryOnly: false)")
+        let isUITesting = ProcessInfo.processInfo.arguments.contains("-UITesting")
+        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: isUITesting)
+        logger.info("⚙️ ModelConfiguration created (isStoredInMemoryOnly: \(isUITesting))")
 
         do {
             let container = try ModelContainer(for: schema, configurations: [configuration])

@@ -55,7 +55,7 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
         manageTeamsButton.tap()
         
         // Test team management interface accessibility
-        let teamManagementView = app.otherElements["team.management.root"]
+        let teamManagementView = app.collectionViews["team.management.root"]
         XCTAssertTrue(teamManagementView.waitForExistence(timeout: 5), "Team management should be accessible")
         
         // Test that team actions are accessible

@@ -8,7 +8,7 @@ class KnowYourTeamUITestBase: XCTestCase {
     override func setUpWithError() throws {
         continueAfterFailure = false
         app = XCUIApplication()
-        app.launchArguments += ["-UITesting"]
+        app.launchArguments += ["-UITesting", "-inMemory"]
         app.launch()
     }
     
@@ -100,6 +100,12 @@ class KnowYourTeamUITestBase: XCTestCase {
             saveTeamButton.tap()
 
             XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
+        }
+        
+        // Ensure a person named John Doe exists
+        let johnDoeCard = app.buttons["person.John.Doe"]
+        if !johnDoeCard.waitForExistence(timeout: 5) {
+            _ = createUniqueUser(firstName: "John", lastName: "Doe", jobTitle: "Software Engineer")
         }
     }
     
@@ -208,6 +214,80 @@ class KnowYourTeamUITestBase: XCTestCase {
                     saveButton.tap()
                 }
             }
+        }
+    }
+
+    /// Waits for a UI element to disappear from the screen.
+    ///
+    /// This is useful for avoiding race conditions when waiting for dismissal animations to complete.
+    ///
+    /// - Parameters:
+    ///   - element: The `XCUIElement` to wait for.
+    ///   - timeout: The maximum time to wait.
+    ///   - file: The file where the expectation is being checked.
+    ///   - line: The line number where the expectation is being checked.
+    func waitForDisappearance(_ element: XCUIElement, timeout: TimeInterval = 5, file: StaticString = #file, line: UInt = #line) {
+        let predicate = NSPredicate(format: "exists == false")
+        let exp = expectation(for: predicate, evaluatedWith: element)
+        let result = XCTWaiter.wait(for: [exp], timeout: timeout)
+        XCTAssertEqual(result, .completed, "Element did not disappear in time", file: file, line: line)
+    }
+
+    // MARK: - Team Flow Helpers
+
+    /// Opens the Add Team sheet from known team-related entry points.
+    ///
+    /// This helper will first check for the empty state button and tap it if available.
+    /// If not, it will fall back to using the floating action button.
+    ///
+    /// - Parameters:
+    ///   - app: The `XCUIApplication` instance.
+    ///   - appearTimeout: The timeout duration for waiting for the sheet to appear.
+    func openAddTeamSheet(app: XCUIApplication, appearTimeout: TimeInterval = 10) {
+        // 1) Use empty-state Add Team button when no teams exist
+        let emptyStateAddTeam = app.buttons["empty.state.add.team.button"]
+        if emptyStateAddTeam.waitForExistence(timeout: 3) {
+            emptyStateAddTeam.tap()
+        } else {
+            // 2) Use floating add button menu when teams already exist
+            let floatingAddButton = app.buttons["add.person.button"]
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 10), "Floating add button should exist when teams are present")
+            floatingAddButton.tap()
+
+            let addTeamMenuItem = app.buttons["Add Team"].firstMatch
+            XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 5), "Add Team menu item should appear from floating + menu")
+            addTeamMenuItem.tap()
+        }
+
+        // Verify the Add Team form appears
+        let teamNameField = app.textFields["add.team.name.field"]
+        XCTAssertTrue(teamNameField.waitForExistence(timeout: appearTimeout), "Add Team form should appear with team name field")
+    }
+
+    /// Ensures at least one team exists for tests that require a pre-existing team.
+    ///
+    /// If no teams are present (empty state), this function will create a new team named "Initial Team".
+    ///
+    /// - Parameter app: The `XCUIApplication` instance.
+    func seedInitialTeamIfNeeded(app: XCUIApplication) {
+        let emptyStateNoTeams = app.otherElements["empty.state.no.teams"]
+        if emptyStateNoTeams.waitForExistence(timeout: 5) {
+            let addTeamButton = app.buttons["empty.state.add.team.button"]
+            XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add Team button should exist in empty state")
+            addTeamButton.tap()
+            
+            let teamNameField = app.textFields["add.team.name.field"]
+            XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should appear")
+            teamNameField.tap()
+            teamNameField.typeText("Initial Team")
+
+            let saveButton = app.buttons["add.team.save.button"]
+            XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
+            saveButton.tap()
+            
+            // Wait for grid to appear
+            let gridView = app.otherElements["team.grid"]
+            XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Grid should appear after adding team")
         }
     }
 }
