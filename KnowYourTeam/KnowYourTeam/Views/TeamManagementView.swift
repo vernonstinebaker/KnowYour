@@ -211,9 +211,7 @@ private struct TeamMembersDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.dismiss) private var dismiss
-    #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    #endif
 
     let teamId: UUID
 
@@ -328,17 +326,11 @@ private struct TeamMembersDetailView: View {
                     .font(DesignTokens.Typography.caption)
                     .fontWeight(.medium)
                     .foregroundColor(.secondary)
-                HStack(spacing: DesignTokens.Spacing.s) {
-                    ForEach(TeamColor.allCases, id: \.self) { color in
-                        ColorSelectionView(color: color, isSelected: selectedTeamColor == color) {
-                            selectedTeamColor = color
-                            team.color = color
-                            teamService.updateTeam(team)
-                        }
-                    }
-                    Spacer()
+                TeamColorSelectionView(selectedColor: selectedTeamColor) { color in
+                    selectedTeamColor = color
+                    team.color = color
+                    teamService.updateTeam(team)
                 }
-                .padding(.vertical, DesignTokens.Spacing.xs)
             }
             HStack {
                 Text("Name")
@@ -499,37 +491,6 @@ private struct TeamMembersDetailView: View {
     private func clearDrafts() {
         teamNameDraft = ""
         teamDescriptionDraft = ""
-    }
-}
-
-// MARK: - Color Selection Component (shared)
-private struct ColorSelectionView: View {
-    let color: TeamColor
-    let isSelected: Bool
-    let onTap: () -> Void
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: 4) {
-                ZStack {
-                    Circle()
-                        .fill(color.color)
-                        .frame(width: 30, height: 30)
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, dynamicTypeSize: dynamicTypeSize))
-                            .foregroundColor(.white)
-                    }
-                }
-                Text(color.displayName)
-                    .font(.caption2)
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
     }
 }
 

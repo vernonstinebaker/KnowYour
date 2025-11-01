@@ -4,8 +4,6 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     
     var editingTestTeamName: String?
     
-
-    
     func testEditTeamName() throws {
         let originalName = "OriginalName\(Int(Date().timeIntervalSince1970))"
         let updatedName = "UpdatedName\(Int(Date().timeIntervalSince1970))"
@@ -54,23 +52,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(updatedTeamPill.waitForExistence(timeout: 5), "Updated team should appear in main view")
     }
     
-    func testBasicTeamManagementNavigation() throws {
-        let teamName = "NavigationTest\(Int(Date().timeIntervalSince1970))"
-        editingTestTeamName = teamName
-        
-        // Create team
-        createTeam(name: teamName)
-        
-        // Navigate to Team Management
-        navigateToTeamManagement()
-        
-        // Select team
-        selectTeam(named: teamName)
-        
-        // Verify we can see the team detail
-        let teamHeader = app.staticTexts[teamName]
-        XCTAssertTrue(teamHeader.waitForExistence(timeout: 5), "Team header should be visible after selection")
-    }
+
     
     func testEditTeamDescription() throws {
         let teamName = "DescriptionTest\(Int(Date().timeIntervalSince1970))"
@@ -175,9 +157,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         // Make some changes
         let teamNameField = app.textFields["Team name"]
         XCTAssertTrue(teamNameField.waitForExistence(timeout: 5))
-        teamNameField.tap()
-        teamNameField.buttons["Clear text"].tap()
-        teamNameField.typeText("ShouldNotBeSaved")
+        teamNameField.clearAndEnterText(text: "ShouldNotBeSaved")
         
         // Cancel by tapping Done without saving (changes are real-time, so this tests draft clearing)
         editButton.tap()

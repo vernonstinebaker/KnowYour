@@ -6,6 +6,7 @@ struct AddTeamView: View {
     let onSave: (Team) -> Void
     
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var name = ""
     @State private var teamDescription = ""
     @State private var selectedColor: TeamColor = .blue
@@ -27,34 +28,9 @@ struct AddTeamView: View {
                 }
 
                 Section("Team Color") {
-                    VStack(spacing: DesignTokens.Spacing.m) {
-                        // First row: Blue, Green, Orange, Red, Purple
-                        HStack(spacing: DesignTokens.Spacing.s) {
-                            ForEach([TeamColor.blue, TeamColor.green, TeamColor.orange, TeamColor.red, TeamColor.purple], id: \.self) { color in
-                                ColorSelectionView(
-                                    color: color,
-                                    isSelected: selectedColor == color
-                                ) {
-                                    selectedColor = color
-                                }
-                            }
-                            Spacer() // Ensures even spacing
-                        }
-
-                        // Second row: Yellow, Pink, Indigo, Teal, Mint
-                        HStack(spacing: DesignTokens.Spacing.s) {
-                            ForEach([TeamColor.yellow, TeamColor.pink, TeamColor.indigo, TeamColor.teal, TeamColor.mint], id: \.self) { color in
-                                ColorSelectionView(
-                                    color: color,
-                                    isSelected: selectedColor == color
-                                ) {
-                                    selectedColor = color
-                                }
-                            }
-                            Spacer() // Ensures even spacing
-                        }
+                    TeamColorSelectionView(selectedColor: selectedColor) { color in
+                        selectedColor = color
                     }
-                    .padding(.vertical, DesignTokens.Spacing.xs)
                 }
             }
             .padding(DesignTokens.Spacing.xxl)
@@ -111,39 +87,6 @@ ToolbarItem {
         
         onSave(team)
         dismiss()
-    }
-}
-
-// MARK: - Color Selection View
-private struct ColorSelectionView: View {
-    let color: TeamColor
-    let isSelected: Bool
-    let onTap: () -> Void
-    
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    
-    var body: some View {
-        Button(action: onTap) {
-            VStack(spacing: 4) {
-                ZStack {
-                    Circle()
-                        .fill(color.color)
-                        .frame(width: 30, height: 30)
-                    
-                    if isSelected {
-                        Image(systemName: "checkmark")
-                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, dynamicTypeSize: dynamicTypeSize))
-                            .foregroundColor(.white)
-                    }
-                }
-                
-                Text(color.displayName)
-                    .font(.caption2)
-                    .foregroundColor(.primary)
-                    .multilineTextAlignment(.center)
-            }
-        }
-        .buttonStyle(PlainButtonStyle())
     }
 }
 
