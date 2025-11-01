@@ -253,7 +253,7 @@ final class ExportImportIntegrationTests: KnowYourTeamUITestBase {
     private func addSpecificTestPerson(firstName: String, lastName: String) {
         // First check if we're in empty state and need to use the empty state button
         let emptyStateButton = app.buttons["empty.state.add.member.button"]
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         
         if emptyStateButton.waitForExistence(timeout: 3) {
             // Use empty state button
@@ -287,7 +287,7 @@ final class ExportImportIntegrationTests: KnowYourTeamUITestBase {
     private func addSpecificTestTeam(name: String) {
         // First check if we're in empty state and need to use the empty state button
         let emptyStateButton = app.buttons["empty.state.add.team.button"]
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         
         if emptyStateButton.waitForExistence(timeout: 3) {
             // Use empty state button
@@ -304,11 +304,11 @@ final class ExportImportIntegrationTests: KnowYourTeamUITestBase {
         if addTeamMenuItem.waitForExistence(timeout: 3) {
             addTeamMenuItem.tap()
             
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             if teamNameField.waitForExistence(timeout: 3) {
                 teamNameField.typeText(name)
                 
-                let saveButton = app.buttons["Save"]
+                let saveButton = app.buttons["add.team.save.button"]
                 if saveButton.waitForExistence(timeout: 3) {
                     saveButton.tap()
                 }

@@ -10,7 +10,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test main screen elements have accessibility labels
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             // Label may be "Add" per current UI; accept either
             XCTAssertTrue(["Add Person", "Add"].contains(addButton.label), "Add button should have an accessible label")
@@ -41,7 +41,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Navigate to add person form
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             addButton.tap()
             
@@ -76,7 +76,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test that buttons have proper accessibility traits
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             // Verify button can be activated
             XCTAssertTrue(addButton.isHittable, "Add button should be hittable")
@@ -117,7 +117,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test that UI remains functional at largest text sizes
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             XCTAssertTrue(addButton.isHittable, "Add button should remain functional at largest text size")
             
@@ -139,7 +139,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test that UI adapts to accessibility text sizes
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             XCTAssertTrue(addButton.exists, "UI should support accessibility text sizes")
             XCTAssertTrue(addButton.isHittable, "Button should remain interactive at accessibility sizes")
@@ -153,7 +153,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test that contrast is maintained
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             // Verify button is still tappable and visible
             XCTAssertTrue(addButton.isEnabled, "Button should remain enabled in high contrast")
@@ -169,7 +169,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test that animations are disabled
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             // Since animations are disabled, interactions should be immediate
             addButton.tap()
@@ -194,7 +194,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test focus management in forms
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             addButton.tap()
             
@@ -227,7 +227,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test that interactive elements meet 44x44 minimum size
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             let frame = addButton.frame
             XCTAssertGreaterThanOrEqual(frame.width, 44, "Interactive elements should be at least 44pt wide")
@@ -295,7 +295,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test that elements have names suitable for voice control
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             let label = addButton.label
             XCTAssertTrue(label.contains("Add") || label.contains("Plus") || label.contains("New"), 
@@ -319,7 +319,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Navigate to form to test validation
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             addButton.tap()
             
@@ -351,7 +351,7 @@ final class AccessibilityComplianceTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Test complete add person workflow for accessibility
-        let addButton = app.otherElements["add.person.button"]
+        let addButton = app.otherElements["plus.menu.button"]
         if addButton.waitForExistence(timeout: 10) {
             XCTAssertTrue(addButton.isHittable, "Add button should be accessible")
             addButton.tap()

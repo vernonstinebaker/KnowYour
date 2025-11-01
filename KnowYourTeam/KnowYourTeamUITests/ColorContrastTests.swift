@@ -18,7 +18,7 @@ final class ColorContrastTests: XCTestCase {
         }
 
         // Test button contrast
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible")
         XCTAssertTrue(addButton.isHittable, "Add button should have sufficient contrast in light mode")
     }
@@ -30,7 +30,7 @@ final class ColorContrastTests: XCTestCase {
         app.launch()
 
         // Verify contrast in dark mode
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible in dark mode")
         XCTAssertTrue(addButton.isHittable, "Add button should maintain contrast in dark mode")
 
@@ -49,7 +49,7 @@ final class ColorContrastTests: XCTestCase {
         app.launch()
 
         // Verify that UI elements are accessible without color cues
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be accessible without color cues")
 
         // Check that buttons have proper labels/hints for accessibility
@@ -64,7 +64,7 @@ final class ColorContrastTests: XCTestCase {
         app.launch()
 
         // Test that elements maintain visibility
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible")
 
         // Verify button remains functional
@@ -79,7 +79,7 @@ final class ColorContrastTests: XCTestCase {
         app.launch()
 
         // Verify buttons are still visible and functional
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Buttons should remain visible")
         XCTAssertTrue(addButton.isEnabled, "Buttons should remain functional")
 

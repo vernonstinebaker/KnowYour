@@ -66,7 +66,7 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
         
         // Create test data in the main window
         if !app.buttons["person.MultiWindow"].firstMatch.exists {
-            let addButton = app.buttons["add.person.button"]
+            let addButton = app.buttons["plus.menu.button"]
             XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be available")
             
             addButton.tap()

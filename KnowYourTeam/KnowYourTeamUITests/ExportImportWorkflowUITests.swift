@@ -35,7 +35,7 @@ let emptyStateNoTeams = app.descendants(matching: .other).element(matching: empt
 let emptyNoMembersPredicate = NSPredicate(format: "identifier == 'empty.state.no.members'")
 let emptyStateNoMembers = app.descendants(matching: .other).element(matching: emptyNoMembersPredicate)
 
-let addButtonPredicate = NSPredicate(format: "identifier == 'add.person.button'")
+let addButtonPredicate = NSPredicate(format: "identifier == 'plus.menu.button'")
 let floatingAddButton = app.descendants(matching: .button).element(matching: addButtonPredicate)
 
 let moreActionsPredicate = NSPredicate(format: "label == 'More actions menu'")
@@ -65,12 +65,12 @@ if emptyStateNoTeams.exists || emptyStateNoMembers.exists {
     XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add Team button should exist in empty state")
     addTeamButton.tap()
     
-    let teamNameField = app.textFields["Team Name"]
+    let teamNameField = app.textFields["add.team.name.field"]
     XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should appear")
     teamNameField.tap()
     teamNameField.typeText("Test Team")
     
-    let saveButton = app.buttons["Save"].firstMatch
+    let saveButton = app.buttons["add.team.save.button"]
     XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
     saveButton.tap()
     
@@ -89,7 +89,7 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
         let gridView = app.otherElements["team.grid"]
         let emptyStateNoTeams = app.otherElements["empty.state.no.teams"]
         let emptyStateNoMembers = app.otherElements["empty.state.no.members"]
-        let floatingAddButton = app.buttons["add.person.button"]
+        let floatingAddButton = app.buttons["plus.menu.button"]
         
         // Try to establish baseline - either grid exists or we're in empty state
         var mainViewLoaded = false
@@ -101,12 +101,12 @@ XCTAssertTrue(moreActionsButton.waitForExistence(timeout: 5), "More actions menu
             XCTAssertTrue(addTeamButton.waitForExistence(timeout: 3), "Add Team button should exist in empty state")
             addTeamButton.tap()
             
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
             teamNameField.tap()
             teamNameField.typeText("Test Team")
             
-            let saveTeamButton = app.buttons["Save"].firstMatch
+            let saveTeamButton = app.buttons["add.team.save.button"]
             XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 3), "Save button should exist")
             saveTeamButton.tap()
             

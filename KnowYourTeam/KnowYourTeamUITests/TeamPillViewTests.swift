@@ -175,7 +175,7 @@ final class TeamPillViewUITests: KnowYourTeamUITestBase {
     
     func testTeamPillWithLongName() throws {
         // Create a team with a long name
-        let floatingAddButton = app.buttons["add.person.button"]
+        let floatingAddButton = app.buttons["plus.menu.button"]
         if !floatingAddButton.waitForExistence(timeout: 5) {
             let addTeamButton = app.buttons["empty.state.add.team.button"]
             XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10))
@@ -188,12 +188,12 @@ final class TeamPillViewUITests: KnowYourTeamUITestBase {
             }
         }
         
-        let teamNameField = app.textFields["Team Name"]
+        let teamNameField = app.textFields["add.team.name.field"]
         if teamNameField.waitForExistence(timeout: 3) {
             teamNameField.tap()
             teamNameField.typeText("Really Long Team Name That Should Truncate Properly")
             
-            let saveButton = app.buttons["Save"].firstMatch
+            let saveButton = app.buttons["add.team.save.button"]
             if saveButton.waitForExistence(timeout: 3) {
                 saveButton.tap()
             }
@@ -210,19 +210,19 @@ final class TeamPillViewUITests: KnowYourTeamUITestBase {
         let app = XCUIApplication()
         app.launch()
         
-        let floatingAddButton = app.buttons["add.person.button"]
+        let floatingAddButton = app.buttons["plus.menu.button"]
         if !floatingAddButton.waitForExistence(timeout: 5) {
             // Add a team
             let addTeamButton = app.buttons["empty.state.add.team.button"]
             XCTAssertTrue(addTeamButton.waitForExistence(timeout: 10))
             addTeamButton.tap()
             
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             XCTAssertTrue(teamNameField.waitForExistence(timeout: 3))
             teamNameField.tap()
             teamNameField.typeText("Engineering")
             
-            let saveButton = app.buttons["Save"].firstMatch
+            let saveButton = app.buttons["add.team.save.button"]
             XCTAssertTrue(saveButton.waitForExistence(timeout: 3))
             saveButton.tap()
         }
@@ -238,7 +238,7 @@ final class TeamPillViewUITests: KnowYourTeamUITestBase {
         let teamPills = app.buttons.matching(identifier: "team.pill")
         if teamPills.count < 2 {
             // Add another team
-            let floatingAddButton = app.buttons["add.person.button"]
+            let floatingAddButton = app.buttons["plus.menu.button"]
             if floatingAddButton.waitForExistence(timeout: 5) {
                 floatingAddButton.tap()
                 
@@ -246,12 +246,12 @@ final class TeamPillViewUITests: KnowYourTeamUITestBase {
                 if addTeamMenuItem.waitForExistence(timeout: 3) {
                     addTeamMenuItem.tap()
                     
-                    let teamNameField = app.textFields["Team Name"]
+                    let teamNameField = app.textFields["add.team.name.field"]
                     if teamNameField.waitForExistence(timeout: 3) {
                         teamNameField.tap()
                         teamNameField.typeText("Design")
                         
-                        let saveButton = app.buttons["Save"].firstMatch
+                        let saveButton = app.buttons["add.team.save.button"]
                         if saveButton.waitForExistence(timeout: 3) {
                             saveButton.tap()
                         }

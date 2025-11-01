@@ -46,7 +46,7 @@ class KnowYourTeamUITestBase: XCTestCase {
         let fullName = "\(firstName) \(lastName)"
         personNameToDelete = fullName
         
-        let floatingAddButton = app.buttons["add.person.button"]
+        let floatingAddButton = app.buttons["plus.menu.button"]
 
         if floatingAddButton.waitForExistence(timeout: 5) {
             XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
@@ -90,7 +90,7 @@ class KnowYourTeamUITestBase: XCTestCase {
             let addTeamNavigationBar = app.navigationBars["Add Team"]
             XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: 3), "Add Team sheet should appear")
 
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team Name field should exist")
             teamNameField.tap()
             teamNameField.typeText("Test Team")
@@ -112,17 +112,29 @@ class KnowYourTeamUITestBase: XCTestCase {
     // MARK: - Team Management Helper Methods
     
     func createTeam(name: String) {
-        let addButton = app.buttons["add.person.button"]
-        addButton.tap()
+        let floatingAddButton = app.buttons["plus.menu.button"]
+
+        if floatingAddButton.waitForExistence(timeout: 5) {
+            // When data exists, use the floating add button menu
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
+            floatingAddButton.tap()
+            
+            Thread.sleep(forTimeInterval: 1) // Allow time for menu to appear
+            let addTeamMenuItem = app.buttons["Add Team"].firstMatch
+            XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 3), "Add Team menu item should appear")
+            addTeamMenuItem.tap()
+        } else {
+            // When no data exists, use the empty state add team button
+            let emptyStateAddTeamButton = app.buttons["empty.state.add.team.button"]
+            emptyStateAddTeamButton.tap()
+        }
         
-        let addTeamMenuItem = app.buttons["Add Team"].firstMatch
-        addTeamMenuItem.tap()
-        
-        let teamNameField = app.textFields["Team Name"]
+        let teamNameField = app.textFields["add.team.name.field"]
         teamNameField.tap()
         teamNameField.typeText(name)
         
-        let saveButton = app.buttons["Save"].firstMatch
+        let saveButton = app.buttons["add.team.save.button"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should exist")
         saveButton.tap()
     }
     
@@ -183,9 +195,19 @@ class KnowYourTeamUITestBase: XCTestCase {
             }
         }
     }
+
     
     // MARK: - Navigation Helper Methods
     
+    func navigateToMainGrid() {
+        for _ in 0..<5 {
+            if app.otherElements["team.grid"].exists {
+                return
+            }
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+        }
+    }
+
     func navigateBackToGrid() {
         let backButton = app.navigationBars.buttons.firstMatch
         if backButton.exists {
@@ -197,14 +219,14 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
     
     func addTestTeam(name: String) {
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         addButton.tap()
         
         let addTeamMenuItem = app.buttons["Add Team"].firstMatch
         if addTeamMenuItem.waitForExistence(timeout: 3) {
             addTeamMenuItem.tap()
             
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             if teamNameField.waitForExistence(timeout: 3) {
                 teamNameField.tap()
                 teamNameField.typeText(name)
@@ -240,17 +262,14 @@ class KnowYourTeamUITestBase: XCTestCase {
     /// This helper will first check for the empty state button and tap it if available.
     /// If not, it will fall back to using the floating action button.
     ///
-    /// - Parameters:
-    ///   - app: The `XCUIApplication` instance.
-    ///   - appearTimeout: The timeout duration for waiting for the sheet to appear.
-    func openAddTeamSheet(app: XCUIApplication, appearTimeout: TimeInterval = 10) {
+    func openAddTeamSheet() {
         // 1) Use empty-state Add Team button when no teams exist
         let emptyStateAddTeam = app.buttons["empty.state.add.team.button"]
         if emptyStateAddTeam.waitForExistence(timeout: 3) {
             emptyStateAddTeam.tap()
         } else {
             // 2) Use floating add button menu when teams already exist
-            let floatingAddButton = app.buttons["add.person.button"]
+            let floatingAddButton = app.buttons["plus.menu.button"]
             XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 10), "Floating add button should exist when teams are present")
             floatingAddButton.tap()
 
@@ -261,15 +280,14 @@ class KnowYourTeamUITestBase: XCTestCase {
 
         // Verify the Add Team form appears
         let teamNameField = app.textFields["add.team.name.field"]
-        XCTAssertTrue(teamNameField.waitForExistence(timeout: appearTimeout), "Add Team form should appear with team name field")
+        XCTAssertTrue(teamNameField.waitForExistence(timeout: 10), "Add Team form should appear with team name field")
     }
 
     /// Ensures at least one team exists for tests that require a pre-existing team.
     ///
     /// If no teams are present (empty state), this function will create a new team named "Initial Team".
     ///
-    /// - Parameter app: The `XCUIApplication` instance.
-    func seedInitialTeamIfNeeded(app: XCUIApplication) {
+    func seedInitialTeamIfNeeded() {
         let emptyStateNoTeams = app.otherElements["empty.state.no.teams"]
         if emptyStateNoTeams.waitForExistence(timeout: 5) {
             let addTeamButton = app.buttons["empty.state.add.team.button"]
@@ -290,6 +308,80 @@ class KnowYourTeamUITestBase: XCTestCase {
             XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Grid should appear after adding team")
         }
     }
+    
+    func navigateToTeamManagement() {
+        if app.buttons["team.management.view.archived"].exists {
+            return
+        }
+
+        let moreActionsMenu = app.navigationBars.buttons["More actions menu"]
+        XCTAssertTrue(moreActionsMenu.waitForExistence(timeout: 5), "More actions menu should exist")
+        moreActionsMenu.tap()
+        
+        let manageTeamsButton = app.buttons["Manage Teams"]
+        XCTAssertTrue(manageTeamsButton.waitForExistence(timeout: 5), "Manage Teams button should appear")
+        manageTeamsButton.tap()
+        
+        // Allow time for navigation to complete
+        Thread.sleep(forTimeInterval: 1)
+        
+        // Wait for navigation to complete by checking for team management elements
+        let viewArchivedButton = app.buttons["team.management.view.archived"]
+        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: 5), "Should navigate to team management view")
+    }
+    
+    func navigateToArchivedTeams() {
+        navigateToTeamManagement()
+        
+        let viewArchivedButton = app.buttons["team.management.view.archived"]
+        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: 5), "View Archived Teams button should be available")
+        viewArchivedButton.tap()
+        
+        // On iOS, archived teams opens as a sheet, so look for the navigation title instead
+        let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
+        XCTAssertTrue(archivedTeamsNavigationBar.waitForExistence(timeout: 5), "Archived Teams sheet should open")
+    }
+    
+    func selectTeam(named teamName: String) -> String {
+        // Look for team by accessibility label containing the team name
+        let teamButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@ AND (label CONTAINS[c] 'Open' OR label CONTAINS[c] 'Select')", teamName)).firstMatch
+        XCTAssertTrue(teamButton.waitForExistence(timeout: 10), "Team '\(teamName)' should be visible in team management")
+        
+        let identifier = teamButton.identifier
+        let components = identifier.components(separatedBy: ".")
+        let teamId = components.last!
+        
+        teamButton.tap()
+        
+        return teamId
+    }
+    
+    func archiveTeam(named teamName: String) -> String {
+        navigateToTeamManagement()
+        let teamId = selectTeam(named: teamName)
+        
+        let editButton = app.buttons["team.management.edit.button"]
+        XCTAssertTrue(editButton.waitForExistence(timeout: 5))
+        editButton.tap()
+        
+        let archiveButton = app.buttons["team.management.archive.button"]
+        XCTAssertTrue(archiveButton.waitForExistence(timeout: 5))
+        archiveButton.tap()
+        
+        let archiveAlert = app.alerts["Archive Team?"]
+        XCTAssertTrue(archiveAlert.waitForExistence(timeout: 5))
+        let confirmArchive = archiveAlert.buttons["Archive"]
+        confirmArchive.tap()
+        
+        // On iPhone (compact), the sheet dismisses automatically after archiving
+        // On iPad/macOS, we need to tap Done to exit edit mode
+        if app.navigationBars.buttons["Done"].waitForExistence(timeout: 2) {
+            app.navigationBars.buttons["Done"].tap()
+        }
+        // If Done doesn't exist, the sheet was already dismissed
+        return teamId
+    }
+        
 }
 
 extension XCUIElement {

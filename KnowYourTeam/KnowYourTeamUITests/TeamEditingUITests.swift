@@ -24,6 +24,9 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         XCTAssertEqual(editButton.label, "Edit", "Edit button should show 'Edit' initially")
         editButton.tap()
         
+        // Wait for edit mode to activate
+        Thread.sleep(forTimeInterval: 0.5)
+        
         // Verify we're in edit mode
         XCTAssertEqual(editButton.label, "Done", "Edit button should show 'Done' when editing")
         
@@ -33,8 +36,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         
         // Clear and enter new name
         teamNameField.tap()
-        teamNameField.buttons["Clear text"].tap() // Clear existing text
-        teamNameField.typeText(updatedName)
+        teamNameField.clearAndEnterText(text: updatedName)
         
         // Tap Done to exit edit mode
         editButton.tap()
@@ -50,6 +52,24 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         let updatedTeamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", updatedName)).firstMatch
         XCTAssertTrue(updatedTeamPill.waitForExistence(timeout: 5), "Updated team should appear in main view")
+    }
+    
+    func testBasicTeamManagementNavigation() throws {
+        let teamName = "NavigationTest\(Int(Date().timeIntervalSince1970))"
+        editingTestTeamName = teamName
+        
+        // Create team
+        createTeam(name: teamName)
+        
+        // Navigate to Team Management
+        navigateToTeamManagement()
+        
+        // Select team
+        selectTeam(named: teamName)
+        
+        // Verify we can see the team detail
+        let teamHeader = app.staticTexts[teamName]
+        XCTAssertTrue(teamHeader.waitForExistence(timeout: 5), "Team header should be visible after selection")
     }
     
     func testEditTeamDescription() throws {
@@ -270,27 +290,5 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         XCTAssertFalse(teamPill.exists, "Archived team should not appear as team pill")
     }
     
-    // MARK: - Helper Methods
-    
-    private func navigateToTeamManagement() {
-        app.navigationBars.buttons["More actions menu"].tap()
-        app.buttons["Manage Teams"].tap()
-        
-        // Wait for team management elements to be available
-        let manageTeamsButton = app.buttons["Manage Teams"]
-        XCTAssertFalse(manageTeamsButton.exists, "Should be in team management view")
-        
-        // Look for team management interface elements
-        let addTeamButton = app.buttons["team.management.add.team"]
-        if !addTeamButton.waitForExistence(timeout: 5) {
-            // Fallback: just wait for navigation to complete
-            Thread.sleep(forTimeInterval: 1)
-        }
-    }
-    
-    private func selectTeam(named teamName: String) {
-        let teamButton = app.buttons.staticTexts[teamName]
-        XCTAssertTrue(teamButton.waitForExistence(timeout: 5), "Team '\(teamName)' should be visible in management view")
-        teamButton.tap()
-    }
+
 }

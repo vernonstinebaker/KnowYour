@@ -5,31 +5,15 @@ class TeamCreationAndSelectionUITests: KnowYourTeamUITestBase {
     func testCreateAndSelectTeam() throws {
         let teamName = "SimpleTest\(Int(Date().timeIntervalSince1970))"
         
-        // Handle both possible app states: empty state or with existing data
-        let emptyStateAddTeamButton = app.buttons["empty.state.add.team.button"]
-        if emptyStateAddTeamButton.waitForExistence(timeout: 5) {
-            // App is in empty state - use the splash screen button
-            emptyStateAddTeamButton.tap()
-        } else {
-            // App has data - use the floating add menu
-            let floatingAddButton = app.buttons["add.person.button"]
-            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
-            floatingAddButton.tap()
-            
-            let addTeamMenuItem = app.buttons["Add Team"].firstMatch
-            XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: 5), "Add Team menu should appear")
-            addTeamMenuItem.tap()
-        }
+        // Open add team sheet (handles both empty state and existing data cases)
+        openAddTeamSheet()
         
-        let teamNameField = app.textFields["Team Name"]
-        let altTeamNameField = app.textFields["add.team.name.field"]
+        let teamNameField = app.textFields["add.team.name.field"]
+        XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team name field should be visible")
+        teamNameField.tap()
+        teamNameField.typeText(teamName)
         
-        let targetField = teamNameField.exists ? teamNameField : altTeamNameField
-        XCTAssertTrue(targetField.waitForExistence(timeout: 5), "Team name field should be visible")
-        targetField.tap()
-        targetField.typeText(teamName)
-        
-        let saveButton = app.buttons["Save"].firstMatch
+        let saveButton = app.buttons["add.team.save.button"]
         XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
         saveButton.tap()
         

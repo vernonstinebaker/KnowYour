@@ -10,7 +10,7 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         ensureMinimumDataExists()
 
         // Navigate to add person form
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
         addButton.tap()
 
@@ -64,7 +64,7 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         ensureMinimumDataExists()
 
         // Add a person for navigation test
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
         addButton.tap()
 
@@ -111,7 +111,7 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         // Ensure we have minimum data so the floating add button appears
         ensureMinimumDataExists()
 
-        let addButton = app.buttons["add.person.button"]
+        let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")
 
         // Focus the button (simulate tab to it)

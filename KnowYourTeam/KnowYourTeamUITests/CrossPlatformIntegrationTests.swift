@@ -18,7 +18,7 @@ class CrossPlatformIntegrationTests: KnowYourTeamUITestBase {
         // Ensure we start with clean state
         if !app.buttons["person.CrossPlatform"].firstMatch.exists {
             // Test complete person creation workflow that should work identically on both platforms
-            let addButton = app.buttons["add.person.button"]
+            let addButton = app.buttons["plus.menu.button"]
             XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be available on both platforms")
             
             addButton.tap()
@@ -49,7 +49,7 @@ class CrossPlatformIntegrationTests: KnowYourTeamUITestBase {
             }
             
             // Test save functionality
-            let saveButton = app.buttons["Save"].firstMatch
+            let saveButton = app.buttons["add.team.save.button"]
             XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should be available on both platforms")
             XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled after valid input")
             
@@ -70,7 +70,7 @@ class CrossPlatformIntegrationTests: KnowYourTeamUITestBase {
         
         // Test team creation workflow that should be consistent across platforms
         if !app.buttons["team.CrossPlatform.Test.Team"].firstMatch.exists {
-            let addButton = app.buttons["add.person.button"]
+            let addButton = app.buttons["plus.menu.button"]
             addButton.tap()
             
             let addTeamMenuItem = app.buttons["Add Team"].firstMatch
@@ -78,7 +78,7 @@ class CrossPlatformIntegrationTests: KnowYourTeamUITestBase {
             
             addTeamMenuItem.tap()
             
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             XCTAssertTrue(teamNameField.waitForExistence(timeout: 3), "Team creation form should work on both platforms")
             teamNameField.tap()
             teamNameField.typeText("CrossPlatform Test Team")
@@ -89,7 +89,7 @@ class CrossPlatformIntegrationTests: KnowYourTeamUITestBase {
                 descriptionField.typeText("Testing cross-platform functionality")
             }
             
-            let saveButton = app.buttons["Save"].firstMatch
+            let saveButton = app.buttons["add.team.save.button"]
             XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save team should work on both platforms")
             XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled for valid team data")
             
@@ -112,7 +112,7 @@ class CrossPlatformIntegrationTests: KnowYourTeamUITestBase {
             ensureMinimumDataExists()
             
             // Add a second person to test data persistence
-            let addButton = app.buttons["add.person.button"]
+            let addButton = app.buttons["plus.menu.button"]
             addButton.tap()
             
             let addPersonMenuItem = app.buttons["Add Person"].firstMatch

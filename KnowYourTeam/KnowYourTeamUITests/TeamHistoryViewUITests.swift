@@ -101,22 +101,22 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
     private func ensurePersonWithTeamHistory(personFirstName: String) {
         // 1. Create Team Alpha if it doesn't exist
         if !app.staticTexts["Alpha"].exists {
-            app.buttons["add.person.button"].tap()
+            app.buttons["plus.menu.button"].tap()
             app.buttons["Add Team"].tap()
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             teamNameField.tap()
             teamNameField.typeText("Alpha")
-            app.buttons["Save"].tap()
+            app.buttons["add.team.save.button"].tap()
         }
 
         // 2. Create Team Omega if it doesn't exist
         if !app.staticTexts["Omega"].exists {
-            app.buttons["add.person.button"].tap()
+            app.buttons["plus.menu.button"].tap()
             app.buttons["Add Team"].tap()
-            let teamNameField = app.textFields["Team Name"]
+            let teamNameField = app.textFields["add.team.name.field"]
             teamNameField.tap()
             teamNameField.typeText("Omega")
-            app.buttons["Save"].tap()
+            app.buttons["add.team.save.button"].tap()
         }
 
         // 3. Create the person

@@ -2,6 +2,8 @@ import XCTest
 
 final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
+    var testTeamName: String?
+
     func testShareProfileButtonExists() throws {
         app.launch()
 
@@ -131,5 +133,61 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(shareButton.exists, "Share button should exist to export related data")
     }
 
+    func testPreserveTeamDataFromArchive() throws {
+        createTeam(name: "TempTeam-\(UUID().uuidString)")
+
+        let teamName = "DataPreservation\(Int(Date().timeIntervalSince1970))"
+        testTeamName = teamName
+        
+        // Create team
+        createTeam(name: teamName)
+        
+        // Add a person to the team
+        let personName = createUniqueUser(firstName: "Archive", lastName: "Member", jobTitle: "Tester")
+        
+        // Navigate to team management and add person to team
+        navigateToTeamManagement()
+        selectTeam(named: teamName)
+        
+        // Add person to team
+        let addMemberButton = app.buttons["team.management.add.member.existing"]
+        XCTAssertTrue(addMemberButton.waitForExistence(timeout: 5))
+        addMemberButton.tap()
+        
+        let personRow = app.tables.cells.staticTexts[personName]
+        XCTAssertTrue(personRow.waitForExistence(timeout: 5))
+        personRow.tap()
+        
+        let doneButton = app.buttons["Done"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
+        doneButton.tap()
+        
+        // Verify person was added to team (appears in members list)
+        let memberText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
+        XCTAssertTrue(memberText.waitForExistence(timeout: 5), "Person should be visible as team member")
+        
+        // Archive the team
+        archiveTeam(named: teamName)
+        
+        // Navigate back to main view and then to person's profile
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        
+        let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
+        let personCard = app.buttons["person.\(personIdentifier)"]
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5))
+        personCard.tap()
+        
+        // Check Teams tab to verify team appears in history
+        let teamsTab = app.buttons["profile.tab.teams"]
+        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5))
+        teamsTab.tap()
+        
+        // Verify team appears in archived section
+        let archivedTeamsTitle = app.staticTexts["team.history.archived.title"]
+        XCTAssertTrue(archivedTeamsTitle.waitForExistence(timeout: 3), "Archived team should appear in person's team history")
+        
+        let archivedTeamRow = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
+        XCTAssertTrue(archivedTeamRow.exists, "Archived team should be visible in person's team history")
+    }
 
 }

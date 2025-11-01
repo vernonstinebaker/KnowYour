@@ -13,7 +13,7 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
             emptyStateAddButton.tap()
         } else {
             // App has data - use the floating add menu
-            let floatingAddButton = app.buttons["add.person.button"]
+            let floatingAddButton = app.buttons["plus.menu.button"]
             XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
             floatingAddButton.tap()
             
@@ -62,7 +62,7 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
             emptyStateAddButton.tap()
         } else {
             // App has data - use the floating add menu
-            let floatingAddButton = app.buttons["add.person.button"]
+            let floatingAddButton = app.buttons["plus.menu.button"]
             XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
             floatingAddButton.tap()
             

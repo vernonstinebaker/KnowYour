@@ -46,76 +46,21 @@ private struct TeamManagementSplitView: View {
     @State private var showingArchivedTeamsView = false
 
     var body: some View {
-        NavigationSplitView {
-            sidebar
-        } detail: {
-            if let id = selectedTeamId, teamService.team(for: id) != nil {
-                TeamMembersDetailView(teamId: id)
-            } else {
-                selectTeamPlaceholder
-            }
-        }
-        .onAppear { updateDisplayedTeams(); if selectedTeamId == nil { selectedTeamId = teamService.selectedTeamId ?? displayedTeams.first?.id } }
-        .onChange(of: searchText) { updateDisplayedTeams() }
-        .onChange(of: teamService.teams) { updateDisplayedTeams() }
-        .onChange(of: selectedTeamId) { _, newId in if teamService.selectedTeamId != newId { teamService.selectTeam(id: newId) } }
-        .onChange(of: teamService.selectedTeamId) { _, newId in if selectedTeamId != newId { selectedTeamId = newId } }
-        .sheet(isPresented: $showingAddTeamSheet) {
-            AddTeamView { newTeam in
-                teamService.addTeam(newTeam)
-                selectedTeamId = newTeam.id
-                teamService.selectTeam(id: newTeam.id)
-            }
-        }
-        .sheet(isPresented: $showingArchivedTeamsView) {
-            ArchivedTeamsView()
-                .environmentObject(teamService)
-                .frame(minWidth: 500, idealWidth: 600, maxWidth: 800, minHeight: 400, idealHeight: 500, maxHeight: 700)
-        }
+        NavigationSplitView(sidebar: { sidebar }, detail: { detail })
+            .accessibilityIdentifier("team.management.root")
+            .navigationSplitViewColumnWidth(min: 280, ideal: 320)
     }
 
     private var sidebar: some View {
-        VStack(spacing: 0) {
-            if !displayedTeams.isEmpty {
-                HStack {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundStyle(.secondary)
-                    TextField("Search teams…", text: $searchText)
-                        .textFieldStyle(.plain)
-                }
-                .padding(.horizontal, DesignTokens.Spacing.m)
-                .padding(.vertical, DesignTokens.Spacing.s)
-            }
-            if displayedTeams.isEmpty {
-                EmptyStateComponent(configuration: .managementNoTeams())
-            } else {
-                teamList
-            }
+        teamList
+    }
 
-            Divider()
-            VStack(spacing: 0) {
-                Button { showingAddTeamSheet = true } label: {
-                    HStack { Image(systemName: "plus"); Text("Add Team") }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(.regularMaterial)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("team.management.add.team")
-
-                Divider()
-
-                Button { showingArchivedTeamsView = true } label: {
-                    HStack { Image(systemName: "archivebox"); Text("View Archived Teams") }
-                        .frame(maxWidth: .infinity)
-                        .padding()
-                        .background(.regularMaterial)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("team.management.view.archived")
-            }
+    private var detail: some View {
+        if let selectedTeamId = selectedTeamId {
+            AnyView(TeamMembersDetailView(teamId: selectedTeamId))
+        } else {
+            AnyView(selectTeamPlaceholder)
         }
-        .navigationSplitViewColumnWidth(min: 280, ideal: 320)
     }
 
     private var teamList: some View {
@@ -233,6 +178,7 @@ private struct TeamManagementStackView: View {
                 .accessibilityIdentifier("team.management.view.archived")
             }
         }
+        .accessibilityIdentifier("team.management.root")
         .onAppear { updateDisplayedTeams() }
         .onChange(of: searchText) { updateDisplayedTeams() }
         .onChange(of: teamService.teams) { updateDisplayedTeams() }
