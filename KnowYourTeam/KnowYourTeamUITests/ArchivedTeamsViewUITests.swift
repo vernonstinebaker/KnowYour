@@ -79,45 +79,94 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     }
     
     func testDataConsistencyForArchivedTeams() throws {
-        app.launch()
+        // Given: Start with a clean state on main grid
+        ensureMainGridView()
         
-        // Create test data that could be archived
-        if !app.buttons["person.Archive"].firstMatch.exists {
-            ensureMinimumDataExists()
+        // Create a person first who can be added to a team
+        let personName = createUniqueUser(firstName: "Archive", lastName: "Tester", jobTitle: "Test Engineer")
+        
+        // Navigate to team management
+        navigateToTeamManagement()
+        
+        // Create a team through the team management interface
+        let teamName = "Archive Consistency Test"
+        
+        // Tap "Add Team" button
+        let addTeamButton = app.buttons["team.management.add.team"]
+        XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add Team button should be available in team management")
+        addTeamButton.tap()
+        
+        // Fill in team name
+        let teamNameField = app.textFields["add.team.name.field"]
+        XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team name field should appear")
+        teamNameField.tap()
+        teamNameField.typeText(teamName)
+        
+        // Save the team
+        let saveButton = app.buttons["Save"]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
+        saveButton.tap()
+        
+        // Now add the existing person to this team
+        // Select the team we just created
+        let teamSelectButton = app.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'team.management.team.select' AND label CONTAINS[c] %@", teamName)).firstMatch
+        XCTAssertTrue(teamSelectButton.waitForExistence(timeout: 5), "Team should be selectable in team management")
+        teamSelectButton.tap()
+        
+        // Add existing person to team
+        let addExistingButton = app.buttons["team.management.add.member.existing"]
+        XCTAssertTrue(addExistingButton.waitForExistence(timeout: 5), "Add existing person button should be available")
+        addExistingButton.tap()
+        
+        // Select the person from the list
+        let personCell = app.tables.cells.staticTexts[personName]
+        XCTAssertTrue(personCell.waitForExistence(timeout: 5), "Person should be available to add to team")
+        
+        // First, tap on the person row to select them (this toggles the selection)
+        personCell.tap()
+        
+        // After selecting the person, there should be an "Add (1)" button to confirm
+        let addMembersButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Add (1)' OR label CONTAINS[c] 'Add' AND label CONTAINS[c] '1'")).firstMatch
+        if addMembersButton.waitForExistence(timeout: 5) {
+            addMembersButton.tap()
+        } else {
+            // Fallback: look for generic Add button
+            let genericAddButton = app.buttons["Add"]
+            XCTAssertTrue(genericAddButton.waitForExistence(timeout: 2), "Add button should appear after selecting a person")
+            genericAddButton.tap()
         }
         
-        // Test that main view data remains consistent
-        let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Main view should remain accessible")
+        // Wait for the sheet to dismiss and return to team management
+        Thread.sleep(forTimeInterval: 1)
         
-        // Test person data accessibility for archived team functionality
-        let personCard = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person cards should remain accessible for team management")
+        // Navigate back to main grid to verify the setup
+        navigateBackToGrid()
         
-        // Test profile navigation still works
+        // Verify person appears in main view
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person should be visible in main view after being added to team")
+        
+        // Now archive the team (which should include the person association)
+        let teamId = archiveTeam(named: teamName)
+        
+        // Then: The archived team should no longer be visible on the main grid
+        let archivedTeamPill = app.buttons["team.pill.\(teamId)"]
+        XCTAssertFalse(archivedTeamPill.exists, "Archived team should not be visible on the main grid")
+
+        // And: The person should still be visible and accessible
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card should remain after team is archived")
+
+        // And: The person's profile should still be accessible
         personCard.tap()
         
-        let profileView = app.otherElements["person.profile.root"]
-        XCTAssertTrue(profileView.waitForExistence(timeout: 5), "Profile should remain accessible for team association")
+        let profileView = app.buttons["profile.tab.overview"]
+        XCTAssertTrue(profileView.waitForExistence(timeout: 5), "Profile should remain accessible after team is archived")
         
-        // Test Teams tab accessibility (relevant for archived team management)
-        let teamsTab = app.buttons["profile.tab.teams"]
-        if teamsTab.exists {
-            XCTAssertFalse(teamsTab.label.isEmpty, "Teams tab should have accessible label")
-            
-            teamsTab.tap()
-            
-            // Test teams content accessibility
-            let teamsContent = app.otherElements["profile.teams.content"]
-            XCTAssertTrue(teamsContent.waitForExistence(timeout: 3), "Teams content should be accessible")
-        }
+        // Navigate back to main grid to complete the test
+        navigateBackToGrid()
         
-        // Navigate back to main view
-        let backButton = app.navigationBars.buttons.firstMatch
-        if backButton.exists {
-            backButton.tap()
-            
-            XCTAssertTrue(gridView.waitForExistence(timeout: 3), "Should return to consistent main view")
-        }
+        // Verify we're back at main grid
+        let gridView = app.otherElements["team.grid"]
+        XCTAssertTrue(gridView.waitForExistence(timeout: 3), "Should return to main view")
     }
 }

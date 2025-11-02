@@ -1,7 +1,12 @@
+import Foundation
+import Testing
+import KnowYourCore
+
+@Suite(.serialized)
 @MainActor
 struct QuietHoursEngineTests {
-
-    @Test func testNextAllowedDeliveryDateOutsideQuietHours() {
+    
+    @Test @MainActor func testNextAllowedDeliveryDateOutsideQuietHours() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -16,7 +21,7 @@ struct QuietHoursEngineTests {
         #expect(result == afternoonTime)
     }
 
-    @Test func testNextAllowedDeliveryDateInsideQuietHours() {
+    @Test @MainActor func testNextAllowedDeliveryDateInsideQuietHours() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -32,7 +37,7 @@ struct QuietHoursEngineTests {
         #expect(result == expectedResult)
     }
 
-    @Test func testNextAllowedDeliveryDateCrossMidnightLate() {
+    @Test @MainActor func testNextAllowedDeliveryDateCrossMidnightLate() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -49,7 +54,7 @@ struct QuietHoursEngineTests {
         #expect(result == expectedResult)
     }
 
-    @Test func testNextAllowedDeliveryDateMultipleRanges() {
+    @Test @MainActor func testNextAllowedDeliveryDateMultipleRanges() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -66,7 +71,7 @@ struct QuietHoursEngineTests {
         #expect(result == expectedResult)
     }
 
-    @Test func testNextAllowedDeliveryDateAfterAllRanges() {
+    @Test @MainActor func testNextAllowedDeliveryDateAfterAllRanges() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -81,7 +86,7 @@ struct QuietHoursEngineTests {
         #expect(result == afternoonTime)
     }
 
-    @Test func testNextAllowedDeliveryDateNoQuietHours() {
+    @Test @MainActor func testNextAllowedDeliveryDateNoQuietHours() {
         let engine = QuietHoursEngine()
 
         // No quiet hours configured
@@ -93,7 +98,7 @@ struct QuietHoursEngineTests {
         #expect(result == testTime)
     }
 
-    @Test func testNextAllowedDeliveryDateDisabledRanges() {
+    @Test @MainActor func testNextAllowedDeliveryDateDisabledRanges() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -108,7 +113,7 @@ struct QuietHoursEngineTests {
         #expect(result == earlyMorningTime)
     }
 
-    @Test func testNextAllowedDeliveryDateSameDayRange() {
+    @Test @MainActor func testNextAllowedDeliveryDateSameDayRange() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 

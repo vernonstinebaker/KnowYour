@@ -217,4 +217,108 @@ struct TeamServiceMembershipTests {
         #expect(history[0].isActive == true)
         #expect(teamService.getTeamMembers(teamId: team.id).contains(person.id))
     }
+
+    @Test func testSoftDeleteTeamClosesMemberships() async throws {
+        let (personService, teamService) = try makeServices()
+        let person1 = PersonFactory.make(first: "SoftDelete", last: "Test1", title: "Engineer")
+        let person2 = PersonFactory.make(first: "SoftDelete", last: "Test2", title: "Engineer")
+        try await personService.savePerson(person1)
+        try await personService.savePerson(person2)
+        let team = TeamFactory.make(name: "SoftDeleteTeam", color: .teal)
+        teamService.addTeam(team)
+
+        teamService.addPersonToTeam(personId: person1.id, teamId: team.id)
+        teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
+
+        // Verify active memberships
+        let activeBefore = teamService.getActiveMembershipsForPerson(person1.id).filter { $0.teamId == team.id }
+        #expect(activeBefore.count == 1)
+        #expect(activeBefore[0].isActive == true)
+
+        // Soft delete team
+        teamService.softDeleteTeam(id: team.id)
+
+        // Verify memberships are closed
+        let history1 = teamService.getTeamMembershipHistory(for: person1.id)
+        let history2 = teamService.getTeamMembershipHistory(for: person2.id)
+        #expect(history1.count == 1)
+        #expect(history2.count == 1)
+        #expect(history1[0].isActive == false)
+        #expect(history2[0].isActive == false)
+        #expect(history1[0].endDate != nil)
+        #expect(history2[0].endDate != nil)
+    }
+
+    @Test func testSoftDeletePersonDoesNotBreakMembershipQueries() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "SoftDeletePerson", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        let team = TeamFactory.make(name: "SoftDeletePersonTeam", color: .mint)
+        teamService.addTeam(team)
+
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+
+        // Verify membership exists
+        let historyBefore = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(historyBefore.count == 1)
+
+        // Soft delete person
+        try await personService.softDeletePerson(withId: person.id)
+
+        // Verify membership history is still accessible (for historical purposes)
+        let historyAfter = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(historyAfter.count == 1)
+        #expect(historyAfter[0].isActive == true) // Membership remains active even if person is soft deleted
+    }
+
+    @Test func testTeamMemberIdsSyncWithActiveMemberships() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "Sync", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        let team = TeamFactory.make(name: "SyncTeam", color: .pink)
+        teamService.addTeam(team)
+
+        // Add person to team
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+
+        // Verify memberIds contains person
+        #expect(teamService.getTeamMembers(teamId: team.id).contains(person.id))
+
+        // Verify active membership exists
+        let activeMemberships = teamService.getActiveMembershipsForPerson(person.id)
+        #expect(activeMemberships.count == 1)
+        #expect(activeMemberships[0].teamId == team.id)
+
+        // Remove person from team
+        teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
+
+        // Verify memberIds no longer contains person
+        #expect(!teamService.getTeamMembers(teamId: team.id).contains(person.id))
+
+        // Verify no active memberships
+        let activeAfter = teamService.getActiveMembershipsForPerson(person.id)
+        #expect(activeAfter.isEmpty)
+    }
+
+    @Test func testNoOrphanedMembershipsAfterPersonDeletion() async throws {
+        let (personService, teamService) = try makeServices()
+        let person = PersonFactory.make(first: "Orphan", last: "Test", title: "Engineer")
+        try await personService.savePerson(person)
+        let team = TeamFactory.make(name: "OrphanTeam", color: .indigo)
+        teamService.addTeam(team)
+
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+
+        // Verify membership exists
+        let historyBefore = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(historyBefore.count == 1)
+
+        // Hard delete person (not soft delete)
+        try await personService.deletePerson(withId: person.id)
+
+        // Membership records should still exist for historical purposes
+        // (In a real system, you might want to clean these up periodically)
+        let historyAfter = teamService.getTeamMembershipHistory(for: person.id)
+        #expect(historyAfter.count == 1) // Membership persists even after person deletion
+    }
 }

@@ -64,7 +64,7 @@ struct StyleInvariantTests {
         let _ = DesignTokens.Typography.caption
         let _ = DesignTokens.Typography.caption2
         // Test scaledSystem helper - Font is never nil, so just verify the function works
-        let scaled = DesignTokens.Typography.scaledSystem(size: 14, weight: .regular, for: .large)
+        let scaled = DesignTokens.Typography.scaledSystem(size: 14, weight: .regular, dynamicTypeSize: .large)
         #expect(scaled == scaled) // Just verify the function works
     }
 

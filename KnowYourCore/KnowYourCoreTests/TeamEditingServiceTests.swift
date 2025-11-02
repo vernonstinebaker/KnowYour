@@ -1,9 +1,11 @@
 import Testing
+import Foundation
 import SwiftData
 @testable import KnowYourCore
 
 /// Unit tests for Team editing functionality
 /// Moved from UI tests to unit tests as this tests service functionality, not UI
+@MainActor
 @Suite(.serialized)
 struct TeamEditingServiceTests {
     

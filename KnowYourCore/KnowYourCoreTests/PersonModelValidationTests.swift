@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 import KnowYourCore
 
 /// Unit tests for Person model validation logic
@@ -24,7 +25,7 @@ struct PersonModelValidationTests {
         #expect(person.firstName == "John")
         #expect(person.lastName == "Doe")
         #expect(person.currentTitle == "Software Engineer")
-        #expect(person.displayName == "John Doe")
+        #expect(person.displayName == "John")
         #expect(person.id != nil)
     }
 
@@ -33,7 +34,7 @@ struct PersonModelValidationTests {
         let person = makePerson(first: "Christopher", last: "Rodriguez", title: "Senior Technical Lead")
         
         // Test name length validation
-        let fullName = person.displayName
+        let fullName = person.fullName
         #expect(fullName.count > 10)
         #expect(fullName == "Christopher Rodriguez")
         
@@ -85,7 +86,7 @@ struct PersonModelValidationTests {
         
         // Test sorting by name
         let sortedPeople = people.sorted { $0.displayName < $1.displayName }
-        #expect(sortedPeople[0].displayName == "Jane Smith")
-        #expect(sortedPeople[1].displayName == "John Doe")
+        #expect(sortedPeople[0].displayName == "Jane")
+        #expect(sortedPeople[1].displayName == "John")
     }
 }

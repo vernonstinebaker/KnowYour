@@ -87,7 +87,7 @@ struct SnapshotHelper {
         
         // Add accessibility identifier if present and configured
         if configuration.includeAccessibilityIdentifiers {
-            let identifier = view.accessibilityIdentifier ?? ""
+            let identifier = (view.accessibilityIdentifier as? String) ?? ""
             if !identifier.isEmpty {
                 description += " [id: \(identifier)]"
             }

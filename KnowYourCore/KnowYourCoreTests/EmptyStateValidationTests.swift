@@ -1,4 +1,5 @@
 import Testing
+import Foundation
 import KnowYourCore
 
 /// Unit tests for empty state message validation logic

@@ -3,6 +3,7 @@ import KnowYourCore
 
 /// Unit tests for Team model validation logic
 /// Moved from UI tests to unit tests as this tests model data, not UI
+@MainActor
 @Suite(.serialized)
 struct TeamModelValidationTests {
     

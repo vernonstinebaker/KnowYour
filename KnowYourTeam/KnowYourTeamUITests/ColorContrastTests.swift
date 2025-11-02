@@ -63,12 +63,15 @@ final class ColorContrastTests: XCTestCase {
         // This test verifies basic functionality
         app.launch()
 
-        // Test that elements maintain visibility
+        // Test that elements maintain visibility - MUST exist for accessibility compliance
         let addButton = app.buttons["plus.menu.button"]
-        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should be visible")
+        XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button MUST be visible in high contrast mode")
+        XCTAssertTrue(addButton.isEnabled, "Button MUST remain functional in high contrast mode")
 
-        // Verify button remains functional
-        XCTAssertTrue(addButton.isEnabled, "Button should remain functional")
+        // Verify navigation title visibility - MUST exist for accessibility compliance
+        let navTitle = app.staticTexts["KnowYourTeam"]
+        XCTAssertTrue(navTitle.waitForExistence(timeout: 5), "Navigation title MUST be visible in high contrast mode")
+        XCTAssertTrue(navTitle.isHittable, "Navigation title MUST be readable in high contrast mode")
     }
 
     @MainActor

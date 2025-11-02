@@ -31,6 +31,7 @@ struct OptionsToolbar: View {
             }
             .menuStyle(.borderlessButton)
             .accessibilityLabel("More actions menu")
+            .accessibilityIdentifier("more.actions.menu")
 #if os(iOS)
             .accessibilityAddTraits(.isButton)
 #endif
@@ -46,6 +47,7 @@ struct OptionsToolbar: View {
                     .accessibilityLabel(Text("Settings"))
 #endif
             }
+            .accessibilityIdentifier("settings.button")
 #if os(iOS)
             .buttonStyle(.plain)
 #endif

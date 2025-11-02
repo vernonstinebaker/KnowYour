@@ -5,12 +5,8 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     var testTeamName: String?
 
     func testShareProfileButtonExists() throws {
-        app.launch()
-
         // Ensure there is at least one person
-        if !app.buttons["person.John.Doe"].firstMatch.exists {
-            ensureMinimumDataExists()
-        }
+        ensureMinimumDataExists()
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -23,12 +19,8 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
 
     func testQuickActionsArePresent() throws {
-        app.launch()
-
         // Ensure there is at least one person
-        if !app.buttons["person.John.Doe"].firstMatch.exists {
-            ensureMinimumDataExists()
-        }
+        ensureMinimumDataExists()
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -41,12 +33,8 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
 
     func testTabOrderIsCorrect() throws {
-        app.launch()
-
         // Ensure there is at least one person
-        if !app.buttons["person.John.Doe"].firstMatch.exists {
-            ensureMinimumDataExists()
-        }
+        ensureMinimumDataExists()
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -62,12 +50,8 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
     
     func testShareProfileExportsPersonData() throws {
-        app.launch()
-        
         // Ensure there is at least one person
-        if !app.buttons["person.John.Doe"].firstMatch.exists {
-            ensureMinimumDataExists()
-        }
+        ensureMinimumDataExists()
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -91,12 +75,8 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
     
     func testShareProfileJSONFormat() throws {
-        app.launch()
-        
         // Ensure there is at least one person
-        if !app.buttons["person.John.Doe"].firstMatch.exists {
-            ensureMinimumDataExists()
-        }
+        ensureMinimumDataExists()
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -109,12 +89,8 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
     
     func testShareProfileIncludesRelatedData() throws {
-        app.launch()
-        
         // Ensure there is at least one person with team membership
-        if !app.buttons["person.John.Doe"].firstMatch.exists {
-            ensureMinimumDataExists()
-        }
+        ensureMinimumDataExists()
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -150,9 +126,13 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         selectTeam(named: teamName)
         
         // Add person to team
-        let addMemberButton = app.buttons["team.management.add.member.existing"]
+        let addMemberButton = app.buttons["management.add.member.button"]
         XCTAssertTrue(addMemberButton.waitForExistence(timeout: 5))
         addMemberButton.tap()
+        
+        let addExistingButton = app.buttons["team.management.add.member.existing"]
+        XCTAssertTrue(addExistingButton.waitForExistence(timeout: 5))
+        addExistingButton.tap()
         
         let personRow = app.tables.cells.staticTexts[personName]
         XCTAssertTrue(personRow.waitForExistence(timeout: 5))
@@ -170,7 +150,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         archiveTeam(named: teamName)
         
         // Navigate back to main view and then to person's profile
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        navigateBackToGrid()
         
         let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
         let personCard = app.buttons["person.\(personIdentifier)"]
