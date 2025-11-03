@@ -97,7 +97,8 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
         app.buttons["Son"].tap()
         
         let setAnniversaryButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Anniversary'")).firstMatch
-        XCTAssertFalse(setAnniversaryButton.exists, "Set Anniversary button should not exist for Son")
+        let setAnniversaryButtonDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: setAnniversaryButton)
+        self.wait(for: [setAnniversaryButtonDisappeared], timeout: 5, enforceOrder: true)
         
         let setBirthdayButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Birthday'")).firstMatch
         XCTAssertTrue(setBirthdayButton.waitForExistence(timeout: 3), "Set Birthday button should exist")
@@ -133,7 +134,8 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
         customLabelField.typeText("Best Friend")
         
         let setAnniversaryButton = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Set Anniversary'")).firstMatch
-        XCTAssertFalse(setAnniversaryButton.exists, "Set Anniversary button should not exist for Other")
+        let setAnniversaryButtonDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: setAnniversaryButton)
+        self.wait(for: [setAnniversaryButtonDisappeared], timeout: 5, enforceOrder: true)
         
         app.buttons["profile.edit.save"].tap()
         
@@ -164,7 +166,8 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
             discardButton.tap()
         }
         
-        XCTAssertFalse(app.staticTexts["Will Be Canceled"].exists, "Canceled relationship should not be visible")
+        let canceledRelationshipDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts["Will Be Canceled"])
+        self.wait(for: [canceledRelationshipDisappeared], timeout: 5, enforceOrder: true)
     }
     
     func testDeleteRelationship() throws {
@@ -194,6 +197,7 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
         
         app.buttons["profile.edit.save"].tap()
         
-        XCTAssertFalse(app.staticTexts["To Be Deleted"].exists, "Deleted relationship should not be visible")
+        let deletedRelationshipDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts["To Be Deleted"])
+        self.wait(for: [deletedRelationshipDisappeared], timeout: 5, enforceOrder: true)
     }
 }

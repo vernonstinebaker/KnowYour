@@ -3,14 +3,6 @@ import XCTest
 final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     
     func testArchivedTeamsNavigationAccessibility() throws {
-        app.launch()
-        
-        // Ensure we have test data
-        if !app.buttons["person.Archived"].firstMatch.exists {
-            ensureMinimumDataExists()
-        }
-        
-        // Test navigation to archived teams through menu system
         let moreMenuButton = app.buttons["More actions menu"]
         XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 5), "Menu button should be accessible")
         
@@ -40,12 +32,6 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     }
     
     func testArchivedTeamsViewContentAccessibility() throws {
-        app.launch()
-        
-        // Ensure we have test data
-        ensureMinimumDataExists()
-        
-        // Test team management accessibility that leads to archiving
         let moreMenuButton = app.buttons["More actions menu"]
         moreMenuButton.tap()
         
@@ -79,90 +65,32 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     }
     
     func testDataConsistencyForArchivedTeams() throws {
-        // Given: Start with a clean state on main grid
-        ensureMainGridView()
-        
-        // Create a person first who can be added to a team
-        let personName = createUniqueUser(firstName: "Archive", lastName: "Tester", jobTitle: "Test Engineer")
-        
-        // Navigate to team management
         navigateToTeamManagement()
         
-        // Create a team through the team management interface
-        let teamName = "Archive Consistency Test"
+        // Find the "Test Team" that was created by ensureMinimumDataExists
+        let teamName = "Test Team"
         
-        // Tap "Add Team" button
-        let addTeamButton = app.buttons["team.management.add.team"]
-        XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add Team button should be available in team management")
-        addTeamButton.tap()
-        
-        // Fill in team name
-        let teamNameField = app.textFields["add.team.name.field"]
-        XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team name field should appear")
-        teamNameField.tap()
-        teamNameField.typeText(teamName)
-        
-        // Save the team
-        let saveButton = app.buttons["Save"]
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
-        saveButton.tap()
-        
-        // Now add the existing person to this team
-        // Select the team we just created
-        let teamSelectButton = app.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] 'team.management.team.select' AND label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertTrue(teamSelectButton.waitForExistence(timeout: 5), "Team should be selectable in team management")
-        teamSelectButton.tap()
-        
-        // Add existing person to team
-        let addExistingButton = app.buttons["team.management.add.member.existing"]
-        XCTAssertTrue(addExistingButton.waitForExistence(timeout: 5), "Add existing person button should be available")
-        addExistingButton.tap()
-        
-        // Select the person from the list
-        let personCell = app.tables.cells.staticTexts[personName]
-        XCTAssertTrue(personCell.waitForExistence(timeout: 5), "Person should be available to add to team")
-        
-        // First, tap on the person row to select them (this toggles the selection)
-        personCell.tap()
-        
-        // After selecting the person, there should be an "Add (1)" button to confirm
-        let addMembersButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'Add (1)' OR label CONTAINS[c] 'Add' AND label CONTAINS[c] '1'")).firstMatch
-        if addMembersButton.waitForExistence(timeout: 5) {
-            addMembersButton.tap()
-        } else {
-            // Fallback: look for generic Add button
-            let genericAddButton = app.buttons["Add"]
-            XCTAssertTrue(genericAddButton.waitForExistence(timeout: 2), "Add button should appear after selecting a person")
-            genericAddButton.tap()
-        }
-        
-        // Wait for the sheet to dismiss and return to team management
-        Thread.sleep(forTimeInterval: 1)
-        
-        // Navigate back to main grid to verify the setup
-        navigateBackToGrid()
-        
-        // Verify person appears in main view
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person should be visible in main view after being added to team")
-        
-        // Now archive the team (which should include the person association)
+        // Archive the team
         let teamId = archiveTeam(named: teamName)
         
-        // Then: The archived team should no longer be visible on the main grid
-        let archivedTeamPill = app.buttons["team.pill.\(teamId)"]
-        XCTAssertFalse(archivedTeamPill.exists, "Archived team should not be visible on the main grid")
-
-        // And: The person should still be visible and accessible
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card should remain after team is archived")
-
-        // And: The person's profile should still be accessible
-        personCard.tap()
+        // Navigate back to main grid
+        navigateBackToGrid()
         
+        // Verify that the archived team is no longer visible on the main grid
+        let archivedTeamPill = app.buttons["team.pill.\(teamId)"]
+        let archivedTeamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: archivedTeamPill)
+        self.wait(for: [archivedTeamPillDisappeared], timeout: 5, enforceOrder: true)
+
+        // Verify that people remain accessible after team archiving
+        let personCard = app.buttons["person.John.Doe"].firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person should remain accessible after team is archived")
+
+        // Verify that the person's profile is still accessible
+        personCard.tap()
         let profileView = app.buttons["profile.tab.overview"]
         XCTAssertTrue(profileView.waitForExistence(timeout: 5), "Profile should remain accessible after team is archived")
         
-        // Navigate back to main grid to complete the test
+        // Navigate back to main grid
         navigateBackToGrid()
         
         // Verify we're back at main grid

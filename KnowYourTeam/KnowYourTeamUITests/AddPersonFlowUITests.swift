@@ -41,7 +41,8 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled when all required fields are filled")
         saveButton.tap()
         
-        XCTAssertFalse(firstNameField.exists, "Add Person form should dismiss after successful save")
+        let firstNameFieldDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: firstNameField)
+        self.wait(for: [firstNameFieldDisappeared], timeout: 5, enforceOrder: true)
     }
     
     func testAddPersonFormValidation() throws {
@@ -96,6 +97,7 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
         cancelButton.tap()
         
         // Verify sheet dismissed
-        XCTAssertFalse(firstNameField.exists, "Add Person form should dismiss after cancel")
+        let firstNameFieldDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: firstNameField)
+        self.wait(for: [firstNameFieldDisappeared], timeout: 5, enforceOrder: true)
     }
 }

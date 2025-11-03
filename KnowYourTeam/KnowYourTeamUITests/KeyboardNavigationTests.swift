@@ -54,7 +54,8 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
 
         // Test Escape to cancel
         app.typeKey(XCUIKeyboardKey.escape, modifierFlags: [])
-        XCTAssertFalse(firstNameField.exists, "Escape should close the form")
+        let firstNameFieldDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: firstNameField)
+        self.wait(for: [firstNameFieldDisappeared], timeout: 5, enforceOrder: true)
     }
 
     func testArrowKeyNavigationInGrid() throws {

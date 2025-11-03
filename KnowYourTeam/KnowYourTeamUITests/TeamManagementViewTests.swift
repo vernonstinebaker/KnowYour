@@ -73,7 +73,8 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         personRow.swipeLeft()
         app.buttons["Delete"].tap()
         
-        XCTAssertFalse(personRow.exists)
+        let personRowDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: personRow)
+        self.wait(for: [personRowDisappeared], timeout: 5, enforceOrder: true)
     }
     
     func testAddPersonToTeamFromMainGrid() throws {

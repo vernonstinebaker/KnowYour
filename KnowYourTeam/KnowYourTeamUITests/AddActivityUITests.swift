@@ -133,7 +133,8 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         app.buttons["profile.edit.save"].tap()
         
         // Verify deletion by confirming the specific element we found earlier no longer exists.
-        XCTAssertFalse(savedActivityText.exists, "Deleted activity note should not be visible after saving.")
+        let savedActivityDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: savedActivityText)
+        self.wait(for: [savedActivityDisappeared], timeout: 5, enforceOrder: true)
     }
 
     

@@ -20,7 +20,8 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         
         // Verify team is not visible in team management list
         let archivedTeamButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertFalse(archivedTeamButton.exists, "Archived team should not be visible in team management")
+        let archivedTeamButtonDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: archivedTeamButton)
+        self.wait(for: [archivedTeamButtonDisappeared], timeout: 5, enforceOrder: true)
 
         // We are now on the Team Management screen.
         // We can now tap the "View Archived Teams" button.
@@ -43,7 +44,8 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         app.navigationBars.buttons.element(boundBy: 0).tap()
         
         // Verify team disappears from main view
-        XCTAssertFalse(teamPill.exists, "Archived team should not appear in main view")
+        let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill)
+        self.wait(for: [teamPillDisappeared], timeout: 5, enforceOrder: true)
     }
     
     func testRestoreTeamFromArchive() throws {
@@ -124,14 +126,16 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         
         // After deletion, we should be back on the archived teams list.
         // Verify the team is gone from the archived list
-        XCTAssertFalse(archivedTeamText.exists, "Permanently deleted team should disappear from archived list")
+        let archivedTeamDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: archivedTeamText, handler: nil)
+        wait(for: [archivedTeamDisappeared], timeout: 5)
         
         // Navigate back to main view
         archivedTeamsNavigationBar.buttons["Done"].tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         
         // Verify team doesn't appear in main view
-        XCTAssertFalse(teamPill.exists, "Permanently deleted team should not appear in main view")
+        let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill, handler: nil)
+        wait(for: [teamPillDisappeared], timeout: 5)
     }
     
     func testEmptyArchivedTeams() throws {

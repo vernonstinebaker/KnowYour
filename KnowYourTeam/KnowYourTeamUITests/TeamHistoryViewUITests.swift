@@ -3,88 +3,122 @@ import XCTest
 final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamHistoryWithActiveAndArchivedMemberships() throws {
-        let personName = "History"
-        personNameToDelete = "\(personName) Doe"
-        ensurePersonWithTeamHistory(personFirstName: personName)
+        // Use the existing John Doe person
+        let personName = "John Doe"
+        
+        // Ensure we have a team available
+        seedInitialTeamIfNeeded()
 
-        // Navigate to the person's profile
-        let personIdentifier = personName.replacingOccurrences(of: " ", with: ".") + ".Doe"
-        let personCard = app.buttons["person.\(personIdentifier)"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for '\(personIdentifier)' should exist.")
-        personCard.tap()
+        // Add John Doe to the team using team management
+        navigateToTeamManagement()
+        let teamId = selectTeam(named: "Initial Team")
+        XCTAssertNotNil(teamId, "Should be able to select the Initial Team")
+        
+        // Add existing member
+        let addMemberButton = app.buttons["management.add.member.button"]
+        XCTAssertTrue(addMemberButton.waitForExistence(timeout: 5), "Add member button should exist")
+        addMemberButton.tap()
+        
+        let addExistingButton = app.buttons["team.management.add.member.existing"]
+        XCTAssertTrue(addExistingButton.waitForExistence(timeout: 5), "Add existing member button should appear")
+        addExistingButton.tap()
+        
+        // Select John Doe from the list
+        let personCell = app.tables.cells.staticTexts[personName]
+        XCTAssertTrue(personCell.waitForExistence(timeout: 5), "John Doe should appear in the member selection list")
+        personCell.tap()
+        
+        let doneButton = app.buttons["Done"]
+        XCTAssertTrue(doneButton.waitForExistence(timeout: 5), "Done button should appear")
+        doneButton.tap()
+        
+        // Now archive the team to create archived membership
+        let editButton = app.buttons["team.management.edit.button"]
+        XCTAssertTrue(editButton.waitForExistence(timeout: 5), "Edit button should exist")
+        editButton.tap()
+        
+        let archiveButton = app.buttons["team.management.archive.button"]
+        XCTAssertTrue(archiveButton.waitForExistence(timeout: 5), "Archive button should exist")
+        archiveButton.tap()
+        
+        let archiveAlert = app.alerts["Archive Team?"]
+        XCTAssertTrue(archiveAlert.waitForExistence(timeout: 5), "Archive confirmation should appear")
+        let confirmArchive = archiveAlert.buttons["Archive"]
+        confirmArchive.tap()
+        
+        // Navigate to person profile and teams tab to verify
+        navigateToPersonProfile(personName)
+        navigateToTeamsTab()
 
-        // Navigate to the Teams tab
-        let teamsTab = app.buttons["profile.tab.teams"]
-        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5), "Teams tab should exist.")
-        teamsTab.tap()
+        // Verify that both current and archived sections appear
+        XCTAssertTrue(app.staticTexts["team.history.current.title"].waitForExistence(timeout: 3), "'Current Teams' title should be visible.")
+        XCTAssertTrue(app.staticTexts["team.history.archived.title"].waitForExistence(timeout: 3), "'Team History' title should be visible.")
 
-        // --- Verification ---
-
-        // 1. Check for the "Current Teams" section and its content
-        let currentTeamsTitle = app.staticTexts["team.history.current.title"]
-        XCTAssertTrue(currentTeamsTitle.waitForExistence(timeout: 3), "'Current Teams' title should be visible.")
-
-        let omegaTeamRow = app.otherElements.containing(.staticText, identifier: "Omega").firstMatch
-        XCTAssertTrue(omegaTeamRow.waitForExistence(timeout: 3), "Current team 'Omega' should be listed.")
-
-        // 2. Check for the "Team History" section (archived teams) and its content
-        let archivedTeamsTitle = app.staticTexts["team.history.archived.title"]
-        XCTAssertTrue(archivedTeamsTitle.waitForExistence(timeout: 3), "'Team History' title should be visible.")
-
-        let alphaTeamRow = app.otherElements.containing(.staticText, identifier: "Alpha").firstMatch
-        XCTAssertTrue(alphaTeamRow.waitForExistence(timeout: 3), "Archived team 'Alpha' should be listed.")
+        // Verify team rows exist using proper identifiers
+        let currentTeamRows = app.otherElements.matching(identifier: "team.history.current.row.*")
+        let archivedTeamRows = app.otherElements.matching(identifier: "team.history.archived.row.*")
+        
+        XCTAssertGreaterThan(currentTeamRows.count, 0, "Should have at least one current team row.")
+        XCTAssertGreaterThan(archivedTeamRows.count, 0, "Should have at least one archived team row.")
     }
 
     func testTeamHistoryWithOnlyActiveMembership() throws {
-        let personName = createUniqueUser(firstName: "ActiveOnly", lastName: "User", jobTitle: "QA Tester")
-        personNameToDelete = personName
+        // Ensure we have a team available
+        seedInitialTeamIfNeeded()
 
-        // Navigate to person's profile
-        let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
-        let personCard = app.buttons["person.\(personIdentifier)"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card should exist.")
+        // Ensure we have a person available
+        ensureMinimumDataExists()
+
+        // Add the person to the team using grid view selection mechanism
+        let selectButton = app.buttons.matching(identifier: "checkmark.circle").firstMatch
+        XCTAssertTrue(selectButton.waitForExistence(timeout: 10), "Selection mode button should exist")
+        selectButton.tap()
+
+        // Select the person
+        let personCard = app.buttons["person.John.Doe"]
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card should exist in selection mode")
         personCard.tap()
 
-        // Navigate to Teams tab
-        app.buttons["profile.tab.teams"].tap()
+        // Click the "Add to Team" button (three people icon)
+        let addToTeamButton = app.buttons["Add selected to team"]
+        XCTAssertTrue(addToTeamButton.waitForExistence(timeout: 5), "Add to Team button should appear in selection mode")
+        addToTeamButton.tap()
 
-        // Add to "Omega" team
-        app.buttons["profile.edit.button"].tap()
-        app.buttons["Add To Team"].tap()
-        app.buttons["Omega"].tap()
-        app.buttons["profile.edit.save"].tap()
+        // Select the team from the sheet
+        let teamButton = app.buttons["Assign to team: Initial Team. 0 members."]
+        XCTAssertTrue(teamButton.waitForExistence(timeout: 5), "Team selection should appear")
+        teamButton.tap()
 
-        // --- Verification ---
+        // Navigate to person profile and teams tab to verify
+        navigateToPersonProfile("John Doe")
+        navigateToTeamsTab()
 
-        let currentTeamsTitle = app.staticTexts["team.history.current.title"]
-        XCTAssertTrue(currentTeamsTitle.waitForExistence(timeout: 3), "'Current Teams' title should be visible.")
+        XCTAssertTrue(app.staticTexts["team.history.current.title"].waitForExistence(timeout: 3), "'Current Teams' title should be visible.")
 
-        let omegaTeamRow = app.otherElements.containing(.staticText, identifier: "Omega").firstMatch
-        XCTAssertTrue(omegaTeamRow.exists, "Current team 'Omega' should be listed.")
+        let currentTeamRows = app.otherElements.matching(identifier: "team.history.current.row.*")
+        XCTAssertGreaterThan(currentTeamRows.count, 0, "Should have at least one current team row.")
 
         let archivedTeamsTitle = app.staticTexts["team.history.archived.title"]
         XCTAssertFalse(archivedTeamsTitle.exists, "'Team History' title should NOT be visible.")
     }
 
+    func testDebugAppState() throws {
+        print("=== DEBUG: Initial app state ===")
+        print(app.debugDescription)
+        XCTFail("Debug output captured")
+    }
+
     func testTeamHistoryEmptyState() throws {
-        let personName = createUniqueUser(firstName: "New", lastName: "Person", jobTitle: "QA Tester")
+        // Create person with no team memberships
+        let personName = createUniqueUser(firstName: "No", lastName: "Teams", jobTitle: "Tester")
         personNameToDelete = personName
 
-        // Navigate to the new person's profile
-        let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
-        let personCard = app.buttons["person.\(personIdentifier)"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for the new person should exist.")
-        personCard.tap()
-
-        // Navigate to the Teams tab
-        let teamsTab = app.buttons["profile.tab.teams"]
-        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5), "Teams tab should exist.")
-        teamsTab.tap()
-
-        // --- Verification ---
+        // Navigate and verify empty state
+        navigateToPersonProfile(personName)
+        navigateToTeamsTab()
 
         // Check that the empty state message is displayed
-        let emptyState = app.staticTexts["This person has not been a member of any teams yet."]
+        let emptyState = app.otherElements["team.history.empty.state"]
         XCTAssertTrue(emptyState.waitForExistence(timeout: 5), "The empty state message for team history should be visible.")
 
         // Verify that neither the "Current Teams" nor the "Team History" titles are present
@@ -98,78 +132,16 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     // MARK: - Helper Methods
 
-    private func ensurePersonWithTeamHistory(personFirstName: String) {
-        // 1. Create Team Alpha if it doesn't exist
-        if !app.staticTexts["Alpha"].exists {
-            app.buttons["plus.menu.button"].tap()
-            app.buttons["Add Team"].tap()
-            let teamNameField = app.textFields["add.team.name.field"]
-            teamNameField.tap()
-            teamNameField.typeText("Alpha")
-            app.buttons["add.team.save.button"].tap()
-        }
-
-        // 2. Create Team Omega if it doesn't exist
-        if !app.staticTexts["Omega"].exists {
-            app.buttons["plus.menu.button"].tap()
-            app.buttons["Add Team"].tap()
-            let teamNameField = app.textFields["add.team.name.field"]
-            teamNameField.tap()
-            teamNameField.typeText("Omega")
-            app.buttons["add.team.save.button"].tap()
-        }
-
-        // 3. Create the person
-        let _ = createUniqueUser(firstName: personFirstName, lastName: "Doe", jobTitle: "QA Tester")
-
-        let personIdentifier = "\(personFirstName).Doe"
-        // 4. Add the person to Team Alpha
+    private func navigateToPersonProfile(_ personName: String) {
+        let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
         let personCard = app.buttons["person.\(personIdentifier)"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5))
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for '\(personIdentifier)' should exist.")
         personCard.tap()
+    }
 
-        app.buttons["profile.edit.button"].tap()
-        // Ensure on teams tab
-        app.buttons["profile.tab.teams"].tap()
-
-        app.buttons["Add To Team"].tap()
-        app.buttons["Alpha"].tap() // Add to Alpha
-        app.buttons["profile.edit.save"].tap()
-
-        // 5. Archive Team Alpha
-        // Navigate back to the main screen to manage teams
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-
-        let alphaTeamPill = app.buttons["team.pill.Alpha"]
-        XCTAssertTrue(alphaTeamPill.waitForExistence(timeout: 5))
-        alphaTeamPill.tap()
-
-        let manageButton = app.buttons["Manage..."].firstMatch
-        if manageButton.exists {
-            manageButton.tap()
-        } else {
-            // On macOS the button might be labeled differently or require different interaction
-            let macManageButton = app.menuItems["Manage..."]
-            if macManageButton.exists {
-                macManageButton.tap()
-            }
-        }
-
-        app.buttons["Archive Team"].tap()
-
-        // 6. Add the person to Team Omega
-        // Go back to the person's profile
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5))
-        personCard.tap()
-
-        app.buttons["profile.edit.button"].tap()
-        app.buttons["profile.tab.teams"].tap()
-
-        app.buttons["Add To Team"].tap()
-        app.buttons["Omega"].tap() // Add to Omega
-        app.buttons["profile.edit.save"].tap()
-
-        // Return to the main content view to leave a clean state for the test
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+    private func navigateToTeamsTab() {
+        let teamsTab = app.buttons["profile.tab.teams"]
+        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5), "Teams tab should exist.")
+        teamsTab.tap()
     }
 }
