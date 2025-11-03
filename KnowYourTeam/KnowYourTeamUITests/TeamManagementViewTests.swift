@@ -7,30 +7,45 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         createTeam(name: teamName)
         
-        app.navigationBars.buttons["More actions menu"].tap()
-        app.buttons["Manage Teams"].tap()
+        navigateToTeamManagement()
         
-        app.buttons.staticTexts[teamName].tap()
+        let _ = selectTeam(named: teamName)
         
         app.buttons["management.add.member.button"].tap()
         app.buttons["team.management.add.member.new"].tap()
         
-        let personName = createUniqueUser(firstName: "New", lastName: "Person", jobTitle: "QA")
+        let firstNameField = app.textFields["First Name"]
+        firstNameField.tap()
+        firstNameField.typeText("New")
         
+        let lastNameField = app.textFields["Last Name"]
+        lastNameField.tap()
+        lastNameField.typeText("Person")
+        
+        let jobTitleTextField = app.textFields["Job Title"]
+        XCTAssertTrue(jobTitleTextField.waitForExistence(timeout: 3))
+        jobTitleTextField.tap()
+        jobTitleTextField.typeText("QA")
+        
+        app.buttons["Save"].tap()
+        
+        print(app.debugDescription)
+        
+        let personName = "New.Person"
         let personRow = app.tables.cells.containing(.staticText, identifier: personName).firstMatch
         XCTAssertTrue(personRow.waitForExistence(timeout: 5))
     }
     
     func testAddExistingPersonToTeamFromManageTeamsScreen() throws {
         let teamName = "Omega\(Int(Date().timeIntervalSince1970))"
+        
         createTeam(name: teamName)
         
         let personName = createUniqueUser(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
         
-        app.navigationBars.buttons["More actions menu"].tap()
-        app.buttons["Manage Teams"].tap()
+        navigateToTeamManagement()
         
-        app.buttons.staticTexts[teamName].tap()
+        let _ = selectTeam(named: teamName)
         
         app.buttons["management.add.member.button"].tap()
         app.buttons["team.management.add.member.existing"].tap()
@@ -51,10 +66,9 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         addPersonToTeam(personName: personName, teamName: teamName)
         
-        app.navigationBars.buttons["More actions menu"].tap()
-        app.buttons["Manage Teams"].tap()
+        navigateToTeamManagement()
         
-        app.buttons.staticTexts[teamName].tap()
+        let _ = selectTeam(named: teamName)
         
         let personRow = app.tables.cells.containing(.staticText, identifier: personName).firstMatch
         personRow.swipeLeft()
@@ -82,7 +96,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         teamPill.tap()
         
         // Verify the person is now in the team
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person should appear in the team after assignment")
+        let personRow = app.tables.cells.containing(.staticText, identifier: personName).firstMatch
+        XCTAssertTrue(personRow.waitForExistence(timeout: 5), "Person should appear in the team after assignment")
     }
 }

@@ -192,6 +192,7 @@ KnowYourTeam/
 - **Inheritance**: All UI test classes should inherit from `KnowYourTeamUITestBase` for shared functionality
 - **Test Isolation**: Automatic cleanup ensures tests don't interfere with each other
 - **Cross-Platform**: Shared methods work consistently across iOS and macOS platforms
+- **Accessibility Identifiers**: Person-related UI elements use `person.fullName` (e.g., "New Person") as accessibility identifiers for reliable test targeting
 
 ## Documentation Requirements
 

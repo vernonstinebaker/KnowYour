@@ -1,4 +1,5 @@
 import SwiftUI
+import KnowYourCore
 #if canImport(UIKit)
 import UIKit
 #endif
@@ -43,8 +44,7 @@ public struct PersonRowComponent: View {
                 .accessibilityValue(accessibilityValue)
                 .accessibilityHint(accessibilityHint)
                 .accessibilityAddTraits(accessibilityTraits)
-                .accessibilityIdentifier("person.row.\(person.id)")
-                .accessibilityIdentifier("person.\(person.firstName).\(person.lastName)")
+                .accessibilityIdentifier(person.fullName)
                 .buttonStyle(PersonCardButtonStyle())
             case .plain:
                 Button(action: onTap) {
@@ -53,7 +53,7 @@ public struct PersonRowComponent: View {
                         .accessibilityValue(accessibilityValue)
                         .accessibilityHint(accessibilityHint)
                         .accessibilityAddTraits(accessibilityTraits)
-                .accessibilityIdentifier("person.card.\(person.id)")
+                .accessibilityIdentifier(person.fullName)
                 }
                 .buttonStyle(PlainButtonStyle())
             }
@@ -365,25 +365,25 @@ private extension View {
     }
 }
 
-// MARK: - Button Style
-struct PersonCardButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            #if os(iOS)
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(
-                reduceMotion ? nil : DesignTokens.Animation.springStandard,
-                value: configuration.isPressed
-            )
-            #else
-            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
-            .opacity(configuration.isPressed ? 0.9 : 1.0)
-            .animation(
-                reduceMotion ? nil : DesignTokens.Animation.springQuick,
-                value: configuration.isPressed
-            )
-            #endif
-    }
-}
+//// MARK: - Button Style
+//struct PersonCardButtonStyle: ButtonStyle {
+//    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+//
+//    func makeBody(configuration: Configuration) -> some View {
+//        configuration.label
+//            #if os(iOS)
+//            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+//            .animation(
+//                reduceMotion ? nil : DesignTokens.Animation.springStandard,
+//                value: configuration.isPressed
+//            )
+//            #else
+//            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+//            .opacity(configuration.isPressed ? 0.9 : 1.0)
+//            .animation(
+//                reduceMotion ? nil : DesignTokens.Animation.springQuick,
+//                value: configuration.isPressed
+//            )
+//            #endif
+//    }
+//}

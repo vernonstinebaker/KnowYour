@@ -1,4 +1,5 @@
 import SwiftUI
+import KnowYourCore
 
 /// Unified empty state component that handles various empty states throughout the app
 public struct EmptyStateComponent: View {
@@ -307,6 +308,18 @@ extension EmptyStateComponent.Configuration {
             style: .card,
             padding: EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
             accessibilityIdentifier: "profile.employment.empty"
+        )
+    }
+
+    /// Team composition history empty state
+    public static func teamCompositionHistoryEmpty() -> Self {
+        EmptyStateComponent.Configuration(
+            iconName: "timeline.selection",
+            title: "No Membership History",
+            message: "This team doesn't have any membership history yet. Add members to start tracking the team's evolution.",
+            style: .card,
+            padding: EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
+            accessibilityIdentifier: "team.composition.history.empty"
         )
     }
 

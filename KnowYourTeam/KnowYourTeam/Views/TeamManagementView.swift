@@ -225,6 +225,13 @@ private struct TeamMembersDetailView: View {
     @State private var showingSelectPersonSheet = false
     @State private var showingDeleteTeamAlert = false
 
+    @State private var selectedTab: TeamDetailTab = .members
+    
+    enum TeamDetailTab: String, CaseIterable {
+        case members = "Members"
+        case history = "History"
+    }
+
     @State private var teamNameDraft = ""
     @State private var teamDescriptionDraft = ""
     @State private var selectedTeamColor: TeamColor = .blue
@@ -234,7 +241,19 @@ private struct TeamMembersDetailView: View {
             if let team = teamService.team(for: teamId) {
                 VStack(spacing: 0) {
                     header(team: team)
-                    membersContent(team: team)
+                    
+                    // Tab picker
+                    Picker("View", selection: $selectedTab) {
+                        ForEach(TeamDetailTab.allCases, id: \.self) { tab in
+                            Text(tab.rawValue).tag(tab)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .padding(.horizontal)
+                    .padding(.vertical, DesignTokens.Spacing.s)
+                    .background(.regularMaterial)
+                    
+                    tabContent(team: team)
                 }
                 .onAppear {
                     if teamService.selectedTeamId != teamId { teamService.selectTeam(id: teamId) }
@@ -369,6 +388,17 @@ private struct TeamMembersDetailView: View {
         .padding()
         .background(.regularMaterial)
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
+    }
+
+    private func tabContent(team: Team) -> some View {
+        Group {
+            switch selectedTab {
+            case .members:
+                membersContent(team: team)
+            case .history:
+                TeamCompositionHistoryView(team: team, teamService: teamService, personService: personService)
+            }
+        }
     }
 
     private func membersContent(team: Team) -> some View {

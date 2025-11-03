@@ -1,4 +1,5 @@
 import SwiftUI
+import KnowYourCore
 
 /// A reusable view for selecting team colors that adapts its layout based on horizontal size class.
 /// Displays colors in two rows on compact devices (iPhone) and one row on regular devices (iPad/macOS).

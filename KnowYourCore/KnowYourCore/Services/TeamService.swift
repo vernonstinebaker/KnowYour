@@ -286,6 +286,32 @@ public class TeamService: ObservableObject {
         }
     }
     
+    /// Get all membership records for a team, enriched with person information
+    public func getEnrichedTeamMembershipHistory(for teamId: UUID) -> [(membership: TeamMembership, person: Person?)] {
+        let fetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.teamId == teamId
+            },
+            sortBy: [SortDescriptor(\.startDate, order: .reverse)]
+        )
+        let memberships = (try? context.fetch(fetchDescriptor)) ?? []
+        
+        // Get all people in a single fetch for better performance
+        let personIds = Set(memberships.map { $0.personId })
+        let personFetchDescriptor = FetchDescriptor<Person>(
+            predicate: #Predicate<Person> { person in
+                personIds.contains(person.id)
+            }
+        )
+        let people = (try? context.fetch(personFetchDescriptor)) ?? []
+        let peopleById = Dictionary(uniqueKeysWithValues: people.map { ($0.id, $0) })
+        
+        return memberships.map { membership in
+            let person = peopleById[membership.personId]
+            return (membership: membership, person: person)
+        }
+    }
+    
     /// Get current teams for a person using membership records (more reliable than Team.memberIds)
     public func getCurrentTeams(for personId: UUID) -> [Team] {
         let activeMemberships = getActiveMembershipsForPerson(personId)
