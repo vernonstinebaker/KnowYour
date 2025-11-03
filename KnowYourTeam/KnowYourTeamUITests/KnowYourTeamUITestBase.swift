@@ -46,6 +46,7 @@ class KnowYourTeamUITestBase: XCTestCase {
         let fullName = "\(firstName) \(lastName)"
         personNameToDelete = fullName
         
+        // Handle navigation to Add Person form
         let floatingAddButton = app.buttons["plus.menu.button"]
 
         if floatingAddButton.waitForExistence(timeout: 5) {
@@ -60,6 +61,16 @@ class KnowYourTeamUITestBase: XCTestCase {
             let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
             emptyStateAddButton.tap()
         }
+        
+        // Use the extracted form completion logic
+        return completePersonForm(firstName: firstName, lastName: lastName, jobTitle: jobTitle)
+    }
+    
+    /// Helper method to complete a person form when already in the Add Person view
+    /// This method assumes the Add Person form is already displayed and navigable
+    func completePersonForm(firstName: String, lastName: String, jobTitle: String) -> String {
+        let fullName = "\(firstName) \(lastName)"
+        personNameToDelete = fullName
         
         let firstNameField = app.textFields["First Name"]
         firstNameField.tap()

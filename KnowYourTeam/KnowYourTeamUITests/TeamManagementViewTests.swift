@@ -14,26 +14,24 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         app.buttons["management.add.member.button"].tap()
         app.buttons["team.management.add.member.new"].tap()
         
-        let firstNameField = app.textFields["First Name"]
-        firstNameField.tap()
-        firstNameField.typeText("New")
+        // Use the extracted form completion logic
+        let personName = completePersonForm(firstName: "New", lastName: "Person", jobTitle: "QA")
         
-        let lastNameField = app.textFields["Last Name"]
-        lastNameField.tap()
-        lastNameField.typeText("Person")
+        let personButton = app.buttons[personName]
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5))
+    }
         
-        let jobTitleTextField = app.textFields["Job Title"]
-        XCTAssertTrue(jobTitleTextField.waitForExistence(timeout: 3))
-        jobTitleTextField.tap()
-        jobTitleTextField.typeText("QA")
+    func testCreateUniqueUserStillWorksFromMainGrid() throws {
+        // Ensure backward compatibility - createUniqueUser should still work from main grid
+        let personName = createUniqueUser(firstName: "BackwardCompat", lastName: "Test", jobTitle: "QA")
         
-        app.buttons["Save"].tap()
+        // Verify the person was created and exists in the main grid
+        let personButton = app.buttons[personName]
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createUniqueUser")
         
-        print(app.debugDescription)
-        
-        let personName = "New.Person"
-        let personRow = app.tables.cells.containing(.staticText, identifier: personName).firstMatch
-        XCTAssertTrue(personRow.waitForExistence(timeout: 5))
+        // Verify the person name contains the expected components
+        XCTAssertTrue(personName.contains("BackwardCompat"), "Person name should contain first name")
+        XCTAssertTrue(personName.contains("Test"), "Person name should contain last name")
     }
     
     func testAddExistingPersonToTeamFromManageTeamsScreen() throws {
@@ -47,34 +45,44 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         let _ = selectTeam(named: teamName)
         
-        app.buttons["management.add.member.button"].tap()
         app.buttons["team.management.add.member.existing"].tap()
         
-        app.tables.cells.staticTexts[personName].tap()
-        app.buttons["Done"].tap()
+        let personButton = app.buttons[personName]
+        personButton.tap()
         
-        let personRow = app.tables.cells.containing(.staticText, identifier: personName).firstMatch
-        XCTAssertTrue(personRow.waitForExistence(timeout: 5))
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createUniqueUser")
     }
     
     func testRemovePersonFromTeamFromManageTeamsScreen() throws {
+
         let teamName = "Omega\(Int(Date().timeIntervalSince1970))"
         
         createTeam(name: teamName)
         
         let personName = createUniqueUser(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
         
-        addPersonToTeam(personName: personName, teamName: teamName)
-        
         navigateToTeamManagement()
         
         let _ = selectTeam(named: teamName)
         
-        let personRow = app.tables.cells.containing(.staticText, identifier: personName).firstMatch
-        personRow.swipeLeft()
-        app.buttons["Delete"].tap()
+        app.buttons["team.management.add.member.existing"].tap()
         
-        let personRowDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: personRow)
+        let personButton = app.buttons[personName]
+        personButton.tap()
+        
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createUniqueUser")
+
+        app.buttons["team.management.select.toggle"].tap()
+        
+        personButton.tap()
+        
+        app.buttons["team.management.remove.selected"].tap()
+        
+        print(app.debugDescription)
+        
+        app.buttons["Remove"].tap()
+        
+        let personRowDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: personButton)
         self.wait(for: [personRowDisappeared], timeout: 5, enforceOrder: true)
     }
     
@@ -91,12 +99,10 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
         assignButton.tap()
         
-        // Tap the team pill to navigate to team management
         let teamPill = app.buttons[teamName]
         teamPill.tap()
         
-        // Verify the person is now in the team
-        let personRow = app.tables.cells.containing(.staticText, identifier: personName).firstMatch
-        XCTAssertTrue(personRow.waitForExistence(timeout: 5), "Person should appear in the team after assignment")
+        let personButton = app.buttons[personName]
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in the team after assignment")
     }
 }

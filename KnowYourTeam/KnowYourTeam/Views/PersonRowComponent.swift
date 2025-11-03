@@ -53,8 +53,8 @@ public struct PersonRowComponent: View {
                         .accessibilityValue(accessibilityValue)
                         .accessibilityHint(accessibilityHint)
                         .accessibilityAddTraits(accessibilityTraits)
-                .accessibilityIdentifier(person.fullName)
                 }
+                .accessibilityIdentifier(person.fullName)
                 .buttonStyle(PlainButtonStyle())
             }
         }
@@ -364,26 +364,3 @@ private extension View {
         #endif
     }
 }
-
-//// MARK: - Button Style
-//struct PersonCardButtonStyle: ButtonStyle {
-//    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-//
-//    func makeBody(configuration: Configuration) -> some View {
-//        configuration.label
-//            #if os(iOS)
-//            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-//            .animation(
-//                reduceMotion ? nil : DesignTokens.Animation.springStandard,
-//                value: configuration.isPressed
-//            )
-//            #else
-//            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
-//            .opacity(configuration.isPressed ? 0.9 : 1.0)
-//            .animation(
-//                reduceMotion ? nil : DesignTokens.Animation.springQuick,
-//                value: configuration.isPressed
-//            )
-//            #endif
-//    }
-//}

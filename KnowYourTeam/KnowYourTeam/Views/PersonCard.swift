@@ -197,7 +197,6 @@ struct PersonCard: View {
         .accessibilityValue(person.currentTitle)
         .accessibilityHint("Double tap to view profile details")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .accessibilityIdentifier(person.fullName)
     }
 }
 
