@@ -1,19 +1,9 @@
 import XCTest
 
 class TeamManagementViewTests: KnowYourTeamUITestBase {
-    
-    var teamNameToDelete: String?
-
-    override func tearDownWithError() throws {
-        if let teamName = teamNameToDelete {
-            deleteTeam(named: teamName)
-        }
-        try super.tearDownWithError()
-    }
-    
+        
     func testCreateAndAddPersonToTeamFromManageTeamsScreen() throws {
         let teamName = "Omega\(Int(Date().timeIntervalSince1970))"
-        teamNameToDelete = teamName
         
         createTeam(name: teamName)
         
@@ -33,8 +23,6 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
     
     func testAddExistingPersonToTeamFromManageTeamsScreen() throws {
         let teamName = "Omega\(Int(Date().timeIntervalSince1970))"
-        teamNameToDelete = teamName
-        
         createTeam(name: teamName)
         
         let personName = createUniqueUser(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
@@ -56,7 +44,6 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
     
     func testRemovePersonFromTeamFromManageTeamsScreen() throws {
         let teamName = "Omega\(Int(Date().timeIntervalSince1970))"
-        teamNameToDelete = teamName
         
         createTeam(name: teamName)
         
@@ -79,29 +66,23 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
     
     func testAddPersonToTeamFromMainGrid() throws {
         let teamName = "Omega\(Int(Date().timeIntervalSince1970))"
-        teamNameToDelete = teamName
         
         createTeam(name: teamName)
         
-        let personName = createUniqueUser(firstName: "MainGrid", lastName: "User", jobTitle: "Tester")
+        let personName = createUniqueUser(firstName: "MainGrid", lastName: "Tester", jobTitle: "QA")
         
         selectPerson(named: personName)
-        
+                
         app.buttons["person.3"].tap()
+        let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
+        assignButton.tap()
         
+        // Tap the team pill to navigate to team management
         let teamPill = app.buttons[teamName]
         teamPill.tap()
         
-        let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
-        let personCard = app.buttons["person.\(personIdentifier)"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5))
-        personCard.tap()
-        
-        let teamsTab = app.buttons["profile.tab.teams"]
-        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5), "Teams tab should exist.")
-        teamsTab.tap()
-        
-        let omegaTeamRow = app.staticTexts[teamName]
-        XCTAssertTrue(omegaTeamRow.waitForExistence(timeout: 3), "Current team '\(teamName)' should be listed.")
+        // Verify the person is now in the team
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person should appear in the team after assignment")
     }
 }

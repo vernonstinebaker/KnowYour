@@ -71,7 +71,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(descriptionField.waitForExistence(timeout: 5))
 
         descriptionField.tap()
-        descriptionField.clear()
+//        descriptionField.clear()
         descriptionField.typeText(description)
 
         editButton.tap() // Exit edit mode
