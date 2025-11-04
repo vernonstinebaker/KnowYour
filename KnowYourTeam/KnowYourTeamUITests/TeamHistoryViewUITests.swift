@@ -5,23 +5,27 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
     func testTeamHistoryWithActiveAndArchivedMemberships() throws {
         // Create a unique person and team for this test
         let personName = createUniqueUser(firstName: "History", lastName: "User", jobTitle: "Test Engineer")
-        let teamName = "HistoryTeam\(Int(Date().timeIntervalSince1970))"
-        createTeam(name: teamName)
+        let historyTeam = "HistoryTeam\(Int(Date().timeIntervalSince1970))"
+        let currentTeam = "CurrentTeam\(Int(Date().timeIntervalSince1970))"
+        
+        createTeam(name: historyTeam)
+        createTeam(name: currentTeam)
 
         // Add person to team
         selectPerson(named: personName)
         app.buttons["person.3"].tap()
-        let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
+        var assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(historyTeam)"))
         XCTAssertTrue(assignButton.waitForExistence(timeout: 5))
         assignButton.tap()
-        let teamPill = app.buttons[teamName]
-        XCTAssertTrue(teamPill.waitForExistence(timeout: 5))
-        teamPill.tap()
 
-        // Remove person from team
-        navigateBackToGrid()
+        selectPerson(named: personName)
+        app.buttons["person.3"].tap()
+        assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(currentTeam)"))
+        XCTAssertTrue(assignButton.waitForExistence(timeout: 5))
+        assignButton.tap()
+
         navigateToTeamManagement()
-        let _ = selectTeam(named: teamName)
+        let _ = selectTeam(named: historyTeam)
         app.buttons["team.management.select.toggle"].tap()
         let personButton = app.buttons[personName]
         XCTAssertTrue(personButton.waitForExistence(timeout: 5))

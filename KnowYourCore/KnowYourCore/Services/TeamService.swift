@@ -9,8 +9,6 @@ import OSLog
 public class TeamService: ObservableObject {
     @Published public var teams: [Team] = []
     @Published public var selectedTeamId: UUID?
-    /// Tracks the last time membership data was modified.
-    /// Used to notify SwiftUI views when membership changes occur so they can refresh their computed properties.
     @Published public var membershipLastChanged: Date = Date()
     
     private let container: ModelContainer
@@ -219,6 +217,7 @@ public class TeamService: ObservableObject {
         
         if let activeMembership = try? context.fetch(membershipFetchDescriptor).first {
             activeMembership.closeMembership()
+            context.insert(activeMembership)
         }
         
         do {
