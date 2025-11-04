@@ -155,9 +155,6 @@ public class TeamService: ObservableObject {
                 return
             }
             // Fall through to create a membership record to reflect state if missing
-        } else {
-            // Add to team memberIds set
-            team.addMember(personId)
         }
         
         // Prevent duplicate active membership records
@@ -166,11 +163,8 @@ public class TeamService: ObservableObject {
                 m.personId == personId && m.teamId == teamId && m.endDate == nil
             }
         )
-        if let _ = try? context.fetch(activeMembershipFetch).first {
+        if (try? context.fetch(activeMembershipFetch).first) != nil {
             // Already has an active membership; ensure memberIds contains the person and exit
-            if !team.memberIds.contains(personId) {
-                team.addMember(personId)
-            }
             do {
                 try saveChanges()
             } catch {
@@ -188,6 +182,10 @@ public class TeamService: ObservableObject {
         )
         context.insert(membership)
         
+        // Update team's memberIds cache
+        team.memberIds.insert(personId)
+        team.updateModifiedDate()
+        
         do {
             try saveChanges()
         } catch {
@@ -198,13 +196,9 @@ public class TeamService: ObservableObject {
     }
     
     /// Remove a person from a team and close membership record.
-    /// Closes the active TeamMembership by setting endDate = Date() and isActive = false.
-    /// Updates Team.memberIds to exclude the person.
+    /// Closes the active TeamMembership by setting endDate = Date().
     public func removePersonFromTeam(personId: UUID, teamId: UUID) {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
-        
-        // Remove from team memberIds set
-        team.removeMember(personId)
         
         // Close existing membership record
         let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
@@ -218,6 +212,10 @@ public class TeamService: ObservableObject {
         if let activeMembership = try? context.fetch(membershipFetchDescriptor).first {
             activeMembership.closeMembership()
             context.insert(activeMembership)
+            
+            // Update team's memberIds cache
+            team.memberIds.remove(personId)
+            team.updateModifiedDate()
         }
         
         do {
@@ -231,6 +229,8 @@ public class TeamService: ObservableObject {
     
     /// Close all membership records for a team when team is deleted
     public func closeAllMembershipsForTeam(teamId: UUID) {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+        
         let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
             predicate: #Predicate<TeamMembership> { membership in
                 membership.teamId == teamId && membership.endDate == nil
@@ -240,7 +240,12 @@ public class TeamService: ObservableObject {
         let activeMemberships = (try? context.fetch(membershipFetchDescriptor)) ?? []
         for membership in activeMemberships {
             membership.closeMembership()
+            
+            // Update team's memberIds cache
+            team.memberIds.remove(membership.personId)
         }
+        
+        team.updateModifiedDate()
         
         do {
             try saveChanges()
@@ -330,8 +335,13 @@ public class TeamService: ObservableObject {
     
     /// Get member IDs for a specific team
     public func getTeamMembers(teamId: UUID) -> [UUID] {
-        guard let team = team(for: teamId) else { return [] }
-        return Array(team.memberIds)
+        let fetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.teamId == teamId && membership.endDate == nil
+            }
+        )
+        let memberships = (try? context.fetch(fetchDescriptor)) ?? []
+        return memberships.map { $0.personId }
     }
     
     /// Get all teams containing a specific person
@@ -349,9 +359,6 @@ public class TeamService: ObservableObject {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
         
         for personId in personIds {
-            // Add to team memberIds set
-            team.addMember(personId)
-            
             // Create membership record if not already exists
             let activeMembershipFetch = FetchDescriptor<TeamMembership>(
                 predicate: #Predicate<TeamMembership> { m in
@@ -366,8 +373,13 @@ public class TeamService: ObservableObject {
                     startDate: Date()
                 )
                 context.insert(membership)
+                
+                // Update team's memberIds cache
+                team.memberIds.insert(personId)
             }
         }
+        
+        team.updateModifiedDate()
         
         do {
             try saveChanges()

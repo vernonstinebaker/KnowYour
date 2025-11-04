@@ -458,6 +458,8 @@ public class DataExportService {
         
         // Restore team membership history from the exported data
         await MainActor.run {
+            var teamsToUpdate = Set<UUID>()
+            
             // First, import the full membership history if available
             if !export.teamMemberships.isEmpty {
                 for membershipDTO in export.teamMemberships {
@@ -468,6 +470,11 @@ public class DataExportService {
                     if existingMembership == nil {
                         let membership = membershipDTO.toModel()
                         teamService.context.insert(membership)
+                        
+                        // Track teams that need memberIds updated
+                        if membership.isActive {
+                            teamsToUpdate.insert(membership.teamId)
+                        }
                     }
                 }
             } else {
@@ -487,9 +494,21 @@ public class DataExportService {
                                     endDate: nil
                                 )
                                 teamService.context.insert(membership)
+                                
+                                // Track teams that need memberIds updated
+                                teamsToUpdate.insert(teamDTO.id)
                             }
                         }
                     }
+                }
+            }
+            
+            // Update memberIds for all affected teams
+            for teamId in teamsToUpdate {
+                if let team = try? teamService.context.fetch(FetchDescriptor<Team>(predicate: #Predicate<Team> { $0.id == teamId })).first {
+                    // Get current active members from membership records
+                    let activeMembers = teamService.getTeamMembers(teamId: teamId)
+                    team.memberIds = Set(activeMembers)
                 }
             }
             

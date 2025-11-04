@@ -41,11 +41,11 @@ public final class Team: Identifiable, Hashable {
     @Attribute public var createdDate: Date
     @Attribute public var modifiedDate: Date
     @Attribute public var memberIds: Set<UUID>
-
+    
     // SoftDeletable properties
     @Attribute public var isDeleted: Bool
     @Attribute public var deletedDate: Date?
-
+    
     public init(
         id: UUID = UUID(),
         name: String,
@@ -66,21 +66,14 @@ public final class Team: Identifiable, Hashable {
         self.isDeleted = isDeleted
         self.deletedDate = deletedDate
     }
-
+    
     public func updateModifiedDate() {
         modifiedDate = Date()
     }
-
-    public func addMember(_ personId: UUID) {
-        memberIds.insert(personId)
-        updateModifiedDate()
-    }
-
-    public func removeMember(_ personId: UUID) {
-        memberIds.remove(personId)
-        updateModifiedDate()
-    }
-
+    
+    // Note: memberIds is now managed by TeamService and kept in sync with TeamMembership records
+    // Direct manipulation should be avoided - use TeamService methods instead
+    
     public var memberCount: Int {
         memberIds.count
     }
