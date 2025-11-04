@@ -11,7 +11,7 @@ public protocol SoftDeletable {
     var deletedDate: Date? { get set }
     /// When this entity was created (editable to support pre-app existence)
     var createdDate: Date { get set }
-    
+
     /// Mark this entity as deleted (soft delete)
     mutating func markAsDeleted()
     /// Restore this entity from deleted state
@@ -24,7 +24,7 @@ public extension SoftDeletable {
         isDeleted = true
         deletedDate = Date()
     }
-    
+
     mutating func restore() {
         isDeleted = false
         deletedDate = nil
@@ -41,11 +41,11 @@ public final class Team: Identifiable, Hashable {
     @Attribute public var createdDate: Date
     @Attribute public var modifiedDate: Date
     @Attribute public var memberIds: Set<UUID>
-    
+
     // SoftDeletable properties
     @Attribute public var isDeleted: Bool
     @Attribute public var deletedDate: Date?
-    
+
     public init(
         id: UUID = UUID(),
         name: String,
@@ -66,28 +66,28 @@ public final class Team: Identifiable, Hashable {
         self.isDeleted = isDeleted
         self.deletedDate = deletedDate
     }
-    
+
     public func updateModifiedDate() {
         modifiedDate = Date()
     }
-    
+
     public func addMember(_ personId: UUID) {
         memberIds.insert(personId)
         updateModifiedDate()
     }
-    
+
     public func removeMember(_ personId: UUID) {
         memberIds.remove(personId)
         updateModifiedDate()
     }
-    
+
     public var memberCount: Int {
         memberIds.count
     }
 }
 
 /// Predefined colors for teams with semantic color mapping
-public enum TeamColor: String, Codable, CaseIterable { 
+public enum TeamColor: String, Codable, CaseIterable {
     /// Professional blue - suitable for leadership teams
     case blue = "blue"
     /// Fresh green - ideal for growth and development teams
@@ -108,7 +108,7 @@ public enum TeamColor: String, Codable, CaseIterable {
     case teal = "teal"
     /// Modern mint - suitable for design and UX teams
     case mint = "mint"
-    
+
     public var color: Color {
         switch self {
         case .blue:
@@ -133,42 +133,9 @@ public enum TeamColor: String, Codable, CaseIterable {
             return .mint
         }
     }
-    
+
     public var displayName: String {
         rawValue.capitalized
-    }
-}
-
-/// Represents a person's membership history in a team with start/end dates
-@Model
-public final class TeamMembership: Identifiable {
-    @Attribute(.unique) public var id: UUID
-    @Attribute public var personId: UUID
-    @Attribute public var teamId: UUID
-    @Attribute public var startDate: Date
-    @Attribute public var endDate: Date?
-    @Attribute public var isActive: Bool
-    
-    public init(
-        id: UUID = UUID(),
-        personId: UUID,
-        teamId: UUID,
-        startDate: Date = Date(),
-        endDate: Date? = nil,
-        isActive: Bool = true
-    ) {
-        self.id = id
-        self.personId = personId
-        self.teamId = teamId
-        self.startDate = startDate
-        self.endDate = endDate
-        self.isActive = isActive
-    }
-    
-    /// Close the membership record (set end date and inactive status)
-    public func closeMembership() {
-        self.endDate = Date()
-        self.isActive = false
     }
 }
 

@@ -57,15 +57,14 @@ public struct TeamMembershipDTO: Codable, Identifiable, Sendable {
         personId: UUID,
         teamId: UUID,
         startDate: Date = Date(),
-        endDate: Date? = nil,
-        isActive: Bool = true
+        endDate: Date? = nil
     ) {
         self.id = id
         self.personId = personId
         self.teamId = teamId
         self.startDate = startDate
         self.endDate = endDate
-        self.isActive = isActive
+        self.isActive = endDate == nil
     }
     
     public init(model: TeamMembership) {
@@ -82,8 +81,7 @@ public struct TeamMembershipDTO: Codable, Identifiable, Sendable {
             personId: personId,
             teamId: teamId,
             startDate: startDate,
-            endDate: endDate,
-            isActive: isActive
+            endDate: endDate
         )
         membership.id = id
         return membership

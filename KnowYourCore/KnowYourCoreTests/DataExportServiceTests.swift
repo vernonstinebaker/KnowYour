@@ -177,8 +177,7 @@ struct DataExportServiceTests {
                 personId: person.id,
                 teamId: team.id,
                 startDate: oneYearAgo,
-                endDate: nil,
-                isActive: true
+                endDate: nil
             )
             teamService.context.insert(membership)
             try? teamService.context.save()

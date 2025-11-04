@@ -148,7 +148,7 @@ public class TeamService: ObservableObject {
             // Optionally ensure there is an active membership; if found, nothing to do
             let existingActive = try? context.fetch(FetchDescriptor<TeamMembership>(
                 predicate: #Predicate<TeamMembership> { m in
-                    m.personId == personId && m.teamId == teamId && m.isActive == true
+                    m.personId == personId && m.teamId == teamId && m.endDate == nil
                 }
             )).first
             if existingActive != nil {
@@ -163,7 +163,7 @@ public class TeamService: ObservableObject {
         // Prevent duplicate active membership records
         let activeMembershipFetch = FetchDescriptor<TeamMembership>(
             predicate: #Predicate<TeamMembership> { m in
-                m.personId == personId && m.teamId == teamId && m.isActive == true
+                m.personId == personId && m.teamId == teamId && m.endDate == nil
             }
         )
         if let _ = try? context.fetch(activeMembershipFetch).first {
@@ -211,7 +211,7 @@ public class TeamService: ObservableObject {
             predicate: #Predicate<TeamMembership> { membership in
                 membership.personId == personId && 
                 membership.teamId == teamId && 
-                membership.isActive == true
+                membership.endDate == nil
             }
         )
         
@@ -233,7 +233,7 @@ public class TeamService: ObservableObject {
     public func closeAllMembershipsForTeam(teamId: UUID) {
         let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
             predicate: #Predicate<TeamMembership> { membership in
-                membership.teamId == teamId && membership.isActive == true
+                membership.teamId == teamId && membership.endDate == nil
             }
         )
         
@@ -258,12 +258,10 @@ public class TeamService: ObservableObject {
         return (try? context.fetch(fetchDescriptor)) ?? []
     }
     
-    /// Get active memberships for a person (isActive = true).
-    /// Returns memberships sorted by startDate descending.
     public func getActiveMembershipsForPerson(_ personId: UUID) -> [TeamMembership] {
         let fetchDescriptor = FetchDescriptor<TeamMembership>(
             predicate: #Predicate<TeamMembership> { membership in
-                membership.personId == personId && membership.isActive == true
+                membership.personId == personId && membership.endDate == nil
             },
             sortBy: [SortDescriptor(\.startDate, order: .reverse)]
         )
@@ -357,7 +355,7 @@ public class TeamService: ObservableObject {
             // Create membership record if not already exists
             let activeMembershipFetch = FetchDescriptor<TeamMembership>(
                 predicate: #Predicate<TeamMembership> { m in
-                    m.personId == personId && m.teamId == teamId && m.isActive == true
+                    m.personId == personId && m.teamId == teamId && m.endDate == nil
                 }
             )
             if (try? context.fetch(activeMembershipFetch).first) == nil {

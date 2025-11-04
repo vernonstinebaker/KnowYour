@@ -398,8 +398,7 @@ public class DataExportService {
                             personId: memberId,
                             teamId: teamDTO.id,
                             startDate: fallbackDate,
-                            endDate: nil,
-                            isActive: true
+                            endDate: nil
                         )
                         teamService.context.insert(membership)
                     }
@@ -485,8 +484,7 @@ public class DataExportService {
                                     personId: memberId,
                                     teamId: teamDTO.id,
                                     startDate: fallbackDate,
-                                    endDate: nil,
-                                    isActive: true
+                                    endDate: nil
                                 )
                                 teamService.context.insert(membership)
                             }
