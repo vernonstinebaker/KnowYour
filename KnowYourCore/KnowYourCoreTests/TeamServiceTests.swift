@@ -94,7 +94,7 @@ struct TeamServiceTests {
         }
         
         let personId = UUID()
-        service.addPersonToTeam(personId: personId, teamId: team.id)
+        try service.addPersonToTeam(personId: personId, teamId: team.id)
         
         let updatedTeam = service.team(for: team.id)
         #expect(updatedTeam?.memberIds.contains(personId) == true)
@@ -112,9 +112,9 @@ struct TeamServiceTests {
         }
         
         let personId = UUID()
-        service.addPersonToTeam(personId: personId, teamId: team.id)
+        try service.addPersonToTeam(personId: personId, teamId: team.id)
         
-        service.removePersonFromTeam(personId: personId, teamId: team.id)
+        try service.removePersonFromTeam(personId: personId, teamId: team.id)
         
         let updatedTeam = service.team(for: team.id)
         #expect(updatedTeam?.memberIds.contains(personId) == false)
@@ -128,7 +128,7 @@ struct TeamServiceTests {
         service.addTeam(newTeam)
         
         let personId = UUID()
-        service.addPersonToTeam(personId: personId, teamId: newTeam.id)
+        try service.addPersonToTeam(personId: personId, teamId: newTeam.id)
         
         let containing = service.teams(containing: personId)
         #expect(containing.count == 1)

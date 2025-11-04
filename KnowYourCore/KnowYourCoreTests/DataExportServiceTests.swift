@@ -60,7 +60,7 @@ struct DataExportServiceTests {
         #expect(export.people.count == 1)
         #expect(export.people.first?.id == p1.id)
         // Add second member then re-export
-        teamService.addPersonToTeam(personId: p2.id, teamId: team.id)
+        try teamService.addPersonToTeam(personId: p2.id, teamId: team.id)
         export = try await exportService.buildExport(options: .init(scope: .team(team.id)))
         #expect(export.people.count == 2)
         let json = try exportService.exportAsJSON(export)

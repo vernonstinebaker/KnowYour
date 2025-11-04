@@ -140,8 +140,16 @@ public class TeamService: ObservableObject {
     /// Creates a new TeamMembership with startDate = Date() and isActive = true.
     /// If person is already an active member, does nothing.
     /// Updates Team.memberIds to include the person.
-    public func addPersonToTeam(personId: UUID, teamId: UUID) {
-        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+    public func addPersonToTeam(personId: UUID, teamId: UUID) throws {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else {
+            throw TeamServiceError.teamNotFound(teamId)
+        }
+        
+        // Validate person exists
+        let personExists = (try? context.fetch(FetchDescriptor<Person>(predicate: #Predicate { $0.id == personId })).first) != nil
+        if !personExists {
+            throw TeamServiceError.personNotFound(personId)
+        }
         
         // If already a member, ensure consistency and return (idempotent)
         if team.memberIds.contains(personId) {
@@ -190,6 +198,7 @@ public class TeamService: ObservableObject {
             try saveChanges()
         } catch {
             logger.error("Error saving new team membership: \(error)")
+            throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
         }
         loadTeams() // Refresh published teams so UI updates member list
         membershipLastChanged = Date() // Notify observers of membership change
@@ -197,8 +206,21 @@ public class TeamService: ObservableObject {
     
     /// Remove a person from a team and close membership record.
     /// Closes the active TeamMembership by setting endDate = Date().
-    public func removePersonFromTeam(personId: UUID, teamId: UUID) {
-        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+    public func removePersonFromTeam(personId: UUID, teamId: UUID) throws {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else {
+            throw TeamServiceError.teamNotFound(teamId)
+        }
+        
+        // Validate person exists
+        let personExists = (try? context.fetch(FetchDescriptor<Person>(predicate: #Predicate { $0.id == personId })).first) != nil
+        if !personExists {
+            throw TeamServiceError.personNotFound(personId)
+        }
+        
+        // Check if person is actually a member
+        if !team.memberIds.contains(personId) {
+            throw TeamServiceError.personNotMember(personId, teamId)
+        }
         
         // Close existing membership record
         let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
@@ -209,19 +231,22 @@ public class TeamService: ObservableObject {
             }
         )
         
-        if let activeMembership = try? context.fetch(membershipFetchDescriptor).first {
-            activeMembership.closeMembership()
-            context.insert(activeMembership)
-            
-            // Update team's memberIds cache
-            team.memberIds.remove(personId)
-            team.updateModifiedDate()
+        guard let activeMembership = try? context.fetch(membershipFetchDescriptor).first else {
+            throw TeamServiceError.noActiveMembership(personId, teamId)
         }
+        
+        activeMembership.closeMembership()
+        context.insert(activeMembership)
+        
+        // Update team's memberIds cache
+        team.memberIds.remove(personId)
+        team.updateModifiedDate()
         
         do {
             try saveChanges()
         } catch {
             logger.error("Error saving membership closure: \(error)")
+            throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
         }
         loadTeams() // Refresh published teams so UI updates member list
         membershipLastChanged = Date() // Notify observers of membership change
@@ -355,10 +380,18 @@ public class TeamService: ObservableObject {
     }
     
     /// Assign multiple people to a team
-    public func assignMembersToTeam(personIds: [UUID], teamId: UUID) {
-        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
+    public func assignMembersToTeam(personIds: [UUID], teamId: UUID) throws {
+        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else {
+            throw TeamServiceError.teamNotFound(teamId)
+        }
         
         for personId in personIds {
+            // Validate person exists
+            let personExists = (try? context.fetch(FetchDescriptor<Person>(predicate: #Predicate { $0.id == personId })).first) != nil
+            if !personExists {
+                throw TeamServiceError.personNotFound(personId)
+            }
+            
             // Create membership record if not already exists
             let activeMembershipFetch = FetchDescriptor<TeamMembership>(
                 predicate: #Predicate<TeamMembership> { m in
@@ -385,6 +418,7 @@ public class TeamService: ObservableObject {
             try saveChanges()
         } catch {
             logger.error("Error saving member assignments: \(error)")
+            throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
         }
         loadTeams() // Refresh the published teams array to update member counts
         membershipLastChanged = Date() // Notify observers of membership change
@@ -437,6 +471,54 @@ public class TeamService: ObservableObject {
     private func loadInitialDataIfNeeded() {
         // Load teams (no default teams are created automatically)
         loadTeams()
+    }
+}
+
+/// Errors that can occur during team service operations
+public enum TeamServiceError: LocalizedError, Equatable {
+    case teamNotFound(UUID)
+    case personNotFound(UUID)
+    case personNotMember(UUID, UUID) // personId, teamId
+    case noActiveMembership(UUID, UUID) // personId, teamId
+    case membershipSaveFailed(String)
+    
+    public var errorDescription: String? {
+        switch self {
+        case .teamNotFound(let teamId):
+            return "Team with ID \(teamId) not found."
+        case .personNotFound(let personId):
+            return "Person with ID \(personId) not found."
+        case .personNotMember(let personId, let teamId):
+            return "Person \(personId) is not a member of team \(teamId)."
+        case .noActiveMembership(let personId, let teamId):
+            return "No active membership found for person \(personId) in team \(teamId)."
+        case .membershipSaveFailed(let message):
+            return "Failed to save membership changes: \(message)"
+        }
+    }
+    
+    public var recoverySuggestion: String? {
+        switch self {
+        case .teamNotFound, .personNotFound:
+            return "Please ensure the team and person exist before performing this operation."
+        case .personNotMember:
+            return "The person must be a member of the team before they can be removed."
+        case .noActiveMembership:
+            return "Check that the person has an active membership in the team."
+        case .membershipSaveFailed:
+            return "Try the operation again. If the problem persists, restart the app."
+        }
+    }
+    
+    public static func ==(lhs: TeamServiceError, rhs: TeamServiceError) -> Bool {
+        switch (lhs, rhs) {
+        case (.teamNotFound(let l), .teamNotFound(let r)): return l == r
+        case (.personNotFound(let l), .personNotFound(let r)): return l == r
+        case (.personNotMember(let lp, let lt), .personNotMember(let rp, let rt)): return lp == rp && lt == rt
+        case (.noActiveMembership(let lp, let lt), .noActiveMembership(let rp, let rt)): return lp == rp && lt == rt
+        case (.membershipSaveFailed(let l), .membershipSaveFailed(let r)): return l == r
+        default: return false
+        }
     }
 }
 

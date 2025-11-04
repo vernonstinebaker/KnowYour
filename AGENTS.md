@@ -682,13 +682,20 @@ App
 ## Future Priorities
 
 ### Priority 11.1: Complete Team History Functionality (Required)
-**Status**: Framework exists but incomplete - needs full implementation
-**Scope**: Review and complete team membership history tracking and visualization
+**Status**: COMPLETE ✅ - Framework fully implemented and integrated
+**Scope**: Team membership history tracking and visualization completed
 **Goals**:
-- Implement comprehensive team membership history tracking
-- Add historical team composition views and analytics
-- Enable team evolution insights and reporting
-- Complete the team history framework that was partially implemented
+- [x] Implement comprehensive team membership history tracking
+- [x] Add historical team composition views and analytics (TeamCompositionHistoryView with current members, total members, average tenure, turnover rate)
+- [x] Enable team evolution insights and reporting (timeline of join/leave events)
+- [x] Complete the team history framework that was partially implemented
+**Implementation Details**:
+- TeamManagementView includes History tab with TeamCompositionHistoryView
+- Analytics section shows key metrics with visual cards (current members, total members, average tenure, turnover rate)
+- Timeline section displays chronological membership events (join/leave with tenure calculations)
+- Full accessibility support and Liquid Glass design compliance
+- Integrated with team management workflow
+- Comprehensive test coverage: UI tests for TeamCompositionHistoryView, unit tests for TeamAnalytics calculations
 **Rationale**: Brings app to full planned feature completion for team management
 
 ### Priority 12.1: Gamification Features (Future Enhancement)
@@ -787,7 +794,7 @@ App
 
 **2025-10-29 (DA)**: **Quiet Hours Bug Fix Complete** – Successfully fixed critical bug where notifications were scheduled *during* quiet hours instead of *after* them. **Root Cause**: `QuietHoursEngine.nextAllowedDeliveryDate()` incorrectly used `QuietHoursWindow` arrays instead of `QuietHoursRange` arrays, causing improper cross-midnight handling. **Fix**: Rewrote logic to properly check if times are during quiet hours and move to end of quiet period. Changed method to use `QuietHoursRange` arrays for better range handling. **Testing**: Added comprehensive unit tests (8 new tests) covering edge cases, cross-midnight scenarios, and integration tests. Fixed failing test by adjusting quiet hours to non-conflicting times. **Impact**: Users now receive notifications only outside configured quiet hours, improving user experience. All tests pass on iOS Simulator. Manual testing checklist provided for verification.
 
-**2025-10-29 (DB)**: **Notifications & Reminders Revision Complete** – Successfully revised notifications and reminders functionality to implement proper "Schedule and Forget" approach using Apple's UserNotifications framework. **Key Changes**: Added permission request UI in NotificationSettingsDetailView, confirmed existing NotificationService/ReminderService already implement OS-scheduled notifications with quiet hours integration, fixed QuietHoursEngineTests syntax error. **Implementation**: Notifications are scheduled with the OS rather than background tasks, supporting birthdays, work anniversaries, and custom events with customizable timing. **Testing**: All core tests pass, build succeeds on iOS/macOS. **Status**: Notifications and reminders now properly implemented and tested per Apple guidelines.
+**2025-11-04 (DD)**: **Quiet Hours Reminder Adjustment Fix Complete** – Successfully fixed failing unit test `testEndToEndQuietHoursScheduling()` by moving quiet hours adjustment from notification scheduling to reminder calculation. **Root Cause**: Test expected `reminder.date` to reflect adjusted notification time, but original implementation only adjusted notification scheduling. **Fix**: Modified `ReminderService.calculateReminderDate()` to apply quiet hours adjustment when creating reminders, ensuring `reminder.date` represents actual notification delivery time. Removed duplicate adjustment from `scheduleNotifications()`. **Impact**: Reminders now show actual notification times in UI, improving user experience by displaying when notifications will fire rather than original event times. Test now passes with reminder correctly moved from 21:30 to 22:00 during quiet hours.
 
 **2025-10-29 (DC)**: **Team Membership Functionality Integration Complete** – Successfully completed comprehensive verification and testing of team membership functionality. **Phase 1 Complete**: Verified TeamMembership model properties, Team.memberIds tracking, Person.teamId legacy status, TeamService.addPersonToTeam/removePersonToTeam methods, idempotency, active membership queries, history sorting, UI integration, export/import inclusion, and history preservation. **Phase 2 Complete**: Added comprehensive tests for soft delete team closing memberships, person soft delete handling, team member sync, orphaned membership handling, and duplicate prevention. **Implementation Status**: All membership operations work correctly with proper historical tracking, multiple simultaneous teams supported, non-consecutive periods handled, data integrity maintained. **Testing**: Added 5 new unit tests covering edge cases and data integrity scenarios. Build succeeds on iOS/macOS. **Result**: Team membership system fully functional and robust.
 

@@ -1,11 +1,13 @@
 import Foundation
 import SwiftData
+import OSLog
 
 /// Service for exporting and sharing team data
 public class DataExportService {
     private let personService: PersonService
     private let teamService: TeamService
     private let settingsService: SettingsService
+    private let logger = Logger(subsystem: "com.knowyourteam", category: "DataExportService")
     
     public init(personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
         self.personService = personService
@@ -343,6 +345,9 @@ public class DataExportService {
             // Merge imported data with existing data
             try await mergeData(with: export)
         }
+        
+        // Validate memberIds cache consistency after import
+        try await validateMemberIdsConsistency()
     }
     
     private func replaceAllData(with export: TeamDataExport) async throws {
@@ -375,7 +380,12 @@ public class DataExportService {
             let members = people.filter { teamDTO.memberIds.contains($0.id) }
             if let team = team {
                 for member in members {
-                    teamService.addPersonToTeam(personId: member.id, teamId: team.id)
+                    do {
+                        try teamService.addPersonToTeam(personId: member.id, teamId: team.id)
+                    } catch {
+                        logger.error("Failed to add person \(member.id) to team \(team.id) during import: \(error)")
+                        // Continue with other members rather than failing the entire import
+                    }
                 }
             }
         }
@@ -451,7 +461,12 @@ public class DataExportService {
             let members = importedPeople.filter { teamDTO.memberIds.contains($0.id) }
             if let team = team {
                 for member in members {
-                    teamService.addPersonToTeam(personId: member.id, teamId: team.id)
+                    do {
+                        try teamService.addPersonToTeam(personId: member.id, teamId: team.id)
+                    } catch {
+                        logger.error("Failed to add person \(member.id) to team \(team.id) during merge import: \(error)")
+                        // Continue with other members rather than failing the entire import
+                    }
                 }
             }
         }
@@ -514,6 +529,31 @@ public class DataExportService {
             
             // Save all membership changes
             try? teamService.context.save()
+        }
+    }
+    
+    /// Validates that Team.memberIds cache is consistent with active TeamMembership records
+    private func validateMemberIdsConsistency() async throws {
+        let teams = teamService.teams
+        
+        for team in teams {
+            let expectedMembers = teamService.getTeamMembers(teamId: team.id)
+            let expectedMemberIds = Set(expectedMembers)
+            
+            if team.memberIds != expectedMemberIds {
+                // Log inconsistency and fix it
+                logger.warning("Team \(team.id) memberIds cache inconsistent. Expected: \(expectedMemberIds), Found: \(team.memberIds)")
+                
+                // Fix the inconsistency
+                team.memberIds = expectedMemberIds
+                team.updateModifiedDate()
+                
+                do {
+                    try teamService.context.save()
+                } catch {
+                    throw DataExportError.importFailed("Failed to fix memberIds cache inconsistency: \(error.localizedDescription)")
+                }
+            }
         }
     }
 }

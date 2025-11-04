@@ -48,6 +48,11 @@ struct ShareFlowIntegrationTests {
         try await teamService.saveTeam(team1)
         try await teamService.saveTeam(team2)
 
+        // Create membership records for the team members
+        try teamService.addPersonToTeam(personId: p1.id, teamId: team1.id)
+        try teamService.addPersonToTeam(personId: p2.id, teamId: team1.id)
+        try teamService.addPersonToTeam(personId: p3.id, teamId: team2.id)
+
         return (personService, teamService, settingsService, exportService)
     }
 

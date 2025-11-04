@@ -1,9 +1,11 @@
 import SwiftUI
 import SwiftData
 import KnowYourCore
+import os.log
 
 /// View for managing team membership - adding and removing team members
 struct TeamMembershipView: View {
+    private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamMembershipView")
     let team: Team
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var personService: PersonService
@@ -114,7 +116,12 @@ struct TeamMembershipView: View {
                 availablePeople: availablePeople,
                 onAddMembers: { personIds in
                     for personId in personIds {
-                        teamService.addPersonToTeam(personId: personId, teamId: team.id)
+                        do {
+                            try teamService.addPersonToTeam(personId: personId, teamId: team.id)
+                        } catch {
+                            logger.error("Failed to add member \(personId) to team: \(error)")
+                            // Continue with other members rather than stopping
+                        }
                     }
                 }
             )
@@ -196,7 +203,12 @@ struct TeamMembershipView: View {
     }
     
     private func removeMember(_ member: Person) {
-        teamService.removePersonFromTeam(personId: member.id, teamId: team.id)
+        do {
+            try teamService.removePersonFromTeam(personId: member.id, teamId: team.id)
+        } catch {
+            logger.error("Failed to remove member \(member.id) from team: \(error)")
+            // TODO: Show user error feedback
+        }
         memberToRemove = nil
     }
 }
@@ -431,8 +443,8 @@ private struct SelectableMemberRowView: View {
     let person2 = Person(firstName: "Bob", lastName: "Smith", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Designer")
     container.mainContext.insert(person1)
     container.mainContext.insert(person2)
-    teamService.addPersonToTeam(personId: person1.id, teamId: team.id)
-    teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
+    try! teamService.addPersonToTeam(personId: person1.id, teamId: team.id)
+    try! teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
     
     return TeamMembershipView(team: team)
         .environmentObject(teamService)

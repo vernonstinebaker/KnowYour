@@ -205,6 +205,7 @@ private struct TeamManagementStackView: View {
 
 // MARK: - Members Detail (shared)
 private struct TeamMembersDetailView: View {
+    private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamMembersDetailView")
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var personService: PersonService
 
@@ -275,14 +276,24 @@ private struct TeamMembersDetailView: View {
         .sheet(isPresented: $showingAddMemberSheet) {
             if let team = teamService.team(for: teamId) {
                 AddPersonView { person in
-                    teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+                    do {
+                        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+                    } catch {
+                        logger.error("Failed to add new person to team: \(error)")
+                        // TODO: Show user error feedback
+                    }
                 }
             }
         }
         .sheet(isPresented: $showingSelectPersonSheet) {
             if let team = teamService.team(for: teamId) {
                 PersonSelectionView(onPersonSelected: { selectedPerson in
-                    teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
+                    do {
+                        try teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
+                    } catch {
+                        logger.error("Failed to add existing person to team: \(error)")
+                        // TODO: Show user error feedback
+                    }
                 }, teamId: team.id)
             }
         }
@@ -508,7 +519,14 @@ private struct TeamMembersDetailView: View {
 
     private func removeSelectedMembers() {
         guard let team = teamService.team(for: teamId) else { return }
-        for memberId in selectedMemberIds { teamService.removePersonFromTeam(personId: memberId, teamId: team.id) }
+        for memberId in selectedMemberIds {
+            do {
+                try teamService.removePersonFromTeam(personId: memberId, teamId: team.id)
+            } catch {
+                logger.error("Failed to remove member \(memberId) from team: \(error)")
+                // Continue with other members rather than stopping
+            }
+        }
         selectedMemberIds.removeAll(); isSelectionMode = false
     }
 

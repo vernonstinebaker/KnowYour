@@ -16,7 +16,12 @@ struct SelectionManager {
     
     func assignSelectedPeopleToTeam(_ selectedPeople: Set<UUID>, teamId: UUID) async {
         logger.info("Assigning \(selectedPeople.count) people to team \(teamId)")
-        teamService.assignMembersToTeam(personIds: Array(selectedPeople), teamId: teamId)
+        do {
+            try teamService.assignMembersToTeam(personIds: Array(selectedPeople), teamId: teamId)
+        } catch {
+            logger.error("Failed to assign people to team: \(error)")
+            // TODO: Show user error feedback
+        }
     }
     
     func deleteSelectedPeople(_ selectedPeople: Set<UUID>) async {

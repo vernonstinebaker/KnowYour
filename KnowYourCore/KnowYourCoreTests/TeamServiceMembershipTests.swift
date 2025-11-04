@@ -24,7 +24,7 @@ class TeamServiceMembershipTests: XCTestCase {
         container.mainContext.insert(team)
 
         // 2. Add the person to the team
-        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         // 3. Verify that an active membership exists
         var history = teamService.getTeamMembershipHistory(for: person.id)
@@ -33,7 +33,7 @@ class TeamServiceMembershipTests: XCTestCase {
         XCTAssertNil(history[0].endDate)
 
         // 4. Remove the person from the team
-        teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
+        try teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
 
         // 5. Verify that the membership is now inactive
         history = teamService.getTeamMembershipHistory(for: person.id)

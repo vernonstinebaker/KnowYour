@@ -27,8 +27,8 @@ struct DataExportServiceOptionsTests {
         try await teamService.saveTeam(teamB)
         
         // Add Alice to teamA, Bob to teamB
-        teamService.addPersonToTeam(personId: alice.id, teamId: teamA.id)
-        teamService.addPersonToTeam(personId: bob.id, teamId: teamB.id)
+        try teamService.addPersonToTeam(personId: alice.id, teamId: teamA.id)
+        try teamService.addPersonToTeam(personId: bob.id, teamId: teamB.id)
         
         // Build export scoped to teamA
         let options = DataExportService.ExportOptions(scope: .team(teamA.id))
@@ -60,8 +60,8 @@ struct DataExportServiceOptionsTests {
         
         let t1 = Team(name: "T1", teamDescription: "", color: .blue)
         try await teamService.saveTeam(t1)
-        teamService.addPersonToTeam(personId: p1.id, teamId: t1.id)
-        teamService.addPersonToTeam(personId: p2.id, teamId: t1.id)
+        try teamService.addPersonToTeam(personId: p1.id, teamId: t1.id)
+        try teamService.addPersonToTeam(personId: p2.id, teamId: t1.id)
         
         let export = try await exportService.buildExport(options: .init(scope: .all))
         #expect(export.people.count == 2)
@@ -83,7 +83,7 @@ struct DataExportServiceOptionsTests {
         try await personService.savePerson(p)
         let t = Team(name: "Solo", teamDescription: "", color: .indigo)
         try await teamService.saveTeam(t)
-        teamService.addPersonToTeam(personId: p.id, teamId: t.id)
+        try teamService.addPersonToTeam(personId: p.id, teamId: t.id)
         
         let withSettings = try await exportService.buildExport(options: .init(scope: .all, includeSettings: true))
         let withoutSettings = try await exportService.buildExport(options: .init(scope: .all, includeSettings: false))

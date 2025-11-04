@@ -74,6 +74,22 @@ struct ComprehensiveExportImportIntegrationTests {
         for team in allTeams {
             teamService.addTeam(team)
         }
+
+        // Create membership records for all team members
+        for person in executives {
+            try teamService.addPersonToTeam(personId: person.id, teamId: executiveTeam.id)
+        }
+        for person in engineers {
+            try teamService.addPersonToTeam(personId: person.id, teamId: engineeringTeam.id)
+        }
+        try teamService.addPersonToTeam(personId: executives[1].id, teamId: engineeringTeam.id) // CTO in engineering too
+        for person in designers {
+            try teamService.addPersonToTeam(personId: person.id, teamId: designTeam.id)
+        }
+        try teamService.addPersonToTeam(personId: executives[2].id, teamId: crossFunctionalTeam.id) // VP
+        try teamService.addPersonToTeam(personId: engineers[0].id, teamId: crossFunctionalTeam.id)
+        try teamService.addPersonToTeam(personId: engineers[1].id, teamId: crossFunctionalTeam.id)
+        try teamService.addPersonToTeam(personId: designers[0].id, teamId: crossFunctionalTeam.id)
         
         // Configure realistic settings
         try await settingsService.toggleNotificationsEnabled(true)
@@ -241,6 +257,7 @@ struct ComprehensiveExportImportIntegrationTests {
         // Add a new team
         let devopsTeam = TeamFactory.make(name: "DevOps", color: .red, members: [newPerson.id])
         teamService.addTeam(devopsTeam)
+        try teamService.addPersonToTeam(personId: newPerson.id, teamId: devopsTeam.id)
         
         // Current state: 11 people, 5 teams
         #expect(personService.people.count == 11)

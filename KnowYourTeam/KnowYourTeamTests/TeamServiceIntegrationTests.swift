@@ -85,6 +85,8 @@ struct TeamServiceIntegrationTests {
 
     @Test func testTeamServiceMemberManagement() async throws {
         let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
 
         // Create team and people
@@ -93,10 +95,13 @@ struct TeamServiceIntegrationTests {
 
         let person1 = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
         let person2 = Person(firstName: "Bob", lastName: "Johnson", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Senior")
+        
+        try await personService.savePerson(person1)
+        try await personService.savePerson(person2)
 
         // Add people to team
-        teamService.addPersonToTeam(personId: person1.id, teamId: team.id)
-        teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
+        try teamService.addPersonToTeam(personId: person1.id, teamId: team.id)
+        try teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
 
         // Verify members
         #expect(teamService.teams.first?.memberIds.count == 2)
@@ -104,7 +109,7 @@ struct TeamServiceIntegrationTests {
         #expect(teamService.teams.first?.memberIds.contains(person2.id) == true)
 
         // Remove person from team
-        teamService.removePersonFromTeam(personId: person1.id, teamId: team.id)
+        try teamService.removePersonFromTeam(personId: person1.id, teamId: team.id)
 
         #expect(teamService.teams.first?.memberIds.count == 1)
         #expect(teamService.teams.first?.memberIds.contains(person1.id) == false)
@@ -158,6 +163,8 @@ struct TeamServiceIntegrationTests {
 
     @Test func testTeamServiceMembershipHistoryTracking() async throws {
         let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
 
         // Create team and person
@@ -165,16 +172,17 @@ struct TeamServiceIntegrationTests {
         teamService.addTeam(team)
 
         let person = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
+        try await personService.savePerson(person)
 
         // Add person to team
-        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         // Verify membership was created and change was tracked
         let initialChangeTime = teamService.membershipLastChanged
         try await Task.sleep(for: .milliseconds(10)) // Small delay to ensure different timestamp
 
         // Remove person from team
-        teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
+        try teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
 
         // Verify membership change was tracked
         #expect(teamService.membershipLastChanged > initialChangeTime)

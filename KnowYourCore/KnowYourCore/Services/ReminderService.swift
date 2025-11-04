@@ -175,9 +175,15 @@ public class ReminderService: ObservableObject {
             return nil
         }
         
+        // Apply quiet hours adjustment to the reminder date
+        let adjustedReminderDate = quietHoursEngine.nextAllowedDeliveryDate(
+            from: reminderDate,
+            ranges: settingsService.settings.notificationSettings.quietHoursRanges
+        )
+        
         // Only return if reminder is in the future and within reasonable bounds
-        let daysUntilReminder = calendar.dateComponents([.day], from: now, to: reminderDate).day ?? 0
-        return daysUntilReminder >= 0 && daysUntilReminder <= 365 ? reminderDate : nil
+        let daysUntilReminder = calendar.dateComponents([.day], from: now, to: adjustedReminderDate).day ?? 0
+        return daysUntilReminder >= 0 && daysUntilReminder <= 365 ? adjustedReminderDate : nil
     }
     
     /// Schedule notifications for reminders
@@ -185,17 +191,13 @@ public class ReminderService: ObservableObject {
         notificationService.cancelAllNotifications()
         
         for reminder in reminders {
-            let adjustedDate = quietHoursEngine.nextAllowedDeliveryDate(
-                from: reminder.date,
-                ranges: settingsService.settings.notificationSettings.quietHoursRanges
-            )
-            
+            // Reminder date is already adjusted for quiet hours, so schedule directly
             do {
                 try await notificationService.scheduleNotification(
                     identifier: reminder.id,
                     title: reminder.title,
                     body: reminder.body,
-                    date: adjustedDate
+                    date: reminder.date
                 )
             } catch NotificationError.notAuthorized {
                 // Log but don't crash - user hasn't granted notification permissions

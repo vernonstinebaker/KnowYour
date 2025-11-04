@@ -36,9 +36,9 @@ struct ServiceIntegrationTests {
         #expect(teamService.teams.count == 2)
         
         // Test adding people to teams
-        teamService.addPersonToTeam(personId: alice.id, teamId: engineeringTeam.id)
-        teamService.addPersonToTeam(personId: charlie.id, teamId: engineeringTeam.id)
-        teamService.addPersonToTeam(personId: bob.id, teamId: designTeam.id)
+        try teamService.addPersonToTeam(personId: alice.id, teamId: engineeringTeam.id)
+        try teamService.addPersonToTeam(personId: charlie.id, teamId: engineeringTeam.id)
+        try teamService.addPersonToTeam(personId: bob.id, teamId: designTeam.id)
         
         // Verify team membership
         let updatedEngineering = teamService.team(for: engineeringTeam.id)
@@ -52,7 +52,7 @@ struct ServiceIntegrationTests {
         #expect(updatedDesign?.memberIds.contains(bob.id) == true)
         
         // Test removing person from team
-        teamService.removePersonFromTeam(personId: alice.id, teamId: engineeringTeam.id)
+        try teamService.removePersonFromTeam(personId: alice.id, teamId: engineeringTeam.id)
         
         let finalEngineering = teamService.team(for: engineeringTeam.id)
         #expect(finalEngineering?.memberIds.count == 1)
@@ -87,9 +87,9 @@ struct ServiceIntegrationTests {
         teamService.addTeam(devopsTeam)
         
         // Add person to multiple teams
-        teamService.addPersonToTeam(personId: alice.id, teamId: frontendTeam.id)
-        teamService.addPersonToTeam(personId: alice.id, teamId: backendTeam.id)
-        teamService.addPersonToTeam(personId: alice.id, teamId: devopsTeam.id)
+        try teamService.addPersonToTeam(personId: alice.id, teamId: frontendTeam.id)
+        try teamService.addPersonToTeam(personId: alice.id, teamId: backendTeam.id)
+        try teamService.addPersonToTeam(personId: alice.id, teamId: devopsTeam.id)
         
         // Verify person is in all teams
         #expect(teamService.team(for: frontendTeam.id)?.memberIds.contains(alice.id) == true)
@@ -97,7 +97,7 @@ struct ServiceIntegrationTests {
         #expect(teamService.team(for: devopsTeam.id)?.memberIds.contains(alice.id) == true)
         
         // Test removing from one team doesn't affect others
-        teamService.removePersonFromTeam(personId: alice.id, teamId: backendTeam.id)
+        try teamService.removePersonFromTeam(personId: alice.id, teamId: backendTeam.id)
         
         #expect(teamService.team(for: frontendTeam.id)?.memberIds.contains(alice.id) == true)
         #expect(teamService.team(for: backendTeam.id)?.memberIds.contains(alice.id) == false)
@@ -137,6 +137,11 @@ struct ServiceIntegrationTests {
         for team in teams {
             teamService.addTeam(team)
         }
+
+        // Create membership records
+        try teamService.addPersonToTeam(personId: people[0].id, teamId: teams[0].id)
+        try teamService.addPersonToTeam(personId: people[1].id, teamId: teams[0].id)
+        try teamService.addPersonToTeam(personId: people[2].id, teamId: teams[1].id)
         
         // Test full data export
         let fullExport = try await exportService.buildExport(options: .init(scope: .all))
@@ -226,8 +231,8 @@ struct ServiceIntegrationTests {
         _ = try await withThrowingTaskGroup(of: Void.self) { group in
             for (personId, teamId) in zip(createdPeopleIDs.prefix(5), createdTeamIDs) {
                 group.addTask {
-                    await MainActor.run {
-                        teamService.addPersonToTeam(personId: personId, teamId: teamId)
+                    try await MainActor.run {
+                        try teamService.addPersonToTeam(personId: personId, teamId: teamId)
                     }
                 }
             }
@@ -252,14 +257,21 @@ struct ServiceIntegrationTests {
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         
-        // Test adding person to non-existent team
+        // Test adding person to non-existent team should throw error
         let person = PersonFactory.make(first: "Alice", last: "Test", title: "Engineer")
         try await personService.savePerson(person)
         
         let nonExistentTeamId = UUID()
         
-        // Adding to non-existent team should not crash
-        teamService.addPersonToTeam(personId: person.id, teamId: nonExistentTeamId)
+        // Adding to non-existent team should throw TeamServiceError.teamNotFound
+        do {
+            try teamService.addPersonToTeam(personId: person.id, teamId: nonExistentTeamId)
+            Issue.record("Expected TeamServiceError.teamNotFound but no error was thrown")
+        } catch let error as TeamServiceError {
+            #expect(error == .teamNotFound(nonExistentTeamId))
+        } catch {
+            Issue.record("Expected TeamServiceError but got: \(error)")
+        }
         
         // Verify person wasn't added to any team
         let allTeams = teamService.teams
@@ -267,8 +279,15 @@ struct ServiceIntegrationTests {
             #expect(team.memberIds.contains(person.id) == false)
         }
         
-        // Test removing person from non-existent team
-        teamService.removePersonFromTeam(personId: person.id, teamId: nonExistentTeamId)
+        // Test removing person from non-existent team should throw error
+        do {
+            try teamService.removePersonFromTeam(personId: person.id, teamId: nonExistentTeamId)
+            Issue.record("Expected TeamServiceError.teamNotFound but no error was thrown")
+        } catch let error as TeamServiceError {
+            #expect(error == .teamNotFound(nonExistentTeamId))
+        } catch {
+            Issue.record("Expected TeamServiceError but got: \(error)")
+        }
         
         // Should not crash and no state should change
         #expect(personService.people.count == 1)
@@ -296,7 +315,7 @@ struct ServiceIntegrationTests {
         #expect(teamService.teams.first?.memberIds.isEmpty == true)
         
         // Add person to team
-        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
         
         // Verify state is synchronized
         let updatedTeam = teamService.team(for: team.id)
