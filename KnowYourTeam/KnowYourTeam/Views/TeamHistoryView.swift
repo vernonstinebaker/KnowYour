@@ -19,7 +19,9 @@ struct TeamHistoryView: View {
     @Environment(\.colorScheme) private var colorScheme
     
     private var enrichedHistory: [(membership: TeamMembership, team: Team?)] {
-        teamService.getEnrichedTeamHistory(for: personId)
+        // Force dependency on membershipLastChanged to ensure view updates when membership data changes
+        let _ = teamService.membershipLastChanged
+        return teamService.getEnrichedTeamHistory(for: personId)
             .sorted { $0.membership.startDate > $1.membership.startDate } // Most recent first
     }
 

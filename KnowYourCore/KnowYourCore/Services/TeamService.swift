@@ -9,6 +9,9 @@ import OSLog
 public class TeamService: ObservableObject {
     @Published public var teams: [Team] = []
     @Published public var selectedTeamId: UUID?
+    /// Tracks the last time membership data was modified.
+    /// Used to notify SwiftUI views when membership changes occur so they can refresh their computed properties.
+    @Published public var membershipLastChanged: Date = Date()
     
     private let container: ModelContainer
     public let context: ModelContext
@@ -193,6 +196,7 @@ public class TeamService: ObservableObject {
             logger.error("Error saving new team membership: \(error)")
         }
         loadTeams() // Refresh published teams so UI updates member list
+        membershipLastChanged = Date() // Notify observers of membership change
     }
     
     /// Remove a person from a team and close membership record.
@@ -223,6 +227,7 @@ public class TeamService: ObservableObject {
             logger.error("Error saving membership closure: \(error)")
         }
         loadTeams() // Refresh published teams so UI updates member list
+        membershipLastChanged = Date() // Notify observers of membership change
     }
     
     /// Close all membership records for a team when team is deleted
@@ -243,6 +248,7 @@ public class TeamService: ObservableObject {
         } catch {
             logger.error("Error saving membership closures for team deletion: \(error)")
         }
+        membershipLastChanged = Date() // Notify observers of membership change
     }
     
     /// Get all membership records (for analytics/history)
@@ -346,7 +352,24 @@ public class TeamService: ObservableObject {
         guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else { return }
         
         for personId in personIds {
+            // Add to team memberIds set
             team.addMember(personId)
+            
+            // Create membership record if not already exists
+            let activeMembershipFetch = FetchDescriptor<TeamMembership>(
+                predicate: #Predicate<TeamMembership> { m in
+                    m.personId == personId && m.teamId == teamId && m.isActive == true
+                }
+            )
+            if (try? context.fetch(activeMembershipFetch).first) == nil {
+                // Create new membership record
+                let membership = TeamMembership(
+                    personId: personId,
+                    teamId: teamId,
+                    startDate: Date()
+                )
+                context.insert(membership)
+            }
         }
         
         do {
@@ -355,15 +378,13 @@ public class TeamService: ObservableObject {
             logger.error("Error saving member assignments: \(error)")
         }
         loadTeams() // Refresh the published teams array to update member counts
+        membershipLastChanged = Date() // Notify observers of membership change
     }
     
     // MARK: - Persistence
     
     private func saveChanges() throws {
-        if isInMemory {
-            // No save needed for in-memory containers
-            return
-        }
+        // Always save changes, even for in-memory containers (needed for tests)
         try context.save()
     }
     

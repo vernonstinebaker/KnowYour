@@ -220,13 +220,31 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
 
     func navigateBackToGrid() {
-        let backButton = app.navigationBars.buttons.firstMatch
-        if backButton.exists {
-            backButton.tap()
+        let maxIterations = 5
+        var iterations = 0
+        let startTime = Date()
+        let timeout: TimeInterval = 15.0
+        
+        while iterations < maxIterations && Date().timeIntervalSince(startTime) < timeout {
+            let backButton = app.navigationBars.buttons.firstMatch
+            if backButton.exists {
+                backButton.tap()
+                
+                // Wait briefly for navigation to settle
+                Thread.sleep(forTimeInterval: 1)
+                
+                // Check if we've reached the main grid
+                if app.otherElements["team.grid"].waitForExistence(timeout: 2) {
+                    return  // Success
+                }
+            } else {
+                break  // No back button available
+            }
+            iterations += 1
         }
         
-        let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should return to main grid")
+        // If we exit the loop without success, fail the test
+        XCTFail("Failed to navigate back to TeamGridView within \(timeout) seconds after \(iterations) attempts")
     }
     
     /// Ensures the app starts from the main grid view

@@ -156,20 +156,34 @@ struct TeamServiceIntegrationTests {
         #expect(teamNames == ["Design", "Engineering", "Product"])
     }
 
-    @Test func testTeamServiceGetTeamById() async throws {
+    @Test func testTeamServiceMembershipHistoryTracking() async throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
 
+        // Create team and person
         let team = Team(name: "Engineering", color: .blue)
         teamService.addTeam(team)
 
-        // Get team by ID
-        let retrievedTeam = teamService.team(for: team.id)
-        #expect(retrievedTeam != nil)
-        #expect(retrievedTeam?.name == "Engineering")
+        let person = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
 
-        // Get non-existent team
-        let nonExistentTeam = teamService.team(for: UUID())
-        #expect(nonExistentTeam == nil)
+        // Add person to team
+        teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+
+        // Verify membership was created and change was tracked
+        let initialChangeTime = teamService.membershipLastChanged
+        try await Task.sleep(for: .milliseconds(10)) // Small delay to ensure different timestamp
+
+        // Remove person from team
+        teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
+
+        // Verify membership change was tracked
+        #expect(teamService.membershipLastChanged > initialChangeTime)
+
+        // Verify membership history shows the archived record
+        let history = teamService.getEnrichedTeamHistory(for: person.id)
+        #expect(history.count == 1)
+        #expect(history.first?.membership.isActive == false)
+        #expect(history.first?.membership.endDate != nil)
+        #expect(history.first?.team?.id == team.id)
     }
 }
