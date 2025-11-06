@@ -4,6 +4,13 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     
     var editingTestTeamName: String?
     
+    override func tearDownWithError() throws {
+        if let teamName = editingTestTeamName {
+            deleteTeam(named: teamName)
+        }
+        try super.tearDownWithError()
+    }
+
     func testEditTeamName() throws {
         let originalName = "OriginalName\(Int(Date().timeIntervalSince1970))"
         let updatedName = "UpdatedName\(Int(Date().timeIntervalSince1970))"
@@ -14,7 +21,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         
         // Navigate to Team Management and select team
         navigateToTeamManagement()
-        selectTeam(named: originalName)
+        _ = selectTeam(named: originalName)
         
         // Tap Edit button to enter edit mode
         let editButton = app.buttons["team.management.edit.button"]
@@ -22,11 +29,14 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         XCTAssertEqual(editButton.label, "Edit", "Edit button should show 'Edit' initially")
         editButton.tap()
         
-        // Wait for edit mode to activate
-        Thread.sleep(forTimeInterval: 0.5)
+        // Wait for edit mode to activate by checking for the 'Done' button label
+        let doneButton = app.buttons["team.management.edit.button"]
+        let donePredicate = NSPredicate(format: "label == 'Done'")
+        let doneButtonExpectation = XCTNSPredicateExpectation(predicate: donePredicate, object: doneButton)
+        wait(for: [doneButtonExpectation], timeout: 5)
         
         // Verify we're in edit mode
-        XCTAssertEqual(editButton.label, "Done", "Edit button should show 'Done' when editing")
+        XCTAssertEqual(doneButton.label, "Done", "Edit button should show 'Done' when editing")
         
         // Find and edit the team name field
         let teamNameField = app.textFields["Team name"]
@@ -59,10 +69,9 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         let teamName = "DescriptionSaveTest\(Int(Date().timeIntervalSince1970))"
         let description = "This is a test description."
         editingTestTeamName = teamName
-
         createTeam(name: teamName)
         navigateToTeamManagement()
-        selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
 
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
@@ -71,8 +80,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(descriptionField.waitForExistence(timeout: 5))
 
         descriptionField.tap()
-//        descriptionField.clear()
-        descriptionField.typeText(description)
+        descriptionField.clearAndEnterText(text: description)
 
         editButton.tap() // Exit edit mode
 
@@ -80,7 +88,10 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         editButton.tap()
 
         XCTAssertTrue(descriptionField.waitForExistence(timeout: 5))
-        Thread.sleep(forTimeInterval: 2)
+        // Wait for the value to be updated
+        let predicate = NSPredicate(format: "value == %@", description)
+        expectation(for: predicate, evaluatedWith: descriptionField, handler: nil)
+        waitForExpectations(timeout: 5, handler: nil)
         let descriptionValue = descriptionField.value as? String
         XCTAssertEqual(descriptionValue, description, "Team description should be saved correctly")
 
@@ -90,14 +101,11 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     func testEditTeamColor() throws {
         let teamName = "ColorTest\(Int(Date().timeIntervalSince1970))"
         editingTestTeamName = teamName
-        
-        // Create team
-        createTeam(name: teamName)
-        
-        // Navigate to Team Management and select team
-        navigateToTeamManagement()
-        selectTeam(named: teamName)
-        
+                createTeam(name: teamName)
+                
+                // Navigate to Team Management and select team
+                navigateToTeamManagement()
+                _ = selectTeam(named: teamName)        
         // Enter edit mode
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
@@ -139,7 +147,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
 
         createTeam(name: teamName)
         navigateToTeamManagement()
-        selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
 
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
@@ -164,44 +172,57 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         
         // Navigate to Team Management and select team
         navigateToTeamManagement()
-        selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
         
         let editButton = app.buttons["team.management.edit.button"]
         
         // Initial state should be "Edit"
-        XCTAssertEqual(editButton.label, "Edit", "Initially should show Edit")
+        XCTAssertTrue(editButton.waitForExistence(timeout: 5), "Edit button should be available initially")
+        XCTAssertEqual(editButton.label, "Edit", "Initially, edit button should show 'Edit'")
         
         // Enter edit mode
         editButton.tap()
-        XCTAssertEqual(editButton.label, "Done", "Should show Done when editing")
+        var donePredicate = NSPredicate(format: "label == 'Done'")
+        var doneExpectation = XCTNSPredicateExpectation(predicate: donePredicate, object: editButton)
+        XCTWaiter.wait(for: [doneExpectation], timeout: 5)
+        XCTAssertEqual(editButton.label, "Done", "After first tap, edit button should show 'Done'")
         
         // Exit edit mode
         editButton.tap()
-        XCTAssertEqual(editButton.label, "Edit", "Should show Edit when not editing")
+        var editPredicate = NSPredicate(format: "label == 'Edit'")
+        var editExpectation = XCTNSPredicateExpectation(predicate: editPredicate, object: editButton)
+        XCTWaiter.wait(for: [editExpectation], timeout: 5)
+        XCTAssertEqual(editButton.label, "Edit", "After second tap, edit button should show 'Edit'")
         
         // Enter again
         editButton.tap()
-        XCTAssertEqual(editButton.label, "Done", "Should show Done when editing again")
+        donePredicate = NSPredicate(format: "label == 'Done'")
+        doneExpectation = XCTNSPredicateExpectation(predicate: donePredicate, object: editButton)
+        XCTWaiter.wait(for: [doneExpectation], timeout: 5)
+        XCTAssertEqual(editButton.label, "Done", "After third tap, edit button should show 'Done'")
         
         // Exit again
         editButton.tap()
-        XCTAssertEqual(editButton.label, "Edit", "Should show Edit when not editing again")
+        editPredicate = NSPredicate(format: "label == 'Edit'")
+        editExpectation = XCTNSPredicateExpectation(predicate: editPredicate, object: editButton)
+        XCTWaiter.wait(for: [editExpectation], timeout: 5)
+        XCTAssertEqual(editButton.label, "Edit", "After fourth tap, edit button should show 'Edit'")
     }
     
     func testEditFormAppearsAndDisappears() throws {
         let teamName = "FormTest\(Int(Date().timeIntervalSince1970))"
         editingTestTeamName = teamName
-        
         // Create team
         createTeam(name: teamName)
         
         // Navigate to Team Management and select team
         navigateToTeamManagement()
-        selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
         
         // Enter edit mode
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
+        Thread.sleep(forTimeInterval: 1) // Temporary for debugging
         
         // Verify edit form elements are visible
         let teamNameField = app.textFields["Team name"]
@@ -227,7 +248,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         
         // Navigate to Team Management and select team
         navigateToTeamManagement()
-        selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
         
         // Enter edit mode
         let editButton = app.buttons["team.management.edit.button"]

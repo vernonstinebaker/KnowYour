@@ -59,7 +59,7 @@ struct SampleDataProviderTests {
         
         // Verify some expected titles exist
         #expect(currentTitles.contains("Senior Software Engineer"))
-        #expect(currentTitles.contains("Product Manager"))
+        #expect(currentTitles.contains("Senior Product Manager"))
         #expect(currentTitles.contains("UX Designer"))
         #endif
     }
@@ -117,26 +117,7 @@ struct SampleDataProviderTests {
         #endif
     }
     
-    @Test("Sample data export distributes people across teams")
-    func testSampleDataExportTeamDistribution() async throws {
-        #if DEBUG
-        let exportData = SampleDataProvider.createSampleDataExport()
-        
-        // Should have 30 people and 5 teams
-        #expect(exportData.people.count == 30)
-        #expect(exportData.teams.count == 5)
-        
-        // Each team should have approximately equal members (30 / 5 = 6)
-        for team in exportData.teams {
-            #expect(team.memberIds.count == 6)
-        }
-        
-        // All people should be assigned to exactly one team
-        let allMemberIds = exportData.teams.flatMap { $0.memberIds }
-        #expect(allMemberIds.count == 30)
-        #expect(Set(allMemberIds).count == 30) // No duplicates
-        #endif
-    }
+    
     
     @Test("JSON export produces valid formatted output")
     func testJSONExportFormatting() async throws {

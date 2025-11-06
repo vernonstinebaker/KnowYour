@@ -4,6 +4,7 @@ import KnowYourCore
 struct AddToTeamSheet: View {
     let selectedPeople: [UUID]
     let teams: [Team]
+    let teamMemberCounts: [UUID: Int]
     let onAssignToTeam: (UUID) -> Void
     
     @Environment(\.dismiss) private var dismiss
@@ -18,7 +19,7 @@ struct AddToTeamSheet: View {
                 List {
                     Section {
                         ForEach(teams) { team in
-                            AssignTeamRowView(team: team) {
+                            AssignTeamRowView(team: team, memberCount: teamMemberCounts[team.id] ?? 0) {
                                 onAssignToTeam(team.id)
                                 dismiss()
                             }
@@ -80,6 +81,7 @@ struct AddToTeamSheet: View {
 
 private struct AssignTeamRowView: View {
     let team: Team
+    let memberCount: Int
     let onAssign: () -> Void
 
     var body: some View {
@@ -98,11 +100,11 @@ private struct AssignTeamRowView: View {
                     }
                 }
                 Spacer()
-                if team.memberIds.count > 0 {
-                    Text("\(team.memberIds.count)")
+                if memberCount > 0 {
+                    Text("\(memberCount)")
                         .font(.caption2)
                         .foregroundColor(.secondary)
-                        .accessibilityLabel("\(team.memberIds.count) members")
+                        .accessibilityLabel("\(memberCount) members")
                 }
             }
             .contentShape(Rectangle())
@@ -110,7 +112,7 @@ private struct AssignTeamRowView: View {
         }
         .buttonStyle(PlainButtonStyle())
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Assign to team: \(team.name). \(team.memberIds.count) members.")
+        .accessibilityLabel("Assign to team: \(team.name). \(memberCount) members.")
     }
 }
 
@@ -121,9 +123,16 @@ private struct AssignTeamRowView: View {
         Team(name: "Marketing", color: .green)
     ]
     
+    let memberCounts: [UUID: Int] = [
+        sampleTeams[0].id: 5,
+        sampleTeams[1].id: 3,
+        sampleTeams[2].id: 0
+    ]
+    
     AddToTeamSheet(
         selectedPeople: [UUID(), UUID()],
         teams: sampleTeams,
+        teamMemberCounts: memberCounts,
         onAssignToTeam: { _ in }
     )
 }

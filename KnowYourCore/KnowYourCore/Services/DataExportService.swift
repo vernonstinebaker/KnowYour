@@ -237,12 +237,8 @@ public class DataExportService {
         let teamMembershipDTOs = membershipHistory.map { TeamMembershipDTO(model: $0) }
         
         // Also capture current memberships for TeamDTO compatibility
-        let currentMemberships: [UUID: [UUID]] = teams.reduce(into: [:]) { result, team in
-            result[team.id] = teamService.getTeamMembers(teamId: team.id)
-        }
-        
         let teamDTOs = teams.map { team in
-            let memberIds = currentMemberships[team.id] ?? []
+            let memberIds = Array(team.memberIds)
             return TeamDTO(model: team, memberIds: memberIds)
         }
         
@@ -345,9 +341,6 @@ public class DataExportService {
             // Merge imported data with existing data
             try await mergeData(with: export)
         }
-        
-        // Validate memberIds cache consistency after import
-        try await validateMemberIdsConsistency()
     }
     
     private func replaceAllData(with export: TeamDataExport) async throws {
@@ -375,16 +368,19 @@ public class DataExportService {
         }
 
         // Associate people with teams
-        for teamDTO in export.teams {
-            let team = teams.first { $0.id == teamDTO.id }
-            let members = people.filter { teamDTO.memberIds.contains($0.id) }
-            if let team = team {
-                for member in members {
-                    do {
-                        try teamService.addPersonToTeam(personId: member.id, teamId: team.id)
-                    } catch {
-                        logger.error("Failed to add person \(member.id) to team \(team.id) during import: \(error)")
-                        // Continue with other members rather than failing the entire import
+        if export.teamMemberships.isEmpty {
+            // Legacy fallback: create memberships from team memberIds
+            for teamDTO in export.teams {
+                let team = teams.first { $0.id == teamDTO.id }
+                let members = people.filter { teamDTO.memberIds.contains($0.id) }
+                if let team = team {
+                    for member in members {
+                        do {
+                            try teamService.addPersonToTeam(personId: member.id, teamId: team.id)
+                        } catch {
+                            logger.error("Failed to add person \(member.id) to team \(team.id) during import: \(error)")
+                            // Continue with other members rather than failing the entire import
+                        }
                     }
                 }
             }
@@ -473,8 +469,6 @@ public class DataExportService {
         
         // Restore team membership history from the exported data
         await MainActor.run {
-            var teamsToUpdate = Set<UUID>()
-            
             // First, import the full membership history if available
             if !export.teamMemberships.isEmpty {
                 for membershipDTO in export.teamMemberships {
@@ -485,11 +479,6 @@ public class DataExportService {
                     if existingMembership == nil {
                         let membership = membershipDTO.toModel()
                         teamService.context.insert(membership)
-                        
-                        // Track teams that need memberIds updated
-                        if membership.isActive {
-                            teamsToUpdate.insert(membership.teamId)
-                        }
                     }
                 }
             } else {
@@ -509,51 +498,14 @@ public class DataExportService {
                                     endDate: nil
                                 )
                                 teamService.context.insert(membership)
-                                
-                                // Track teams that need memberIds updated
-                                teamsToUpdate.insert(teamDTO.id)
                             }
                         }
                     }
                 }
             }
             
-            // Update memberIds for all affected teams
-            for teamId in teamsToUpdate {
-                if let team = try? teamService.context.fetch(FetchDescriptor<Team>(predicate: #Predicate<Team> { $0.id == teamId })).first {
-                    // Get current active members from membership records
-                    let activeMembers = teamService.getTeamMembers(teamId: teamId)
-                    team.memberIds = Set(activeMembers)
-                }
-            }
-            
             // Save all membership changes
             try? teamService.context.save()
-        }
-    }
-    
-    /// Validates that Team.memberIds cache is consistent with active TeamMembership records
-    private func validateMemberIdsConsistency() async throws {
-        let teams = teamService.teams
-        
-        for team in teams {
-            let expectedMembers = teamService.getTeamMembers(teamId: team.id)
-            let expectedMemberIds = Set(expectedMembers)
-            
-            if team.memberIds != expectedMemberIds {
-                // Log inconsistency and fix it
-                logger.warning("Team \(team.id) memberIds cache inconsistent. Expected: \(expectedMemberIds), Found: \(team.memberIds)")
-                
-                // Fix the inconsistency
-                team.memberIds = expectedMemberIds
-                team.updateModifiedDate()
-                
-                do {
-                    try teamService.context.save()
-                } catch {
-                    throw DataExportError.importFailed("Failed to fix memberIds cache inconsistency: \(error.localizedDescription)")
-                }
-            }
         }
     }
 }

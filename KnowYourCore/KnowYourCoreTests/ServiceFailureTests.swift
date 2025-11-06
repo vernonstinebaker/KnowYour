@@ -97,8 +97,7 @@ struct ServiceFailureTests {
         // Test adding team with invalid member IDs
         let invalidTeam = Team(
             name: "Invalid Team",
-            color: .blue,
-            memberIds: Set([UUID(), UUID()]) // Non-existent person IDs
+            color: .blue
         )
         
         // Should add team even with invalid member IDs
@@ -115,8 +114,8 @@ struct ServiceFailureTests {
     func testTeamServiceConcurrentOperations() async throws {
         let (_, teamService, _, _) = try await makeServices()
         
-        let team1 = Team(name: "Team A", color: .red, memberIds: Set())
-        let team2 = Team(name: "Team B", color: .blue, memberIds: Set())
+        let team1 = Team(name: "Team A", color: .red)
+        let team2 = Team(name: "Team B", color: .blue)
         
         // Add teams concurrently (simulated)
         teamService.addTeam(team1)
@@ -152,8 +151,9 @@ struct ServiceFailureTests {
         try await personService.savePerson(person)
         
         // Create team with person as member
-        let team = Team(name: "Test Team", color: .green, memberIds: Set([person.id]))
+        let team = Team(name: "Test Team", color: .green)
         teamService.addTeam(team)
+        try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
         
         // Test getting team members
         let members = teamService.getTeamMembers(teamId: team.id)
@@ -161,9 +161,7 @@ struct ServiceFailureTests {
         #expect(members.first == person.id)
         
         // Test removing person from team
-        if let foundTeam = teamService.teams.first(where: { $0.id == team.id }) {
-            foundTeam.memberIds.remove(person.id)
-        }
+        try! teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
         
         let updatedMembers = teamService.getTeamMembers(teamId: team.id)
         #expect(updatedMembers.isEmpty)
@@ -256,9 +254,12 @@ struct ServiceFailureTests {
         
         // Create teams with some members
         for i in 0..<10 {
-            let memberIds = Array(people.prefix(5)).map { $0.id }
-            let team = Team(name: "Team\(i)", color: .blue, memberIds: Set(memberIds))
+            let team = Team(name: "Team\(i)", color: .blue)
             teamService.addTeam(team)
+            let memberIds = Array(people.prefix(5)).map { $0.id }
+            for memberId in memberIds {
+                try! teamService.addPersonToTeam(personId: memberId, teamId: team.id)
+            }
         }
         
         // Test export performance
@@ -372,14 +373,15 @@ struct ServiceFailureTests {
         )
         try await personService.savePerson(person)
         
-        let team = Team(name: "Connected Team", color: .purple, memberIds: Set([person.id]))
+        let team = Team(name: "Connected Team", color: .purple)
         teamService.addTeam(team)
+        try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
         
         // Test export with interconnected data
         let export = try await exportService.buildExport(options: .init(scope: .all))
         #expect(export.people.count == 1)
         #expect(export.teams.count == 1)
-        #expect(export.teams.first?.memberIds.contains(person.id) == true)
+        
         
         // Test what happens when we remove the person but keep team reference
         try await personService.deletePerson(withId: person.id)
@@ -410,9 +412,12 @@ struct ServiceFailureTests {
         
         // Create many teams
         for i in 0..<20 {
-            let memberIds = Array(people.prefix(10)).map { $0.id }
-            let team = Team(name: "MemTeam\(i)", color: .blue, memberIds: Set(memberIds))
+            let team = Team(name: "MemTeam\(i)", color: .blue)
             teamService.addTeam(team)
+            let memberIds = Array(people.prefix(10)).map { $0.id }
+            for memberId in memberIds {
+                try! teamService.addPersonToTeam(personId: memberId, teamId: team.id)
+            }
         }
         
         // Test that services maintain functionality under load

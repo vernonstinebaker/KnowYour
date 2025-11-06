@@ -154,12 +154,14 @@ struct KnowYourTeamTests {
     
     @Test @MainActor func testAddToTeamSheetCreation() async throws {
         let teams: [Team] = []
+        let teamMemberCounts: [UUID: Int] = [:]
         let sheet = AddToTeamSheet(
-            selectedPeople: [], 
-            teams: teams, 
+            selectedPeople: [],
+            teams: teams,
+            teamMemberCounts: teamMemberCounts,
             onAssignToTeam: { _ in }
         )
-        
+
         // Test that the add to team sheet can be created without crashing
         _ = sheet
     }

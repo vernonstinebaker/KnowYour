@@ -36,9 +36,10 @@ struct DataExportServiceTests {
         let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
         try await personService.savePerson(p1)
         try await personService.savePerson(p2)
-        // Create team with members
-        let team = TeamFactory.make(name: "Design", color: .blue, members: [p1.id, p2.id])
+let team = TeamFactory.make(name: "Design", color: .blue)
         teamService.addTeam(team)
+        try! teamService.addPersonToTeam(personId: p1.id, teamId: team.id)
+        try! teamService.addPersonToTeam(personId: p2.id, teamId: team.id)
         let export = try await exportService.buildExport(options: .init(scope: .all))
         #expect(export.people.count == 2)
         #expect(export.teams.count == 1)
@@ -54,8 +55,9 @@ struct DataExportServiceTests {
         let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
         try await personService.savePerson(p1)
         try await personService.savePerson(p2)
-        let team = TeamFactory.make(name: "Core", color: .purple, members: [p1.id])
+        let team = TeamFactory.make(name: "Core", color: .purple)
         teamService.addTeam(team)
+        try! teamService.addPersonToTeam(personId: p1.id, teamId: team.id)
         var export = try await exportService.buildExport(options: .init(scope: .team(team.id)))
         #expect(export.people.count == 1)
         #expect(export.people.first?.id == p1.id)
@@ -95,8 +97,9 @@ struct DataExportServiceTests {
         // Seed a little data for deterministic non-empty JSON
         let p = PersonFactory.make(first: "Eve", last: "Quartz", title: "PM")
         try await personService.savePerson(p)
-        let t = TeamFactory.make(name: "PMO", color: .orange, members: [p.id])
+        let t = TeamFactory.make(name: "PMO", color: .orange)
         teamService.addTeam(t)
+        try! teamService.addPersonToTeam(personId: p.id, teamId: t.id)
         let export = try await exportService.buildExport(options: .init(scope: .all))
 
         let pretty = try exportService.exportAsJSON(export, prettyPrinted: true)
@@ -123,8 +126,10 @@ struct DataExportServiceTests {
         let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
         try await personService.savePerson(p1)
         try await personService.savePerson(p2)
-        let team = TeamFactory.make(name: "Design", color: .blue, members: [p1.id, p2.id])
+        let team = TeamFactory.make(name: "Design", color: .blue)
         teamService.addTeam(team)
+        try! teamService.addPersonToTeam(personId: p1.id, teamId: team.id)
+        try! teamService.addPersonToTeam(personId: p2.id, teamId: team.id)
         
         // Run export on background thread
         let export = try await Task.detached {
@@ -140,8 +145,9 @@ struct DataExportServiceTests {
         // Seed a bit of data
         let p = PersonFactory.make(first: "Ivy", last: "Neon", title: "Lead")
         try await personService.savePerson(p)
-        let t = TeamFactory.make(name: "Leads", color: .pink, members: [p.id])
+        let t = TeamFactory.make(name: "Leads", color: .pink)
         teamService.addTeam(t)
+        try! teamService.addPersonToTeam(personId: p.id, teamId: t.id)
         
         // Ensure there are non-default settings to prove omission
         try await settingsService.updateNotificationSettings(NotificationSettings(enabledCategories: [.birthdays], quietHoursRanges: []))
@@ -183,7 +189,7 @@ struct DataExportServiceTests {
             try? teamService.context.save()
             
             // Also update team memberIds for compatibility
-            team.addMember(person.id)
+            try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
             try? teamService.context.save()
         }
         
@@ -248,7 +254,7 @@ struct DataExportServiceTests {
         
         // Add person to team the old way (only memberIds, no membership history)
         await MainActor.run {
-            team.addMember(person.id)
+            try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
             try? teamService.context.save()
         }
         

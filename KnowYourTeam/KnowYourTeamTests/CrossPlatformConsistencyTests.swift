@@ -34,6 +34,16 @@ import SwiftData
 //    }
 //}
 
+// MARK: - TeamMembership Testing Pattern
+//
+// IMPORTANT: When testing team membership functionality:
+// 1. Create teams using TeamFactory.make() (no members parameter)
+// 2. Create explicit TeamMembership records using teamService.addPersonToTeam()
+// 3. Verify membership using teamService.getTeamMembers() and getTeamMembershipHistory()
+//
+// The TeamMembership system is the exclusive source of truth for team membership.
+// Do not use legacy memberIds approaches.
+
 @MainActor
 class CrossPlatformConsistencyTests: XCTestCase {
 
@@ -74,8 +84,9 @@ class CrossPlatformConsistencyTests: XCTestCase {
         let person = PersonFactory.make(first: "Alice", last: "Smith", title: "Engineer")
         try await personService.savePerson(person)
 
-        let team = TeamFactory.make(name: "Engineering", color: .blue, members: [person.id])
+        let team = TeamFactory.make(name: "Engineering", color: .blue)
         teamService.addTeam(team)
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         let export = try await exportService.buildExport(options: .init(scope: .all))
@@ -125,8 +136,13 @@ class CrossPlatformConsistencyTests: XCTestCase {
         let person = PersonFactory.make(first: "Alice", last: "Smith", title: "Engineer")
         try await personService.savePerson(person)
 
-        let team = TeamFactory.make(name: "Engineering", color: .blue, members: [person.id])
+        // Create team without fake memberIds
+        let team = TeamFactory.make(name: "Engineering", color: .blue)
         teamService.addTeam(team)
+
+        // Create explicit TeamMembership record
+        // Note: TeamMembership records are the exclusive source of truth for team membership
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         XCTAssertEqual(personService.people.count, 1)
         XCTAssertEqual(teamService.teams.count, 1)
@@ -136,6 +152,43 @@ class CrossPlatformConsistencyTests: XCTestCase {
 
         XCTAssertEqual(savedPerson?.firstName, "Alice")
         XCTAssertEqual(savedTeam?.name, "Engineering")
-        XCTAssertTrue(savedTeam?.memberIds.contains(person.id) ?? false)
+        
+        // Verify TeamMembership was created correctly
+        let teamMembers = teamService.getTeamMembers(teamId: savedTeam!.id)
+        XCTAssertEqual(teamMembers.count, 1)
+        XCTAssertTrue(teamMembers.contains(person.id))
+        
+        // Additional validation: check membership history
+        let membershipHistory = teamService.getTeamMembershipHistory(for: person.id)
+        XCTAssertEqual(membershipHistory.count, 1)
+        XCTAssertEqual(membershipHistory.first?.teamId, team.id)
+        XCTAssertNil(membershipHistory.first?.endDate) // Active membership
+    }
+    
+    func testTeamMembershipLifecycle() async throws {
+        let (personService, teamService, _) = try await makeServices()
+
+        // Create test data
+        let person = PersonFactory.make(first: "Test", last: "User")
+        try await personService.savePerson(person)
+        
+        let team = TeamFactory.make(name: "Test Team")
+        teamService.addTeam(team)
+
+        // Test adding membership
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        
+        XCTAssertEqual(teamService.getTeamMembers(teamId: team.id).count, 1)
+        XCTAssertTrue(teamService.getTeamMembers(teamId: team.id).contains(person.id))
+
+        // Test removing membership
+        try teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
+        
+        XCTAssertEqual(teamService.getTeamMembers(teamId: team.id).count, 0)
+        
+        // Test membership history
+        let history = teamService.getTeamMembershipHistory(for: person.id)
+        XCTAssertEqual(history.count, 1)
+        XCTAssertNotNil(history.first?.endDate) // Closed membership
     }
 }

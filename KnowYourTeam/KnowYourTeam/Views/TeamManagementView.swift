@@ -263,6 +263,9 @@ private struct TeamMembersDetailView: View {
                 .onChange(of: team) { _, newTeam in
                     syncDrafts(with: newTeam)
                 }
+                .onChange(of: teamService.membershipLastChanged) { _, _ in
+                    // Force refresh when membership changes
+                }
             } else {
                 VStack(spacing: DesignTokens.Spacing.l) {
                     Image(systemName: "exclamationmark.triangle")

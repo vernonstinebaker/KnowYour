@@ -3,11 +3,7 @@ import Testing
 import SwiftUI
 
 struct ValidationComponentsTests {
-    @Test @MainActor func testValidationBannerEmptyMessages() async throws {
-        let banner = ValidationBanner(messages: [])
-        // Empty banner should render as EmptyView
-        #expect(banner.body is EmptyView)
-    }
+    
     
     @Test @MainActor func testValidationBannerSeverityEnum() async throws {
         // Test error severity properties

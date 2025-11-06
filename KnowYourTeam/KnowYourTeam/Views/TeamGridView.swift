@@ -96,6 +96,7 @@ struct TeamGridView: View {
         let sortField: SortField
         let sortAscending: Bool
         let peopleCount: Int
+        let membershipLastChanged: Date
     }
 
     // Sendable projection used for background filtering/sorting
@@ -232,9 +233,11 @@ struct TeamGridView: View {
         )
         .sheet(isPresented: $showingSettings) { SettingsView() }
         .sheet(isPresented: $showingAddToTeamSheet) {
+            let teamMemberCounts = Dictionary(uniqueKeysWithValues: teamService.teams.map { ($0.id, teamService.getTeamMembers(teamId: $0.id).count) })
             AddToTeamSheet(
                 selectedPeople: Array(selectedPeople),
                 teams: teamService.teams,
+                teamMemberCounts: teamMemberCounts,
                 onAssignToTeam: { teamId in
                     Task { await assignSelectedPeopleToTeam(teamId) }
                 }
@@ -276,7 +279,8 @@ struct TeamGridView: View {
             selectedTeamId: selectedTeam?.id,
             sortField: sortField,
             sortAscending: sortAscending,
-            peopleCount: personService.people.count
+            peopleCount: personService.people.count,
+            membershipLastChanged: teamService.membershipLastChanged
         )) {
             updateFilteredPeople()
         }

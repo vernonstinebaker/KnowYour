@@ -19,7 +19,8 @@ struct KnowYourTeamApp: App {
             Relationship.self,
             Interest.self,
             EmploymentCompany.self,
-            EmploymentRole.self
+            EmploymentRole.self,
+            TeamMembership.self
         ] as! [any PersistentModel.Type])
         logger.info("📋 Schema created with \(schema.entities.count) entities")
 

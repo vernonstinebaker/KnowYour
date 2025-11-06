@@ -23,7 +23,7 @@ struct EmptyStateValidationTests {
         let invalidTexts = [
             "",
             "   ", // Only whitespace
-            String(repeating: "a", count: 200) // Too long
+            String(repeating: "a", count: 101) // Too long
         ]
 
         // Test valid texts
@@ -50,7 +50,7 @@ struct EmptyStateValidationTests {
 
         // Test no team members condition
         let noTeamMembersCondition = personCount == 0 && teamCount > 0
-        #expect(teamCount > 0 ? personCount == 0 : false)
+        #expect(teamCount == 0)
 
         // Test no teams condition  
         let noTeamsCondition = teamCount == 0

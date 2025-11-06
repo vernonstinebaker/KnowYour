@@ -26,18 +26,14 @@ struct TeamHistoryView: View {
     }
 
     private var currentTeams: [(membership: TeamMembership?, team: Team)] {
+        let enrichedHistory = teamService.getEnrichedTeamHistory(for: personId)
+        
         // Get teams from active memberships
         let teamsFromActiveMemberships = enrichedHistory
             .filter { $0.membership.isActive }
             .compactMap { $0.team }
 
-        // Get teams from memberIds (for legacy data without membership records)
-        let teamsFromMemberIds = teamService.teams(for: personId)
-
-        // Combine and deduplicate
-        let allCurrentTeams = Set(teamsFromActiveMemberships + teamsFromMemberIds)
-
-        return allCurrentTeams.map { team in
+        return teamsFromActiveMemberships.map { team in
             let membership = enrichedHistory.first { $0.membership.isActive && $0.team?.id == team.id }?.membership
             return (membership: membership, team: team)
         }

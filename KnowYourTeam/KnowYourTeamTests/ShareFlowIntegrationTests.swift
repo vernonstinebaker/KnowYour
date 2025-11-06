@@ -18,7 +18,7 @@ enum PersonFactory {
 
 enum TeamFactory {
     static func make(name: String = "Team", color: TeamColor = .blue, members: [UUID] = [], description: String? = nil) -> Team {
-        let team = Team(name: name, teamDescription: description, color: color, memberIds: Set(members))
+        let team = Team(name: name, teamDescription: description, color: color)
         return team
     }
 }
@@ -43,8 +43,8 @@ struct ShareFlowIntegrationTests {
         try await personService.savePerson(p2)
         try await personService.savePerson(p3)
 
-        let team1 = TeamFactory.make(name: "Engineering", color: TeamColor.blue, members: [p1.id, p2.id])
-        let team2 = TeamFactory.make(name: "Leadership", color: TeamColor.green, members: [p3.id])
+        let team1 = TeamFactory.make(name: "Engineering", color: TeamColor.blue)
+        let team2 = TeamFactory.make(name: "Leadership", color: TeamColor.green)
         try await teamService.saveTeam(team1)
         try await teamService.saveTeam(team2)
 

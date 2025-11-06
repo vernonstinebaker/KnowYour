@@ -57,10 +57,6 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(assignButton.waitForExistence(timeout: 5), "Assign to team button should appear")
         assignButton.tap()
         
-        let teamPill = app.buttons[teamName]
-        XCTAssertTrue(teamPill.waitForExistence(timeout: 5), "Team should be available for assignment")
-        teamPill.tap()
-        
         navigateToPersonProfile(personName)
         navigateToTeamsTab()
         
@@ -85,6 +81,36 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         // Check that the empty state message is displayed (look for the actual text content)
         let emptyStateMessage = app.staticTexts["This person hasn't been assigned to any teams yet."]
         XCTAssertTrue(emptyStateMessage.waitForExistence(timeout: 5), "The empty state message for team history should be visible.")
+    }
+
+    func testTeamMembershipClosedWhenTeamArchived() throws {
+        // Create a unique person and team for this test
+        let personName = createUniqueUser(firstName: "Archive", lastName: "Test", jobTitle: "Archival Engineer")
+        let teamName = "ArchiveTeam\(Int(Date().timeIntervalSince1970))"
+
+        // Create team and add person to it
+        createTeam(name: teamName)
+        selectPerson(named: personName)
+        app.buttons["person.3"].tap()
+        let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
+        XCTAssertTrue(assignButton.waitForExistence(timeout: 5))
+        assignButton.tap()
+
+        // Archive the team
+        let _ = archiveTeam(named: teamName)
+
+        // Navigate back to grid and then to person profile
+        navigateBackToGrid()
+        navigateToPersonProfile(personName)
+        navigateToTeamsTab()
+
+        // Verify that the membership appears in archived section
+        let archivedRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.archived.row.'")).firstMatch
+        XCTAssertTrue(archivedRow.waitForExistence(timeout: 5), "Should have an archived team row after team is archived.")
+
+        // Verify that current teams section is not visible (since membership was closed)
+        let currentTeamsTitle = app.staticTexts["team.history.current.title"]
+        XCTAssertFalse(currentTeamsTitle.exists, "Current teams section should not be visible after team is archived.")
     }
 
 

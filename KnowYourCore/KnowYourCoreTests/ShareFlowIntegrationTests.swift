@@ -22,10 +22,14 @@ struct ShareFlowIntegrationTests {
         try await personService.savePerson(p2)
         try await personService.savePerson(p3)
 
-        let team1 = TeamFactory.make(name: "Engineering", color: .blue, members: [p1.id, p2.id])
-        let team2 = TeamFactory.make(name: "Leadership", color: .green, members: [p3.id])
+        let team1 = TeamFactory.make(name: "Engineering", color: .blue)
+        let team2 = TeamFactory.make(name: "Leadership", color: .green)
         teamService.addTeam(team1)
         teamService.addTeam(team2)
+
+        try! teamService.addPersonToTeam(personId: p1.id, teamId: team1.id)
+        try! teamService.addPersonToTeam(personId: p2.id, teamId: team1.id)
+        try! teamService.addPersonToTeam(personId: p3.id, teamId: team2.id)
 
         return (personService, teamService, settingsService, exportService)
     }

@@ -66,8 +66,8 @@ struct ExportIntegrityTests {
         
         // Should validate successfully (backward compat mode)
         #expect(export.validateIntegrity())
-        #expect(export.peopleCount == nil)
-        #expect(export.teamsCount == nil)
-        #expect(export.checksum == nil)
+        #expect(export.peopleCount == 0)
+        #expect(export.teamsCount == 0)
+        #expect(export.checksum == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
     }
 }

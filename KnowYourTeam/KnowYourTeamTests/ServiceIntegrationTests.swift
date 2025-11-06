@@ -44,20 +44,24 @@ struct ServiceIntegrationTests {
         let updatedEngineering = teamService.team(for: engineeringTeam.id)
         let updatedDesign = teamService.team(for: designTeam.id)
         
-        #expect(updatedEngineering?.memberIds.count == 2)
-        #expect(updatedEngineering?.memberIds.contains(alice.id) == true)
-        #expect(updatedEngineering?.memberIds.contains(charlie.id) == true)
+        let engineeringMembers = teamService.getTeamMembers(teamId: engineeringTeam.id)
+        let designMembers = teamService.getTeamMembers(teamId: designTeam.id)
         
-        #expect(updatedDesign?.memberIds.count == 1)
-        #expect(updatedDesign?.memberIds.contains(bob.id) == true)
+        #expect(engineeringMembers.count == 2)
+        #expect(engineeringMembers.contains(alice.id) == true)
+        #expect(engineeringMembers.contains(charlie.id) == true)
+        
+        #expect(designMembers.count == 1)
+        #expect(designMembers.contains(bob.id) == true)
         
         // Test removing person from team
         try teamService.removePersonFromTeam(personId: alice.id, teamId: engineeringTeam.id)
         
         let finalEngineering = teamService.team(for: engineeringTeam.id)
-        #expect(finalEngineering?.memberIds.count == 1)
-        #expect(finalEngineering?.memberIds.contains(charlie.id) == true)
-        #expect(finalEngineering?.memberIds.contains(alice.id) == false)
+        let finalEngineeringMembers = teamService.getTeamMembers(teamId: engineeringTeam.id)
+        #expect(finalEngineeringMembers.count == 1)
+        #expect(finalEngineeringMembers.contains(charlie.id) == true)
+        #expect(finalEngineeringMembers.contains(alice.id) == false)
         
         // Test person deletion affects team membership
         try await personService.deletePerson(withId: charlie.id)
@@ -92,16 +96,24 @@ struct ServiceIntegrationTests {
         try teamService.addPersonToTeam(personId: alice.id, teamId: devopsTeam.id)
         
         // Verify person is in all teams
-        #expect(teamService.team(for: frontendTeam.id)?.memberIds.contains(alice.id) == true)
-        #expect(teamService.team(for: backendTeam.id)?.memberIds.contains(alice.id) == true)
-        #expect(teamService.team(for: devopsTeam.id)?.memberIds.contains(alice.id) == true)
+        let frontendMembers = teamService.getTeamMembers(teamId: frontendTeam.id)
+        let backendMembers = teamService.getTeamMembers(teamId: backendTeam.id)
+        let devopsMembers = teamService.getTeamMembers(teamId: devopsTeam.id)
+        
+        #expect(frontendMembers.contains(alice.id) == true)
+        #expect(backendMembers.contains(alice.id) == true)
+        #expect(devopsMembers.contains(alice.id) == true)
         
         // Test removing from one team doesn't affect others
         try teamService.removePersonFromTeam(personId: alice.id, teamId: backendTeam.id)
         
-        #expect(teamService.team(for: frontendTeam.id)?.memberIds.contains(alice.id) == true)
-        #expect(teamService.team(for: backendTeam.id)?.memberIds.contains(alice.id) == false)
-        #expect(teamService.team(for: devopsTeam.id)?.memberIds.contains(alice.id) == true)
+        let updatedFrontendMembers = teamService.getTeamMembers(teamId: frontendTeam.id)
+        let updatedBackendMembers = teamService.getTeamMembers(teamId: backendTeam.id)
+        let updatedDevopsMembers = teamService.getTeamMembers(teamId: devopsTeam.id)
+        
+        #expect(updatedFrontendMembers.contains(alice.id) == true)
+        #expect(updatedBackendMembers.contains(alice.id) == false)
+        #expect(updatedDevopsMembers.contains(alice.id) == true)
     }
     
     // MARK: - Service + DataExportService Integration
@@ -130,8 +142,8 @@ struct ServiceIntegrationTests {
         }
         
         let teams = [
-            TeamFactory.make(name: "Engineering", color: .blue, members: [people[0].id, people[1].id]),
-            TeamFactory.make(name: "Design", color: .green, members: [people[2].id])
+            TeamFactory.make(name: "Engineering", color: .blue),
+            TeamFactory.make(name: "Design", color: .green)
         ]
         
         for team in teams {
@@ -243,9 +255,9 @@ struct ServiceIntegrationTests {
         
         // Verify all memberships were created
         for (index, teamId) in createdTeamIDs.enumerated() {
-            let updatedTeam = teamService.team(for: teamId)
-            #expect(updatedTeam?.memberIds.count == 1)
-            #expect(updatedTeam?.memberIds.contains(createdPeopleIDs[index]) == true)
+            let teamMembers = teamService.getTeamMembers(teamId: teamId)
+            #expect(teamMembers.count == 1)
+            #expect(teamMembers.contains(createdPeopleIDs[index]) == true)
         }
     }
     
@@ -276,7 +288,8 @@ struct ServiceIntegrationTests {
         // Verify person wasn't added to any team
         let allTeams = teamService.teams
         for team in allTeams {
-            #expect(team.memberIds.contains(person.id) == false)
+            let teamMembers = teamService.getTeamMembers(teamId: team.id)
+            #expect(teamMembers.contains(person.id) == false)
         }
         
         // Test removing person from non-existent team should throw error
@@ -312,15 +325,17 @@ struct ServiceIntegrationTests {
         // Initial state
         #expect(personService.people.count == 1)
         #expect(teamService.teams.count == 1)
-        #expect(teamService.teams.first?.memberIds.isEmpty == true)
+        let initialTeamMembers = teamService.getTeamMembers(teamId: team.id)
+        #expect(initialTeamMembers.isEmpty == true)
         
         // Add person to team
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
         
         // Verify state is synchronized
         let updatedTeam = teamService.team(for: team.id)
-        #expect(updatedTeam?.memberIds.count == 1)
-        #expect(updatedTeam?.memberIds.contains(person.id) == true)
+        let updatedTeamMembers = teamService.getTeamMembers(teamId: team.id)
+        #expect(updatedTeamMembers.count == 1)
+        #expect(updatedTeamMembers.contains(person.id) == true)
         
         // Update person
         person.currentTitle = "Senior Engineer"
@@ -329,8 +344,9 @@ struct ServiceIntegrationTests {
         
         // Verify person update doesn't affect team membership
         let stillUpdatedTeam = teamService.team(for: team.id)
-        #expect(stillUpdatedTeam?.memberIds.count == 1)
-        #expect(stillUpdatedTeam?.memberIds.contains(person.id) == true)
+        let stillUpdatedTeamMembers = teamService.getTeamMembers(teamId: team.id)
+        #expect(stillUpdatedTeamMembers.count == 1)
+        #expect(stillUpdatedTeamMembers.contains(person.id) == true)
         
         // Verify person was actually updated
         let updatedPerson = personService.people.first { $0.id == person.id }

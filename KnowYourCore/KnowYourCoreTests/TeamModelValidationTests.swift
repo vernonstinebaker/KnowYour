@@ -8,15 +8,15 @@ import KnowYourCore
 struct TeamModelValidationTests {
     
     private var sampleTeam: Team {
-        Team(name: "Engineering", color: .blue, memberIds: Set())
+        Team(name: "Engineering", color: .blue)
     }
     
     private var sampleTeamGreen: Team {
-        Team(name: "Design", color: .green, memberIds: Set())
+        Team(name: "Design", color: .green)
     }
     
     private var sampleTeamRed: Team {
-        Team(name: "Marketing", color: .red, memberIds: Set())
+        Team(name: "Marketing", color: .red)
     }
 
     @Test func testTeamDataValidation() {
@@ -25,7 +25,6 @@ struct TeamModelValidationTests {
         
         #expect(team.name == "Engineering")
         #expect(team.color == .blue)
-        #expect(team.memberIds.isEmpty)
         #expect(team.id != nil)
     }
     
@@ -47,7 +46,7 @@ struct TeamModelValidationTests {
     @Test func testTeamNameHandling() {
         // Test team name validation and processing
         let normalTeam = sampleTeam
-        let longNameTeam = Team(name: "Really Long Team Name That Should Truncate", color: .purple, memberIds: Set())
+        let longNameTeam = Team(name: "Really Long Team Name That Should Truncate", color: .purple)
         
         #expect(normalTeam.name == "Engineering")
         #expect(longNameTeam.name == "Really Long Team Name That Should Truncate")

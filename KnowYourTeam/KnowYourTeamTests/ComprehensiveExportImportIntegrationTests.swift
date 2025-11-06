@@ -48,26 +48,22 @@ struct ComprehensiveExportImportIntegrationTests {
         // Create realistic team structure
         let executiveTeam = TeamFactory.make(
             name: "Executive Team",
-            color: .purple,
-            members: executives.map(\.id)
+            color: .purple
         )
         
         let engineeringTeam = TeamFactory.make(
             name: "Engineering",
-            color: .blue,
-            members: engineers.map(\.id) + [executives[1].id] // CTO in engineering too
+            color: .blue
         )
         
         let designTeam = TeamFactory.make(
             name: "Design",
-            color: .green,
-            members: designers.map(\.id)
+            color: .green
         )
         
         let crossFunctionalTeam = TeamFactory.make(
             name: "Product Development",
-            color: .orange,
-            members: [executives[2].id] + [engineers[0].id, engineers[1].id] + [designers[0].id]
+            color: .orange
         )
         
         let allTeams = [executiveTeam, engineeringTeam, designTeam, crossFunctionalTeam]
@@ -163,7 +159,7 @@ struct ComprehensiveExportImportIntegrationTests {
         // Verify team structures were restored
         let restoredEngineering = teamService.teams.first { $0.name == "Engineering" }
         #expect(restoredEngineering != nil)
-        #expect(restoredEngineering?.memberIds.count == 5)
+        #expect(teamService.getTeamMembers(teamId: restoredEngineering!.id).count == 5)
         #expect(restoredEngineering?.color == .blue)
         
         // Verify cross-team memberships were preserved
@@ -173,8 +169,8 @@ struct ComprehensiveExportImportIntegrationTests {
         let executiveTeam = teamService.teams.first { $0.name == "Executive Team" }
         let engineeringTeam = teamService.teams.first { $0.name == "Engineering" }
         
-        #expect(executiveTeam?.memberIds.contains(cto!.id) == true)
-        #expect(engineeringTeam?.memberIds.contains(cto!.id) == true)
+        #expect(teamService.getTeamMembers(teamId: executiveTeam!.id).contains(cto!.id))
+        #expect(teamService.getTeamMembers(teamId: engineeringTeam!.id).contains(cto!.id))
     }
     
     // MARK: - Team-Scoped Export/Import Tests
@@ -227,9 +223,9 @@ struct ComprehensiveExportImportIntegrationTests {
         
         // Verify team membership is intact
         let importedTeam = newTeamService.teams.first!
-        #expect(importedTeam.memberIds.count == 5)
+        #expect(teamService.getTeamMembers(teamId: importedTeam.id).count == 5)
         
-        for memberId in importedTeam.memberIds {
+        for memberId in teamService.getTeamMembers(teamId: importedTeam.id) {
             let memberExists = newPersonService.people.contains { $0.id == memberId }
             #expect(memberExists)
         }
@@ -255,7 +251,7 @@ struct ComprehensiveExportImportIntegrationTests {
         try await personService.savePerson(newPerson)
         
         // Add a new team
-        let devopsTeam = TeamFactory.make(name: "DevOps", color: .red, members: [newPerson.id])
+        let devopsTeam = TeamFactory.make(name: "DevOps", color: .red)
         teamService.addTeam(devopsTeam)
         try teamService.addPersonToTeam(personId: newPerson.id, teamId: devopsTeam.id)
         
@@ -389,11 +385,15 @@ struct ComprehensiveExportImportIntegrationTests {
             let teamColor: TeamColor = [.blue, .green, .red, .orange, .purple, .pink, .yellow, .indigo][deptIndex]
             let deptTeam = TeamFactory.make(
                 name: dept,
-                color: teamColor,
-                members: deptPeople.map(\.id)
+                color: teamColor
             )
             teamService.addTeam(deptTeam)
             departmentTeams.append(deptTeam)
+            
+            // Add members to department team
+            for person in deptPeople {
+                try teamService.addPersonToTeam(personId: person.id, teamId: deptTeam.id)
+            }
         }
         
         // Create cross-functional teams
@@ -407,17 +407,22 @@ struct ComprehensiveExportImportIntegrationTests {
             var crossFunctionalMembers: [UUID] = []
             for deptIndex in deptIndices {
                 let deptTeam = departmentTeams[deptIndex]
+                let teamMembers = teamService.getTeamMembers(teamId: deptTeam.id)
                 // Add 3-5 people from each department
-                let membersToAdd = Array(deptTeam.memberIds.prefix((3...5).randomElement()!))
+                let membersToAdd = Array(teamMembers.prefix((3...5).randomElement()!))
                 crossFunctionalMembers.append(contentsOf: membersToAdd)
             }
             
             let crossTeam = TeamFactory.make(
                 name: teamName,
-                color: .indigo,
-                members: crossFunctionalMembers
+                color: .indigo
             )
             teamService.addTeam(crossTeam)
+            
+            // Add cross-functional members to the team
+            for memberId in crossFunctionalMembers {
+                try teamService.addPersonToTeam(personId: memberId, teamId: crossTeam.id)
+            }
         }
         
         let totalPeople = personService.people.count
@@ -458,8 +463,9 @@ struct ComprehensiveExportImportIntegrationTests {
         // Verify complex team memberships were preserved
         for originalTeam in largeExport.teams {
             let importedTeam = try #require(importedExport.teams.first { $0.id == originalTeam.id })
-            #expect(importedTeam.memberIds.count == originalTeam.memberIds.count)
-            #expect(Set(importedTeam.memberIds) == Set(originalTeam.memberIds))
+            let importedTeamMembers = teamService.getTeamMembers(teamId: importedTeam.id)
+            #expect(importedTeamMembers.count == originalTeam.memberIds.count)
+            #expect(Set(importedTeamMembers) == Set(originalTeam.memberIds))
         }
     }
     

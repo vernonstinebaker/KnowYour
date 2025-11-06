@@ -104,16 +104,16 @@ struct TeamServiceIntegrationTests {
         try teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
 
         // Verify members
-        #expect(teamService.teams.first?.memberIds.count == 2)
-        #expect(teamService.teams.first?.memberIds.contains(person1.id) == true)
-        #expect(teamService.teams.first?.memberIds.contains(person2.id) == true)
+        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).count == 2)
+        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person1.id) == true)
+        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person2.id) == true)
 
         // Remove person from team
         try teamService.removePersonFromTeam(personId: person1.id, teamId: team.id)
 
-        #expect(teamService.teams.first?.memberIds.count == 1)
-        #expect(teamService.teams.first?.memberIds.contains(person1.id) == false)
-        #expect(teamService.teams.first?.memberIds.contains(person2.id) == true)
+        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).count == 1)
+        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person1.id) == false)
+        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person2.id) == true)
     }
 
     @Test func testTeamServiceSelectionManagement() async throws {
@@ -193,5 +193,60 @@ struct TeamServiceIntegrationTests {
         #expect(history.first?.membership.isActive == false)
         #expect(history.first?.membership.endDate != nil)
         #expect(history.first?.team?.id == team.id)
+    }
+
+    @Test func testTeamServiceSoftDeleteAndRestore() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+
+        // Create team and person
+        let team = Team(name: "Engineering", color: .blue)
+        teamService.addTeam(team)
+
+        let person = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
+        try await personService.savePerson(person)
+
+        // Add person to team
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+
+        // Verify person is a member
+        #expect(teamService.getTeamMembers(teamId: team.id).contains(person.id))
+
+        // Soft delete the team
+        teamService.softDeleteTeam(id: team.id)
+
+        // Verify team is archived
+        #expect(teamService.teams.isEmpty) // Active teams should be empty
+        #expect(teamService.getArchivedTeams().count == 1)
+        #expect(teamService.getArchivedTeams().first?.id == team.id)
+
+        // Verify membership was closed
+        let membershipsAfterDelete = teamService.getActiveMembershipsForPerson(person.id)
+        #expect(membershipsAfterDelete.isEmpty) // No active memberships
+
+        let historyAfterDelete = teamService.getEnrichedTeamHistory(for: person.id)
+        #expect(historyAfterDelete.count == 1)
+        #expect(historyAfterDelete.first?.membership.isActive == false)
+        #expect(historyAfterDelete.first?.membership.endDate != nil)
+
+        // Restore the team
+        teamService.restoreTeam(id: team.id)
+
+        // Verify team is restored
+        #expect(teamService.teams.count == 1)
+        #expect(teamService.teams.first?.id == team.id)
+        #expect(teamService.getArchivedTeams().isEmpty)
+
+        // Verify membership was reopened
+        let membershipsAfterRestore = teamService.getActiveMembershipsForPerson(person.id)
+        #expect(membershipsAfterRestore.count == 1)
+        #expect(membershipsAfterRestore.first?.teamId == team.id)
+        #expect(membershipsAfterRestore.first?.isActive == true)
+        #expect(membershipsAfterRestore.first?.endDate == nil)
+
+        // Verify person is still a member
+        #expect(teamService.getTeamMembers(teamId: team.id).contains(person.id))
     }
 }

@@ -65,25 +65,52 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     }
     
     func testDataConsistencyForArchivedTeams() throws {
-        navigateToTeamManagement()
+        // Ensure we're on the main grid and have required test data
+        ensureMainGridView()
+        seedInitialTeamIfNeeded() // Creates "Initial Team" if needed
+        ensureMinimumDataExists() // Ensures John Doe exists
         
-        // Find the "Test Team" that was created by ensureMinimumDataExists
-        let teamName = "Test Team"
+        // Create "Test Team" specifically for this test
+        let testTeamName = "Test Team"
+        createTeam(name: testTeamName)
+        
+        // Add John Doe to Test Team before archiving
+        addPersonToTeam(personName: "John Doe", teamName: testTeamName)
+        
+        // Verify "Test Team" exists before archiving
+        let teamExists = app.buttons[testTeamName].waitForExistence(timeout: 3)
+        XCTAssertTrue(teamExists, "Test Team should exist before archiving")
         
         // Archive the team
-        let teamId = archiveTeam(named: teamName)
+        let teamId = archiveTeam(named: testTeamName)
         
         // Navigate back to main grid
         navigateBackToGrid()
         
         // Verify that the archived team is no longer visible on the main grid
-        let archivedTeamPill = app.buttons["team.pill.\(teamId)"]
-        let archivedTeamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: archivedTeamPill)
-        self.wait(for: [archivedTeamPillDisappeared], timeout: 5, enforceOrder: true)
+        // Check for team pill removal with multiple patterns
+        let teamPillPatterns = [
+            "team.pill.\(teamId)",
+            "team.pill.Test Team",
+            testTeamName
+        ]
+        
+        var teamPillDisappeared = false
+        for pattern in teamPillPatterns {
+            let teamPill = app.buttons[pattern]
+            if teamPill.exists {
+                let disappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill)
+                wait(for: [disappeared], timeout: 5)
+                teamPillDisappeared = true
+                break
+            }
+        }
+        
+        XCTAssertTrue(teamPillDisappeared, "Archived team pill should disappear from main grid")
 
         // Verify that people remain accessible after team archiving
         let personCard = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person should remain accessible after team is archived")
+        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "John Doe should remain accessible after team is archived")
 
         // Verify that the person's profile is still accessible
         personCard.tap()

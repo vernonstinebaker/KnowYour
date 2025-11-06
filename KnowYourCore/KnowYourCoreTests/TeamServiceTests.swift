@@ -91,13 +91,15 @@ struct TeamServiceTests {
             let created = Team(name: "Initial Team")
             service.addTeam(created)
             team = created
-        }
-        
-        let personId = UUID()
-        try service.addPersonToTeam(personId: personId, teamId: team.id)
-        
-        let updatedTeam = service.team(for: team.id)
-        #expect(updatedTeam?.memberIds.contains(personId) == true)
+        let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
+                let personId = person.id
+                let modelContext = container.mainContext
+                modelContext.insert(person)
+                try service.addPersonToTeam(personId: personId, teamId: team.id)
+                
+                let updatedTeam = service.team(for: team.id)
+                #expect(service.getTeamMembers(teamId: team.id).contains(personId) == true)
+            }
     }
     
     @Test func testRemovePersonFromTeam() async throws {
@@ -110,14 +112,16 @@ struct TeamServiceTests {
             service.addTeam(created)
             team = created
         }
-        
-        let personId = UUID()
+        let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
+        let personId = person.id
+        let modelContext = container.mainContext
+        modelContext.insert(person)
         try service.addPersonToTeam(personId: personId, teamId: team.id)
         
         try service.removePersonFromTeam(personId: personId, teamId: team.id)
         
         let updatedTeam = service.team(for: team.id)
-        #expect(updatedTeam?.memberIds.contains(personId) == false)
+        #expect(service.getTeamMembers(teamId: team.id).contains(personId) == false)
     }
     
     @Test func testTeamsContainingPerson() async throws {
@@ -127,7 +131,10 @@ struct TeamServiceTests {
         let newTeam = Team(name: "Design")
         service.addTeam(newTeam)
         
-        let personId = UUID()
+        let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
+        let personId = person.id
+        let modelContext = container.mainContext
+        modelContext.insert(person)
         try service.addPersonToTeam(personId: personId, teamId: newTeam.id)
         
         let containing = service.teams(containing: personId)
