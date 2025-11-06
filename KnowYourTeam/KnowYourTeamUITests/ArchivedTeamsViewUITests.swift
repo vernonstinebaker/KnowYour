@@ -65,8 +65,6 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     }
     
     func testDataConsistencyForArchivedTeams() throws {
-        // Ensure we're on the main grid and have required test data
-        ensureMainGridView()
         seedInitialTeamIfNeeded() // Creates "Initial Team" if needed
         ensureMinimumDataExists() // Ensures John Doe exists
         

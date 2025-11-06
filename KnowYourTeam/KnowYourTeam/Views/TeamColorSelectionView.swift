@@ -83,6 +83,7 @@ private struct ColorSelectionView: View {
             }
         }
         .buttonStyle(PlainButtonStyle())
+        .accessibilityIdentifier("team.color.\(color.displayName.lowercased())")
     }
 }
 

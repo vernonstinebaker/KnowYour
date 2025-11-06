@@ -210,14 +210,6 @@ class KnowYourTeamUITestBase: XCTestCase {
     
     // MARK: - Navigation Helper Methods
     
-    func navigateToMainGrid() {
-        for _ in 0..<5 {
-            if app.otherElements["team.grid"].exists {
-                return
-            }
-            app.navigationBars.buttons.element(boundBy: 0).tap()
-        }
-    }
 
     func navigateBackToGrid() {
         let maxIterations = 5
@@ -246,40 +238,13 @@ class KnowYourTeamUITestBase: XCTestCase {
         // If we exit the loop without success, fail the test
         XCTFail("Failed to navigate back to TeamGridView within \(timeout) seconds after \(iterations) attempts")
     }
-    
-    /// Ensures the app starts from the main grid view
-    func ensureMainGridView() {
-        // Check if we're already on the main grid
-        if app.otherElements["team.grid"].waitForExistence(timeout: 2) {
-            return
-        }
         
-        // Navigate back to the main grid
-        for _ in 0..<5 {
-            let backButton = app.navigationBars.buttons.firstMatch
-            if backButton.exists {
-                backButton.tap()
-                
-                // Check if we've reached the main grid
-                if app.otherElements["team.grid"].waitForExistence(timeout: 2) {
-                    break
-                }
-            }
-        }
-        
-        // Final verification that we're on the main grid
-        let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 5), "Should be on main grid view")
-    }
-    
     func addTestTeam(name: String) {
-        let addButton = app.buttons["plus.menu.button"]
-        addButton.tap()
-        
+        openAddTeamSheet()
         let addTeamMenuItem = app.buttons["Add Team"].firstMatch
         if addTeamMenuItem.waitForExistence(timeout: 3) {
             addTeamMenuItem.tap()
-            
+        
             let teamNameField = app.textFields["add.team.name.field"]
             if teamNameField.waitForExistence(timeout: 3) {
                 teamNameField.tap()

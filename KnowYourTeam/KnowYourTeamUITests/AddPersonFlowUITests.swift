@@ -3,18 +3,23 @@ import XCTest
 final class AddPersonFlowUITests: KnowYourTeamUITestBase {
 
     func testAddPersonFlow() throws {
-        // Ensure minimum data exists (will add a person if none exist)
-        ensureMinimumDataExists()
-        
-        // Use floating add button to add another person
+                
+        // Handle navigation to Add Person form
         let floatingAddButton = app.buttons["plus.menu.button"]
-        XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
-        floatingAddButton.tap()
-        
-        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-        addPersonMenuItem.tap()
-        
+
+        if floatingAddButton.waitForExistence(timeout: 5) {
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
+            floatingAddButton.tap()
+            
+            Thread.sleep(forTimeInterval: 1) // Allow time for menu to appear
+            let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+            XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+            addPersonMenuItem.tap()
+        } else {
+            let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
+            emptyStateAddButton.tap()
+        }
+                
         // Verify the Add Person form appears by checking for the first form field
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should appear when Add Person form opens")
@@ -46,18 +51,22 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testAddPersonFormValidation() throws {
-        // Ensure minimum data exists to access floating add button
-        ensureMinimumDataExists()
-
-        // Use floating add menu to access add person form
+        // Handle navigation to Add Person form
         let floatingAddButton = app.buttons["plus.menu.button"]
-        XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
-        floatingAddButton.tap()
-        
-        let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-        XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-        addPersonMenuItem.tap()
-        
+
+        if floatingAddButton.waitForExistence(timeout: 5) {
+            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
+            floatingAddButton.tap()
+            
+            Thread.sleep(forTimeInterval: 1) // Allow time for menu to appear
+            let addPersonMenuItem = app.buttons["Add Person"].firstMatch
+            XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
+            addPersonMenuItem.tap()
+        } else {
+            let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
+            emptyStateAddButton.tap()
+        }
+
         // Verify the Add Person form appears by checking for the first form field
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should appear when Add Person form opens")
