@@ -4,13 +4,6 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     
     var editingTestTeamName: String?
     
-    override func tearDownWithError() throws {
-        if let teamName = editingTestTeamName {
-            deleteTeam(named: teamName)
-        }
-        try super.tearDownWithError()
-    }
-
     func testEditTeamName() throws {
         let originalName = "OriginalName\(Int(Date().timeIntervalSince1970))"
         let updatedName = "UpdatedName\(Int(Date().timeIntervalSince1970))"
@@ -20,8 +13,9 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         createTeam(name: originalName)
         
         // Navigate to Team Management and select team
-        navigateToTeamManagement()
-        _ = selectTeam(named: originalName)
+        navigate(to: .teamManagement)
+        
+        let _ = selectTeam(named: originalName)
         
         // Tap Edit button to enter edit mode
         let editButton = app.buttons["team.management.edit.button"]
@@ -70,8 +64,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         let description = "This is a test description."
         editingTestTeamName = teamName
         createTeam(name: teamName)
-        navigateToTeamManagement()
-        _ = selectTeam(named: teamName)
+        navigate(to: .teamManagement)
+        let _ = selectTeam(named: teamName)
 
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
@@ -104,8 +98,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
                 createTeam(name: teamName)
                 
                 // Navigate to Team Management and select team
-                navigateToTeamManagement()
-                _ = selectTeam(named: teamName)        
+                navigate(to: .teamManagement)
+                _ = selectTeam(named: teamName)
         // Enter edit mode
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
@@ -146,8 +140,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         editingTestTeamName = teamName
 
         createTeam(name: teamName)
-        navigateToTeamManagement()
-        _ = selectTeam(named: teamName)
+        navigate(to: .teamManagement)
+        let _ = selectTeam(named: teamName)
 
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
@@ -171,8 +165,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         createTeam(name: teamName)
         
         // Navigate to Team Management and select team
-        navigateToTeamManagement()
-        _ = selectTeam(named: teamName)
+        navigate(to: .teamManagement)
+        let _ = selectTeam(named: teamName)
         
         let editButton = app.buttons["team.management.edit.button"]
         
@@ -216,8 +210,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         createTeam(name: teamName)
         
         // Navigate to Team Management and select team
-        navigateToTeamManagement()
-        _ = selectTeam(named: teamName)
+        navigate(to: .teamManagement)
+        let _ = selectTeam(named: teamName)
         
         // Enter edit mode
         let editButton = app.buttons["team.management.edit.button"]
@@ -247,8 +241,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         createTeam(name: teamName)
         
         // Navigate to Team Management and select team
-        navigateToTeamManagement()
-        _ = selectTeam(named: teamName)
+        navigate(to: .teamManagement)
+        let _ = selectTeam(named: teamName)
         
         // Enter edit mode
         let editButton = app.buttons["team.management.edit.button"]

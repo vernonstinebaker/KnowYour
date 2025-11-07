@@ -3,31 +3,14 @@ import XCTest
 final class AddPersonFlowUITests: KnowYourTeamUITestBase {
 
     func testAddPersonFlow() throws {
-                
-        // Handle navigation to Add Person form
-        let floatingAddButton = app.buttons["plus.menu.button"]
-
-        if floatingAddButton.waitForExistence(timeout: 5) {
-            XCTAssertTrue(floatingAddButton.waitForExistence(timeout: 5), "Floating add button should exist when data is present")
-            floatingAddButton.tap()
-            
-            Thread.sleep(forTimeInterval: 1) // Allow time for menu to appear
-            let addPersonMenuItem = app.buttons["Add Person"].firstMatch
-            XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: 3), "Add Person menu item should appear")
-            addPersonMenuItem.tap()
-        } else {
-            let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
-            emptyStateAddButton.tap()
-        }
-                
-        // Verify the Add Person form appears by checking for the first form field
-        let firstNameField = app.textFields["First Name"]
-        XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should appear when Add Person form opens")
+        // Navigate to Add Person form using the shared helper
+        navigate(to: .addPerson)
         
         let firstName = "TestFirst\(Int(Date().timeIntervalSince1970))"
         let lastName = "TestLast"
         personNameToDelete = "\(firstName) \(lastName)"
         
+        let firstNameField = app.textFields["First Name"]
         firstNameField.tap()
         firstNameField.typeText(firstName)
         

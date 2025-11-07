@@ -6,7 +6,7 @@ class TeamCreationAndSelectionUITests: KnowYourTeamUITestBase {
         let teamName = "SimpleTest\(Int(Date().timeIntervalSince1970))"
         
         // Open add team sheet (handles both empty state and existing data cases)
-        openAddTeamSheet()
+        navigate(to: .addTeam)
         
         let teamNameField = app.textFields["add.team.name.field"]
         XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team name field should be visible")

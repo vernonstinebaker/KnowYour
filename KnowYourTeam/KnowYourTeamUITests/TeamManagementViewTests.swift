@@ -7,7 +7,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         createTeam(name: teamName)
         
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         
         let _ = selectTeam(named: teamName)
         
@@ -41,7 +41,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         let personName = createPerson(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
         
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         
         let _ = selectTeam(named: teamName)
         
@@ -61,7 +61,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         let personName = createPerson(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
         
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         
         let _ = selectTeam(named: teamName)
         

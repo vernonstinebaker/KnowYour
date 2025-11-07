@@ -121,11 +121,11 @@ final class ExportImportIntegrationTests: KnowYourTeamUITestBase {
         
         // Add test person
         addSpecificTestPerson(firstName: "Integrity", lastName: "TestUser")
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Add test team
         addSpecificTestTeam(name: testTeamName)
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Export the data
         navigateToShareExport()
@@ -196,25 +196,25 @@ final class ExportImportIntegrationTests: KnowYourTeamUITestBase {
     private func createComprehensiveTestData() {
         // Create multiple people with different characteristics
         addSpecificTestPerson(firstName: "Alice", lastName: "Engineer")
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         addSpecificTestPerson(firstName: "Bob", lastName: "Designer")  
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         addSpecificTestPerson(firstName: "Carol", lastName: "Manager")
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Create teams
         addSpecificTestTeam(name: "Engineering Team")
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         addSpecificTestTeam(name: "Design Team")
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
     }
     
     private func createBasicTestData() {
         addSpecificTestPerson(firstName: "Test", lastName: "User")
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
     }
     
     private func createUniqueTestData() -> [String: String] {
@@ -225,7 +225,7 @@ final class ExportImportIntegrationTests: KnowYourTeamUITestBase {
         ]
         
         addSpecificTestPerson(firstName: "Unique", lastName: "User\(Int(timestamp))")
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         return testData
     }

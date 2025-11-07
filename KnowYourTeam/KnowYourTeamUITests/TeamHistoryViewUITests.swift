@@ -24,7 +24,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(assignButton.waitForExistence(timeout: 5))
         assignButton.tap()
 
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         let _ = selectTeam(named: historyTeam)
         app.buttons["team.management.select.toggle"].tap()
         let personButton = app.buttons[personName]
@@ -34,8 +34,8 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         app.buttons["Remove"].tap()
 
         // Verify archived membership exists
-        navigateBackToGrid()
-        navigateToPersonProfile(personName)
+        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
 
         let archivedRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.archived.row.'")).firstMatch
@@ -57,7 +57,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(assignButton.waitForExistence(timeout: 5), "Assign to team button should appear")
         assignButton.tap()
         
-        navigateToPersonProfile(personName)
+        navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
         
         let currentTeamRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.current.row.'")).firstMatch
@@ -75,7 +75,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         let personName = createPerson(firstName: "No", lastName: "Teams", jobTitle: "Unassigned Tester")
 
         // Navigate to person profile and teams tab to verify empty state
-        navigateToPersonProfile(personName)
+        navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
 
         // Check that the empty state message is displayed (look for the actual text content)
@@ -100,8 +100,8 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         let _ = archiveTeam(named: teamName)
 
         // Navigate back to grid and then to person profile
-        navigateBackToGrid()
-        navigateToPersonProfile(personName)
+        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
 
         // Verify that the membership appears in archived section
@@ -115,17 +115,6 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
 
     // MARK: - Helper Methods
-
-    private func navigateToPersonProfile(_ personName: String) {
-        // Use the same pattern as successful tests - look for person card with name containment
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 10), "Person card for '\(personName)' should exist.")
-        personCard.tap()
-        
-        // Wait for profile view to load
-        let profileTab = app.buttons["profile.tab.overview"]
-        XCTAssertTrue(profileTab.waitForExistence(timeout: 5), "Profile view should have loaded with overview tab.")
-    }
 
     private func navigateToTeamsTab() {
         let teamsTab = app.buttons["profile.tab.teams"]

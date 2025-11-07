@@ -3,7 +3,7 @@ import XCTest
 final class AddTeamFlowUITests: KnowYourTeamUITestBase {
 
     func testAddFirstTeamFromSplash() throws {
-        openAddTeamSheet()
+        navigate(to: .addTeam)
 
         let teamNameField = app.textFields["add.team.name.field"]
         teamNameField.tap()
@@ -21,7 +21,7 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
         seedInitialTeamIfNeeded()
 
         // Now use the floating add button to add another team
-        openAddTeamSheet()
+        navigate(to: .addTeam)
 
         let teamNameField = app.textFields["add.team.name.field"]
         teamNameField.tap()
@@ -36,7 +36,7 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
     }
 
     func testAddTeamFormValidation() throws {
-        openAddTeamSheet()
+        navigate(to: .addTeam)
 
         let saveButton = app.buttons["add.team.save.button"]
         XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should exist")
@@ -62,7 +62,7 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testTeamCreationWithColor() throws {
-        openAddTeamSheet()
+        navigate(to: .addTeam)
         
         // Fill in team name
         let teamNameField = app.textFields["add.team.name.field"]
@@ -89,7 +89,7 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testTeamColorEnum() throws {
-        openAddTeamSheet()
+        navigate(to: .addTeam)
         
         // Verify color buttons exist with proper labels
         let greenColorButton = app.buttons["Green"]

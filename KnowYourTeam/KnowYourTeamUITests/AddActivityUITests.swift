@@ -2,17 +2,11 @@ import XCTest
 
 final class AddActivityUITests: KnowYourTeamUITestBase {
     
-    private func navigateToPerson(_ name: String) {
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(name) should exist")
-        personCard.tap()
-    }
-    
     func testAddActivityFlow() throws {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
         let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
 
         // Enter edit mode
         app.buttons["profile.edit.button"].tap()
@@ -53,7 +47,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         let activityNotes = "Toggle time test"
 
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
         
         // Enter edit mode and go to activity tab
         app.buttons["profile.edit.button"].tap()
@@ -97,7 +91,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
         let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
 
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
         
         // Enter edit mode, go to the activity tab, and add a new activity
         app.buttons["profile.edit.button"].tap()
@@ -143,7 +137,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
         let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
 
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
 
         // Enter edit mode and switch to Activity tab
         app.buttons["profile.edit.button"].tap()
@@ -182,7 +176,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
         let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
 
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
 
         app.buttons["profile.edit.button"].tap()
         app.buttons["profile.tab.activity"].tap()
@@ -220,7 +214,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
         let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         // Open the person's profile
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
 
         // Enter edit mode and switch to Activity tab
         app.buttons["profile.edit.button"].tap()
@@ -245,7 +239,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
         let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
         
         let element = app/*@START_MENU_TOKEN@*/.buttons["profile.tab.activity"]/*[[ ".segmentedControls", ".buttons[\"Activity\"]", ".buttons[\"profile.tab.activity\"]" ],[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch
         element.tap() 

@@ -10,7 +10,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: 5), "Person card should exist")
+        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
 
         // Check that share profile button exists in the sidebar
@@ -24,7 +24,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: 5), "Person card should exist")
+        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
 
         // Check that share profile button is present (email/calendar actions are commented out)
@@ -38,7 +38,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: 5), "Person card should exist")
+        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
 
         // Check that Overview tab exists (tabs should be in correct order: Overview, Teams, Relationships, Employment, Activity)
@@ -55,7 +55,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: 5), "Person card should exist")
+        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
         
         // Tap the share button
@@ -80,7 +80,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: 5), "Person card should exist")
+        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
         
         // Verify share button exists (the actual JSON export happens in the service layer)
@@ -94,7 +94,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: 5), "Person card should exist")
+        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
         
         // Verify the Teams tab exists (indicating team data is available)
@@ -122,7 +122,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         let personName = createPerson(firstName: "Archive", lastName: "Member", jobTitle: "Tester")
         
         // Navigate to team management and add person to team
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         selectTeam(named: teamName)
         
         // Add person to team
@@ -150,7 +150,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         archiveTeam(named: teamName)
         
         // Navigate back to main view and then to person's profile
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
         let personCard = app.buttons["person.\(personIdentifier)"]

@@ -67,7 +67,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         let _ = archiveTeam(named: teamName)
         
         // Navigate to archived teams
-        navigateToArchivedTeams()
+        navigate(to: .archivedTeams)
         
         // Find archived team and tap Restore
         let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
@@ -95,15 +95,15 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         XCTAssertTrue(restoredTeamPill.waitForExistence(timeout: 5), "Restored team should appear in main view")
         
         // Verify the person is still a member of the restored team
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         let _ = selectTeam(named: teamName)
         let memberButton = app.buttons[personName]
         XCTAssertTrue(memberButton.waitForExistence(timeout: 5), "Person should still be a member of the restored team")
         
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Also verify the membership appears in the person's profile
-        navigateToPersonProfile(personName)
+        navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
         
         let currentTeamRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.current.row.'")).firstMatch
@@ -164,7 +164,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
     }
     
     func testEmptyArchivedTeams() throws {
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         
         let viewArchivedButton = app.buttons["team.management.view.archived"]
         XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: 5), "View Archived Teams button should be available")
@@ -200,7 +200,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         _ = archiveTeam(named: teamName2)
         
         // Navigate to archived teams
-        navigateToArchivedTeams()
+        navigate(to: .archivedTeams)
         
         // Verify both teams appear in archived view
         let archivedTeam1 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName1)).firstMatch
@@ -229,23 +229,12 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         XCTAssertTrue(restoredTeamPill.waitForExistence(timeout: 5), "Restored team should appear in main view")
         
         // Verify second team is still archived
-        navigateToArchivedTeams()
+        navigate(to: .archivedTeams)
         let stillArchivedTeam2 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName2)).firstMatch
         XCTAssertTrue(stillArchivedTeam2.waitForExistence(timeout: 5), "Non-restored team should remain archived")
     }
 
     // MARK: - Helper Methods
-    
-    private func navigateToPersonProfile(_ personName: String) {
-        // Use the same pattern as successful tests - look for person card with name containment
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 10), "Person card for '\(personName)' should exist.")
-        personCard.tap()
-        
-        // Wait for profile view to load
-        let profileTab = app.buttons["profile.tab.overview"]
-        XCTAssertTrue(profileTab.waitForExistence(timeout: 5), "Profile view should have loaded with overview tab.")
-    }
     
     private func navigateToTeamsTab() {
         let teamsTab = app.buttons["profile.tab.teams"]

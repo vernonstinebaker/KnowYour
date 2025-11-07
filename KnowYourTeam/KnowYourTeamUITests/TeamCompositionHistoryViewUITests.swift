@@ -25,8 +25,8 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
         assignButton2.tap()
 
         // Navigate to team management and history tab
-        navigateToTeamManagement()
-        selectTeam(named: teamName)
+        navigate(to: .teamManagement)
+        let _ = selectTeam(named: teamName)
         switchToHistoryTab()
 
         // Verify analytics section exists
@@ -54,7 +54,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
         createTeam(name: teamName)
 
         // Navigate to team management and history tab
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         selectTeam(named: teamName)
         switchToHistoryTab()
 
@@ -77,7 +77,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
         assignButton.tap()
 
         // Remove person from team
-        navigateToTeamManagement()
+        navigate(to: .teamManagement)
         selectTeam(named: teamName)
         app.buttons["team.management.select.toggle"].tap()
         let personButton = app.buttons[personName]

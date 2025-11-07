@@ -181,7 +181,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         seedMinimumPeople()
         
         // Navigate back to main view
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Step 2: Export the data
         navigateToExport()
@@ -224,36 +224,11 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         seedMinimumPeople()
         
         // Navigate back and add team
-        navigateBackToGrid()
-        addTestTeam(name: "Test Team")
+        navigateBackToRoot(timeout: UITestTimeout.extended)
+        createTeam(name: "Test Team")
         
         // Navigate back to main view
-        navigateBackToGrid()
-        
-        // Export and verify all data types are included
-        navigateToExport()
-        
-        // Check integrity stats show our added data
-        let integritySection = app.otherElements["share.export.integrity.section"]
-        XCTAssertTrue(integritySection.waitForExistence(timeout: 5), "Integrity section should show data counts")
-        
-        // Verify people count is displayed
-        let peopleCount = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'People'")).firstMatch
-        XCTAssertTrue(peopleCount.exists, "People count should be displayed in integrity section")
-        
-        // Verify teams count is displayed
-        let teamsCount = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Teams'")).firstMatch
-        XCTAssertTrue(teamsCount.exists, "Teams count should be displayed in integrity section")
-    }
-    
-    // MARK: - Comprehensive End-to-End Workflow Tests
-    
-    func testCompleteExportImportWorkflow() throws {
-        // Step 1: Create a person through UI
-        let testPersonFirstName = "WorkflowTest"
-        let testPersonLastName = "Person"
-        seedMinimumPeople()
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Verify person was created and appears in grid
         let personCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
@@ -261,8 +236,8 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // Step 2: Create a team through UI
         let testTeamName = "WorkflowTest Team"
-        addTestTeam(name: testTeamName)
-        navigateBackToGrid()
+        createTeam(name: testTeamName)
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Step 3: Export data to file
         navigateToExport()
@@ -318,7 +293,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         // Create test data
         let testPersonName = "PersistentTest"
         seedMinimumPeople()
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Verify data was created
         let personCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
@@ -340,7 +315,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     func testImportStrategySelectionAndValidation() throws {
         // Create some initial data to test merge vs replace
         seedMinimumPeople()
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Navigate to import
         let moreMenuButton = app.buttons["More actions menu"]

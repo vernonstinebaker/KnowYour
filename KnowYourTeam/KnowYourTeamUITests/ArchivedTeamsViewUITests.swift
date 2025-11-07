@@ -4,7 +4,7 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     
     func testArchivedTeamsNavigationAccessibility() throws {
         let moreMenuButton = app.buttons["More actions menu"]
-        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 5), "Menu button should be accessible")
+        XCTAssertTrue(moreMenuButton.waitForExistence(timeout: UITestTimeout.standard), "Menu button should be accessible")
         
         moreMenuButton.tap()
         
@@ -83,7 +83,7 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
         let teamId = archiveTeam(named: testTeamName)
         
         // Navigate back to main grid
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Verify that the archived team is no longer visible on the main grid
         // Check for team pill removal with multiple patterns
@@ -116,7 +116,7 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(profileView.waitForExistence(timeout: 5), "Profile should remain accessible after team is archived")
         
         // Navigate back to main grid
-        navigateBackToGrid()
+        navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Verify we're back at main grid
         let gridView = app.otherElements["team.grid"]
