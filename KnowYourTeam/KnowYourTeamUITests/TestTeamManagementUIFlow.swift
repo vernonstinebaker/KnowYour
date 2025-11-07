@@ -53,7 +53,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         testTeamName = teamName
         
         // Create a unique person for this test
-        let personName = createUniqueUser(firstName: "Restore", lastName: "Member", jobTitle: "Team Restorer")
+        let personName = createPerson(firstName: "Restore", lastName: "Member", jobTitle: "Team Restorer")
         
         // Create team and add person to it
         createTeam(name: teamName)

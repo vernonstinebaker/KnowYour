@@ -42,7 +42,7 @@ class KnowYourTeamUITestBase: XCTestCase {
         try super.tearDownWithError()
     }
     
-    func createUniqueUser(firstName: String, lastName: String, jobTitle: String) -> String {
+    func createPerson(firstName: String, lastName: String, jobTitle: String) -> String {
         let fullName = "\(firstName) \(lastName)"
         personNameToDelete = fullName
         
@@ -63,12 +63,12 @@ class KnowYourTeamUITestBase: XCTestCase {
         }
         
         // Use the extracted form completion logic
-        return completePersonForm(firstName: firstName, lastName: lastName, jobTitle: jobTitle)
+        return fillOutPersonForm(firstName: firstName, lastName: lastName, jobTitle: jobTitle)
     }
     
     /// Helper method to complete a person form when already in the Add Person view
     /// This method assumes the Add Person form is already displayed and navigable
-    func completePersonForm(firstName: String, lastName: String, jobTitle: String) -> String {
+    func fillOutPersonForm(firstName: String, lastName: String, jobTitle: String) -> String {
         let fullName = "\(firstName) \(lastName)"
         personNameToDelete = fullName
         
@@ -91,7 +91,7 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
     
     /// Helper method to ensure minimum data exists for tests
-    func ensureMinimumDataExists() {
+    func seedMinimumPeople() {
         // Check if we need to add a team first
         let addTeamButton = app.buttons["empty.state.add.team.button"]
         if addTeamButton.waitForExistence(timeout: 5) {
@@ -116,7 +116,7 @@ class KnowYourTeamUITestBase: XCTestCase {
         // Ensure a person named John Doe exists
         let johnDoeCard = app.buttons["person.John.Doe"]
         if !johnDoeCard.waitForExistence(timeout: 5) {
-            _ = createUniqueUser(firstName: "John", lastName: "Doe", jobTitle: "Software Engineer")
+            _ = createPerson(firstName: "John", lastName: "Doe", jobTitle: "Software Engineer")
         }
     }
     
@@ -406,137 +406,6 @@ class KnowYourTeamUITestBase: XCTestCase {
         return teamId
     }
         
-    // MARK: - Accessibility Testing Helpers
-    
-    /// Ensures test data exists for accessibility testing scenarios
-    /// Creates a team and person if they don't exist to guarantee UI elements are present
-    func seedAccessibilityTestData() {
-        // Ensure at least one team exists
-        seedInitialTeamIfNeeded()
-        
-        // Ensure at least one person exists
-        ensureMinimumDataExists()
-        
-        // Verify that critical accessibility elements are now present
-        let addButton = app.otherElements["plus.menu.button"]
-        XCTAssertTrue(addButton.waitForExistence(timeout: 10), "Add button must exist for accessibility testing")
-        
-        let personCard = app.otherElements["person.card"].firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 10), "At least one person card must exist for accessibility testing")
-        
-        let settingsButton = app.buttons["settings.button"]
-        XCTAssertTrue(settingsButton.waitForExistence(timeout: 10), "Settings button must exist for accessibility testing")
-    }
-    
-    /// Configures app launch arguments for dynamic type testing
-    /// - Parameter sizeCategory: The UIContentSizeCategory to test
-    func configureForDynamicType(_ sizeCategory: String) {
-        app.launchArguments = ["-UITesting", "-inMemory", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategory\(sizeCategory)"]
-    }
-    
-    /// Configures app launch arguments for high contrast mode testing
-    func configureForHighContrast() {
-        app.launchArguments = ["-UITesting", "-inMemory", "-UIAccessibilityDarkerSystemColorsEnabled", "YES"]
-    }
-    
-    /// Configures app launch arguments for reduce motion testing
-    func configureForReduceMotion() {
-        app.launchArguments = ["-UITesting", "-inMemory", "-UIAccessibilityReduceMotionEnabled", "YES"]
-    }
-    
-    /// Configures app launch arguments for reduce transparency testing
-    func configureForReduceTransparency() {
-        app.launchArguments = ["-UITesting", "-inMemory", "-UIAccessibilityReduceTransparencyEnabled", "YES"]
-    }
-    
-    /// Configures app launch arguments for accessibility text sizes
-    func configureForAccessibilityText() {
-        app.launchArguments = ["-UITesting", "-inMemory", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityExtraExtraExtraLarge"]
-    }
-    
-    /// Asserts that an element exists and is accessible for screen readers
-    /// - Parameters:
-    ///   - element: The XCUIElement to test
-    ///   - description: Description of what the element represents for failure messages
-    ///   - file: Source file for test failure reporting
-    ///   - line: Source line for test failure reporting
-    func assertElementAccessible(_ element: XCUIElement, description: String, file: StaticString = #file, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "\(description) must exist for accessibility compliance", file: file, line: line)
-        XCTAssertNotNil(element.label, "\(description) must have an accessible label", file: file, line: line)
-        XCTAssertFalse(element.label.isEmpty, "\(description) label must not be empty", file: file, line: line)
-        XCTAssertTrue(element.isEnabled, "\(description) must be enabled for user interaction", file: file, line: line)
-        XCTAssertTrue(element.isHittable, "\(description) must be hittable for accessibility", file: file, line: line)
-    }
-    
-    /// Asserts that an interactive element meets minimum touch target size requirements (44x44pt)
-    /// - Parameters:
-    ///   - element: The XCUIElement to test
-    ///   - description: Description of the element for failure messages
-    ///   - file: Source file for test failure reporting
-    ///   - line: Source line for test failure reporting
-    func assertMinimumTouchTarget(_ element: XCUIElement, description: String, file: StaticString = #file, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "\(description) must exist for touch target validation", file: file, line: line)
-        XCTAssertGreaterThanOrEqual(element.frame.width, 44, "\(description) touch target width must be at least 44pt", file: file, line: line)
-        XCTAssertGreaterThanOrEqual(element.frame.height, 44, "\(description) touch target height must be at least 44pt", file: file, line: line)
-    }
-    
-    /// Asserts that an element is compatible with VoiceOver and voice control
-    /// - Parameters:
-    ///   - element: The XCUIElement to test
-    ///   - description: Description of the element for failure messages
-    ///   - file: Source file for test failure reporting
-    ///   - line: Source line for test failure reporting
-    func assertVoiceOverCompatible(_ element: XCUIElement, description: String, file: StaticString = #file, line: UInt = #line) {
-        assertElementAccessible(element, description: description, file: file, line: line)
-        
-        // Check for voice-control-friendly labels
-        let label = element.label.lowercased()
-        XCTAssertTrue(
-            label.contains("add") || label.contains("new") || label.contains("plus") ||
-            label.contains("settings") || label.contains("preferences") ||
-            label.contains("save") || label.contains("cancel") || label.contains("delete") ||
-            label.contains("edit") || label.contains("back") || label.contains("done") ||
-            !label.isEmpty,
-            "\(description) should have voice-control-friendly label (contains action words or is not empty)",
-            file: file, line: line
-        )
-    }
-    
-    /// Asserts that text elements scale properly with Dynamic Type
-    /// - Parameters:
-    ///   - element: The XCUIElement to test (typically staticText or textField)
-    ///   - expectedMinHeight: Minimum expected height for the current text size
-    ///   - description: Description of the element for failure messages
-    ///   - file: Source file for test failure reporting
-    ///   - line: Source line for test failure reporting
-    func assertDynamicTypeScalable(_ element: XCUIElement, expectedMinHeight: CGFloat, description: String, file: StaticString = #file, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "\(description) must exist for dynamic type testing", file: file, line: line)
-        XCTAssertGreaterThanOrEqual(element.frame.height, expectedMinHeight, "\(description) must scale with dynamic type (height >= \(expectedMinHeight)pt)", file: file, line: line)
-        XCTAssertTrue(element.isHittable, "\(description) must remain accessible at scaled size", file: file, line: line)
-    }
-    
-    /// Asserts that an element is color-independent (doesn't rely solely on color for information)
-    /// - Parameters:
-    ///   - element: The XCUIElement to test
-    ///   - description: Description of the element for failure messages
-    ///   - file: Source file for test failure reporting
-    ///   - line: Source line for test failure reporting
-    func assertColorIndependent(_ element: XCUIElement, description: String, file: StaticString = #file, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "\(description) must exist for color independence testing", file: file, line: line)
-        XCTAssertNotNil(element.label, "\(description) must have text label (not just color)", file: file, line: line)
-        XCTAssertFalse(element.label.isEmpty, "\(description) label must not be empty", file: file, line: line)
-        
-        // Check that label contains meaningful information, not just color names
-        let label = element.label.lowercased()
-        XCTAssertFalse(
-            label.contains("red") || label.contains("blue") || label.contains("green") ||
-            label.contains("yellow") || label.contains("purple") || label.contains("orange") ||
-            (label.count < 3 && !label.contains("all")),
-            "\(description) should not rely solely on color names for identification",
-            file: file, line: line
-        )
-    }
-        
 }
 
 extension XCUIElement {
@@ -552,18 +421,5 @@ extension XCUIElement {
         self.typeText(deleteString)
         
         self.typeText(text)
-    }
-    
-    /// Safely tap an element with existence check
-    func safeTap(timeout: TimeInterval = 5, file: StaticString = #file, line: UInt = #line) {
-        XCTAssertTrue(self.waitForExistence(timeout: timeout), "Element should exist before tapping", file: file, line: line)
-        self.tap()
-    }
-    
-    /// Wait for element to become hittable and tap
-    func waitAndTap(timeout: TimeInterval = 5, file: StaticString = #file, line: UInt = #line) {
-        XCTAssertTrue(self.waitForExistence(timeout: timeout), "Element should exist before tapping", file: file, line: line)
-        XCTAssertTrue(self.isHittable, "Element should be hittable before tapping", file: file, line: line)
-        self.tap()
     }
 }

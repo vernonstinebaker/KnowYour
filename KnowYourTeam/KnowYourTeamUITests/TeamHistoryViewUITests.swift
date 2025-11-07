@@ -4,7 +4,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamHistoryWithActiveAndArchivedMemberships() throws {
         // Create a unique person and team for this test
-        let personName = createUniqueUser(firstName: "History", lastName: "User", jobTitle: "Test Engineer")
+        let personName = createPerson(firstName: "History", lastName: "User", jobTitle: "Test Engineer")
         let historyTeam = "HistoryTeam\(Int(Date().timeIntervalSince1970))"
         let currentTeam = "CurrentTeam\(Int(Date().timeIntervalSince1970))"
         
@@ -46,7 +46,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         let teamName = "ActiveTeam\(Int(Date().timeIntervalSince1970))"
         createTeam(name: teamName)
         
-        let personName = createUniqueUser(firstName: "Active", lastName: "Member", jobTitle: "Current Tester")
+        let personName = createPerson(firstName: "Active", lastName: "Member", jobTitle: "Current Tester")
         selectPerson(named: personName)
         
         let addToTeamButton = app.buttons["person.3"]
@@ -72,7 +72,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamHistoryEmptyState() throws {
         // Create person with no team memberships using unique name to avoid conflicts
-        let personName = createUniqueUser(firstName: "No", lastName: "Teams", jobTitle: "Unassigned Tester")
+        let personName = createPerson(firstName: "No", lastName: "Teams", jobTitle: "Unassigned Tester")
 
         // Navigate to person profile and teams tab to verify empty state
         navigateToPersonProfile(personName)
@@ -85,7 +85,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamMembershipClosedWhenTeamArchived() throws {
         // Create a unique person and team for this test
-        let personName = createUniqueUser(firstName: "Archive", lastName: "Test", jobTitle: "Archival Engineer")
+        let personName = createPerson(firstName: "Archive", lastName: "Test", jobTitle: "Archival Engineer")
         let teamName = "ArchiveTeam\(Int(Date().timeIntervalSince1970))"
 
         // Create team and add person to it

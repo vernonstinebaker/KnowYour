@@ -7,7 +7,7 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Ensure we have minimum data so the floating add button appears
-        ensureMinimumDataExists()
+        seedMinimumPeople()
 
         // Navigate to add person form
         let addButton = app.buttons["plus.menu.button"]
@@ -44,7 +44,7 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Ensure we have minimum data so the UI is in the right state
-        ensureMinimumDataExists()
+        seedMinimumPeople()
 
         // Test Cmd+N for new person (assuming it's implemented)
         app.typeKey("n", modifierFlags: .command)
@@ -62,7 +62,7 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Ensure we have minimum data so the floating add button appears
-        ensureMinimumDataExists()
+        seedMinimumPeople()
 
         // Add a person for navigation test
         let addButton = app.buttons["plus.menu.button"]
@@ -110,7 +110,7 @@ final class KeyboardNavigationTests: KnowYourTeamUITestBase {
         app.launch()
 
         // Ensure we have minimum data so the floating add button appears
-        ensureMinimumDataExists()
+        seedMinimumPeople()
 
         let addButton = app.buttons["plus.menu.button"]
         XCTAssertTrue(addButton.waitForExistence(timeout: 5), "Add button should exist")

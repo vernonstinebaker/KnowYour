@@ -5,8 +5,8 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
     func testTeamCompositionHistoryWithMembershipEvents() throws {
         // Create a unique team and people for this test
         let teamName = "HistoryTeam\(Int(Date().timeIntervalSince1970))"
-        let person1Name = createUniqueUser(firstName: "History", lastName: "Member1", jobTitle: "Engineer")
-        let person2Name = createUniqueUser(firstName: "History", lastName: "Member2", jobTitle: "Designer")
+        let person1Name = createPerson(firstName: "History", lastName: "Member1", jobTitle: "Engineer")
+        let person2Name = createPerson(firstName: "History", lastName: "Member2", jobTitle: "Designer")
 
         createTeam(name: teamName)
 
@@ -65,7 +65,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamCompositionHistoryWithDepartedMembers() throws {
         let teamName = "DepartedTeam\(Int(Date().timeIntervalSince1970))"
-        let personName = createUniqueUser(firstName: "Departed", lastName: "Member", jobTitle: "Engineer")
+        let personName = createPerson(firstName: "Departed", lastName: "Member", jobTitle: "Engineer")
 
         createTeam(name: teamName)
 

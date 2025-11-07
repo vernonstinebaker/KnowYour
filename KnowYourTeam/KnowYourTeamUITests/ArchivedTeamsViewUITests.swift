@@ -66,7 +66,7 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     
     func testDataConsistencyForArchivedTeams() throws {
         seedInitialTeamIfNeeded() // Creates "Initial Team" if needed
-        ensureMinimumDataExists() // Ensures John Doe exists
+        seedMinimumPeople() // Ensures John Doe exists
         
         // Create "Test Team" specifically for this test
         let testTeamName = "Test Team"

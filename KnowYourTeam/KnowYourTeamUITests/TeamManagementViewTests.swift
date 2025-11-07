@@ -15,19 +15,19 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         app.buttons["team.management.add.member.new"].tap()
         
         // Use the extracted form completion logic
-        let personName = completePersonForm(firstName: "New", lastName: "Person", jobTitle: "QA")
+        let personName = fillOutPersonForm(firstName: "New", lastName: "Person", jobTitle: "QA")
         
         let personButton = app.buttons[personName]
         XCTAssertTrue(personButton.waitForExistence(timeout: 5))
     }
         
-    func testCreateUniqueUserStillWorksFromMainGrid() throws {
-        // Ensure backward compatibility - createUniqueUser should still work from main grid
-        let personName = createUniqueUser(firstName: "BackwardCompat", lastName: "Test", jobTitle: "QA")
+    func testCreatePersonStillWorksFromMainGrid() throws {
+        // Ensure backward compatibility - createPerson should still work from main grid
+        let personName = createPerson(firstName: "BackwardCompat", lastName: "Test", jobTitle: "QA")
         
         // Verify the person was created and exists in the main grid
         let personButton = app.buttons[personName]
-        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createUniqueUser")
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createPerson")
         
         // Verify the person name contains the expected components
         XCTAssertTrue(personName.contains("BackwardCompat"), "Person name should contain first name")
@@ -39,7 +39,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         createTeam(name: teamName)
         
-        let personName = createUniqueUser(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
+        let personName = createPerson(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
         
         navigateToTeamManagement()
         
@@ -50,7 +50,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         let personButton = app.buttons[personName]
         personButton.tap()
         
-        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createUniqueUser")
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createPerson")
     }
     
     func testRemovePersonFromTeamFromManageTeamsScreen() throws {
@@ -59,7 +59,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         createTeam(name: teamName)
         
-        let personName = createUniqueUser(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
+        let personName = createPerson(firstName: "Existing", lastName: "User", jobTitle: "Explorer")
         
         navigateToTeamManagement()
         
@@ -70,7 +70,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         let personButton = app.buttons[personName]
         personButton.tap()
         
-        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createUniqueUser")
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in main grid when created via createPerson")
 
         app.buttons["team.management.select.toggle"].tap()
         
@@ -91,7 +91,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         createTeam(name: teamName)
         
-        let personName = createUniqueUser(firstName: "MainGrid", lastName: "Tester", jobTitle: "QA")
+        let personName = createPerson(firstName: "MainGrid", lastName: "Tester", jobTitle: "QA")
         
         selectPerson(named: personName)
                 

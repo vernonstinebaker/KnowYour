@@ -29,7 +29,7 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
         
         // Ensure we have test data
         if !app.buttons["person.Window"].firstMatch.exists {
-            ensureMinimumDataExists()
+            seedMinimumPeople()
         }
         
         // Test Window menu functionality
@@ -126,7 +126,7 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
         
         // Set up test data and navigate to a specific state
         if !app.buttons["person.State"].firstMatch.exists {
-            ensureMinimumDataExists()
+            seedMinimumPeople()
             
             // Navigate to a person profile to establish state
             let personCard = app.buttons["person.John.Doe"].firstMatch
@@ -173,7 +173,7 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
         
         // Ensure we have test data
         if !app.buttons["person.Keyboard"].firstMatch.exists {
-            ensureMinimumDataExists()
+            seedMinimumPeople()
         }
         
         // Test keyboard navigation within window
@@ -212,7 +212,7 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
         
         // Ensure we have test data
         if !app.buttons["person.CloseTest"].firstMatch.exists {
-            ensureMinimumDataExists()
+            seedMinimumPeople()
         }
         
         // Test window close functionality through menu

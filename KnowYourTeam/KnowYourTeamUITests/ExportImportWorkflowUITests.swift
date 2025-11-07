@@ -61,7 +61,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     
     func testBasicExportWorkflow() throws {
         // Test the complete export workflow from navigation to share button availability
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         navigateToExport()
         
         // Check scope selector - should find the "All Teams" pill
@@ -92,7 +92,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     
     func testExportWithTeamScope() throws {
         // Test team scope selection in export dialog
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         navigateToExport()
         
         // Test team scope selection
@@ -162,7 +162,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         // For now, we test the import UI structure without actual file loading
         
         // Create and export data first to have something to import
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         
         // For full end-to-end testing, we would:
         // 1. Export data to a known location
@@ -178,7 +178,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     
     func testFullExportImportCycle() throws {
         // Step 1: Add test data
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         
         // Navigate back to main view
         navigateBackToGrid()
@@ -211,7 +211,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         
         // For now, we document the test structure
         // Add unique test data that can be verified after transfer
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         
         // The actual cross-simulator test would require additional test harness
         XCTAssertTrue(true, "Cross-simulator test structure prepared")
@@ -221,7 +221,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     
     func testExportDataIntegrity() throws {
         // Add various types of data to test comprehensive export
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         
         // Navigate back and add team
         navigateBackToGrid()
@@ -252,7 +252,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         // Step 1: Create a person through UI
         let testPersonFirstName = "WorkflowTest"
         let testPersonLastName = "Person"
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         navigateBackToGrid()
         
         // Verify person was created and appears in grid
@@ -317,7 +317,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     func testDataPersistenceAcrossAppLaunches() throws {
         // Create test data
         let testPersonName = "PersistentTest"
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         navigateBackToGrid()
         
         // Verify data was created
@@ -339,7 +339,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     
     func testImportStrategySelectionAndValidation() throws {
         // Create some initial data to test merge vs replace
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         navigateBackToGrid()
         
         // Navigate to import

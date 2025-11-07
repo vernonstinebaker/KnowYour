@@ -6,7 +6,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
     func testShareProfileButtonExists() throws {
         // Ensure there is at least one person
-        ensureMinimumDataExists()
+        seedMinimumPeople()
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -20,7 +20,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
     func testQuickActionsArePresent() throws {
         // Ensure there is at least one person
-        ensureMinimumDataExists()
+        seedMinimumPeople()
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -34,7 +34,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
     func testTabOrderIsCorrect() throws {
         // Ensure there is at least one person
-        ensureMinimumDataExists()
+        seedMinimumPeople()
 
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -51,7 +51,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     
     func testShareProfileExportsPersonData() throws {
         // Ensure there is at least one person
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -76,7 +76,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     
     func testShareProfileJSONFormat() throws {
         // Ensure there is at least one person
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -90,7 +90,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     
     func testShareProfileIncludesRelatedData() throws {
         // Ensure there is at least one person with team membership
-        ensureMinimumDataExists()
+        seedMinimumPeople()
         
         // Navigate to person profile
         let personCardToTap = app.buttons["person.John.Doe"].firstMatch
@@ -119,7 +119,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         createTeam(name: teamName)
         
         // Add a person to the team
-        let personName = createUniqueUser(firstName: "Archive", lastName: "Member", jobTitle: "Tester")
+        let personName = createPerson(firstName: "Archive", lastName: "Member", jobTitle: "Tester")
         
         // Navigate to team management and add person to team
         navigateToTeamManagement()
