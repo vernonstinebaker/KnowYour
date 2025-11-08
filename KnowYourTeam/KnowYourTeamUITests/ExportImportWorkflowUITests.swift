@@ -42,10 +42,8 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
             XCTAssertTrue(addTeamButton.waitForExistence(timeout: 5), "Add Team button should exist in empty state")
             addTeamButton.tap()
             
-            let teamNameField = app.textFields["add.team.name.field"]
-            XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team Name field should appear")
-            teamNameField.tap()
-            teamNameField.typeText("Test Team")
+            // Use unique naming helper method
+            _ = createUniqueTestTeam()
             
             let saveButton = app.buttons["add.team.save.button"]
             XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
@@ -223,9 +221,9 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         // Add various types of data to test comprehensive export
         seedMinimumPeople()
         
-        // Navigate back and add team
+        // Navigate back and add team using unique naming
         navigateBackToRoot(timeout: UITestTimeout.extended)
-        createTeam(name: "Test Team")
+        let testTeamName = createUniqueTestTeam()
         
         // Navigate back to main view
         navigateBackToRoot(timeout: UITestTimeout.extended)
@@ -233,10 +231,6 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         // Verify person was created and appears in grid
         let personCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
         XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card should appear in grid")
-        
-        // Step 2: Create a team through UI
-        let testTeamName = "WorkflowTest Team"
-        createTeam(name: testTeamName)
         navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Step 3: Export data to file
@@ -290,9 +284,8 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     }
     
     func testDataPersistenceAcrossAppLaunches() throws {
-        // Create test data
-        let testPersonName = "PersistentTest"
-        seedMinimumPeople()
+        // Create test data using unique naming
+        let testPersonName = createUniqueTestPerson(firstName: "PersistentTest", jobTitle: "Tester")
         navigateBackToRoot(timeout: UITestTimeout.extended)
         
         // Verify data was created

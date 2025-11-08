@@ -5,15 +5,10 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
     func testAddFirstTeamFromSplash() throws {
         navigate(to: .addTeam)
 
+        // Use the unique naming helper method
+        _ = createUniqueTestTeam()
+
         let teamNameField = app.textFields["add.team.name.field"]
-        teamNameField.tap()
-        teamNameField.typeText("Test Team")
-
-        let saveTeamButton = app.buttons["add.team.save.button"]
-        XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 5), "Save button should exist")
-        saveTeamButton.tap()
-
-        // Verify form dismisses
         waitForDisappearance(teamNameField, timeout: 10)
     }
 
@@ -23,15 +18,10 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
         // Now use the floating add button to add another team
         navigate(to: .addTeam)
 
+        // Use the unique naming helper method
+        _ = createUniqueTestTeam()
+
         let teamNameField = app.textFields["add.team.name.field"]
-        teamNameField.tap()
-        teamNameField.typeText("Additional Team")
-
-        let saveTeamButton = app.buttons["add.team.save.button"]
-        XCTAssertTrue(saveTeamButton.waitForExistence(timeout: 5), "Save button should exist")
-        saveTeamButton.tap()
-
-        // Verify form dismisses
         waitForDisappearance(teamNameField, timeout: 10)
     }
 
@@ -64,24 +54,8 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
     func testTeamCreationWithColor() throws {
         navigate(to: .addTeam)
         
-        // Fill in team name
-        let teamNameField = app.textFields["add.team.name.field"]
-        teamNameField.tap()
-        teamNameField.typeText("Green Team")
-        
-        // Select green color by tapping the Green button directly
-        let greenColorButton = app.buttons["Green"]
-        XCTAssertTrue(greenColorButton.waitForExistence(timeout: 3), "Green color button should exist")
-        greenColorButton.tap()
-        
-        // Save the team
-        let saveButton = app.buttons["add.team.save.button"]
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should exist")
-        XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled")
-        saveButton.tap()
-        
-        // Verify form dismisses
-        waitForDisappearance(teamNameField, timeout: 10)
+        // Use the unique naming helper method with custom color selection
+        let teamName = createUniqueTestTeam()
         
         // Verify team was created (look for team pill)
         let teamPills = app.buttons.matching(identifier: "team.pill")

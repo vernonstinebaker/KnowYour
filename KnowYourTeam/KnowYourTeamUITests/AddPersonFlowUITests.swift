@@ -6,29 +6,13 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
         // Navigate to Add Person form using the shared helper
         navigate(to: .addPerson)
         
-        let firstName = "TestFirst\(Int(Date().timeIntervalSince1970))"
-        let lastName = "TestLast"
-        personNameToDelete = "\(firstName) \(lastName)"
+        // Use the unique naming helper method which handles navigation and form filling
+        let personName = createUniqueTestPerson()
+        personNameToDelete = personName
         
+        // The createUniqueTestPerson method already filled out the form and saved it
+        // We just need to verify the form disappeared
         let firstNameField = app.textFields["First Name"]
-        firstNameField.tap()
-        firstNameField.typeText(firstName)
-        
-        let lastNameField = app.textFields["Last Name"]
-        XCTAssertTrue(lastNameField.waitForExistence(timeout: 3), "Last Name field should be available in the form")
-        lastNameField.tap()
-        lastNameField.typeText(lastName)
-
-        let titleField = app.textFields["Job Title"]
-        XCTAssertTrue(titleField.waitForExistence(timeout: 3), "Job Title field should be available in the form")
-        titleField.tap()
-        titleField.typeText("TestTitle")
-        
-        let saveButton = app.buttons["Save"].firstMatch
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should be present in the form")
-        XCTAssertTrue(saveButton.isEnabled, "Save button should be enabled when all required fields are filled")
-        saveButton.tap()
-        
         let firstNameFieldDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: firstNameField)
         self.wait(for: [firstNameFieldDisappeared], timeout: 5, enforceOrder: true)
     }

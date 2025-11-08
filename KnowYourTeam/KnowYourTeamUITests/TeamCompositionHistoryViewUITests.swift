@@ -4,11 +4,9 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamCompositionHistoryWithMembershipEvents() throws {
         // Create a unique team and people for this test
-        let teamName = "HistoryTeam\(Int(Date().timeIntervalSince1970))"
-        let person1Name = createPerson(firstName: "History", lastName: "Member1", jobTitle: "Engineer")
-        let person2Name = createPerson(firstName: "History", lastName: "Member2", jobTitle: "Designer")
-
-        createTeam(name: teamName)
+        let teamName = createUniqueTestTeam()
+        let person1Name = createUniqueTestPerson(firstName: "History", jobTitle: "Engineer")
+        let person2Name = createUniqueTestPerson(firstName: "History", jobTitle: "Designer")
 
         // Add first person to team
         selectPerson(named: person1Name)
@@ -50,8 +48,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
     }
 
     func testTeamCompositionHistoryEmptyState() throws {
-        let teamName = "EmptyHistoryTeam\(Int(Date().timeIntervalSince1970))"
-        createTeam(name: teamName)
+        let teamName = createUniqueTestTeam()
 
         // Navigate to team management and history tab
         navigate(to: .teamManagement)
@@ -64,10 +61,8 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
     }
 
     func testTeamCompositionHistoryWithDepartedMembers() throws {
-        let teamName = "DepartedTeam\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: "Departed", lastName: "Member", jobTitle: "Engineer")
-
-        createTeam(name: teamName)
+        let teamName = createUniqueTestTeam()
+        let personName = createUniqueTestPerson(firstName: "Departed", jobTitle: "Engineer")
 
         // Add person to team
         selectPerson(named: personName)

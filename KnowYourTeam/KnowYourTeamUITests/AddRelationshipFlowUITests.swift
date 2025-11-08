@@ -2,12 +2,6 @@ import XCTest
 
 final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     
-    private func navigateToPerson(_ name: String) {
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", name)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card for \(name) should exist")
-        personCard.tap()
-    }
-    
     private func openRelationshipsTabInEditMode() {
         app.buttons["profile.edit.button"].tap()
         
@@ -16,10 +10,10 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testAddSpouseRelationshipWithAnniversary() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson(firstName: "TestUser", jobTitle: "QA Tester")
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
+        
         openRelationshipsTabInEditMode()
         
         app.buttons["Add Relationship"].tap()
@@ -47,10 +41,10 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testAddPartnerRelationshipWithAnniversary() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
+                 
         openRelationshipsTabInEditMode()
         
         app.buttons["Add Relationship"].tap()
@@ -79,10 +73,10 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testAddChildRelationshipWithoutAnniversary() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
+        
         openRelationshipsTabInEditMode()
         
         app.buttons["Add Relationship"].tap()
@@ -111,10 +105,9 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testAddOtherRelationshipWithoutAnniversary() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
         openRelationshipsTabInEditMode()
         
         app.buttons["Add Relationship"].tap()
@@ -144,10 +137,10 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
     }
     
     func testAddRelationshipAndCancel() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
+
         openRelationshipsTabInEditMode()
         
         app.buttons["Add Relationship"].tap()
@@ -160,21 +153,24 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
         
         app.buttons["profile.edit.cancel"].tap()
         
-        // Handle discard changes dialog
-        let discardButton = app.buttons["Discard Changes"]
-        if discardButton.waitForExistence(timeout: 5) {
-            discardButton.tap()
-        }
+        XCTAssertTrue(app.staticTexts["Will Be Canceled"].waitForExistence(timeout: 3))
+        
+        let actionSheet = app.sheets.firstMatch
+        XCTAssertTrue(actionSheet.waitForExistence(timeout: 3))
+        
+        let discardButton = actionSheet.buttons["Discard"]
+        XCTAssertTrue(discardButton.waitForExistence(timeout: 3))
+        discardButton.tap()
         
         let canceledRelationshipDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts["Will Be Canceled"])
         self.wait(for: [canceledRelationshipDisappeared], timeout: 5, enforceOrder: true)
     }
     
     func testDeleteRelationship() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
         
-        navigateToPerson(personName)
+        navigate(to: .personProfile(name: personName))
+        
         openRelationshipsTabInEditMode()
         
         app.buttons["Add Relationship"].tap()

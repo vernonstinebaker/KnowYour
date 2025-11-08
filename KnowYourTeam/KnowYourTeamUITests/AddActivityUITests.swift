@@ -3,8 +3,7 @@ import XCTest
 final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testAddActivityFlow() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
         
         navigate(to: .personProfile(name: personName))
 
@@ -43,11 +42,10 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     }
     
     func testEditActivityToggleTimeAndSave() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let uniqueUser = createUniqueTestPerson()
         let activityNotes = "Toggle time test"
 
-        navigate(to: .personProfile(name: personName))
+        navigate(to: .personProfile(name: uniqueUser))
         
         // Enter edit mode and go to activity tab
         app.buttons["profile.edit.button"].tap()
@@ -89,7 +87,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     func testDeleteActivityAndSave() throws {
         let noteText = "To be deleted"
         let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
 
         navigate(to: .personProfile(name: personName))
         
@@ -134,8 +132,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testAddActivityWithoutTime() throws {
         let activityNotes = "All-day conference"
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
 
         navigate(to: .personProfile(name: personName))
 
@@ -173,8 +170,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
 
     
     func testAddActivityWithEndDateOnly() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
 
         navigate(to: .personProfile(name: personName))
 
@@ -211,9 +207,8 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     }
     
     func testAddActivityValidation() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
-        // Open the person's profile
+        let personName = createUniqueTestPerson()
+
         navigate(to: .personProfile(name: personName))
 
         // Enter edit mode and switch to Activity tab
@@ -236,8 +231,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     }
     
     func testAddActivity() throws {
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
-        let personName = createPerson(firstName: uniqueName, lastName: "TestLast", jobTitle: "QA Tester")
+        let personName = createUniqueTestPerson()
         
         navigate(to: .personProfile(name: personName))
         

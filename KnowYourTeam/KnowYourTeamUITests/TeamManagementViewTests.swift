@@ -93,14 +93,24 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         
         let personName = createPerson(firstName: "MainGrid", lastName: "Tester", jobTitle: "QA")
         
-        selectPerson(named: personName)
-                
-        app.buttons["person.3"].tap()
+        // Enter selection mode
+        app.buttons["Enter selection mode"].tap()
+        
+        // Select the person
+        app.buttons[personName].tap()
+        
+        // Tap the "Add to Team" button in the selection toolbar
+        app.buttons["Add selected to team"].tap()
+        
+        // In the sheet, find the team and tap to assign
         let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
+        XCTAssertTrue(assignButton.waitForExistence(timeout: 5), "Assign to team button should appear in the sheet")
         assignButton.tap()
         
-        // After assignment, person should still appear in main grid (All Teams)
+        // Verification: select the team pill and ensure the person is there
+        app.buttons[teamName].tap()
+        
         let personButton = app.buttons[personName]
-        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in the team after assignment")
+        XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in the team's grid after assignment")
     }
 }

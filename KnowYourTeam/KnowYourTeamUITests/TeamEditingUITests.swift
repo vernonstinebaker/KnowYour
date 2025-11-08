@@ -5,12 +5,12 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     var editingTestTeamName: String?
     
     func testEditTeamName() throws {
-        let originalName = "OriginalName\(Int(Date().timeIntervalSince1970))"
-        let updatedName = "UpdatedName\(Int(Date().timeIntervalSince1970))"
+        // Use unique naming helper methods
+        let originalName = createUniqueTestTeam()
         editingTestTeamName = originalName
         
-        // Create team
-        createTeam(name: originalName)
+        // Create a second unique name for the update
+        let updatedName = generateUniqueTestTeamName(baseName: "UpdatedName")
         
         // Navigate to Team Management and select team
         navigate(to: .teamManagement)
@@ -60,10 +60,9 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
 
     
     func testEditTeamDescription() throws {
-        let teamName = "DescriptionSaveTest\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam()
         let description = "This is a test description."
         editingTestTeamName = teamName
-        createTeam(name: teamName)
         navigate(to: .teamManagement)
         let _ = selectTeam(named: teamName)
 
@@ -93,9 +92,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     }
     
     func testEditTeamColor() throws {
-        let teamName = "ColorTest\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam()
         editingTestTeamName = teamName
-                createTeam(name: teamName)
                 
                 // Navigate to Team Management and select team
                 navigate(to: .teamManagement)
@@ -135,11 +133,9 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     }
     
     func testEditModeExitsAndSavesChanges() throws {
-        let teamName = "SaveChangesTest\(Int(Date().timeIntervalSince1970))"
-        let newTeamName = "UpdatedName"
+        let teamName = createUniqueTestTeam()
+        let newTeamName = generateUniqueTestTeamName(baseName: "UpdatedName")
         editingTestTeamName = teamName
-
-        createTeam(name: teamName)
         navigate(to: .teamManagement)
         let _ = selectTeam(named: teamName)
 
@@ -158,11 +154,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     }
     
     func testEditModeTogglesCorrectly() throws {
-        let teamName = "ToggleTest\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam()
         editingTestTeamName = teamName
-        
-        // Create team
-        createTeam(name: teamName)
         
         // Navigate to Team Management and select team
         navigate(to: .teamManagement)
@@ -204,10 +197,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     }
     
     func testEditFormAppearsAndDisappears() throws {
-        let teamName = "FormTest\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam()
         editingTestTeamName = teamName
-        // Create team
-        createTeam(name: teamName)
         
         // Navigate to Team Management and select team
         navigate(to: .teamManagement)
@@ -234,11 +225,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
     }
     
     func testArchiveTeamFromEditMode() throws {
-        let teamName = "ArchiveFromEdit\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam()
         editingTestTeamName = teamName
-        
-        // Create team
-        createTeam(name: teamName)
         
         // Navigate to Team Management and select team
         navigate(to: .teamManagement)

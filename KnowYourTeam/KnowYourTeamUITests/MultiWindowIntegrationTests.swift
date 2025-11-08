@@ -76,20 +76,11 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
             
             addPersonMenuItem.tap()
             
-            // Create person for multi-window testing
-            let firstNameField = app.textFields["First Name"]
-            XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "Form should be accessible")
-            firstNameField.typeText("MultiWindow")
-            
-            let lastNameField = app.textFields["Last Name"]
-            lastNameField.typeText("TestUser")
-            
-            let saveButton = app.buttons["Save"].firstMatch
-            XCTAssertTrue(saveButton.waitForExistence(timeout: 3), "Save button should be available")
-            saveButton.tap()
+            // Create unique person for multi-window testing
+            let uniquePersonName = createUniqueTestPerson(firstName: "MultiWindow", jobTitle: "Test User")
             
             // Verify person was created
-            let newPersonCard = app.buttons["person.MultiWindow.TestUser"].firstMatch
+            let newPersonCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", uniquePersonName)).firstMatch
             XCTAssertTrue(newPersonCard.waitForExistence(timeout: 5), "New person should appear in main window")
         }
         
@@ -100,8 +91,8 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
         // Simulate window focus changes (this tests data persistence)
         window.click()
         
-        // Test that the UI is still functional after focus changes
-        let personCard = app.buttons["person.MultiWindow.TestUser"].firstMatch
+        // Test that UI is still functional after focus changes
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", uniquePersonName)).firstMatch
         XCTAssertTrue(personCard.exists, "Person data should remain accessible after focus changes")
         
         // Test navigation still works after focus changes
@@ -129,7 +120,7 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
             seedMinimumPeople()
             
             // Navigate to a person profile to establish state
-            let personCard = app.buttons["person.John.Doe"].firstMatch
+            let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "TestFirst UserLast")).firstMatch
             XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person should exist for state test")
             
             personCard.click()

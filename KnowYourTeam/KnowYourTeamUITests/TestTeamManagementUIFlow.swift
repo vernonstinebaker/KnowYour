@@ -5,18 +5,15 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
     var testTeamName: String?
     
     func testArchiveTeam() throws {
-        let teamName = "ArchiveTest\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam(baseName: "ArchiveTest")
         testTeamName = teamName
-        
-        // Create team with description
-        createTeam(name: teamName)
         
         // Verify team appears in main view - use label to find specific team
         let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
         XCTAssertTrue(teamPill.waitForExistence(timeout: 5), "Team should appear in main view")
         
         // Archive the team
-        archiveTeam(named: teamName)
+        let _ = archiveTeam(named: teamName)
         
         // Verify team is not visible in team management list
         let archivedTeamButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
@@ -49,14 +46,11 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
     }
     
     func testRestoreTeamFromArchive() throws {
-        let teamName = "RestoreTest\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam(baseName: "RestoreTest")
         testTeamName = teamName
         
         // Create a unique person for this test
-        let personName = createPerson(firstName: "Restore", lastName: "Member", jobTitle: "Team Restorer")
-        
-        // Create team and add person to it
-        createTeam(name: teamName)
+        let personName = createUniqueTestPerson(firstName: "Restore", jobTitle: "Team Restorer")
         selectPerson(named: personName)
         app.buttons["person.3"].tap()
         let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
@@ -111,11 +105,8 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
     }
     
     func testDeleteTeam() throws {
-        let teamName = "PermanentDeleteTest\(Int(Date().timeIntervalSince1970))"
+        let teamName = createUniqueTestTeam(baseName: "PermanentDeleteTest")
         testTeamName = teamName
-        
-        // Create team and verify it appears in the main view
-        createTeam(name: teamName)
         let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
         XCTAssertTrue(teamPill.waitForExistence(timeout: 5), "Team should appear in main view")
         
@@ -187,17 +178,13 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
     }
     
     func testMultipleTeamsArchiveAndRestore() throws {
-        let teamName1 = "ArchiveMultiple1\(Int(Date().timeIntervalSince1970))"
-        let teamName2 = "ArchiveMultiple2\(Int(Date().timeIntervalSince1970))"
+        let teamName1 = createUniqueTestTeam(baseName: "ArchiveMultiple1")
+        let teamName2 = createUniqueTestTeam(baseName: "ArchiveMultiple2")
         testTeamName = teamName1 // Will clean up the first one
-        
-        // Create two teams
-        createTeam(name: teamName1)
-        createTeam(name: teamName2)
         
         // Archive both teams
         let teamId1 = archiveTeam(named: teamName1)
-        _ = archiveTeam(named: teamName2)
+        let _ = archiveTeam(named: teamName2)
         
         // Navigate to archived teams
         navigate(to: .archivedTeams)
@@ -209,7 +196,6 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         XCTAssertTrue(archivedTeam2.waitForExistence(timeout: 5), "Second archived team should be visible")
         
         // Restore one team
-        archivedTeam1.tap()
         let restoreButton = app.buttons["archived.team.restore.\(teamId1)"]
         XCTAssertTrue(restoreButton.waitForExistence(timeout: 3))
         restoreButton.tap()
@@ -222,7 +208,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         
         // Navigate back to main view to verify restoration
         app.navigationBars.buttons["Done"].tap()
-        Thread.sleep(forTimeInterval: 1.0)
+        waitForAnimation()
         app.navigationBars.buttons.element(boundBy: 0).tap()
         
         let restoredTeamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName1)).firstMatch

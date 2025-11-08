@@ -4,12 +4,9 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamHistoryWithActiveAndArchivedMemberships() throws {
         // Create a unique person and team for this test
-        let personName = createPerson(firstName: "History", lastName: "User", jobTitle: "Test Engineer")
-        let historyTeam = "HistoryTeam\(Int(Date().timeIntervalSince1970))"
-        let currentTeam = "CurrentTeam\(Int(Date().timeIntervalSince1970))"
-        
-        createTeam(name: historyTeam)
-        createTeam(name: currentTeam)
+        let personName = createUniqueTestPerson(firstName: "History", jobTitle: "Test Engineer")
+        let historyTeam = createUniqueTestTeam(baseName: "HistoryTeam")
+        let currentTeam = createUniqueTestTeam(baseName: "CurrentTeam")
 
         // Add person to team
         selectPerson(named: personName)
@@ -43,10 +40,9 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
     }
 
     func testTeamHistoryWithOnlyActiveMembership() throws {
-        let teamName = "ActiveTeam\(Int(Date().timeIntervalSince1970))"
-        createTeam(name: teamName)
+        let teamName = createUniqueTestTeam(baseName: "ActiveTeam")
         
-        let personName = createPerson(firstName: "Active", lastName: "Member", jobTitle: "Current Tester")
+        let personName = createUniqueTestPerson(firstName: "Active", jobTitle: "Current Tester")
         selectPerson(named: personName)
         
         let addToTeamButton = app.buttons["person.3"]
@@ -72,7 +68,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamHistoryEmptyState() throws {
         // Create person with no team memberships using unique name to avoid conflicts
-        let personName = createPerson(firstName: "No", lastName: "Teams", jobTitle: "Unassigned Tester")
+        let personName = createUniqueTestPerson(firstName: "No", jobTitle: "Unassigned Tester")
 
         // Navigate to person profile and teams tab to verify empty state
         navigate(to: .personProfile(name: personName))
@@ -85,11 +81,10 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamMembershipClosedWhenTeamArchived() throws {
         // Create a unique person and team for this test
-        let personName = createPerson(firstName: "Archive", lastName: "Test", jobTitle: "Archival Engineer")
-        let teamName = "ArchiveTeam\(Int(Date().timeIntervalSince1970))"
+        let personName = createUniqueTestPerson(firstName: "Archive", jobTitle: "Archival Engineer")
+        let teamName = createUniqueTestTeam(baseName: "ArchiveTeam")
 
         // Create team and add person to it
-        createTeam(name: teamName)
         selectPerson(named: personName)
         app.buttons["person.3"].tap()
         let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))

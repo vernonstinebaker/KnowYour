@@ -3,19 +3,7 @@ import XCTest
 class TeamCreationAndSelectionUITests: KnowYourTeamUITestBase {
     
     func testCreateAndSelectTeam() throws {
-        let teamName = "SimpleTest\(Int(Date().timeIntervalSince1970))"
-        
-        // Open add team sheet (handles both empty state and existing data cases)
-        navigate(to: .addTeam)
-        
-        let teamNameField = app.textFields["add.team.name.field"]
-        XCTAssertTrue(teamNameField.waitForExistence(timeout: 5), "Team name field should be visible")
-        teamNameField.tap()
-        teamNameField.typeText(teamName)
-        
-        let saveButton = app.buttons["add.team.save.button"]
-        XCTAssertTrue(saveButton.waitForExistence(timeout: 5), "Save button should appear")
-        saveButton.tap()
+        let teamName = createUniqueTestTeam(baseName: "SimpleTest")
         
         // Navigate to team management
         let moreActionsMenu = app.navigationBars.buttons["More actions menu"]

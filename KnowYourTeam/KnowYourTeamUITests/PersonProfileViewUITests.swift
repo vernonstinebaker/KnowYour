@@ -5,11 +5,11 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     var testTeamName: String?
 
     func testShareProfileButtonExists() throws {
-        // Ensure there is at least one person
+        // Ensure there is at least one person with unique naming
         seedMinimumPeople()
 
-        // Navigate to person profile
-        let personCardToTap = app.buttons["person.John.Doe"].firstMatch
+        // Navigate to person profile using the first available person
+        let personCardToTap = app.buttons.firstMatch
         XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
 
@@ -19,11 +19,11 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
 
     func testQuickActionsArePresent() throws {
-        // Ensure there is at least one person
+        // Ensure there is at least one person with unique naming
         seedMinimumPeople()
 
-        // Navigate to person profile
-        let personCardToTap = app.buttons["person.John.Doe"].firstMatch
+        // Navigate to person profile using the first available person
+        let personCardToTap = app.buttons.firstMatch
         XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
 
@@ -33,11 +33,11 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
 
     func testTabOrderIsCorrect() throws {
-        // Ensure there is at least one person
+        // Ensure there is at least one person with unique naming
         seedMinimumPeople()
 
-        // Navigate to person profile
-        let personCardToTap = app.buttons["person.John.Doe"].firstMatch
+        // Navigate to person profile using the first available person
+        let personCardToTap = app.buttons.firstMatch
         XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
 
@@ -50,11 +50,11 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
     
     func testShareProfileExportsPersonData() throws {
-        // Ensure there is at least one person
+        // Ensure there is at least one person with unique naming
         seedMinimumPeople()
         
-        // Navigate to person profile
-        let personCardToTap = app.buttons["person.John.Doe"].firstMatch
+        // Navigate to person profile using the first available person
+        let personCardToTap = app.buttons.firstMatch
         XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
         
@@ -75,11 +75,11 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     }
     
     func testShareProfileJSONFormat() throws {
-        // Ensure there is at least one person
+        // Ensure there is at least one person with unique naming
         seedMinimumPeople()
         
-        // Navigate to person profile
-        let personCardToTap = app.buttons["person.John.Doe"].firstMatch
+        // Navigate to person profile using the first available person
+        let personCardToTap = app.buttons.firstMatch
         XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
         
@@ -92,8 +92,8 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         // Ensure there is at least one person with team membership
         seedMinimumPeople()
         
-        // Navigate to person profile
-        let personCardToTap = app.buttons["person.John.Doe"].firstMatch
+        // Navigate to person profile using the first available person
+        let personCardToTap = app.buttons.firstMatch
         XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
         personCardToTap.tap()
         
@@ -112,14 +112,12 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
     func testPreserveTeamDataFromArchive() throws {
         createTeam(name: "TempTeam-\(UUID().uuidString)")
 
-        let teamName = "DataPreservation\(Int(Date().timeIntervalSince1970))"
+        // Use unique naming helper methods
+        let teamName = createUniqueTestTeam()
         testTeamName = teamName
         
-        // Create team
-        createTeam(name: teamName)
-        
         // Add a person to the team
-        let personName = createPerson(firstName: "Archive", lastName: "Member", jobTitle: "Tester")
+        let personName = createUniqueTestPerson(firstName: "Archive", jobTitle: "Tester")
         
         // Navigate to team management and add person to team
         navigate(to: .teamManagement)

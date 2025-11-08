@@ -79,6 +79,26 @@ class KnowYourTeamUITestBase: XCTestCase {
     // Phase 3: Enhanced test data tracking
     private var testDataToCleanUp: [TestData] = []
     
+    // MARK: - Unique Test Data Generation
+    
+    /// Shared timestamp for all test data creation in a single test run
+    /// Ensures consistency across all test data created within the same test
+    private static let testTimestamp = String(format: "%.0f", Date().timeIntervalSince1970 * 1000)
+    
+    /// Generates a unique test team name using the required format TestTeam{timestamp}
+    /// - Parameter baseName: Optional base name to customize the team name prefix
+    /// - Returns: A unique team name in the format "TestTeam{timestamp}"
+    func generateUniqueTestTeamName(baseName: String = "TestTeam") -> String {
+        return "\(baseName)\(Self.testTimestamp)"
+    }
+    
+    /// Generates a unique test user name using the required format UserLast{timestamp}
+    /// - Parameter baseLastName: Optional base last name to customize the user name
+    /// - Returns: A unique user last name in the format "UserLast{timestamp}"
+    func generateUniqueTestUserName(baseLastName: String = "UserLast") -> String {
+        return "\(baseLastName)\(Self.testTimestamp)"
+    }
+    
     /// Represents test data created during tests for automatic cleanup
     struct TestData: Equatable {
         enum DataType: Equatable {
@@ -123,12 +143,25 @@ class KnowYourTeamUITestBase: XCTestCase {
     private func deletePerson(named personName: String) {
         navigateBackToRoot()
         
+        // First, check if the person exists on the grid. If not, nothing to do.
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
+        if !personCard.waitForExistence(timeout: 2) {
+            print("Person \(personName) not found for deletion, assuming already deleted.")
+            return
+        }
+
         let selectButton = app.buttons[AccessibilityIdentifiers.enterSelectionMode]
-        XCTAssertTrue(selectButton.waitForExistence(timeout: UITestTimeout.standard), "Enter selection mode button should exist")
+        // If the select button doesn't exist, but we found the person card, that's a problem.
+        // But if there are no people at all, it won't exist, so we should check that first.
+        if !selectButton.waitForExistence(timeout: UITestTimeout.standard) {
+            // If the person card is also gone now, we're fine.
+            if !personCard.exists {
+                return
+            }
+            XCTFail("Enter selection mode button should exist when people are on the grid.")
+        }
         selectButton.tap()
         
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: UITestTimeout.standard), "Person card for \(personName) should exist for deletion")
         personCard.tap()
         
         let deleteButton = app.buttons[AccessibilityIdentifiers.deleteSelectedPeople]
@@ -267,17 +300,21 @@ class KnowYourTeamUITestBase: XCTestCase {
         return fillOutPersonForm(firstName: firstName, lastName: lastName, jobTitle: jobTitle)
     }
     
-    /// Creates a test person and tracks it for automatic cleanup
-    ///
-    /// - Parameters:
-    ///   - firstName: The first name for the test person
-    ///   - lastName: The last name for the test person
-    ///   - jobTitle: The job title for the test person
-    /// - Returns: The full name of the created person
-    /// - Note: The created person will be automatically deleted during tearDown
-    @available(*, deprecated, message: "Use createPerson() instead - this method is redundant")
-    func createTestPerson(firstName: String, lastName: String, jobTitle: String) -> String {
-        return createPerson(firstName: firstName, lastName: lastName, jobTitle: jobTitle)
+    func createUniqueTestPerson(firstName: String? = nil, jobTitle: String = "Test Engineer") -> String {
+        let uniqueLastName = generateUniqueTestUserName()
+        let actualFirstName = firstName ?? "UserFirst"
+        let fullName = "\(actualFirstName) \(uniqueLastName)"
+        
+        // Track for cleanup using existing system
+        let dataType = TestData.DataType.person(name: fullName)
+        testDataToCleanUp.append(TestData(type: dataType, createdAt: Date()))
+        
+        // Maintain backward compatibility
+        personNameToDelete = fullName
+        
+        // Use existing navigation and form filling logic
+        navigateToAddPersonForm()
+        return fillOutPersonForm(firstName: actualFirstName, lastName: uniqueLastName, jobTitle: jobTitle)
     }
     
     /// Helper method to complete a person form when already in the Add Person view
@@ -346,12 +383,12 @@ class KnowYourTeamUITestBase: XCTestCase {
         tabButton.tap()
     }
     
-    /// Helper method to ensure minimum data exists for tests
+    /// Helper method to ensure minimum data exists for tests using unique naming
     func seedMinimumPeople() {
         // Check if we need to add a team first
         let addTeamButton = app.buttons[AccessibilityIdentifiers.emptyStateAddTeamButton]
         if addTeamButton.waitForExistence(timeout: UITestTimeout.standard) {
-            // App is in empty state, add a team
+            // App is in empty state, add a team with unique name
             addTeamButton.tap()
 
             let addTeamNavigationBar = app.navigationBars["Add Team"]
@@ -360,7 +397,7 @@ class KnowYourTeamUITestBase: XCTestCase {
             let teamNameField = app.textFields[AccessibilityIdentifiers.addTeamNameField]
             XCTAssertTrue(teamNameField.waitForExistence(timeout: UITestTimeout.medium), "Team Name field should exist")
             teamNameField.tap()
-            teamNameField.typeText("Test Team")
+            teamNameField.typeText(generateUniqueTestTeamName(baseName: "InitialTeam"))
 
             let saveTeamButton = app.buttons[AccessibilityIdentifiers.saveButton].firstMatch
             XCTAssertTrue(saveTeamButton.waitForExistence(timeout: UITestTimeout.medium), "Save button should exist")
@@ -369,10 +406,15 @@ class KnowYourTeamUITestBase: XCTestCase {
             XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
         }
         
-        // Ensure a person named John Doe exists
+        // Ensure a person with unique name exists
+        let uniquePersonName = createUniqueTestPerson(firstName: "John", jobTitle: "Software Engineer")
+        
+        // Update the static identifier for backward compatibility
         let johnDoeCard = app.buttons[AccessibilityIdentifiers.johnDoePersonCard]
         if !johnDoeCard.waitForExistence(timeout: UITestTimeout.standard) {
-            _ = createPerson(firstName: "John", lastName: "Doe", jobTitle: "Software Engineer")
+            // Person already created with unique name, check for existence
+            let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", uniquePersonName)).firstMatch
+            XCTAssertTrue(personCard.waitForExistence(timeout: UITestTimeout.standard), "Created person should exist")
         }
     }
     
@@ -396,13 +438,30 @@ class KnowYourTeamUITestBase: XCTestCase {
         waitForAnimation(timeout: UITestDelay.short)
     }
     
-    /// Creates a test team and tracks it for automatic cleanup
+    /// Creates a unique test team with timestamp-based naming and tracks it for automatic cleanup
     ///
-    /// - Parameter name: The name of the team to create
+    /// - Parameter baseName: Optional base name to customize the team name prefix (defaults to "TestTeam")
+    /// - Returns: The unique team name in format "TestTeam{timestamp}"
     /// - Note: The created team will be automatically deleted during tearDown
-    @available(*, deprecated, message: "Use createTeam() instead - this method is redundant")
-    func createTestTeam(name: String) {
-        createTeam(name: name)
+    func createUniqueTestTeam(baseName: String = "TestTeam") -> String {
+        let uniqueTeamName = generateUniqueTestTeamName(baseName: baseName)
+        
+        // Track for cleanup using existing system
+        testDataToCleanUp.append(TestData(type: .team(name: uniqueTeamName), createdAt: Date()))
+        
+        // Use existing team creation logic
+        navigate(to: .addTeam)
+        
+        let teamNameField = app.textFields[AccessibilityIdentifiers.addTeamNameField]
+        teamNameField.tap()
+        teamNameField.typeText(uniqueTeamName)
+        
+        let saveButton = app.buttons[AccessibilityIdentifiers.addTeamSaveButton]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: UITestTimeout.standard), "Save button should exist")
+        saveButton.tap()
+        
+        waitForAnimation(timeout: UITestDelay.short)
+        return uniqueTeamName
     }
     
     func addPersonToTeam(personName: String, teamName: String) {
@@ -443,27 +502,6 @@ class KnowYourTeamUITestBase: XCTestCase {
     
     // MARK: - Navigation Helper Methods
     
-
-    /// Navigates back to the main team grid view with extended timeout
-    ///
-    /// This is a convenience method that calls navigateBackToRoot with a longer timeout
-    /// specifically for navigating back from deeper navigation stacks.
-    @available(*, deprecated, message: "Use navigateBackToRoot(timeout:) directly instead")
-    func navigateBackToGrid() {
-        navigateBackToRoot(timeout: UITestTimeout.extended)
-    }
-        
-    /// Creates a team by opening the add team sheet and filling the form
-    ///
-    /// This method is similar to createTeam() but uses a different navigation approach.
-    /// It's being deprecated in favor of the more consistent createTeam() method.
-    ///
-    /// - Parameter name: The name of the team to create
-    /// - Note: The created team will be automatically deleted during tearDown
-    @available(*, deprecated, message: "Use createTeam() instead for consistency")
-    func addTestTeam(name: String) {
-        createTeam(name: name)
-    }
 
     /// Waits for a UI element to disappear from the screen.
     ///
@@ -633,62 +671,6 @@ class KnowYourTeamUITestBase: XCTestCase {
         print("📸 Screenshot captured: \(filename)")
     }
     
-    /// Performance measurement helper for tracking operation timing
-    ///
-    /// - Parameters:
-    ///   - operation: The operation to measure
-    ///   - description: Description of the operation
-    ///   - file: The file where the expectation is being checked
-    ///   - line: The line number where the expectation is being checked
-    /// - Returns: The result of the operation
-    func measurePerformance<T>(_ operation: () throws -> T, description: String, file: StaticString = #file, line: UInt = #line) rethrows -> T {
-        let startTime = Date()
-        let result = try operation()
-        let elapsed = Date().timeIntervalSince(startTime)
-        
-        print("⏱️ \(description) completed in \(String(format: "%.3f", elapsed))s")
-        
-        if elapsed > 5.0 {
-            print("⚠️ Warning: Operation took longer than expected (\(String(format: "%.3f", elapsed))s)")
-        }
-        
-        return result
-    }
-    
-    /// Retry mechanism for flaky operations
-    ///
-    /// - Parameters:
-    ///   - attempts: Number of retry attempts
-    ///   - delay: Delay between attempts
-    ///   - operation: The operation to retry
-    ///   - file: The file where the expectation is being checked
-    ///   - line: The line number where the expectation is being checked
-    /// - Returns: The result of the operation if successful
-    func retry<T>(_ attempts: Int, delay: TimeInterval = UITestDelay.short, _ operation: () throws -> T, file: StaticString = #file, line: UInt = #line) rethrows -> T {
-        var lastError: Error?
-        
-        for attempt in 1...attempts {
-            do {
-                let result = try operation()
-                if attempt > 1 {
-                    print("✅ Operation succeeded on attempt \(attempt)")
-                }
-                return result
-            } catch {
-                lastError = error
-                print("❌ Attempt \(attempt) failed: \(error.localizedDescription)")
-                
-                if attempt < attempts {
-                    print("⏳ Retrying in \(delay)s...")
-                    Thread.sleep(forTimeInterval: delay)
-                }
-            }
-        }
-        
-        takeScreenshotOnFailure(description: "Operation failed after \(attempts) attempts")
-        XCTFail("Operation failed after \(attempts) attempts: \(lastError?.localizedDescription ?? "Unknown error")", file: file, line: line)
-        return try operation() // This will never be reached but satisfies the compiler
-    }
     
     /// Scroll direction enum for bidirectional scrolling
     enum ScrollDirection {
@@ -725,10 +707,7 @@ class KnowYourTeamUITestBase: XCTestCase {
         XCTAssertTrue(teamNameField.waitForExistence(timeout: UITestTimeout.long), "Add Team form should appear with team name field")
     }
 
-    /// Ensures at least one team exists for tests that require a pre-existing team.
-    ///
-    /// If no teams are present (empty state), this function will create a new team named "Initial Team".
-    ///
+
     func seedInitialTeamIfNeeded() {
         let emptyStateNoTeams = app.otherElements[AccessibilityIdentifiers.emptyStateNoTeams]
         if emptyStateNoTeams.waitForExistence(timeout: UITestTimeout.standard) {
