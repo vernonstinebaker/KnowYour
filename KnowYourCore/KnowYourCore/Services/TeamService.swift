@@ -36,22 +36,12 @@ public class TeamService: ObservableObject {
             logger.error("Error saving new team: \(error)")
         }
         loadTeams() // Refresh published teams
-        
-        // If this is the first team, select it
-        if selectedTeamId == nil {
-            selectedTeamId = team.id
-        }
     }
     
     /// Save a team (insert if new, update if existing)
     public func saveTeam(_ team: Team) async throws {
         // For new teams, just insert them
         context.insert(team)
-        
-        // If this is the first team, select it
-        if selectedTeamId == nil {
-            selectedTeamId = team.id
-        }
         
         try saveChanges()
         loadTeams() // Refresh the published teams array
@@ -85,9 +75,14 @@ public class TeamService: ObservableObject {
         // Refresh the teams array
         loadTeams()
         
-        // If we deleted the selected team, select the first available team
+        // If we deleted the selected team, reset to All Teams
         if selectedTeamId == id {
-            selectedTeamId = teams.first?.id
+            selectedTeamId = nil
+        }
+        
+        // Sanitize selection if it points at a non-existent team
+        if let currentId = selectedTeamId, !teams.contains(where: { $0.id == currentId }) {
+            selectedTeamId = nil
         }
     }
     
@@ -112,9 +107,14 @@ public class TeamService: ObservableObject {
         // Refresh the teams array (will exclude soft deleted teams)
         loadTeams()
         
-        // If we deleted the selected team, select the first available team
+        // If we deleted the selected team, reset to All Teams
         if selectedTeamId == id {
-            selectedTeamId = teams.first?.id
+            selectedTeamId = nil
+        }
+        
+        // Sanitize selection if it points at a non-existent team
+        if let currentId = selectedTeamId, !teams.contains(where: { $0.id == currentId }) {
+            selectedTeamId = nil
         }
     }
     

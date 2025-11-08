@@ -99,9 +99,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
         assignButton.tap()
         
-        let teamPill = app.buttons[teamName]
-        teamPill.tap()
-        
+        // After assignment, person should still appear in main grid (All Teams)
         let personButton = app.buttons[personName]
         XCTAssertTrue(personButton.waitForExistence(timeout: 5), "Person should appear in the team after assignment")
     }

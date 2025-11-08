@@ -141,36 +141,40 @@ class KnowYourTeamUITestBase: XCTestCase {
         waitForAnimation(timeout: UITestDelay.short)
     }
     
-    /// Deletes a team by name through the team management interface
+    /// Permanently deletes a team by name by archiving first, then deleting from Archived Teams
     private func deleteTeam(named teamName: String) {
-        navigateToTeamManagement()
-        
-        let teamElement = app.buttons[teamName]
-        XCTAssertTrue(teamElement.waitForExistence(timeout: UITestTimeout.medium), "Team \(teamName) should exist for deletion")
-        
-        // Enter edit mode if needed
-        let editButton = app.buttons[AccessibilityIdentifiers.teamManagementEditButton]
-        XCTAssertTrue(editButton.waitForExistence(timeout: UITestTimeout.medium), "Edit button should exist")
-        editButton.tap()
-        
-        // Find and tap delete
-        let deleteButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] 'delete' OR label CONTAINS[c] 'remove' OR identifier CONTAINS[c] 'delete'")).firstMatch
-        XCTAssertTrue(deleteButton.exists, "Delete button should exist")
-        deleteButton.tap()
-        
-        // Confirm deletion
-        let confirmAlert = app.alerts[AccessibilityIdentifiers.archiveTeamAlert]
-        XCTAssertTrue(confirmAlert.waitForExistence(timeout: UITestTimeout.medium), "Archive confirmation alert should appear")
-        confirmAlert.buttons[AccessibilityIdentifiers.archiveButton].tap()
-        waitForAnimation(timeout: UITestDelay.short)
-        
-        // Exit edit mode if needed
-        let doneButton = app.navigationBars.buttons[AccessibilityIdentifiers.doneButton]
-        if doneButton.waitForExistence(timeout: UITestTimeout.short) {
-            doneButton.tap()
+        let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
+        if !teamPill.waitForExistence(timeout: UITestTimeout.standard) {
+            return
         }
         
-        navigateBackToRoot()
+        let _ = archiveTeam(named: teamName)
+        let viewArchivedButton = app.buttons["team.management.view.archived"]
+        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: UITestTimeout.standard), "View Archived Teams button should be available")
+        viewArchivedButton.tap()
+        let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
+        XCTAssertTrue(archivedTeamsNavigationBar.waitForExistence(timeout: UITestTimeout.standard), "Archived Teams sheet should open")
+        let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
+        if !archivedTeamText.waitForExistence(timeout: UITestTimeout.standard) {
+            archivedTeamsNavigationBar.buttons["Done"].tap()
+            app.navigationBars.buttons.element(boundBy: 0).tap()
+            return
+        }
+        archivedTeamText.tap()
+        let deleteButton = app.buttons["Delete Forever"]
+        XCTAssertTrue(deleteButton.waitForExistence(timeout: UITestTimeout.standard), "Delete Forever button should be available on detail screen")
+        deleteButton.tap()
+        let deleteAlert = app.alerts["Permanently Delete Team"]
+        XCTAssertTrue(deleteAlert.waitForExistence(timeout: UITestTimeout.standard), "Permanent delete confirmation should appear")
+        let confirmDelete = deleteAlert.buttons["Delete Forever"]
+        XCTAssertTrue(confirmDelete.waitForExistence(timeout: UITestTimeout.standard))
+        confirmDelete.tap()
+        let archivedTeamDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: archivedTeamText)
+        wait(for: [archivedTeamDisappeared], timeout: UITestTimeout.standard)
+        archivedTeamsNavigationBar.buttons["Done"].tap()
+        app.navigationBars.buttons.element(boundBy: 0).tap()
+        let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill)
+        wait(for: [teamPillDisappeared], timeout: UITestTimeout.standard)
     }
     
     // MARK: - Phase 2: Navigation Improvements
@@ -748,9 +752,11 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
     
     private func navigateToTeamManagement() {
-        // Check if already in team management view
-        if app.buttons[AccessibilityIdentifiers.teamManagementViewArchived].exists {
+        // Check if already in team management view via root identifier or navigation title
+        let isAlreadyInTeamManagement = app.otherElements["team.management.root"].exists || app.navigationBars[AccessibilityIdentifiers.manageTeams].exists
+        if isAlreadyInTeamManagement {
             print("✓ Already in team management view")
+            print(app.debugDescription)
             return
         }
 

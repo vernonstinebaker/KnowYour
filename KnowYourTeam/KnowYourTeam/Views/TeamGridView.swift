@@ -36,7 +36,7 @@ struct TeamGridView: View {
     }
 
     @State private var showingSettings = false
-    @State private var selectedTeam: Team?
+    @State private var selectedTeamId: UUID?
     @State private var searchText = ""
     @State private var isSelectionMode = false
     @State private var selectedPeople: Set<UUID> = []
@@ -122,14 +122,15 @@ struct TeamGridView: View {
         filteringTask = Task { @MainActor in
             // Snapshot current UI state and data on the main actor
             let allPeople = personService.people
-            let currentSelectedTeam = selectedTeam
+             let currentSelectedTeamId = selectedTeamId ?? teamService.selectedTeamId
+
             let currentSearchText = searchText
             let currentSortField = sortField
             let currentSortAscending = sortAscending
             
             // Team member IDs snapshot (IDs are Sendable)
-            let teamMemberIds: Set<UUID>? = currentSelectedTeam.map { team in
-                Set(teamService.getTeamMembers(teamId: team.id))
+            let teamMemberIds: Set<UUID>? = currentSelectedTeamId.flatMap { id in
+                Set(teamService.getTeamMembers(teamId: id))
             }
             
             // Build a Sendable projection for background work
@@ -257,7 +258,8 @@ struct TeamGridView: View {
                 teamService: teamService,
                 settingsService: settingsService,
                 onDismiss: { showingShareExport = false },
-                initialScope: selectedTeam.map { .team($0.id) } ?? .all
+                 initialScope: (selectedTeamId ?? teamService.selectedTeamId).map { .team($0) } ?? .all
+
             )
         }
         
@@ -276,7 +278,7 @@ struct TeamGridView: View {
         // State change observer to trigger filtering updates
         .onChange(of: FilterKey(
             searchText: searchText,
-            selectedTeamId: selectedTeam?.id,
+            selectedTeamId: selectedTeamId ?? teamService.selectedTeamId,
             sortField: sortField,
             sortAscending: sortAscending,
             peopleCount: personService.people.count,
@@ -297,10 +299,18 @@ struct TeamGridView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DesignTokens.Spacing.m) {
                 if !teamService.teams.isEmpty {
-                    TeamPillView(allTeams: selectedTeam == nil) { selectedTeam = nil }
+                    TeamPillView(allTeams: (selectedTeamId ?? teamService.selectedTeamId) == nil) {
+                        selectedTeamId = nil
+                        teamService.selectTeam(id: nil)
+                        updateFilteredPeople()
+                    }
                 }
                 ForEach(teamService.teams) { team in
-                    TeamPillView(team: team, isSelected: selectedTeam?.id == team.id) { selectedTeam = team }
+                    TeamPillView(team: team, isSelected: (selectedTeamId ?? teamService.selectedTeamId) == team.id) {
+                        selectedTeamId = team.id
+                        teamService.selectTeam(id: team.id)
+                        updateFilteredPeople()
+                    }
                 }
             }
             .padding(.horizontal, DesignTokens.Spacing.l)
@@ -418,7 +428,8 @@ struct TeamGridView: View {
                   showingSettings: $showingSettings,
                   sortField: $sortField,
                   sortAscending: $sortAscending,
-                  selectedTeam: selectedTeam,
+                   selectedTeam: teamService.selectedTeam,
+
                    openShareExport: { showingShareExport = true },
                    showImportDialog: { importCoordinator.showingImportPicker = true }
              )
@@ -438,7 +449,8 @@ struct TeamGridView: View {
                  showingSettings: $showingSettings,
                   sortField: $sortField,
                   sortAscending: $sortAscending,
-                  selectedTeam: selectedTeam,
+                   selectedTeam: teamService.selectedTeam,
+
                    openShareExport: { showingShareExport = true },
                    showImportDialog: { importCoordinator.startImport() }
              )
