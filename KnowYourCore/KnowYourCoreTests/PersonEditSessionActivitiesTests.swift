@@ -13,10 +13,12 @@ import SwiftData
         return p
     }
 
-    @Test func testDraftInitializationCopiesActivities() async throws {
+    @Test func testDraftInitializationCopiesActivitiesChronologically() async throws {
         let person = makePersonWithActivities()
         let session = PersonEditSession(person: person)
         #expect(session.activityDrafts.count == person.activities.count)
+        // Drafts should be sorted by start date ascending
+        #expect(session.activityDrafts.map(\.startDate) == person.activities.sorted { $0.startDate < $1.startDate }.map(\.startDate))
         #expect(!session.isDirty(comparedTo: person))
     }
 
@@ -40,6 +42,15 @@ import SwiftData
         var session = PersonEditSession(person: person)
         try #require(!session.activityDrafts.isEmpty)
         session.activityDrafts[0].notes = "Updated Notes"
+        #expect(session.isDirty(comparedTo: person))
+    }
+
+    @Test func testDirtyWhenModifyingActivityTime() async throws {
+        let person = makePersonWithActivities()
+        var session = PersonEditSession(person: person)
+        try #require(!session.activityDrafts.isEmpty)
+        // Shift start time by one hour for existing activity
+        session.activityDrafts[0].startDate = session.activityDrafts[0].startDate.addingTimeInterval(3600)
         #expect(session.isDirty(comparedTo: person))
     }
 

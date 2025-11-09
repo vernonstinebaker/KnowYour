@@ -1015,18 +1015,42 @@ public struct DiscardChangesDialog: View {
     private var hasActivityChanges: Bool {
         let originalIds = Set(originalPerson.activities.map { $0.id })
         let draftIds = Set(session.activityDrafts.filter { !$0.isDeleted }.map { $0.id })
-        return originalIds != draftIds || session.activityDrafts.contains { $0.isNew || $0.isDeleted }
+        if originalIds != draftIds || session.activityDrafts.contains(where: { $0.isNew || $0.isDeleted }) {
+            return true
+        }
+        // Detect modified existing activities (date/time/notes changes)
+        let originalById = Dictionary(uniqueKeysWithValues: originalPerson.activities.map { ($0.id, $0) })
+        for draft in session.activityDrafts where !draft.isNew && !draft.isDeleted {
+            if let original = originalById[draft.id] {
+                if original.startDate != draft.startDate || original.endDate != draft.endDate || (original.notes ?? "") != draft.notes {
+                    return true
+                }
+            }
+        }
+        return false
     }
     
     private var activityChanges: [String] {
         var changes: [String] = []
         let added = session.activityDrafts.filter { $0.isNew && !$0.isDeleted }.count
         let deleted = session.activityDrafts.filter { $0.isDeleted }.count
-        let modified = session.activityDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.activities.count
         
         if added > 0 { changes.append("\(added) activit\(added == 1 ? "y" : "ies") added") }
         if deleted > 0 { changes.append("\(deleted) activit\(deleted == 1 ? "y" : "ies") removed") }
-        if modified > 0 { changes.append("\(modified) activit\(modified == 1 ? "y" : "ies") modified") }
+        
+        // Detect modified existing activities (date/time/notes)
+        let originalById = Dictionary(uniqueKeysWithValues: originalPerson.activities.map { ($0.id, $0) })
+        var modifiedCount = 0
+        for draft in session.activityDrafts where !draft.isNew && !draft.isDeleted {
+            if let original = originalById[draft.id] {
+                if original.startDate != draft.startDate || original.endDate != draft.endDate || (original.notes ?? "") != draft.notes {
+                    modifiedCount += 1
+                }
+            }
+        }
+        if modifiedCount > 0 {
+            changes.append("\(modifiedCount) activit\(modifiedCount == 1 ? "y" : "ies") updated")
+        }
         
         return changes
     }

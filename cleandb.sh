@@ -1,3 +1,3 @@
-#!/usr/zsh 
-rm -rf ~/Library/Containers/com.yourteam.KnowYourTeam
+#!/bin/zsh 
+rm -rf ~/Library/Containers/plus.agility.KnowYourTeam
 

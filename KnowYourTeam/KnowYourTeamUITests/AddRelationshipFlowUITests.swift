@@ -152,17 +152,20 @@ final class AddRelationshipFlowUITests: KnowYourTeamUITestBase {
         relationshipNameField.clearAndEnterText(text: "Will Be Canceled")
         
         app.buttons["profile.edit.cancel"].tap()
-        
-        XCTAssertTrue(app.staticTexts["Will Be Canceled"].waitForExistence(timeout: 3))
-        
-        let actionSheet = app.sheets.firstMatch
-        XCTAssertTrue(actionSheet.waitForExistence(timeout: 3))
-        
-        let discardButton = actionSheet.buttons["Discard"]
-        XCTAssertTrue(discardButton.waitForExistence(timeout: 3))
-        discardButton.tap()
-        
-        let canceledRelationshipDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: app.staticTexts["Will Be Canceled"])
+
+        // DiscardChangesDialog is presented as a sheet with accessibility label
+        let discardDialog = app.otherElements["Discard changes confirmation"]
+        XCTAssertTrue(discardDialog.waitForExistence(timeout: 5), "Discard dialog should appear after cancelling with unsaved relationship.")
+
+        // Confirm discard so the draft relationship is not persisted
+        app.buttons["discard.confirm"].tap()
+
+        // Back in read-only profile; save button should be gone
+        XCTAssertFalse(app.buttons["profile.edit.save"].exists)
+
+        // Verify the canceled relationship was not saved
+        let canceledRelationship = app.staticTexts["Will Be Canceled"]
+        let canceledRelationshipDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: canceledRelationship)
         self.wait(for: [canceledRelationshipDisappeared], timeout: 5, enforceOrder: true)
     }
     

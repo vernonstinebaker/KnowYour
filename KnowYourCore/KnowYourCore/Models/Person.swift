@@ -31,144 +31,281 @@ public final class Person: Identifiable, Codable, Hashable {
     // Relationships (inverse on Relationship.person)
     @Relationship public var relationships: [Relationship]
     
-    // Extended profile information (inverse on EmploymentCompany.person & Interest.person & Activity.person)
-    @Relationship public var employmentHistory: [EmploymentCompany]
-    @Relationship public var interests: [Interest]
-    @Relationship public var activities: [Activity]
+            // Extended profile information (inverse on EmploymentCompany.person & Interest.person & Activity.person)
     
-    // Custom fields
-    @Attribute public var customFields: [String: CustomFieldValue]
+            @Relationship public var employmentHistory: [EmploymentCompany]
     
-    // Metadata
-    @Attribute public var createdDate: Date
-    @Attribute public var lastModifiedDate: Date
+            @Relationship public var interests: [Interest]
     
-    // SoftDeletable properties
-    @Attribute public var isDeleted: Bool
-    @Attribute public var deletedDate: Date?
+            @Relationship public var activities: [Activity]
     
-    public init(
-        id: UUID = UUID(),
-        firstName: String,
-        middleName: String? = nil,
-        lastName: String,
-        preferredName: String? = nil,
-        currentTitle: String,
-        onboardDate: Date,
-         onboardTitle: String,
-        birthday: Date? = nil,
-        profileImageData: Data? = nil,
-        email: String? = nil,
-        phone: String? = nil,
-        relationships: [Relationship] = [],
-        employmentHistory: [EmploymentCompany] = [],
-         interests: [Interest] = [],
-         activities: [Activity] = [],
-         customFields: [String: CustomFieldValue] = [:],
-         createdDate: Date = Date(),
-         lastModifiedDate: Date = Date(),
-         isDeleted: Bool = false,
-         deletedDate: Date? = nil
-     ) {
-        self.id = id
-        self.firstName = firstName
-        self.middleName = middleName
-        self.lastName = lastName
-        self.preferredName = preferredName
-        self.currentTitle = currentTitle
-        self.onboardDate = onboardDate
-         self.onboardTitle = onboardTitle
-        self.birthday = birthday
-        self.profileImageData = profileImageData
-        self.email = email
-        self.phone = phone
-        self.relationships = relationships
-        self.employmentHistory = employmentHistory
-        self.interests = interests
-        self.activities = activities
-        self.customFields = customFields
-        self.createdDate = createdDate
-        self.lastModifiedDate = lastModifiedDate
-        self.isDeleted = isDeleted
-        self.deletedDate = deletedDate
-    }
-
-    // MARK: - Codable Conformance
-
-    private enum CodingKeys: String, CodingKey {
-        case id
-        case firstName
-        case middleName
-        case lastName
-        case preferredName
-        case currentTitle
-        case onboardDate
-         case onboardTitle
-        case birthday
-        case profileImageData
-        case email
-        case phone
-        case relationships
-        case employmentHistory
-        case interests
-        case activities
-        case customFields
-        case createdDate
-        case lastModifiedDate
-        case isDeleted
-        case deletedDate
-    }
-
-    required public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decode(UUID.self, forKey: .id)
-        self.firstName = try container.decode(String.self, forKey: .firstName)
-        self.middleName = try container.decodeIfPresent(String.self, forKey: .middleName)
-        self.lastName = try container.decode(String.self, forKey: .lastName)
-        self.preferredName = try container.decodeIfPresent(String.self, forKey: .preferredName)
-        self.currentTitle = try container.decode(String.self, forKey: .currentTitle)
-        self.onboardDate = try container.decode(Date.self, forKey: .onboardDate)
-         self.onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
-        self.birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
-        self.profileImageData = try container.decodeIfPresent(Data.self, forKey: .profileImageData)
-        self.email = try container.decodeIfPresent(String.self, forKey: .email)
-        self.phone = try container.decodeIfPresent(String.self, forKey: .phone)
-        self.relationships = try container.decodeIfPresent([Relationship].self, forKey: .relationships) ?? []
-        self.employmentHistory = try container.decodeIfPresent([EmploymentCompany].self, forKey: .employmentHistory) ?? []
-        self.interests = try container.decodeIfPresent([Interest].self, forKey: .interests) ?? []
-        self.activities = try container.decodeIfPresent([Activity].self, forKey: .activities) ?? []
-        self.customFields = try container.decode([String: CustomFieldValue].self, forKey: .customFields)
-        self.createdDate = try container.decode(Date.self, forKey: .createdDate)
-        self.lastModifiedDate = try container.decode(Date.self, forKey: .lastModifiedDate)
-        // Soft delete fields with backward compatibility (default to not deleted)
-        self.isDeleted = try container.decodeIfPresent(Bool.self, forKey: .isDeleted) ?? false
-        self.deletedDate = try container.decodeIfPresent(Date.self, forKey: .deletedDate)
-    }
-
-    public func encode(to encoder: Encoder) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(id, forKey: .id)
-        try container.encode(firstName, forKey: .firstName)
-        try container.encodeIfPresent(middleName, forKey: .middleName)
-        try container.encode(lastName, forKey: .lastName)
-        try container.encodeIfPresent(preferredName, forKey: .preferredName)
-        try container.encode(currentTitle, forKey: .currentTitle)
-        try container.encode(onboardDate, forKey: .onboardDate)
-         try container.encode(onboardTitle, forKey: .onboardTitle)
-        try container.encodeIfPresent(birthday, forKey: .birthday)
-        try container.encodeIfPresent(profileImageData, forKey: .profileImageData)
-        try container.encodeIfPresent(email, forKey: .email)
-        try container.encodeIfPresent(phone, forKey: .phone)
-        try container.encode(relationships, forKey: .relationships)
-        try container.encode(employmentHistory, forKey: .employmentHistory)
-        try container.encode(interests, forKey: .interests)
-        try container.encode(activities, forKey: .activities)
-        try container.encode(customFields, forKey: .customFields)
-        try container.encode(createdDate, forKey: .createdDate)
-        try container.encode(lastModifiedDate, forKey: .lastModifiedDate)
-        try container.encode(isDeleted, forKey: .isDeleted)
-        try container.encodeIfPresent(deletedDate, forKey: .deletedDate)
-    }
+            
+    
+            // Custom fields
+    
+            @Attribute public var customFields: [String: CustomFieldValue]
+    
+            
+    
+            // Metadata
+    
+            @Attribute public var createdDate: Date
+    
+            @Attribute public var lastModifiedDate: Date
+    
+            
+    
+            // SoftDeletable properties
+    
+            @Attribute public var isDeleted: Bool
+    
+            @Attribute public var deletedDate: Date?
+    
+            
+    
+            public init(
+    
+                id: UUID = UUID(),
+    
+                firstName: String,
+    
+                middleName: String? = nil,
+    
+                lastName: String,
+    
+                preferredName: String? = nil,
+    
+                currentTitle: String,
+    
+                onboardDate: Date,
+    
+                 onboardTitle: String,
+    
+                birthday: Date? = nil,
+    
+                profileImageData: Data? = nil,
+    
+                email: String? = nil,
+    
+                phone: String? = nil,
+    
+                relationships: [Relationship] = [],
+    
+                employmentHistory: [EmploymentCompany] = [],
+    
+                 interests: [Interest] = [],
+    
+                 activities: [Activity] = [],
+    
+                 customFields: [String: CustomFieldValue] = [:],
+    
+                 createdDate: Date = Date(),
+    
+                 lastModifiedDate: Date = Date(),
+    
+                 isDeleted: Bool = false,
+    
+                 deletedDate: Date? = nil
+    
+             ) {
+    
+                self.id = id
+    
+                self.firstName = firstName
+    
+                self.middleName = middleName
+    
+                self.lastName = lastName
+    
+                self.preferredName = preferredName
+    
+                self.currentTitle = currentTitle
+    
+                self.onboardDate = onboardDate
+    
+                 self.onboardTitle = onboardTitle
+    
+                self.birthday = birthday
+    
+                self.profileImageData = profileImageData
+    
+                self.email = email
+    
+                self.phone = phone
+    
+                self.relationships = relationships
+    
+                self.employmentHistory = employmentHistory
+    
+                self.interests = interests
+    
+                self.activities = activities
+    
+                self.customFields = customFields
+    
+                self.createdDate = createdDate
+    
+                self.lastModifiedDate = lastModifiedDate
+    
+                self.isDeleted = isDeleted
+    
+                self.deletedDate = deletedDate
+    
+            }
+    
+        
+    
+            // MARK: - Codable Conformance
+    
+        
+    
+            private enum CodingKeys: String, CodingKey {
+    
+                case id
+    
+                case firstName
+    
+                case middleName
+    
+                case lastName
+    
+                case preferredName
+    
+                case currentTitle
+    
+                case onboardDate
+    
+                 case onboardTitle
+    
+                case birthday
+    
+                case profileImageData
+    
+                case email
+    
+                case phone
+    
+                case relationships
+    
+                case employmentHistory
+    
+                case interests
+    
+                case activities
+    
+                case customFields
+    
+                case createdDate
+    
+                case lastModifiedDate
+    
+                case isDeleted
+    
+                case deletedDate
+    
+            }
+    
+        
+    
+            required public init(from decoder: Decoder) throws {
+    
+                let container = try decoder.container(keyedBy: CodingKeys.self)
+    
+                self.id = try container.decode(UUID.self, forKey: .id)
+    
+                self.firstName = try container.decode(String.self, forKey: .firstName)
+    
+                self.middleName = try container.decodeIfPresent(String.self, forKey: .middleName)
+    
+                self.lastName = try container.decode(String.self, forKey: .lastName)
+    
+                self.preferredName = try container.decodeIfPresent(String.self, forKey: .preferredName)
+    
+                self.currentTitle = try container.decode(String.self, forKey: .currentTitle)
+    
+                self.onboardDate = try container.decode(Date.self, forKey: .onboardDate)
+    
+                 self.onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
+    
+                self.birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
+    
+                self.profileImageData = try container.decodeIfPresent(Data.self, forKey: .profileImageData)
+    
+                self.email = try container.decodeIfPresent(String.self, forKey: .email)
+    
+                self.phone = try container.decodeIfPresent(String.self, forKey: .phone)
+    
+                self.relationships = try container.decodeIfPresent([Relationship].self, forKey: .relationships) ?? []
+    
+                self.employmentHistory = try container.decodeIfPresent([EmploymentCompany].self, forKey: .employmentHistory) ?? []
+    
+                self.interests = try container.decodeIfPresent([Interest].self, forKey: .interests) ?? []
+    
+                self.activities = try container.decodeIfPresent([Activity].self, forKey: .activities) ?? []
+    
+                self.customFields = try container.decode([String: CustomFieldValue].self, forKey: .customFields)
+    
+                self.createdDate = try container.decode(Date.self, forKey: .createdDate)
+    
+                self.lastModifiedDate = try container.decode(Date.self, forKey: .lastModifiedDate)
+    
+                // Soft delete fields with backward compatibility (default to not deleted)
+    
+                self.isDeleted = try container.decodeIfPresent(Bool.self, forKey: .isDeleted) ?? false
+    
+                self.deletedDate = try container.decodeIfPresent(Date.self, forKey: .deletedDate)
+    
+            }
+    
+        
+    
+            public func encode(to encoder: Encoder) throws {
+    
+                var container = encoder.container(keyedBy: CodingKeys.self)
+    
+                try container.encode(id, forKey: .id)
+    
+                try container.encode(firstName, forKey: .firstName)
+    
+                try container.encodeIfPresent(middleName, forKey: .middleName)
+    
+                try container.encode(lastName, forKey: .lastName)
+    
+                try container.encodeIfPresent(preferredName, forKey: .preferredName)
+    
+                try container.encode(currentTitle, forKey: .currentTitle)
+    
+                try container.encode(onboardDate, forKey: .onboardDate)
+    
+                 try container.encode(onboardTitle, forKey: .onboardTitle)
+    
+                try container.encodeIfPresent(birthday, forKey: .birthday)
+    
+                try container.encodeIfPresent(profileImageData, forKey: .profileImageData)
+    
+                try container.encodeIfPresent(email, forKey: .email)
+    
+                try container.encodeIfPresent(phone, forKey: .phone)
+    
+                try container.encode(relationships, forKey: .relationships)
+    
+                try container.encode(employmentHistory, forKey: .employmentHistory)
+    
+                try container.encode(interests, forKey: .interests)
+    
+                try container.encode(activities, forKey: .activities)
+    
+                try container.encode(customFields, forKey: .customFields)
+    
+                try container.encode(createdDate, forKey: .createdDate)
+    
+                try container.encode(lastModifiedDate, forKey: .lastModifiedDate)
+    
+                try container.encode(isDeleted, forKey: .isDeleted)
+    
+                try container.encodeIfPresent(deletedDate, forKey: .deletedDate)
+    
+            }
 }
 
 // MARK: - Computed Properties

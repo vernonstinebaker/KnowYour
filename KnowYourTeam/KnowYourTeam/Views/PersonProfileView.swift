@@ -139,10 +139,17 @@ struct PersonProfileView: View {
                 DiscardChangesDialog(
                     session: session,
                     originalPerson: person,
-                    onDiscard: { cancelEdits(discardConfirmed: true) },
-                    onCancel: { showDiscardDialog = false }
+                    onDiscard: {
+                        showDiscardDialog = false
+                        cancelEdits(discardConfirmed: true)
+                    },
+                    onCancel: {
+                        showDiscardDialog = false
+                    }
                 )
-                .presentationDetents([.medium])
+            } else {
+                // Safety: if session vanished, just close dialog
+                Button("Close") { showDiscardDialog = false }
             }
         }
         .sheet(isPresented: $showingShareExport) {
@@ -633,7 +640,7 @@ Spacer()
               } else {
                   infoCard {
                       VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
-                        let activities = person.activities.sorted { $0.startDate > $1.startDate }
+                        let activities = person.activities.sorted { $0.startDate < $1.startDate }
                         ForEach(activities) { act in
                             activityDisplayRow(act)
                             if act != activities.last { Divider() }
@@ -660,7 +667,7 @@ Spacer()
          .accessibilityIdentifier("profile.activity.display.\(activity.id.uuidString)")
      }
 
-     // MARK: - Activity (Edit Mode)
+      // MARK: - Activity (Edit Mode)
       private var activityDraftsEditor: some View {
           VStack(spacing: DesignTokens.Spacing.l) {
              if let drafts = session?.activityDrafts {
@@ -669,6 +676,7 @@ Spacer()
                          activityEditRow(draft: binding)
                      }
                  }
+
                  Button(action: addActivityDraft) {
                      Label("Add Activity", systemImage: "plus")
                          .labelStyle(.titleAndIcon)
@@ -681,83 +689,155 @@ Spacer()
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
      }
-
+ 
       private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
           VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
-              HStack(alignment: .top, spacing: DesignTokens.Spacing.m) {
-                  VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
-            HStack(spacing: DesignTokens.Spacing.m) {
-                          // Start Date/Time
-                          DatePicker(
-                              "Start",
-                              selection: draft.startDate,
-                              displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
-                          )
-                          .labelsHidden()
-                          .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
-                          // End Date/Time
-                          if let end = draft.endDate.wrappedValue {
-                              DatePicker(
-                                  "End",
-                                  selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
-                                  displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
-                              )
-                              .labelsHidden()
-                              .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
-                              Button("Clear") { draft.endDate.wrappedValue = nil }
-                                  .buttonStyle(.bordered)
-                                  .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
+              // Row 0: Include time + delete
+              HStack(spacing: DesignTokens.Spacing.s) {
+                  Text("Include time")
+                      .font(DesignTokens.Typography.caption)
+                      .foregroundColor(.secondary)
+
+                  Toggle("", isOn: Binding(
+                      get: { draft.wrappedValue.includesTime },
+                      set: { newValue in
+                          var value = draft.wrappedValue
+                          if newValue {
+                              value.enableTimeComponents()
                           } else {
-                              Button("Set End") { draft.endDate.wrappedValue = Date() }
-                                  .buttonStyle(.bordered)
-                                  .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
+                              value.disableTimeComponents()
                           }
-                          // Time Toggle
-                          Toggle("Time", isOn: Binding(
-                              get: { draft.wrappedValue.includesTime },
-                              set: { newValue in
-                                  var value = draft.wrappedValue
-                                  if newValue {
-                                      value.enableTimeComponents()
-                                  } else {
-                                      value.disableTimeComponents()
-                                  }
-                                  draft.wrappedValue = value
-                              }
-                          ))
-                          .toggleStyle(.switch)
-                          .accessibilityIdentifier("profile.activity.time.toggle.\(draft.wrappedValue.id.uuidString)")
+                          draft.wrappedValue = value
                       }
-                     TextField("Notes (optional)", text: draft.notes, axis: .vertical)
-                         .textFieldStyle(.roundedBorder)
-                         .lineLimit(3, reservesSpace: true)
-                         .accessibilityIdentifier("profile.activity.notes.\(draft.wrappedValue.id.uuidString)")
-                 }
-                 Button(role: .destructive) { draft.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
-                     .buttonStyle(.borderless)
-                     .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
+                  ))
+                  .labelsHidden()
+                  .toggleStyle(.switch)
+                  .accessibilityLabel("Include time")
+                  .accessibilityIdentifier("profile.activity.time.toggle.\(draft.wrappedValue.id.uuidString)")
+
+                  Spacer()
+
+                  Button(role: .destructive) {
+                      draft.wrappedValue.isDeleted = true
+                  } label: {
+                      Image(systemName: "trash")
+                  }
+                  .buttonStyle(.borderless)
+                  .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
               }
-         }
-        .padding(DesignTokens.Spacing.m)
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
-                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-        )
-           .overlay(alignment: .topTrailing) {
-               if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
-                   Text("Date order invalid")
-                       .font(.caption2.weight(.semibold))
-                       .foregroundColor(.red)
-                       .padding(DesignTokens.Spacing.xs)
-                       .background(Color.red.opacity(0.1))
-                       .clipShape(Capsule(style: .continuous))
-                       .padding(DesignTokens.Spacing.xs)
+
+               // Row 1+2: Responsive Start/End layout.
+               // On wide layouts, show start/end/clear in a single row.
+               // On narrow layouts, gracefully stack.
+               ViewThatFits {
+                   // Horizontal layout (preferred when space allows)
+                   HStack(spacing: DesignTokens.Spacing.m) {
+                       DatePicker(
+                           "Start",
+                           selection: draft.startDate,
+                           displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                       )
+                       .labelsHidden()
+                       .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
+
+                       if let end = draft.endDate.wrappedValue {
+                           DatePicker(
+                               "End",
+                               selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
+                               displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                           )
+                           .labelsHidden()
+                           .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
+
+                           Button(role: .destructive) {
+                               draft.endDate.wrappedValue = nil
+                           } label: {
+                               Image(systemName: "xmark.circle")
+                           }
+                           .buttonStyle(.borderless)
+                           .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
+                       } else {
+                           Button("Set End") {
+                               draft.endDate.wrappedValue = Date()
+                           }
+                           .buttonStyle(.bordered)
+                           .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
+                       }
+
+                       Spacer(minLength: 0)
+                   }
+
+                   // Vertical fallback when horizontal doesn’t fit
+                   VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+                       HStack(spacing: DesignTokens.Spacing.m) {
+                           DatePicker(
+                               "Start",
+                               selection: draft.startDate,
+                               displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                           )
+                           .labelsHidden()
+                           .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
+
+                           Spacer(minLength: 0)
+                       }
+
+                       HStack(spacing: DesignTokens.Spacing.m) {
+                           if let end = draft.endDate.wrappedValue {
+                               DatePicker(
+                                   "End",
+                                   selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
+                                   displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                               )
+                               .labelsHidden()
+                               .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
+
+                               Button(role: .destructive) {
+                                   draft.endDate.wrappedValue = nil
+                               } label: {
+                                   Image(systemName: "xmark.circle")
+                               }
+                               .buttonStyle(.borderless)
+                               .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
+                           } else {
+                               Button("Set End") {
+                                   draft.endDate.wrappedValue = Date()
+                               }
+                               .buttonStyle(.bordered)
+                               .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
+                           }
+
+                           Spacer(minLength: 0)
+                       }
+                   }
                }
+
+
+              // Row 3: Notes
+              TextField("Notes (optional)", text: draft.notes, axis: .vertical)
+                  .textFieldStyle(.roundedBorder)
+                  .lineLimit(3, reservesSpace: true)
+                  .accessibilityIdentifier("profile.activity.notes.\(draft.wrappedValue.id.uuidString)")
+          }
+          .padding(DesignTokens.Spacing.m)
+          .background(.ultraThinMaterial)
+          .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+          .overlay(
+              RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
+                  .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+          )
+          .overlay(alignment: .topTrailing) {
+              if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
+                  Text("Date order invalid")
+                      .font(.caption2.weight(.semibold))
+                      .foregroundColor(.red)
+                      .padding(DesignTokens.Spacing.xs)
+                      .background(Color.red.opacity(0.1))
+                      .clipShape(Capsule(style: .continuous))
+                      .padding(DesignTokens.Spacing.xs)
+              }
           }
      }
-
+ 
      private func validationContainsActivityDateInversion(id: UUID) -> Bool {
          guard let session else { return false }
          return session.validate().contains { error in

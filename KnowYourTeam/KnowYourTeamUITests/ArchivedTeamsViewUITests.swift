@@ -65,46 +65,45 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
     }
     
     func testDataConsistencyForArchivedTeams() throws {
-        // Create unique test team and person for this test
+        // 1) Create unique test team and person
         let testTeamName = createUniqueTestTeam()
         let userName = createUniqueTestPerson(firstName: "John", jobTitle: "QA")
         
+        // 2) Add person to the team
         addPersonToTeam(personName: userName, teamName: testTeamName)
-        
-        // Verify "Test Team" exists before archiving by looking for team pills
-        let teamPills = app.buttons.matching(identifier: "team.pill")
-        let teamExists = teamPills.firstMatch.waitForExistence(timeout: 3)
-        XCTAssertTrue(teamExists, "Test Team should exist before archiving")
-        
-        // Archive the team
-        let _ = archiveTeam(named: testTeamName)
-        
-        // Navigate back to main grid
-        navigateBackToRoot(timeout: UITestTimeout.extended)
                 
-        // Count team pills before archiving to establish baseline
-        let teamPillCountBefore = teamPills.count
-        XCTAssertGreaterThan(teamPillCountBefore, 0, "Should have at least one team pill before archiving")
+        // 3) Verify the membership was created in Team Management (person appears in members list)
+        //    We are currently on the Team Members detail view for `testTeamName`.
+        let memberButton = app.buttons[userName]
+        XCTAssertTrue(memberButton.waitForExistence(timeout: UITestTimeout.standard),
+                      "Person \(userName) should appear in the team's members list before archiving")
         
-        // After archiving, team pill count should be reduced
-        let teamPillCountAfter = teamPills.count
-        XCTAssertLessThan(teamPillCountAfter, teamPillCountBefore, "Team pill count should decrease after archiving")
-        XCTAssertTrue(teamPillCountAfter < teamPillCountBefore, "Archived team pill should disappear from main grid")
-
-        // Verify that people remain accessible after team archiving
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", userName)).firstMatch
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5), "\(userName) should remain accessible after team is archived")
-
-        // Verify that the person's profile is still accessible
-        personCard.tap()
-        let profileView = app.buttons["profile.tab.overview"]
-        XCTAssertTrue(profileView.waitForExistence(timeout: 5), "Profile should remain accessible after team is archived")
+        // 4) Archive the team via Team Management helpers
+        _ = archiveTeam(named: testTeamName)
         
-        // Navigate back to main grid
+        // 5) Navigate back to the TeamGridView (All Teams)
         navigateBackToRoot(timeout: UITestTimeout.extended)
+        let gridView = app.otherElements[AccessibilityIdentifiers.teamGrid]
+        XCTAssertTrue(gridView.waitForExistence(timeout: UITestTimeout.standard),
+                      "Should return to main view after archiving team")
         
-        // Verify we're back at main grid
-        let gridView = app.otherElements["team.grid"]
-        XCTAssertTrue(gridView.waitForExistence(timeout: 3), "Should return to main view")
+        // 6) Assert the archived team's pill is no longer present in All Teams
+        let archivedTeamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", testTeamName)).firstMatch
+        XCTAssertFalse(archivedTeamPill.exists,
+                       "Archived team pill should disappear from main grid after archiving")
+        
+        // 7) Verify the person still appears in All Teams (their card remains visible)
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", userName)).firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: UITestTimeout.standard),
+                      "\(userName) should remain visible in All Teams after team is archived")
+        
+        // 8) Optional: Confirm profile remains accessible
+        personCard.tap()
+        let profileOverviewTab = app.buttons["profile.tab.overview"]
+        XCTAssertTrue(profileOverviewTab.waitForExistence(timeout: UITestTimeout.standard),
+                      "Profile should remain accessible after team is archived")
+        
+        // 9) Navigate back to grid to finish in a stable state
+        navigateBackToRoot(timeout: UITestTimeout.extended)
     }
 }

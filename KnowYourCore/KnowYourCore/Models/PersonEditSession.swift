@@ -175,9 +175,16 @@ public struct PersonEditSession: Hashable, Sendable {
                 EmploymentRoleDraft(id: role.id, title: role.title, startDate: role.startDate, endDate: role.endDate)
             })
         }
-        self.activityDrafts = person.activities.map { activity in
-            ActivityDraft(id: activity.id, startDate: activity.startDate, endDate: activity.endDate, notes: activity.notes ?? "")
-        }
+        self.activityDrafts = person.activities
+            .sorted { $0.startDate < $1.startDate }
+            .map { activity in
+                ActivityDraft(
+                    id: activity.id,
+                    startDate: activity.startDate,
+                    endDate: activity.endDate,
+                    notes: activity.notes ?? ""
+                )
+            }
     }
 
     /// Returns a trimmed canonicalized copy (whitespace collapsed at ends only for now).
@@ -396,12 +403,14 @@ public struct PersonEditSession: Hashable, Sendable {
         for a in person.activities { originalActivityTime[a.id] = hasTime(a.startDate) || (a.endDate.map(hasTime) ?? false) }
         func activityKey(id: UUID, start: Date, end: Date?, notes: String, originalHadTime: Bool) -> String {
             if originalHadTime {
-                // Original had explicit time; removing time should NOT mark dirty (compare on date only)
-                let s = stripTime(start).timeIntervalSince1970
-                let e = end.map { stripTime($0).timeIntervalSince1970 } ?? -1
-                return "a:\(id.uuidString)|mode:dateOnly|s:\(s)|e:\(e)|n:\(notes)"
+                // Original had explicit time; any time change is meaningful and must mark dirty.
+                // Compare full timestamps so changing just the time is detected.
+                let s = start.timeIntervalSince1970
+                let e = end?.timeIntervalSince1970 ?? -1
+                return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
             } else {
-                // Original lacked time; adding time should mark dirty (compare full timestamp)
+                // Original lacked time; treat it as date-only. Adding time should mark dirty.
+                // Compare full timestamps; any non-midnight time component will differ.
                 let s = start.timeIntervalSince1970
                 let e = end?.timeIntervalSince1970 ?? -1
                 return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"

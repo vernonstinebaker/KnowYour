@@ -65,6 +65,26 @@ struct ValidationComponentsTests {
         // Test that dialog can be initialized
         #expect(dialog is DiscardChangesDialog)
     }
+
+    @Test @MainActor func testDiscardChangesDialogActivityUpdatesReported() async throws {
+        var person = PersonFactory.make()
+        let baseDate = Date(timeIntervalSince1970: 10_000)
+        let activity = Activity(startDate: baseDate, endDate: nil, notes: "Original")
+        person.activities = [activity]
+        var session = PersonEditSession(person: person)
+        // Modify existing activity notes
+        try #require(!session.activityDrafts.isEmpty)
+        session.activityDrafts[0].notes = "Updated"
+        let dialog = DiscardChangesDialog(
+            session: session,
+            originalPerson: person,
+            onDiscard: {},
+            onCancel: {}
+        )
+        // Mirror internal hasActivityChanges + activityChanges expectations
+        #expectMirror(dialog, contains: "Activity")
+        #expectMirror(dialog, contains: "1 activity updated")
+    }
 }
 
 extension ValidationComponentsTests {

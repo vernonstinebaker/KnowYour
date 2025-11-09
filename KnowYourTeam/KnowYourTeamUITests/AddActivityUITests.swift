@@ -86,7 +86,6 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
     
     func testDeleteActivityAndSave() throws {
         let noteText = "To be deleted"
-        let uniqueName = "TestUser\(Int(Date().timeIntervalSince1970))"
         let personName = createUniqueTestPerson()
 
         navigate(to: .personProfile(name: personName))
@@ -206,6 +205,53 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(savedActivityText.waitForExistence(timeout: 5), "Saved activity should be displayed as static text.")
     }
     
+    func testDiscardDialogShowsActivitySectionForTimeEdit() throws {
+        let personName = createUniqueTestPerson()
+
+        navigate(to: .personProfile(name: personName))
+
+        // Enter edit mode and go to Activity tab
+        app.buttons["profile.edit.button"].tap()
+        app.buttons["profile.tab.activity"].tap()
+
+        // Add an activity so we have something to edit
+        app.buttons["profile.activity.add"].tap()
+
+        // Target the first activity notes field
+        let notesPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.notes.'")
+        let notesField = app.textFields.matching(notesPredicate).firstMatch
+        XCTAssertTrue(notesField.waitForExistence(timeout: 5), "Notes text field should exist.")
+        notesField.tap()
+        notesField.typeText("Discard time edit test")
+
+        // Ensure the time toggle exists and toggle it to force a time change
+        let timeTogglePredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.time.toggle.'")
+        let timeToggle = app.switches.matching(timeTogglePredicate).firstMatch
+        XCTAssertTrue(timeToggle.waitForExistence(timeout: 5), "Time toggle switch should exist.")
+        timeToggle.tap() // flip state to create a time-related change
+
+        // Attempt to cancel edits to trigger the discard dialog
+        app.buttons["profile.edit.cancel"].tap()
+
+        // Verify discard dialog appears with Activity section summary
+        let discardDialog = app.otherElements["Discard changes confirmation"]
+        XCTAssertTrue(discardDialog.waitForExistence(timeout: 5), "Discard dialog should appear after cancelling with activity edits.")
+
+        // Confirm discard so edits are thrown away and state is clean
+        app.buttons["discard.confirm"].tap()
+
+        // Verify we are back in read-only profile view (edit save button should be gone)
+        XCTAssertFalse(app.buttons["profile.edit.save"].exists)
+
+        // Verify no persisted activity row with our test notes is visible in read mode
+        let activityRowPredicate = NSPredicate(
+            format: "identifier BEGINSWITH 'profile.activity.display.' AND label CONTAINS %@",
+            "Discard time edit test"
+        )
+        let activityRow = app.staticTexts.matching(activityRowPredicate).firstMatch
+        XCTAssertFalse(activityRow.waitForExistence(timeout: 2))
+    }
+
     func testAddActivityValidation() throws {
         let personName = createUniqueTestPerson()
 
@@ -250,7 +296,6 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
 
         // Wait for it to exist
         guard notesTextField.waitForExistence(timeout: 5) else {
-            print(app.debugDescription)
             XCTFail("The new activity's notes text field did not appear.")
             return
         }

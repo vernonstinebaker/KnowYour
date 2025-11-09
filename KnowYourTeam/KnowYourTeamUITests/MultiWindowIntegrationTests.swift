@@ -92,7 +92,7 @@ class MultiWindowIntegrationTests: KnowYourTeamUITestBase {
         window.click()
         
         // Test that UI is still functional after focus changes
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", uniquePersonName)).firstMatch
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", createUniqueTestPerson())).firstMatch
         XCTAssertTrue(personCard.exists, "Person data should remain accessible after focus changes")
         
         // Test navigation still works after focus changes

@@ -77,9 +77,7 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         personButton.tap()
         
         app.buttons["team.management.remove.selected"].tap()
-        
-        print(app.debugDescription)
-        
+                
         app.buttons["Remove"].tap()
         
         let personRowDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: personButton)
