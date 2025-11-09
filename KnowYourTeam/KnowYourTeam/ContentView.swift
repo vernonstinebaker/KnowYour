@@ -38,13 +38,20 @@ struct ContentView: View {
                 }
         }
         .sheet(item: $router.presentedSheet) { sheet in
-            switch sheet {
-            case .addPerson:
-                AddPersonView { person in
-                    Task { try await personService.savePerson(person) }
-                    router.presentedSheet = nil
-                }
-            case .addTeam:
+             switch sheet {
+             case .addPerson(let teamId):
+                 AddPersonView { person in
+                     Task {
+                         // Person is already persisted by AddPersonView via PersonService.addPerson
+                         if let teamId {
+                             try? teamService.addPersonToTeam(personId: person.id, teamId: teamId)
+                             teamService.selectTeam(id: teamId)
+                         }
+                     }
+                     router.presentedSheet = nil
+                 }
+             case .addTeam:
+
                 AddTeamView { team in
                     Task { try await teamService.saveTeam(team) }
                     router.presentedSheet = nil

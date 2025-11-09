@@ -9,9 +9,10 @@ public final class Router: ObservableObject {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "Router")
 
     /// Sheets that can be presented
-    public enum Sheet: Identifiable, Hashable {
-        case addPerson
+        public enum Sheet: Identifiable, Hashable {
+        case addPerson(teamId: UUID?)
         case addTeam
+
 
         public var id: Self { self }
     }
@@ -129,10 +130,10 @@ public final class Router: ObservableObject {
         navigate(to: .manageTeams)
     }
 
-    /// Show add person sheet
-    public func showAddPerson() {
-        logger.info("showAddPerson called")
-        presentedSheet = .addPerson
+    /// Show add person sheet for an optional team context
+    public func showAddPerson(for teamId: UUID? = nil) {
+        logger.info("showAddPerson called for teamId: \(teamId?.uuidString ?? "nil")")
+        presentedSheet = .addPerson(teamId: teamId)
     }
 
     /// Show add team sheet

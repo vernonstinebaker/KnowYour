@@ -36,7 +36,6 @@ struct TeamGridView: View {
     }
 
     @State private var showingSettings = false
-    @State private var selectedTeamId: UUID?
     @State private var searchText = ""
     @State private var isSelectionMode = false
     @State private var selectedPeople: Set<UUID> = []
@@ -121,8 +120,9 @@ struct TeamGridView: View {
         // Start new filtering task, orchestrated on MainActor
         filteringTask = Task { @MainActor in
             // Snapshot current UI state and data on the main actor
-            let allPeople = personService.people
-             let currentSelectedTeamId = selectedTeamId ?? teamService.selectedTeamId
+             let allPeople = personService.people
+             let currentSelectedTeamId = teamService.selectedTeamId
+
 
             let currentSearchText = searchText
             let currentSortField = sortField
@@ -257,8 +257,9 @@ struct TeamGridView: View {
                 personService: personService,
                 teamService: teamService,
                 settingsService: settingsService,
-                onDismiss: { showingShareExport = false },
-                 initialScope: (selectedTeamId ?? teamService.selectedTeamId).map { .team($0) } ?? .all
+                 onDismiss: { showingShareExport = false },
+                 initialScope: teamService.selectedTeamId.map { .team($0) } ?? .all
+
 
             )
         }
@@ -276,9 +277,10 @@ struct TeamGridView: View {
             isLoading = false
         }
         // State change observer to trigger filtering updates
-        .onChange(of: FilterKey(
-            searchText: searchText,
-            selectedTeamId: selectedTeamId ?? teamService.selectedTeamId,
+             .onChange(of: FilterKey(
+             searchText: searchText,
+             selectedTeamId: teamService.selectedTeamId,
+
             sortField: sortField,
             sortAscending: sortAscending,
             peopleCount: personService.people.count,
@@ -299,19 +301,19 @@ struct TeamGridView: View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DesignTokens.Spacing.m) {
                 if !teamService.teams.isEmpty {
-                    TeamPillView(allTeams: (selectedTeamId ?? teamService.selectedTeamId) == nil) {
-                        selectedTeamId = nil
-                        teamService.selectTeam(id: nil)
-                        updateFilteredPeople()
-                    }
+                 TeamPillView(allTeams: teamService.selectedTeamId == nil) {
+                         teamService.selectTeam(id: nil)
+                         updateFilteredPeople()
+                     }
+
                 }
-                ForEach(teamService.teams) { team in
-                    TeamPillView(team: team, isSelected: (selectedTeamId ?? teamService.selectedTeamId) == team.id) {
-                        selectedTeamId = team.id
-                        teamService.selectTeam(id: team.id)
-                        updateFilteredPeople()
-                    }
-                }
+                 ForEach(teamService.teams) { team in
+                     TeamPillView(team: team, isSelected: teamService.selectedTeamId == team.id) {
+                         teamService.selectTeam(id: team.id)
+                         updateFilteredPeople()
+                     }
+                 }
+
             }
             .padding(.horizontal, DesignTokens.Spacing.l)
         }
@@ -328,8 +330,9 @@ struct TeamGridView: View {
             if isLoading {
                 ProgressView("Loading...")
             } else {
-                CombinedNoTeamsAndMembersEmptyState(
-                    onAddPerson: { router.showAddPerson() },
+                 CombinedNoTeamsAndMembersEmptyState(
+                     onAddPerson: { router.showAddPerson(for: teamService.selectedTeamId) },
+
                     onAddTeam: { router.showAddTeam() },
                     searchText: searchText
                 )
@@ -338,8 +341,9 @@ struct TeamGridView: View {
             if isLoading {
                 ProgressView("Loading...")
             } else {
-                NoTeamMembersEmptyState(
-                    onAddPerson: { router.showAddPerson() },
+                 NoTeamMembersEmptyState(
+                     onAddPerson: { router.showAddPerson(for: teamService.selectedTeamId) },
+
                     searchText: searchText
                 )
             }
@@ -380,7 +384,8 @@ struct TeamGridView: View {
     
     private var addMenuButton: some View {
         Menu {
-            Button { router.showAddPerson() } label: {
+             Button { router.showAddPerson(for: teamService.selectedTeamId) } label: {
+
                 Label("Add Person", systemImage: "person.fill.badge.plus")
             }
             Button { router.showAddTeam() } label: {
