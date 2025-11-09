@@ -94,7 +94,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         let memberButton = app.buttons[personName]
         XCTAssertTrue(memberButton.waitForExistence(timeout: 5), "Person should still be a member of the restored team")
         
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         
         // Also verify the membership appears in the person's profile
         navigate(to: .personProfile(name: personName))

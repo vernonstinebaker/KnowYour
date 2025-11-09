@@ -179,7 +179,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         seedMinimumPeople()
         
         // Navigate back to main view
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         
         // Step 2: Export the data
         navigateToExport()
@@ -222,16 +222,16 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
         seedMinimumPeople()
         
         // Navigate back and add team using unique naming
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         let testTeamName = createUniqueTestTeam()
         
         // Navigate back to main view
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         
         // Verify person was created and appears in grid
         let personCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
         XCTAssertTrue(personCard.waitForExistence(timeout: 5), "Person card should appear in grid")
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         
         // Step 3: Export data to file
         navigateToExport()
@@ -286,7 +286,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     func testDataPersistenceAcrossAppLaunches() throws {
         // Create test data using unique naming
         let testPersonName = createUniqueTestPerson(firstName: "PersistentTest", jobTitle: "Tester")
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         
         // Verify data was created
         let personCard = app.descendants(matching: .any).matching(identifier: "person.card").firstMatch
@@ -308,7 +308,7 @@ final class ExportImportWorkflowUITests: KnowYourTeamUITestBase {
     func testImportStrategySelectionAndValidation() throws {
         // Create some initial data to test merge vs replace
         seedMinimumPeople()
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         
         // Navigate to import
         let moreMenuButton = app.buttons["More actions menu"]

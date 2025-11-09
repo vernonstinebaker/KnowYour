@@ -145,11 +145,10 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(memberText.waitForExistence(timeout: 5), "Person should be visible as team member")
         
         // Archive the team
-        archiveTeam(named: teamName)
+        let _ = archiveTeam(named: teamName)
         
         // Navigate back to main view and then to person's profile
-        navigateBackToRoot(timeout: UITestTimeout.extended)
-        
+        navigate(to: .teamGrid)
         let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
         let personCard = app.buttons["person.\(personIdentifier)"]
         XCTAssertTrue(personCard.waitForExistence(timeout: 5))

@@ -200,10 +200,13 @@ struct ShareExportView: View {
     
     private func statBlock(label: String, value: Int?, id: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.caption)
-            Text("\(value ?? 0)").font(.title3.weight(.semibold))
+            Text(label)
+                .font(.caption)
+                .accessibilityIdentifier("share.export.integrity.\(id)")
+            Text("\(value ?? 0)")
+                .font(.title3.weight(.semibold))
+                .accessibilityIdentifier("share.export.integrity.\(id).count")
         }
-        .accessibilityIdentifier("share.export.integrity.\(id)")
     }
     
     private var actionButtons: some View {

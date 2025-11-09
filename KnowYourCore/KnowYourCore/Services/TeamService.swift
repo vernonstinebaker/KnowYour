@@ -36,6 +36,9 @@ public class TeamService: ObservableObject {
             logger.error("Error saving new team: \(error)")
         }
         loadTeams() // Refresh published teams
+        if selectedTeamId == nil {
+            selectedTeamId = team.id
+        }
     }
     
     /// Save a team (insert if new, update if existing)
@@ -75,14 +78,9 @@ public class TeamService: ObservableObject {
         // Refresh the teams array
         loadTeams()
         
-        // If we deleted the selected team, reset to All Teams
+        // If we deleted the selected team, select another one
         if selectedTeamId == id {
-            selectedTeamId = nil
-        }
-        
-        // Sanitize selection if it points at a non-existent team
-        if let currentId = selectedTeamId, !teams.contains(where: { $0.id == currentId }) {
-            selectedTeamId = nil
+            selectedTeamId = teams.first?.id
         }
     }
     

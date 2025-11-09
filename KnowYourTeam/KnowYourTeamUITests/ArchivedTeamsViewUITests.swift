@@ -82,7 +82,7 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
         _ = archiveTeam(named: testTeamName)
         
         // 5) Navigate back to the TeamGridView (All Teams)
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         let gridView = app.otherElements[AccessibilityIdentifiers.teamGrid]
         XCTAssertTrue(gridView.waitForExistence(timeout: UITestTimeout.standard),
                       "Should return to main view after archiving team")
@@ -104,6 +104,6 @@ final class ArchivedTeamsViewUITests: KnowYourTeamUITestBase {
                       "Profile should remain accessible after team is archived")
         
         // 9) Navigate back to grid to finish in a stable state
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
     }
 }

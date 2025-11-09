@@ -31,7 +31,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         app.buttons["Remove"].tap()
 
         // Verify archived membership exists
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
 
@@ -95,7 +95,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         let _ = archiveTeam(named: teamName)
 
         // Navigate back to grid and then to person profile
-        navigateBackToRoot(timeout: UITestTimeout.extended)
+        navigate(to: .teamGrid)
         navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
 

@@ -19,10 +19,20 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
         navigate(to: .addTeam)
 
         // Use the unique naming helper method
-        _ = createUniqueTestTeam()
+        let teamName = createUniqueTestTeam()
 
         let teamNameField = app.textFields["add.team.name.field"]
         waitForDisappearance(teamNameField, timeout: 10)
+        
+        // Verify the team can be selected from the management screen
+        navigate(to: .teamManagement)
+        
+        let teamButton = app.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
+        XCTAssertTrue(teamButton.waitForExistence(timeout: 10), "Newly created team button should exist in management view")
+        teamButton.tap()
+        
+        // Verify something on the next screen to confirm navigation
+        XCTAssertTrue(app.staticTexts[teamName].waitForExistence(timeout: 5), "Team detail view should be visible after selection")
     }
 
     func testAddTeamFormValidation() throws {

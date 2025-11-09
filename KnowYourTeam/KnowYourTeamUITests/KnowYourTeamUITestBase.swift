@@ -149,7 +149,7 @@ class KnowYourTeamUITestBase: XCTestCase {
             print("Person \(personName) not found for deletion, assuming already deleted.")
             return
         }
-
+ 
         let selectButton = app.buttons[AccessibilityIdentifiers.enterSelectionMode]
         // If the select button doesn't exist, but we found the person card, that's a problem.
         // But if there are no people at all, it won't exist, so we should check that first.
@@ -230,6 +230,8 @@ class KnowYourTeamUITestBase: XCTestCase {
         case archivedTeams
         case addPerson
         case addTeam
+        case shareExport
+        case shareImport
     }
     
     /// Centralized navigation method that handles all navigation scenarios with proper error handling
@@ -249,11 +251,15 @@ class KnowYourTeamUITestBase: XCTestCase {
             navigateToAddPersonForm()
         case .addTeam:
             openAddTeamSheet()
+        case .shareExport:
+            navigateToShareExport()
+        case .shareImport:
+            navigateToShareImport()
         }
     }
     
     /// Enhanced navigation back to root with proper error handling and timeout management
-    func navigateBackToRoot(timeout: TimeInterval = UITestTimeout.extended) {
+    private func navigateBackToRoot(timeout: TimeInterval = UITestTimeout.extended) {
         let startTime = Date()
         
         while Date().timeIntervalSince(startTime) < timeout {
@@ -318,7 +324,6 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
     
     /// Helper method to complete a person form when already in the Add Person view
-    /// This method assumes the Add Person form is already displayed and navigable
     func fillOutPersonForm(firstName: String, lastName: String, jobTitle: String) -> String {
         let fullName = "\(firstName) \(lastName)"
         personNameToDelete = fullName
@@ -346,11 +351,11 @@ class KnowYourTeamUITestBase: XCTestCase {
     /// Navigates to the Add Person form from either the floating add button menu or empty state
     private func navigateToAddPersonForm() {
         let floatingAddButton = app.buttons[AccessibilityIdentifiers.plusMenuButton]
-        
+
         if floatingAddButton.waitForExistence(timeout: UITestTimeout.standard) {
             floatingAddButton.tap()
-            waitForAnimation(timeout: UITestDelay.short) // Allow time for menu to appear
-            
+            waitForAnimation(timeout: UITestDelay.short)
+
             let addPersonMenuItem = app.buttons[AccessibilityIdentifiers.addPersonMenuItem].firstMatch
             XCTAssertTrue(addPersonMenuItem.waitForExistence(timeout: UITestTimeout.medium), "Add Person menu item should appear")
             addPersonMenuItem.tap()
@@ -359,10 +364,44 @@ class KnowYourTeamUITestBase: XCTestCase {
             XCTAssertTrue(emptyStateAddButton.waitForExistence(timeout: UITestTimeout.medium), "Empty state add button should exist when no data present")
             emptyStateAddButton.tap()
         }
-        
-        // Verify form appears
+
         let firstNameField = app.textFields[AccessibilityIdentifiers.firstNameField]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: UITestTimeout.medium), "First Name field should appear when Add Person form opens")
+    }
+
+    /// Navigates to ShareExportView via the "More actions menu" "Share Data" option
+    private func navigateToShareExport() {
+        // Tap More actions menu (same as navigateToTeamManagement)
+        let moreActionsMenu = app.navigationBars.buttons[AccessibilityIdentifiers.moreActionsMenu]
+        XCTAssertTrue(moreActionsMenu.waitForExistence(timeout: UITestTimeout.standard), "More actions menu should exist")
+        moreActionsMenu.tap()
+        
+        // Tap Share Data
+        let shareDataButton = app.buttons["Share Data"]
+        XCTAssertTrue(shareDataButton.waitForExistence(timeout: UITestTimeout.standard), "Share Data menu item should appear")
+        shareDataButton.tap()
+        
+        let exportRoot = app.otherElements["share.export.root"]
+        XCTAssertTrue(exportRoot.waitForExistence(timeout: UITestTimeout.standard), "ShareExportView should open")
+    }
+
+    /// Navigates to ShareImportView via the "More actions menu" "Import Data" option
+    private func navigateToShareImport() {
+        // Tap More actions menu (same as navigateToTeamManagement)
+        let moreActionsMenu = app.navigationBars.buttons[AccessibilityIdentifiers.moreActionsMenu]
+        XCTAssertTrue(moreActionsMenu.waitForExistence(timeout: UITestTimeout.standard), "More actions menu should exist")
+        moreActionsMenu.tap()
+        
+        // Tap Import Data
+        let importDataButton = app.buttons["Import Data"]
+        XCTAssertTrue(importDataButton.waitForExistence(timeout: UITestTimeout.standard), "Import Data menu item should appear")
+        importDataButton.tap()
+        
+        // Wait for view
+        waitForAnimation(timeout: UITestDelay.short)
+        
+        let strategyPicker = app.segmentedControls["share.import.strategy.picker"]
+        XCTAssertTrue(strategyPicker.waitForExistence(timeout: UITestTimeout.standard), "ShareImportView should open with strategy picker")
     }
     
     /// Navigates to a person's profile view by tapping their card
@@ -390,19 +429,19 @@ class KnowYourTeamUITestBase: XCTestCase {
         if addTeamButton.waitForExistence(timeout: UITestTimeout.standard) {
             // App is in empty state, add a team with unique name
             addTeamButton.tap()
-
+ 
             let addTeamNavigationBar = app.navigationBars["Add Team"]
             XCTAssertTrue(addTeamNavigationBar.waitForExistence(timeout: UITestTimeout.medium), "Add Team sheet should appear")
-
+ 
             let teamNameField = app.textFields[AccessibilityIdentifiers.addTeamNameField]
             XCTAssertTrue(teamNameField.waitForExistence(timeout: UITestTimeout.medium), "Team Name field should exist")
             teamNameField.tap()
             teamNameField.typeText(generateUniqueTestTeamName(baseName: "InitialTeam"))
-
+ 
             let saveTeamButton = app.buttons[AccessibilityIdentifiers.saveButton].firstMatch
             XCTAssertTrue(saveTeamButton.waitForExistence(timeout: UITestTimeout.medium), "Save button should exist")
             saveTeamButton.tap()
-
+ 
             XCTAssertFalse(addTeamNavigationBar.exists, "Add Team sheet should dismiss")
         }
         
@@ -498,11 +537,9 @@ class KnowYourTeamUITestBase: XCTestCase {
         XCTAssertTrue(personCard.waitForExistence(timeout: UITestTimeout.standard), "Person card for \(personName) should exist for selection")
         personCard.tap()
     }
-
-    
+ 
     // MARK: - Navigation Helper Methods
-    
-
+ 
     /// Waits for a UI element to disappear from the screen.
     ///
     /// This is useful for avoiding race conditions when waiting for dismissal animations to complete.
@@ -661,26 +698,47 @@ class KnowYourTeamUITestBase: XCTestCase {
     ///   - file: The file where the expectation is being checked
     ///   - line: The line number where the expectation is being checked
     func takeScreenshotOnFailure(description: String, file: StaticString = #file, line: UInt = #line) {
-        let timestamp = String(format: "%0.f", Date().timeIntervalSince1970 * 1000)
+        let timestamp = String(format: "%.0f", Date().timeIntervalSince1970 * 1000)
         let filename = "failure_\(description.replacingOccurrences(of: " ", with: "_"))_\(timestamp).png"
         let screenshot = app.windows.firstMatch.screenshot()
         let attachment = XCTAttachment(screenshot: screenshot)
         attachment.name = filename
         attachment.lifetime = .keepAlways
         add(attachment)
-        print("📸 Screenshot captured: \(filename)")
+        print("Screenshot captured: \(filename)")
     }
-    
-    
+
     /// Scroll direction enum for bidirectional scrolling
     enum ScrollDirection {
         case up, down, left, right
     }
     
-
-
+    /// Verifies export integrity counts in ShareExportView
+    func verifyExportCounts(people: Int, teams: Int, timeout: TimeInterval = UITestTimeout.standard, file: StaticString = #file, line: UInt = #line) {
+        // Look for the count elements with specific accessibility identifiers and verify their labels match the expected counts
+        let peopleElement = app.staticTexts["share.export.integrity.people.count"].firstMatch
+        XCTAssertTrue(peopleElement.waitForExistence(timeout: timeout), "People count should be \(people)", file: file, line: line)
+        XCTAssertEqual(peopleElement.label, "\(people)", "People count should match \(people)", file: file, line: line)
+        
+        let teamsElement = app.staticTexts["share.export.integrity.teams.count"].firstMatch
+        XCTAssertTrue(teamsElement.waitForExistence(timeout: timeout), "Teams count should be \(teams)", file: file, line: line)
+        XCTAssertEqual(teamsElement.label, "\(teams)", "Teams count should match \(teams)", file: file, line: line)
+    }
+    
+    /// Verifies import impact stats in ShareImportView for given strategy
+    func verifyImportImpact(peopleAdds: Int, teamsAdds: Int, addsLabel: String, timeout: TimeInterval = UITestTimeout.standard, file: StaticString = #file, line: UInt = #line) {
+        print("Entering verifyImprotImpact with peopleAdds: \(peopleAdds), teamsAdds: \(teamsAdds), addsLabel: \(addsLabel)")
+        let peopleImpact = waitForElement(matching: NSPredicate(format: "label CONTAINS '\(addsLabel)' AND label CONTAINS '\(peopleAdds)'"), timeout: timeout, file: file, line: line)
+        XCTAssertNotNil(peopleImpact, "People \(addsLabel.lowercased()) should match \(peopleAdds)", file: file, line: line)
+        print("✓ Verified people impact: \(peopleAdds) \(addsLabel.lowercased())")
+        
+        let teamsImpact = waitForElement(matching: NSPredicate(format: "label CONTAINS '\(addsLabel)' AND label CONTAINS '\(teamsAdds)'"), timeout: timeout, file: file, line: line)
+        print("✓ Verified teams impact: \(teamsAdds) \(addsLabel.lowercased())")
+        XCTAssertNotNil(teamsImpact, "Teams \(addsLabel.lowercased()) should match \(teamsAdds)", file: file, line: line)
+    }
+    
     // MARK: - Team Flow Helpers
-
+    
     /// Opens the Add Team sheet from known team-related entry points.
     ///
     /// This helper will first check for the empty state button and tap it if available.
@@ -696,18 +754,17 @@ class KnowYourTeamUITestBase: XCTestCase {
             let floatingAddButton = app.buttons[AccessibilityIdentifiers.plusMenuButton]
             XCTAssertTrue(floatingAddButton.waitForExistence(timeout: UITestTimeout.long), "Floating add button should exist when teams are present")
             floatingAddButton.tap()
-
+ 
             let addTeamMenuItem = app.buttons[AccessibilityIdentifiers.addTeamMenuItem].firstMatch
             XCTAssertTrue(addTeamMenuItem.waitForExistence(timeout: UITestTimeout.standard), "Add Team menu item should appear from floating + menu")
             addTeamMenuItem.tap()
         }
-
+ 
         // Verify the Add Team form appears
         let teamNameField = app.textFields[AccessibilityIdentifiers.addTeamNameField]
         XCTAssertTrue(teamNameField.waitForExistence(timeout: UITestTimeout.long), "Add Team form should appear with team name field")
     }
-
-
+ 
     func seedInitialTeamIfNeeded() {
         let emptyStateNoTeams = app.otherElements[AccessibilityIdentifiers.emptyStateNoTeams]
         if emptyStateNoTeams.waitForExistence(timeout: UITestTimeout.standard) {
@@ -719,7 +776,7 @@ class KnowYourTeamUITestBase: XCTestCase {
             XCTAssertTrue(teamNameField.waitForExistence(timeout: UITestTimeout.standard), "Team Name field should appear")
             teamNameField.tap()
             teamNameField.typeText("Initial Team")
-
+ 
             let saveButton = app.buttons[AccessibilityIdentifiers.addTeamSaveButton]
             XCTAssertTrue(saveButton.waitForExistence(timeout: UITestTimeout.standard), "Save button should appear")
             saveButton.tap()
@@ -738,7 +795,7 @@ class KnowYourTeamUITestBase: XCTestCase {
             print(app.debugDescription)
             return
         }
-
+ 
         let moreActionsMenu = app.navigationBars.buttons[AccessibilityIdentifiers.moreActionsMenu]
         XCTAssertTrue(moreActionsMenu.waitForExistence(timeout: UITestTimeout.standard), "More actions menu should exist")
         moreActionsMenu.tap()
@@ -790,6 +847,12 @@ class KnowYourTeamUITestBase: XCTestCase {
         return teamId
     }
     
+    func findTeamPill(named teamName: String) -> XCUIElement {
+        let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
+        XCTAssertTrue(teamPill.waitForExistence(timeout: UITestTimeout.standard), "Team pill for \(teamName) should exist")
+        return teamPill
+    }
+    
     func archiveTeam(named teamName: String) -> String {
         navigateToTeamManagement()
         let teamId = selectTeam(named: teamName)
@@ -816,7 +879,6 @@ class KnowYourTeamUITestBase: XCTestCase {
         // If Done doesn't exist, the sheet was already dismissed (iPhone behavior)
         return teamId
     }
-        
 }
 
 extension XCUIElement {
@@ -834,3 +896,4 @@ extension XCUIElement {
         self.typeText(text)
     }
 }
+
