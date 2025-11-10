@@ -4,167 +4,118 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
     var testTeamName: String?
 
-    func testShareProfileButtonExists() throws {
-        // Ensure there is at least one person with unique naming
-        seedMinimumPeople()
-
-        // Navigate to person profile using the first available person
-        let personCardToTap = app.buttons.firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
-        personCardToTap.tap()
-
-        // Check that share profile button exists in the sidebar
-        let shareButton = app.buttons["profile.share.button"]
-        XCTAssertTrue(shareButton.waitForExistence(timeout: 5), "Share Profile button should exist in person profile view")
+    override func tearDownWithError() throws {
+        if let teamName = testTeamName {
+            deleteTeam(named: teamName)
+        }
+        try super.tearDownWithError()
     }
 
-    func testQuickActionsArePresent() throws {
-        // Ensure there is at least one person with unique naming
-        seedMinimumPeople()
+    func testPersonProfileLoadsAndDisplaysCorrectly() throws {
+        let personName = createUniqueTestPerson(firstName: "Profile", lastName: "View", jobTitle: "Lead Tester")
+        navigate(to: .personProfile(name: personName))
 
-        // Navigate to person profile using the first available person
-        let personCardToTap = app.buttons.firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
-        personCardToTap.tap()
-
-        // Check that share profile button is present (email/calendar actions are commented out)
-        let shareButton = app.buttons["profile.share.button"]
-        XCTAssertTrue(shareButton.waitForExistence(timeout: 5), "Share Profile button should be present in person profile view")
+        // Verify the person's name and job title are displayed
+        XCTAssertTrue(app.staticTexts[personName].waitForExistence(timeout: UITestTimeout.standard))
+        XCTAssertTrue(app.staticTexts["Lead Tester"].waitForExistence(timeout: UITestTimeout.standard))
     }
 
-    func testTabOrderIsCorrect() throws {
-        // Ensure there is at least one person with unique naming
-        seedMinimumPeople()
+    func testShareButtonIsPresent() throws {
+        let personName = createUniqueTestPerson()
+        navigate(to: .personProfile(name: personName))
 
-        // Navigate to person profile using the first available person
-        let personCardToTap = app.buttons.firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
-        personCardToTap.tap()
+        let shareButton = app.buttons["profile.share.button"]
+        XCTAssertTrue(shareButton.waitForExistence(timeout: UITestTimeout.standard), "Share Profile button should exist in person profile view")
+    }
 
-        // Check that Overview tab exists (tabs should be in correct order: Overview, Teams, Relationships, Employment, Activity)
+    func testTabNavigation() throws {
+        let personName = createUniqueTestPerson()
+        navigate(to: .personProfile(name: personName))
+
         let overviewTab = app.buttons["profile.tab.overview"]
-        XCTAssertTrue(overviewTab.waitForExistence(timeout: 5), "Overview tab should exist")
+        XCTAssertTrue(overviewTab.waitForExistence(timeout: UITestTimeout.standard), "Overview tab should exist")
 
-        // Note: More detailed tab order testing would require deeper UI inspection
-        // This basic test ensures the view renders without crashing
+        let teamsTab = app.buttons["profile.tab.teams"]
+        XCTAssertTrue(teamsTab.waitForExistence(timeout: UITestTimeout.standard), "Teams tab should exist")
+        teamsTab.tap()
+        XCTAssertTrue(app.staticTexts["No Team History"].waitForExistence(timeout: UITestTimeout.standard), "No Team message should be visible")
+        
+        let relationshipsTab = app.buttons["profile.tab.relationships"]
+        XCTAssertTrue(relationshipsTab.waitForExistence(timeout: UITestTimeout.standard), "Relationships tab should exist")
+        relationshipsTab.tap()
+        XCTAssertTrue(app.staticTexts["No Relationships"].waitForExistence(timeout: UITestTimeout.standard), "No Relationships message should be visible")
+
+        let employmentTab = app.buttons["profile.tab.employment"]
+        XCTAssertTrue(employmentTab.waitForExistence(timeout: UITestTimeout.standard), "Employment tab should exist")
+        employmentTab.tap()
+        XCTAssertTrue(app.staticTexts["No Employment History"].waitForExistence(timeout: UITestTimeout.standard), "No Employment History message should be visible")
+
+        let activityTab = app.buttons["profile.tab.activity"]
+        XCTAssertTrue(activityTab.waitForExistence(timeout: UITestTimeout.standard), "Activity tab should exist")
+        activityTab.tap()
+        XCTAssertTrue(app.staticTexts["No Activity"].waitForExistence(timeout: UITestTimeout.standard), "No Activity message should be visible")
     }
-    
-    func testShareProfileExportsPersonData() throws {
-        // Ensure there is at least one person with unique naming
-        seedMinimumPeople()
-        
-        // Navigate to person profile using the first available person
-        let personCardToTap = app.buttons.firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
-        personCardToTap.tap()
-        
-        // Tap the share button
+
+    func testShareProfileAction() throws {
+        let personName = createUniqueTestPerson()
+        navigate(to: .personProfile(name: personName))
+
         let shareButton = app.buttons["profile.share.button"]
-        XCTAssertTrue(shareButton.waitForExistence(timeout: 5), "Share button should exist")
+        XCTAssertTrue(shareButton.waitForExistence(timeout: UITestTimeout.standard), "Share button should exist")
         shareButton.tap()
-        
-        // Verify share sheet appears (platform-specific)
+
         #if os(iOS)
-        let shareSheet = app.otherElements["ActivityListView"]
-        XCTAssertTrue(shareSheet.waitForExistence(timeout: 3), "Share sheet should appear on iOS")
+        XCTAssertTrue(app.otherElements["share.export.root"].firstMatch.exists, "ShareExportView root should exist after navigation")
+        
+        //dismiss the export view
+        let dismiss = app.buttons["Done"].firstMatch
+        XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
+        dismiss.tap()
+        
         #elseif os(macOS)
-        // On macOS, the share menu appears differently
+        // On macOS, the share action opens a standard sharing service menu.
+        // We can check if the menu appears.
         let shareMenu = app.menus.firstMatch
-        XCTAssertTrue(shareMenu.waitForExistence(timeout: 3), "Share menu should appear on macOS")
+        XCTAssertTrue(shareMenu.waitForExistence(timeout: UITestTimeout.standard), "Share menu should appear on macOS")
         #endif
     }
-    
-    func testShareProfileJSONFormat() throws {
-        // Ensure there is at least one person with unique naming
-        seedMinimumPeople()
-        
-        // Navigate to person profile using the first available person
-        let personCardToTap = app.buttons.firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
-        personCardToTap.tap()
-        
-        // Verify share button exists (the actual JSON export happens in the service layer)
-        let shareButton = app.buttons["profile.share.button"]
-        XCTAssertTrue(shareButton.waitForExistence(timeout: 5), "Share button should exist for JSON export")
-    }
-    
-    func testShareProfileIncludesRelatedData() throws {
-        // Ensure there is at least one person with team membership
-        seedMinimumPeople()
-        
-        // Navigate to person profile using the first available person
-        let personCardToTap = app.buttons.firstMatch
-        XCTAssertTrue(personCardToTap.waitForExistence(timeout: UITestTimeout.standard), "Person card should exist")
-        personCardToTap.tap()
-        
-        // Verify the Teams tab exists (indicating team data is available)
-        let teamsTab = app.buttons["profile.tab.teams"]
-        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5), "Teams tab should exist")
-        
-        // Tap the Teams tab to verify team data is present
-        teamsTab.tap()
-        
-        // Verify share button still exists in this tab
-        let shareButton = app.buttons["profile.share.button"]
-        XCTAssertTrue(shareButton.exists, "Share button should exist to export related data")
-    }
 
-    func testPreserveTeamDataFromArchive() throws {
-        createTeam(name: "TempTeam-\(UUID().uuidString)")
-
-        // Use unique naming helper methods
+    func testTeamMembershipIsReflectedInProfile() throws {
         let teamName = createUniqueTestTeam()
-        testTeamName = teamName
-        
-        // Add a person to the team
-        let personName = createUniqueTestPerson(firstName: "Archive", jobTitle: "Tester")
-        
-        // Navigate to team management and add person to team
-        navigate(to: .teamManagement)
-        selectTeam(named: teamName)
-        
-        // Add person to team
-        let addMemberButton = app.buttons["management.add.member.button"]
-        XCTAssertTrue(addMemberButton.waitForExistence(timeout: 5))
-        addMemberButton.tap()
-        
-        let addExistingButton = app.buttons["team.management.add.member.existing"]
-        XCTAssertTrue(addExistingButton.waitForExistence(timeout: 5))
-        addExistingButton.tap()
-        
-        let personRow = app.tables.cells.staticTexts[personName]
-        XCTAssertTrue(personRow.waitForExistence(timeout: 5))
-        personRow.tap()
-        
-        let doneButton = app.buttons["Done"]
-        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
-        doneButton.tap()
-        
-        // Verify person was added to team (appears in members list)
-        let memberText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
-        XCTAssertTrue(memberText.waitForExistence(timeout: 5), "Person should be visible as team member")
-        
-        // Archive the team
-        let _ = archiveTeam(named: teamName)
-        
-        // Navigate back to main view and then to person's profile
-        navigate(to: .teamGrid)
-        let personIdentifier = personName.replacingOccurrences(of: " ", with: ".")
-        let personCard = app.buttons["person.\(personIdentifier)"]
-        XCTAssertTrue(personCard.waitForExistence(timeout: 5))
-        personCard.tap()
-        
-        // Check Teams tab to verify team appears in history
+        self.testTeamName = teamName
+        let personName = createUniqueTestPerson()
+        addPersonToTeam(personName: personName, teamName: teamName)
+
+        navigate(to: .personProfile(name: personName))
+
         let teamsTab = app.buttons["profile.tab.teams"]
-        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5))
+        XCTAssertTrue(teamsTab.waitForExistence(timeout: UITestTimeout.standard), "Teams tab should exist")
         teamsTab.tap()
-        
-        // Verify team appears in archived section
-        let archivedTeamsTitle = app.staticTexts["team.history.archived.title"]
-        XCTAssertTrue(archivedTeamsTitle.waitForExistence(timeout: 3), "Archived team should appear in person's team history")
-        
+
+        XCTAssertTrue(app.staticTexts[teamName].waitForExistence(timeout: UITestTimeout.standard), "Team name should be listed in the person's profile")
+    }
+
+    func testArchivedTeamMembershipIsShownInHistory() throws {
+        let teamName = createUniqueTestTeam()
+        self.testTeamName = teamName
+
+        let personName = createUniqueTestPerson(firstName: "ArchiveTest", jobTitle: "Historian")
+        addPersonToTeam(personName: personName, teamName: teamName)
+
+        // Archive the team, which moves the membership to history
+        let _ = archiveTeam(named: teamName)
+
+        navigate(to: .teamGrid)
+        navigate(to: .personProfile(name: personName))
+
+        let teamsTab = app.buttons["profile.tab.teams"]
+        XCTAssertTrue(teamsTab.waitForExistence(timeout: UITestTimeout.standard))
+        teamsTab.tap()
+
+        let archivedTeamsTitle = app.staticTexts["profile.section.teams"].firstMatch
+        XCTAssertTrue(archivedTeamsTitle.waitForExistence(timeout: UITestTimeout.standard), "Archived team section should appear in person's team history")
+
         let archivedTeamRow = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
         XCTAssertTrue(archivedTeamRow.exists, "Archived team should be visible in person's team history")
     }
-
 }

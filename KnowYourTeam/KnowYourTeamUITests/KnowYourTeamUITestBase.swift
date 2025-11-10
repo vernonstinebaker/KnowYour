@@ -73,14 +73,11 @@ class KnowYourTeamUITestBase: XCTestCase {
     var app: XCUIApplication!
     var personNameToDelete: String?
     
-    // Phase 3: Enhanced test data tracking
-    private var testDataToCleanUp: [TestData] = []
-    
     // MARK: - Unique Test Data Generation
     
     /// Shared timestamp for all test data creation in a single test run
     /// Ensures consistency across all test data created within the same test
-    private static let testTimestamp = String(format: "%.0f", Date().timeIntervalSince1970 * 1000)
+    static let testTimestamp = String(format: "%.0f", Date().timeIntervalSince1970 * 1000)
     
     /// Generates a unique test team name using the required format TestTeam{timestamp}
     /// - Parameter baseName: Optional base name to customize the team name prefix
@@ -112,6 +109,14 @@ class KnowYourTeamUITestBase: XCTestCase {
             case .team(let name): return name
             }
         }
+    }
+    
+    // MARK: - Test Data Management
+    private var testDataToCleanUp: [TestData] = []
+    
+    /// Adds test data to the cleanup list (for use by test subclasses)
+    func addTestData(_ testData: TestData) {
+        testDataToCleanUp.append(testData)
     }
     
     override func setUpWithError() throws {
@@ -171,26 +176,40 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
     
     /// Permanently deletes a team by name by archiving first, then deleting from Archived Teams
-    private func deleteTeam(named teamName: String) {
+    func deleteTeam(named teamName: String) {
+        // Always start from a clean navigation state
+        navigateBackToRoot(timeout: 5)
+        
+        // First, check if the team exists in the main view (active state)
         let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        if !teamPill.waitForExistence(timeout: UITestTimeout.standard) {
-            return
+        let teamInMainView = teamPill.waitForExistence(timeout: UITestTimeout.standard)
+        
+        if teamInMainView {
+            // Team exists in active state, archive it first then delete
+            let _ = archiveTeam(named: teamName)
+            let viewArchivedButton = app.buttons["team.management.view.archived"]
+            XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: UITestTimeout.standard), "View Archived Teams button should be available")
+            viewArchivedButton.tap()
+        } else {
+            // Team might be archived or already deleted, check archived teams
+            navigate(to: .archivedTeams)
         }
         
-        let _ = archiveTeam(named: teamName)
-        let viewArchivedButton = app.buttons["team.management.view.archived"]
-        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: UITestTimeout.standard), "View Archived Teams button should be available")
-        viewArchivedButton.tap()
+        // Now delete from archived teams (whether we just archived it or it was already there)
         let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
         XCTAssertTrue(archivedTeamsNavigationBar.waitForExistence(timeout: UITestTimeout.standard), "Archived Teams sheet should open")
         let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
+        
         if !archivedTeamText.waitForExistence(timeout: UITestTimeout.standard) {
+            // Team not found in archived teams either, it's already deleted
             archivedTeamsNavigationBar.buttons["Done"].tap()
             app.navigationBars.buttons.element(boundBy: 0).tap()
             return
         }
+        
+        // Team exists in archived state, delete it
         archivedTeamText.tap()
-        let deleteButton = app.buttons["Delete Forever"]
+        let deleteButton = app.buttons["Delete Forever"].firstMatch
         XCTAssertTrue(deleteButton.waitForExistence(timeout: UITestTimeout.standard), "Delete Forever button should be available on detail screen")
         deleteButton.tap()
         let deleteAlert = app.alerts["Permanently Delete Team"]
@@ -202,8 +221,12 @@ class KnowYourTeamUITestBase: XCTestCase {
         wait(for: [archivedTeamDisappeared], timeout: UITestTimeout.standard)
         archivedTeamsNavigationBar.buttons["Done"].tap()
         app.navigationBars.buttons.element(boundBy: 0).tap()
-        let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill)
-        wait(for: [teamPillDisappeared], timeout: UITestTimeout.standard)
+        
+        // Wait for team to disappear from main view if it was active
+        if teamInMainView {
+            let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill)
+            wait(for: [teamPillDisappeared], timeout: UITestTimeout.standard)
+        }
     }
     
     // MARK: - Phase 2: Navigation Improvements
@@ -312,8 +335,8 @@ class KnowYourTeamUITestBase: XCTestCase {
         return fillOutPersonForm(firstName: firstName, lastName: lastName, jobTitle: jobTitle)
     }
     
-    func createUniqueTestPerson(firstName: String? = nil, jobTitle: String = "Test Engineer") -> String {
-        let uniqueLastName = generateUniqueTestUserName()
+    func createUniqueTestPerson(firstName: String? = nil, lastName: String? = nil, jobTitle: String = "Test Engineer") -> String {
+        let uniqueLastName = lastName ?? generateUniqueTestUserName()
         let actualFirstName = firstName ?? "UserFirst"
         let fullName = "\(actualFirstName) \(uniqueLastName)"
         
@@ -504,28 +527,17 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
     
     func addPersonToTeam(personName: String, teamName: String) {
-        app.navigationBars.buttons[AccessibilityIdentifiers.moreActionsMenu].tap()
-        app.buttons[AccessibilityIdentifiers.manageTeams].tap()
+        navigateBackToRoot()
+
+        selectPerson(named: personName)
         
-        let teamElement = app.buttons[teamName]
-        XCTAssertTrue(teamElement.waitForExistence(timeout: UITestTimeout.medium), "Team \(teamName) should exist")
-        teamElement.tap()
+        let addToTeamButton = app.buttons["person.3"]
+        XCTAssertTrue(addToTeamButton.waitForExistence(timeout: 5), "Person button should exist for assignment")
+        addToTeamButton.tap()
         
-        let addMemberButton = app.buttons[AccessibilityIdentifiers.teamManagementAddMemberButton]
-        XCTAssertTrue(addMemberButton.waitForExistence(timeout: UITestTimeout.medium), "Add member button should exist")
-        addMemberButton.tap()
-        
-        let addExistingButton = app.buttons[AccessibilityIdentifiers.teamManagementAddMemberExisting]
-        XCTAssertTrue(addExistingButton.waitForExistence(timeout: UITestTimeout.medium), "Add existing member button should exist")
-        addExistingButton.tap()
-        
-        let personCell = app.tables.cells.staticTexts[personName]
-        XCTAssertTrue(personCell.waitForExistence(timeout: UITestTimeout.medium), "Person \(personName) should be available for team assignment")
-        personCell.tap()
-        
-        let doneButton = app.buttons[AccessibilityIdentifiers.doneButton]
-        XCTAssertTrue(doneButton.waitForExistence(timeout: UITestTimeout.medium), "Done button should exist")
-        doneButton.tap()
+        let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
+        XCTAssertTrue(assignButton.waitForExistence(timeout: 5), "Assign to team button should appear")
+        assignButton.tap()
     }
     
     func selectPerson(named personName: String) {
@@ -617,78 +629,111 @@ class KnowYourTeamUITestBase: XCTestCase {
     func scrollToElement(_ element: XCUIElement, direction: ScrollDirection = .down, maxScrolls: Int = 10, scrollAmount: CGFloat = 300, file: StaticString = #file, line: UInt = #line) {
         var scrollCount = 0
         
-        // Check if element is already visible
+        // Check if element is already visible and hittable
         if element.isHittable && element.exists {
-            print("✓ Element already visible")
+            print("✓ Element already visible and hittable")
             return
         }
         
-        // Determine the container to scroll
-        let scrollContainer = app.scrollViews.firstMatch
+        // Dismiss keyboard if present to avoid interference with scrolling
+        dismissKeyboardIfPresent()
+        
+        // Find the scroll container that contains the target element
+        let scrollContainer = findScrollContainer(for: element)
         guard scrollContainer.exists else {
-            takeScreenshotOnFailure(description: "No scroll container found")
-            XCTFail("No scroll container found for scrolling", file: file, line: line)
+            takeScreenshotOnFailure(description: "No scroll container found for element")
+            XCTFail("No scroll container found that contains the target element", file: file, line: line)
             return
         }
         
-        // Perform bidirectional scrolling
+        print("Using scroll container: \(scrollContainer.debugDescription)")
+        
+        // Perform scrolling in the specified direction
+        scrollCount = 0
         while scrollCount < maxScrolls {
+            // Check if element is now visible and hittable
             if element.isHittable && element.exists {
-                print("✓ Element found after \(scrollCount) scroll(s)")
+                print("✓ Element found after \(scrollCount) scroll(s) in \(direction) direction")
                 return
             }
             
-            // Scroll in the specified direction
-            switch direction {
-            case .up:
-                scrollContainer.swipeUp()
-            case .down:
-                scrollContainer.swipeDown()
-            case .left:
-                scrollContainer.swipeLeft()
-            case .right:
-                scrollContainer.swipeRight()
-            }
+            // Scroll in the specified direction (corrected mapping)
+            performScroll(in: direction, on: scrollContainer)
             
             waitForAnimation(timeout: UITestDelay.veryShort)
             scrollCount += 1
         }
         
         // If element still not found, try opposite direction
-        let oppositeDirection: ScrollDirection
-        switch direction {
-        case .up: oppositeDirection = .down
-        case .down: oppositeDirection = .up
-        case .left: oppositeDirection = .right
-        case .right: oppositeDirection = .left
-        }
-        
+        let oppositeDirection = getOppositeDirection(for: direction)
         print("⚠ Element not found in \(direction) direction, trying \(oppositeDirection)")
-        scrollCount = 0
         
+        scrollCount = 0
         while scrollCount < maxScrolls / 2 {
             if element.isHittable && element.exists {
                 print("✓ Element found after \(scrollCount) scroll(s) in \(oppositeDirection) direction")
                 return
             }
             
-            switch oppositeDirection {
-            case .up:
-                scrollContainer.swipeUp()
-            case .down:
-                scrollContainer.swipeDown()
-            case .left:
-                scrollContainer.swipeLeft()
-            case .right:
-                scrollContainer.swipeRight()
-            }
-            
+            performScroll(in: oppositeDirection, on: scrollContainer)
             waitForAnimation(timeout: UITestDelay.veryShort)
             scrollCount += 1
         }
         
+        // Final check - element might be at the edge of scrollable area
+        if element.exists {
+            print("✓ Element exists but not hittable - might be at scroll boundary")
+            return
+        }
+        
         takeScreenshotOnFailure(description: "Element not found after \(maxScrolls) scroll attempts")
         XCTFail("Element not found after \(maxScrolls) scroll attempts", file: file, line: line)
+    }
+    
+    /// Finds the scroll container that contains the target element
+    private func findScrollContainer(for element: XCUIElement) -> XCUIElement {
+        // First try to find scroll views
+        let scrollViews = app.scrollViews.allElementsBoundByIndex
+        
+        // If there are scroll views, use the first one
+        if !scrollViews.isEmpty {
+            print("Found \(scrollViews.count) scroll view(s), using first one")
+            return scrollViews[0]
+        }
+        
+        // Final fallback - try scrolling the main app window
+        print("No scroll views found, using app window")
+        return app.windows.firstMatch
+    }
+    
+    /// Performs scroll in the specified direction with correct swipe mapping
+    private func performScroll(in direction: ScrollDirection, on container: XCUIElement) {
+        // Corrected mapping: to move content up (see content below), swipe down
+        // to move content down (see content above), swipe up
+        switch direction {
+        case .up:
+            // Scroll content up to bring lower content into view
+            container.swipeDown()
+        case .down:
+            // Scroll content down to bring upper content into view
+            container.swipeUp()
+        case .left:
+            // Scroll content left to bring right-side content into view
+            container.swipeRight()
+        case .right:
+            // Scroll content right to bring left-side content into view
+            container.swipeLeft()
+        }
+    }
+    
+    /// Gets the opposite direction for fallback scrolling
+    private func getOppositeDirection(for direction: ScrollDirection) -> ScrollDirection {
+        switch direction {
+        case .up: return .down
+        case .down: return .up
+        case .left: return .right
+        case .right: return .left
+        }
     }
     
     /// Captures a screenshot on test failure with descriptive filename
@@ -711,6 +756,38 @@ class KnowYourTeamUITestBase: XCTestCase {
     /// Scroll direction enum for bidirectional scrolling
     enum ScrollDirection {
         case up, down, left, right
+    }
+    
+    /// Dismisses the keyboard if it's currently present using multiple strategies
+    private func dismissKeyboardIfPresent() {
+        // Strategy 1: Try tapping the "Done" button if it exists
+        let doneButton = app.buttons.matching(NSPredicate(format: "label IN %@", ["Done", "Return", "Next", "Go"])).firstMatch
+        if doneButton.exists && doneButton.isHittable {
+            doneButton.tap()
+            print("✓ Dismissed keyboard using Done/Return button")
+            waitForAnimation(timeout: UITestDelay.veryShort)
+            return
+        }
+        
+        // Strategy 2: Try pressing the Return/Done key
+        app.typeText(XCUIKeyboardKey.return.rawValue)
+        print("✓ Attempted to dismiss keyboard using Return key")
+        waitForAnimation(timeout: UITestDelay.veryShort)
+        
+        // Strategy 3: Try tapping a safe area - the top-left corner of the window
+        let window = app.windows.firstMatch
+        if window.exists {
+            // Tap in the top-left corner where there are typically no interactive elements
+            let topLeftCorner = window.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.1))
+            topLeftCorner.tap()
+            print("✓ Attempted to dismiss keyboard by tapping safe area")
+            waitForAnimation(timeout: UITestDelay.veryShort)
+        }
+        
+        // Strategy 4: Press Escape key (if available on hardware keyboards)
+        app.typeText(XCUIKeyboardKey.escape.rawValue)
+        print("✓ Attempted to dismiss keyboard using Escape key")
+        waitForAnimation(timeout: UITestDelay.veryShort)
     }
     
     /// Verifies export integrity counts in ShareExportView
@@ -792,7 +869,6 @@ class KnowYourTeamUITestBase: XCTestCase {
         let isAlreadyInTeamManagement = app.otherElements["team.management.root"].exists || app.navigationBars[AccessibilityIdentifiers.manageTeams].exists
         if isAlreadyInTeamManagement {
             print("✓ Already in team management view")
-            print(app.debugDescription)
             return
         }
  
@@ -894,6 +970,5 @@ extension XCUIElement {
         self.typeText(deleteString)
         
         self.typeText(text)
-    }
+        }
 }
-

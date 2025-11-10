@@ -32,8 +32,14 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
         // Verify archived membership exists
         navigate(to: .teamGrid)
+        let allTeamsButton = app.buttons["All Teams"]
+        XCTAssertTrue(allTeamsButton.waitForExistence(timeout: 5))
+        allTeamsButton.tap()
         navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
+        
+        let activeRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.current.row.'")).firstMatch
+        XCTAssertTrue(activeRow.waitForExistence(timeout: 5), "Should have an active team row after being assigned.")
 
         let archivedRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.archived.row.'")).firstMatch
         XCTAssertTrue(archivedRow.waitForExistence(timeout: 5), "Should have an archived team row after being removed.")

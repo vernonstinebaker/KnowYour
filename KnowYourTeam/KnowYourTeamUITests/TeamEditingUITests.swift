@@ -147,6 +147,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
 
         teamNameField.clearAndEnterText(text: newTeamName)
 
+        scrollToElement(editButton)
         editButton.tap() // Exit edit mode
 
         // Verify the new name is displayed

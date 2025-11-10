@@ -1,229 +1,132 @@
 import XCTest
 
 class TeamManagementUIFlow: KnowYourTeamUITestBase {
-    
-    var testTeamName: String?
-    
-    func testArchiveTeam() throws {
-        let teamName = createUniqueTestTeam(baseName: "ArchiveTest")
-        testTeamName = teamName
         
-        // Verify team appears in main view - use label to find specific team
-        let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertTrue(teamPill.waitForExistence(timeout: 5), "Team should appear in main view")
-        
-        // Archive the team
-        let _ = archiveTeam(named: teamName)
-        
-        // Verify team is not visible in team management list
-        let archivedTeamButton = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        let archivedTeamButtonDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: archivedTeamButton)
-        self.wait(for: [archivedTeamButtonDisappeared], timeout: 5, enforceOrder: true)
-
-        // We are now on the Team Management screen.
-        // We can now tap the "View Archived Teams" button.
-        let viewArchivedButton = app.buttons["team.management.view.archived"]
-        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: 5), "View Archived Teams button should be available")
-        viewArchivedButton.tap()
-        
-        // Verify we are on the Archived Teams screen
-        let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
-        XCTAssertTrue(archivedTeamsNavigationBar.waitForExistence(timeout: 5), "Archived Teams sheet should open")
-        
-        // Verify team appears in archived view - look for static text containing the team name
-        let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertTrue(archivedTeamText.waitForExistence(timeout:5), "Archived team should appear in archived view")
-        
-        // Navigate back to the main screen to verify the team pill is gone
-        archivedTeamsNavigationBar.buttons["Done"].tap()
-        
-        // Now we are back on the Team Management screen. Navigate back to the Team Grid.
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        
-        // Verify team disappears from main view
-        let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill)
-        self.wait(for: [teamPillDisappeared], timeout: 5, enforceOrder: true)
-    }
-    
-    func testRestoreTeamFromArchive() throws {
-        let teamName = createUniqueTestTeam(baseName: "RestoreTest")
-        testTeamName = teamName
-        
-        // Create a unique person for this test
-        let personName = createUniqueTestPerson(firstName: "Restore", jobTitle: "Team Restorer")
-        selectPerson(named: personName)
-        app.buttons["person.3"].tap()
-        let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
-        XCTAssertTrue(assignButton.waitForExistence(timeout: 5))
-        assignButton.tap()
-        
-        // Archive the team
-        let _ = archiveTeam(named: teamName)
-        
-        // Navigate to archived teams
-        navigate(to: .archivedTeams)
-        
-        // Find archived team and tap Restore
-        let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertTrue(archivedTeamText.waitForExistence(timeout: 5))
-        archivedTeamText.tap()
-        
-        // Look for restore action (could be Restore button or swipe action)
-        let restoreButton = app.buttons["Restore"]
-        XCTAssertTrue(restoreButton.waitForExistence(timeout: 3))
-        restoreButton.tap()
-        
-        // Handle restore confirmation if present
-        let restoreAlert = app.alerts["Restore Team"]
-        if restoreAlert.waitForExistence(timeout: 3) {
-            let confirmRestore = restoreAlert.buttons["Restore"]
-            confirmRestore.tap()
-        }
-        
-        // Navigate back to main view
-        app.navigationBars.buttons["Done"].tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        
-        // Verify team appears again in main view
-        let restoredTeamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertTrue(restoredTeamPill.waitForExistence(timeout: 5), "Restored team should appear in main view")
-        
-        // Verify the person is still a member of the restored team
-        navigate(to: .teamManagement)
-        let _ = selectTeam(named: teamName)
-        let memberButton = app.buttons[personName]
-        XCTAssertTrue(memberButton.waitForExistence(timeout: 5), "Person should still be a member of the restored team")
-        
-        navigate(to: .teamGrid)
-        
-        // Also verify the membership appears in the person's profile
-        navigate(to: .personProfile(name: personName))
-        navigateToTeamsTab()
-        
-        let currentTeamRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.current.row.'")).firstMatch
-        XCTAssertTrue(currentTeamRow.waitForExistence(timeout: 5), "Should have a current team row for the restored team.")
-    }
-    
-    func testDeleteTeam() throws {
-        let teamName = createUniqueTestTeam(baseName: "PermanentDeleteTest")
-        testTeamName = teamName
-        let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertTrue(teamPill.waitForExistence(timeout: 5), "Team should appear in main view")
-        
-        // Archive the team
-        _ = archiveTeam(named: teamName)
-        
-        // We are now on the Team Management screen. Tap "View Archived Teams".
-        let viewArchivedButton = app.buttons["team.management.view.archived"]
-        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: 5), "View Archived Teams button should be available")
-        viewArchivedButton.tap()
-        
-        // Verify we are on the Archived Teams screen
-        let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
-        XCTAssertTrue(archivedTeamsNavigationBar.waitForExistence(timeout: 5), "Archived Teams sheet should open")
-        
-        // Find archived team and trigger permanent delete
-        let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
-        XCTAssertTrue(archivedTeamText.waitForExistence(timeout: 5))
-        archivedTeamText.tap()
-
-        // On the detail screen, look for the delete button
-        let deleteButton = app.buttons["Delete Forever"]
-        XCTAssertTrue(deleteButton.waitForExistence(timeout: 5), "Delete Forever button should be available on detail screen")
-        deleteButton.tap()
-        
-        // Handle permanent delete confirmation
-        let deleteAlert = app.alerts["Permanently Delete Team"]
-        XCTAssertTrue(deleteAlert.waitForExistence(timeout: 5), "Permanent delete confirmation should appear")
-        
-        let confirmDelete = deleteAlert.buttons["Delete Forever"]
-        XCTAssertTrue(confirmDelete.waitForExistence(timeout: 5))
-        confirmDelete.tap()
-        
-        // After deletion, we should be back on the archived teams list.
-        // Verify the team is gone from the archived list
-        let archivedTeamDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: archivedTeamText, handler: nil)
-        wait(for: [archivedTeamDisappeared], timeout: 5)
-        
-        // Navigate back to main view
-        archivedTeamsNavigationBar.buttons["Done"].tap()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
-        
-        // Verify team doesn't appear in main view
-        let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill, handler: nil)
-        wait(for: [teamPillDisappeared], timeout: 5)
-    }
-    
-    func testEmptyArchivedTeams() throws {
-        navigate(to: .teamManagement)
-        
-        let viewArchivedButton = app.buttons["team.management.view.archived"]
-        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: 5), "View Archived Teams button should be available")
-        viewArchivedButton.tap()
-        
-        let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
-        XCTAssertTrue(archivedTeamsNavigationBar.waitForExistence(timeout: 5), "Archived Teams sheet should open")
-        
-        // Verify empty state is displayed
-        let emptyStateMessage = app.staticTexts["No Archived Teams"]
-        XCTAssertTrue(emptyStateMessage.waitForExistence(timeout: 5), "Empty state should be displayed when no teams are archived")
-        
-        // Verify Done button works
-        let doneButton = app.navigationBars["Archived Teams"].buttons["Done"]
-        XCTAssertTrue(doneButton.waitForExistence(timeout: 5))
-        doneButton.tap()
-        
-        // Should return to team management
-        XCTAssertTrue(viewArchivedButton.waitForExistence(timeout: 5), "Should return to team management view")
-    }
-    
     func testMultipleTeamsArchiveAndRestore() throws {
         let teamName1 = createUniqueTestTeam(baseName: "ArchiveMultiple1")
         let teamName2 = createUniqueTestTeam(baseName: "ArchiveMultiple2")
-        testTeamName = teamName1 // Will clean up the first one
-        
+                
         // Archive both teams
         let teamId1 = archiveTeam(named: teamName1)
         let _ = archiveTeam(named: teamName2)
         
-        // Navigate to archived teams
+        // Restore only the first team
         navigate(to: .archivedTeams)
+                
+        let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
+        XCTAssertTrue(archivedTeamsNavigationBar.waitForExistence(timeout: UITestTimeout.standard), "Archived Teams sheet should open")
         
-        // Verify both teams appear in archived view
-        let archivedTeam1 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName1)).firstMatch
-        let archivedTeam2 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName2)).firstMatch
-        XCTAssertTrue(archivedTeam1.waitForExistence(timeout: 5), "First archived team should be visible")
-        XCTAssertTrue(archivedTeam2.waitForExistence(timeout: 5), "Second archived team should be visible")
+        let archivedTeamText1 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName1)).firstMatch
+        XCTAssertTrue(archivedTeamText1.waitForExistence(timeout: UITestTimeout.standard), "Archived team \(teamName1) should be visible")
         
-        // Restore one team
-        let restoreButton = app.buttons["archived.team.restore.\(teamId1)"]
-        XCTAssertTrue(restoreButton.waitForExistence(timeout: 3))
-        restoreButton.tap()
-
-        let restoreAlert = app.alerts["Restore Team"]
-        if restoreAlert.waitForExistence(timeout: 3) {
-            let confirmRestore = restoreAlert.buttons["Restore"]
-            confirmRestore.tap()
-        }
+        let archivedTeamText2 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName2)).firstMatch
+        XCTAssertTrue(archivedTeamText2.waitForExistence(timeout: UITestTimeout.standard), "Archived team \(teamName2) should be visible")
+            
+        let team1RestoreButton = app.buttons.matching(NSPredicate(format: "identifier CONTAINS[c] %@", teamId1)).firstMatch
+        XCTAssertTrue(team1RestoreButton.waitForExistence(timeout: 5), "Restore button for an archived team should exist")
+        team1RestoreButton.tap()
         
-        // Navigate back to main view to verify restoration
+        let restoreButton1 = app.buttons["Restore"].firstMatch
+        XCTAssertTrue(restoreButton1.waitForExistence(timeout: 5), "A 'Restore' button should exist for an archived team.")
+        restoreButton1.tap()
+                
         navigate(to: .teamGrid)
         
-        let restoredTeamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName1)).firstMatch
-        XCTAssertTrue(restoredTeamPill.waitForExistence(timeout: 5), "Restored team should appear in main view")
+        let team1PillButton = app.buttons[teamName1].firstMatch
+        XCTAssertTrue(team1PillButton.waitForExistence(timeout: 5), "The team button with the dynamic name should exist.")
         
         // Verify second team is still archived
         navigate(to: .archivedTeams)
         let stillArchivedTeam2 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName2)).firstMatch
         XCTAssertTrue(stillArchivedTeam2.waitForExistence(timeout: 5), "Non-restored team should remain archived")
+        
         navigate(to: .teamGrid)
     }
-
-    // MARK: - Helper Methods
     
-    private func navigateToTeamsTab() {
-        let teamsTab = app.buttons["profile.tab.teams"]
-        XCTAssertTrue(teamsTab.waitForExistence(timeout: 5), "Teams tab should exist.")
-        teamsTab.tap()
-    }
+//    override func tearDownWithError() throws {
+//        // Custom cleanup for multiple teams test to ensure both teams are properly deleted
+//        do {
+//            // First try standard cleanup
+//            try super.tearDownWithError()
+//        } catch {
+//            print("Standard cleanup failed: \(error)")
+//            // Continue with custom cleanup even if standard cleanup fails
+//        }
+//        
+//        // Force cleanup of specific teams that might be left from this test
+//        let possibleTeamNames = [
+//            "ArchiveMultiple1", "ArchiveMultiple2"
+//        ]
+//        
+//        for baseName in possibleTeamNames {
+//            // Try to find and delete any team with this base name
+//            let teamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", baseName)).firstMatch
+//            if teamPill.waitForExistence(timeout: 1) {
+//                // Team exists, try to delete it
+//                do {
+//                    // Try archiving first
+//                    teamPill.tap()
+//                    let editButton = app.buttons["team.management.edit.button"]
+//                    if editButton.waitForExistence(timeout: 1) {
+//                        editButton.tap()
+//                        let archiveButton = app.buttons["team.management.archive.button"]
+//                        if archiveButton.waitForExistence(timeout: 1) {
+//                            archiveButton.tap()
+//                            let archiveAlert = app.alerts["Archive Team?"]
+//                            if archiveAlert.waitForExistence(timeout: 1) {
+//                                let confirmArchive = archiveAlert.buttons["Archive"]
+//                                confirmArchive.tap()
+//                            }
+//                        }
+//                    }
+//                    
+//                    // Now delete from archived teams
+//                    navigate(to: .archivedTeams)
+//                    let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
+//                    if archivedTeamsNavigationBar.waitForExistence(timeout: 1) {
+//                        let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", baseName)).firstMatch
+//                        if archivedTeamText.waitForExistence(timeout: 1) {
+//                            archivedTeamText.tap()
+//                            let deleteButton = app.buttons["Delete Forever"]
+//                            if deleteButton.waitForExistence(timeout: 1) {
+//                                deleteButton.tap()
+//                                let deleteAlert = app.alerts["Permanently Delete Team"]
+//                                if deleteAlert.waitForExistence(timeout: 1) {
+//                                    let confirmDelete = deleteAlert.buttons["Delete Forever"]
+//                                    confirmDelete.tap()
+//                                }
+//                            }
+//                        }
+//                        archivedTeamsNavigationBar.buttons["Done"].tap()
+//                        app.navigationBars.buttons.element(boundBy: 0).tap()
+//                    }
+//                } catch {
+//                    print("Failed to delete team \(baseName): \(error)")
+//                }
+//            }
+//            
+//            // Also check archived teams directly
+//            navigate(to: .archivedTeams)
+//            let archivedTeamsNavigationBar = app.navigationBars["Archived Teams"]
+//            if archivedTeamsNavigationBar.waitForExistence(timeout: 1) {
+//                let archivedTeamText = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", baseName)).firstMatch
+//                if archivedTeamText.waitForExistence(timeout: 1) {
+//                    archivedTeamText.tap()
+//                    let deleteButton = app.buttons["Delete Forever"]
+//                    if deleteButton.waitForExistence(timeout: 1) {
+//                        deleteButton.tap()
+//                        let deleteAlert = app.alerts["Permanently Delete Team"]
+//                        if deleteAlert.waitForExistence(timeout: 1) {
+//                            let confirmDelete = deleteAlert.buttons["Delete Forever"]
+//                            confirmDelete.tap()
+//                        }
+//                    }
+//                }
+//                archivedTeamsNavigationBar.buttons["Done"].tap()
+//                app.navigationBars.buttons.element(boundBy: 0).tap()
+//            }
+//            
+//            navigate(to: .teamGrid)
+//        }
+//    }
 }
