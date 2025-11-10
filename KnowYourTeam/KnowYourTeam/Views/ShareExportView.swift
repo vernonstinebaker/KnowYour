@@ -105,7 +105,7 @@ struct ShareExportView: View {
                         .disabled(export == nil || isBuilding)
                         .accessibilityIdentifier("share.export.share.button")
                     } else {
-                        Button("Share") { share() }
+                        Button("Share") { Task { await share() } }
                             .disabled(true)
                             .accessibilityIdentifier("share.export.share.button")
                     }
@@ -169,8 +169,10 @@ struct ShareExportView: View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle("Include App Settings", isOn: $includeSettings)
                 .accessibilityIdentifier("share.export.settings.include")
+                .accessibilityLabel("Include App Settings")
             Toggle("Pretty Print JSON", isOn: $prettyPrint)
                 .accessibilityIdentifier("share.export.settings.pretty")
+                .accessibilityLabel("Pretty Print JSON")
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.export.settings.section")
@@ -212,22 +214,38 @@ struct ShareExportView: View {
     private var actionButtons: some View {
         HStack {
             Spacer()
-            if let shareContent = shareContent, let url = shareContent.fileURL {
-                ShareLink(
-                    item: url,
-                    subject: Text("KnowYourTeam Data Export"),
-                    message: Text(shareContent.text),
-                    preview: SharePreview("KnowYourTeam Export", icon: Image(systemName: "doc.text"))
-                ) {
-                    Label("Share", systemImage: "square.and.arrow.up")
-                }
-                .disabled(export == nil || isBuilding)
-                .accessibilityIdentifier("share.export.share.button")
-            } else {
-                Button("Share") { share() }
-                    .disabled(true)
+            if let shareContent = shareContent {
+                if let url = shareContent.fileURL {
+                    ShareLink(
+                        item: url,
+                        subject: Text("KnowYourTeam Data Export"),
+                        message: Text(shareContent.text),
+                        preview: SharePreview("KnowYourTeam Export", icon: Image(systemName: "doc.text"))
+                    ) {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(export == nil || isBuilding)
                     .accessibilityIdentifier("share.export.share.button")
-            }
+                } else {
+                    ShareLink(
+                        item: shareContent.text,
+                        subject: Text("KnowYourTeam Data Export"),
+                        message: Text(shareContent.text),
+                        preview: SharePreview("KnowYourTeam Export", icon: Image(systemName: "doc.text"))
+                    ) {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                    }
+                    .disabled(export == nil || isBuilding)
+                    .accessibilityIdentifier("share.export.share.button")
+                }
+            } else {
+                                        Button("Share") {
+                                            Task {
+                                                await share()
+                                            }
+                                        }
+                                        .disabled(true)
+                                        .accessibilityIdentifier("share.export.share.button")            }
         }
     }
     
@@ -244,18 +262,24 @@ struct ShareExportView: View {
             }
             let built = try await dataExportService.buildExport(options: options)
             export = built
-            share() // Prepare share content
+            await share() // Prepare share content
         } catch {
             errorMessage = error.localizedDescription
         }
     }
     
-    private func share() {
+    private func share() async {
         guard let export else { return }
         do {
             let content = try dataExportService.createShareContent(export: export, useTemporaryFile: true, prettyPrinted: prettyPrint)
-            shareContent = content
-        } catch { errorMessage = error.localizedDescription }
+            await MainActor.run {
+                shareContent = content
+            }
+        } catch {
+            await MainActor.run {
+                errorMessage = error.localizedDescription
+            }
+        }
     }
     
     private func dismissIfPresented() {

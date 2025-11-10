@@ -207,9 +207,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         }
         
         // Navigate back to main view to verify restoration
-        app.navigationBars.buttons["Done"].tap()
-        waitForAnimation()
-        app.navigationBars.buttons.element(boundBy: 0).tap()
+        navigate(to: .teamGrid)
         
         let restoredTeamPill = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", teamName1)).firstMatch
         XCTAssertTrue(restoredTeamPill.waitForExistence(timeout: 5), "Restored team should appear in main view")
@@ -218,6 +216,7 @@ class TeamManagementUIFlow: KnowYourTeamUITestBase {
         navigate(to: .archivedTeams)
         let stillArchivedTeam2 = app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName2)).firstMatch
         XCTAssertTrue(stillArchivedTeam2.waitForExistence(timeout: 5), "Non-restored team should remain archived")
+        navigate(to: .teamGrid)
     }
 
     // MARK: - Helper Methods

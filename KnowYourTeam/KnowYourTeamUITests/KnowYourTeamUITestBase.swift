@@ -66,9 +66,6 @@ struct AccessibilityIdentifiers {
     // Archive
     static let archiveTeamAlert = "Archive Team?"
     static let archiveButton = "Archive"
-    
-    // Person Cards
-    static let johnDoePersonCard = "person.John.Doe"
 }
 
 class KnowYourTeamUITestBase: XCTestCase {
@@ -171,7 +168,6 @@ class KnowYourTeamUITestBase: XCTestCase {
         let confirmDeleteButton = app.alerts[AccessibilityIdentifiers.deleteSelectedAlert].buttons[AccessibilityIdentifiers.deleteButton]
         XCTAssertTrue(confirmDeleteButton.waitForExistence(timeout: UITestTimeout.standard), "Delete confirmation button should exist")
         confirmDeleteButton.tap()
-        waitForAnimation(timeout: UITestDelay.short)
     }
     
     /// Permanently deletes a team by name by archiving first, then deleting from Archived Teams
@@ -268,6 +264,14 @@ class KnowYourTeamUITestBase: XCTestCase {
                 return
             }
             
+            // Look for a "Done" button to dismiss sheets
+            let doneButton = app.buttons["Done"].firstMatch
+            if doneButton.exists && doneButton.isHittable {
+                doneButton.tap()
+                waitForAnimation(timeout: UITestDelay.veryShort)
+                continue // Continue the loop to check if we're at root
+            }
+            
             // Look for back button
             let backButton = app.navigationBars.buttons.firstMatch
             if backButton.exists && backButton.isHittable {
@@ -278,7 +282,9 @@ class KnowYourTeamUITestBase: XCTestCase {
             }
         }
         
-        XCTFail("Failed to navigate back to root within \(timeout) seconds")
+        if !app.otherElements[AccessibilityIdentifiers.teamGrid].waitForExistence(timeout: UITestTimeout.short) {
+            XCTFail("Failed to navigate back to root within \(timeout) seconds")
+        }
     }
     
     /// Helper to open settings
@@ -447,14 +453,8 @@ class KnowYourTeamUITestBase: XCTestCase {
         
         // Ensure a person with unique name exists
         let uniquePersonName = createUniqueTestPerson(firstName: "John", jobTitle: "Software Engineer")
-        
-        // Update the static identifier for backward compatibility
-        let johnDoeCard = app.buttons[AccessibilityIdentifiers.johnDoePersonCard]
-        if !johnDoeCard.waitForExistence(timeout: UITestTimeout.standard) {
-            // Person already created with unique name, check for existence
-            let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", uniquePersonName)).firstMatch
-            XCTAssertTrue(personCard.waitForExistence(timeout: UITestTimeout.standard), "Created person should exist")
-        }
+        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", uniquePersonName)).firstMatch
+        XCTAssertTrue(personCard.waitForExistence(timeout: UITestTimeout.standard), "Created person should exist")
     }
     
     // MARK: - Team Management Helper Methods

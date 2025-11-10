@@ -4,6 +4,7 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
     
     func testExportThenImportMerge() throws {
         let _ = createUniqueTestPerson()
+        let _ = createUniqueTestTeam()
         navigate(to: .shareExport)
         verifyExportCounts(people: 1, teams: 1)
         let shareButton = app.buttons["share.export.share.button"].firstMatch

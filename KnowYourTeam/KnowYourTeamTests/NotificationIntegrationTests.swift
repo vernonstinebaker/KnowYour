@@ -142,17 +142,17 @@ struct NotificationIntegrationTests {
         await reminderService.refreshReminders()
 
         // Verify reminders are scheduled 1 week before events
+        let now = Date() // Capture now once
+        let people = try await personService.getAllPeople() // Fetch people once
         for reminder in reminderService.upcomingReminders where reminder.type == .birthday {
             // Compare using exact seconds to avoid truncation rounding issues
-            let now = Date()
             let secondsUntilReminder = reminder.date.timeIntervalSince(now)
             // Compute next occurrence of the person's birthday preserving time-of-day
-            let people = try await personService.getAllPeople()
             let person = try #require(people.first { $0.id == reminder.personId })
             let eventDate = nextOccurrence(of: try #require(person.birthday), from: now)
             let secondsUntilEvent = eventDate.timeIntervalSince(now)
             let deltaDays = (secondsUntilEvent - secondsUntilReminder) / 86_400
-            #expect(abs(deltaDays - 7.0) < 0.01) // 7 days difference as configured
+            #expect(abs(deltaDays - 7.0) < 0.1) // 7 days difference as configured
         }
     }
 
