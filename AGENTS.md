@@ -50,18 +50,42 @@ The KnowYour ecosystem is designed with a modular architecture to support future
 ### Building the Project
 
 1. **Prerequisites**:
-   - Xcode 15.0 or later
+   - Xcode 16.0 or later (required for iOS 26 SDK)
    - macOS 14.0 or later for development
-   - iOS 16.0 or later for testing
+   - iOS 26.0 Simulator for testing
 
 ### Running Tests
 
+**Primary Testing Platform**: iOS Simulator (iPhone 17 Pro Max, iOS 26.0)
+
 **Command Line**:
-   ```
+   ```bash
+   # Run all tests on iOS Simulator
    xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0'
+   
+   # Run specific test class
+   xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0' -only-testing:KnowYourTeamUITests/AddPersonFlowUITests
+   
+   # Build without running tests
+   xcodebuild build -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0'
    ```
 
-**Note**: Unless there's a specific reason to do otherwise, use the iOS simulator (iPhone 17 Pro Max, iOS 26) for testing.
+**Finding Available Simulators**:
+   ```bash
+   # List all available simulators and their OS versions
+   xcrun simctl list devices --json
+   
+   # Show build destinations for the project
+   xcodebuild -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -showdestinations
+   ```
+
+**UI Test Base Class**: All UI tests should inherit from `KnowYourTeamUITestBase` which provides:
+- Automatic app launching with proper test flags (`-UITesting`, `-inMemory`)
+- Test data cleanup in `tearDownWithError()`
+- Shared navigation helpers and accessibility identifiers
+- Consistent timeout and delay constants
+
+**Note**: Do NOT call `app.launch()` directly in individual tests. The base class handles this in `setUpWithError()`. Tests that need specific initial state should use helper methods like `seedMinimumPeople()` or `createUniqueTestPerson()`.
 
 ## Definition of Done
 
