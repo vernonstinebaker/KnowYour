@@ -6,6 +6,8 @@ public protocol PersonManaging {
     func getAllPeople() async throws -> [Person]
     func getPerson(withId id: UUID) async throws -> Person?
     func savePerson(_ person: Person) async throws
+    /// Soft delete a person and preserve their data for historical context
+    /// This ensures team membership history remains meaningful even after "deletion"
     func deletePerson(withId id: UUID) async throws
     func softDeletePerson(withId id: UUID) async throws
     func searchPeople(query: String) async throws -> [Person]
@@ -66,17 +68,9 @@ public class PersonService: PersonManaging, ObservableObject {
     }
     
     public func deletePerson(withId id: UUID) async throws {
-        isLoading = true
-        error = nil
-        do {
-            try await persistenceService.deletePerson(withId: id)
-            people.removeAll { $0.id == id }
-            isLoading = false
-        } catch {
-            self.error = error
-            isLoading = false
-            throw error
-        }
+        // Use soft delete to preserve membership history
+        // This ensures team membership records remain meaningful even after "deletion"
+        try await softDeletePerson(withId: id)
     }
     
     /// Soft delete a person (preserves data for history)

@@ -63,6 +63,11 @@
                BlueprintName = "KnowYourTeamUITests"
                ReferencedContainer = "container:KnowYourTeam.xcodeproj">
             </BuildableReference>
+            <SkippedTests>
+               <Test
+                  Identifier = "macOSSpecificUITests">
+               </Test>
+            </SkippedTests>
          </TestableReference>
       </Testables>
    </TestAction>

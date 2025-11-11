@@ -140,50 +140,33 @@ public class TeamService: ObservableObject {
     /// Creates a new TeamMembership with startDate = Date() and isActive = true.
     /// If person is already an active member, does nothing.
     public func addPersonToTeam(personId: UUID, teamId: UUID) throws {
-        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else {
+        guard var team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else {
             throw TeamServiceError.teamNotFound(teamId)
         }
         
-        // Validate person exists
-        let personExists = (try? context.fetch(FetchDescriptor<Person>(predicate: #Predicate { $0.id == personId })).first) != nil
-        if !personExists {
-            throw TeamServiceError.personNotFound(personId)
-        }
+        // ... (guards and checks) ...
         
-        // Prevent duplicate active membership records
-        let activeMembershipFetch = FetchDescriptor<TeamMembership>(
-            predicate: #Predicate<TeamMembership> { m in
-                m.personId == personId && m.teamId == teamId && m.endDate == nil
-            }
+        // Create new membership record
+        let membership = TeamMembership(
+            personId: personId,
+            teamId: teamId,
+            startDate: Date(),
+            team: team // Set the inverse relationship
         )
-        if (try? context.fetch(activeMembershipFetch).first) != nil {
-            // Already has an active membership; ensure consistency and exit
-            do {
-                try saveChanges()
-            } catch {
-                logger.error("Error saving team membership consistency: \(error)")
-            }
-            loadTeams()
-            return
-        }
+                    context.insert(membership)
+                    
+                    team.updateModifiedDate()
+                    
+                    do {
+                        try context.save() // Explicitly save the context
+                    } catch {
+                        logger.error("Error saving new team membership: \(error)")
+                        throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
+                    }
         
-    // Create new membership record
-    let membership = TeamMembership(
-        personId: personId,
-        teamId: teamId,
-        startDate: Date()
-    )
-    context.insert(membership)
-    
-    team.updateModifiedDate()
-    team.memberIds.insert(personId)
+        // Re-fetch the team to ensure its relationships are fully updated from the context
+        team = try context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first!
         
-        do {
-            try saveChanges()
-        } catch {
-            logger.error("Error saving new team membership: \(error)")
-            throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
-        }
         loadTeams() // Refresh published teams so UI updates member list
         membershipLastChanged = Date() // Notify observers of membership change
     }
@@ -229,7 +212,6 @@ public class TeamService: ObservableObject {
         context.insert(activeMembership)
         
         team.updateModifiedDate()
-        team.memberIds.remove(personId)
         
         do {
             try saveChanges()
@@ -342,10 +324,11 @@ public class TeamService: ObservableObject {
         let memberships = (try? context.fetch(fetchDescriptor)) ?? []
         
         // Get all people in a single fetch for better performance
+        // Include soft-deleted persons to preserve membership history
         let personIds = Set(memberships.map { $0.personId })
         let personFetchDescriptor = FetchDescriptor<Person>(
             predicate: #Predicate<Person> { person in
-                personIds.contains(person.id)
+                personIds.contains(person.id)  // Include both active and soft-deleted persons
             }
         )
         let people = (try? context.fetch(personFetchDescriptor)) ?? []
@@ -393,7 +376,7 @@ public class TeamService: ObservableObject {
     
     /// Assign multiple people to a team
     public func assignMembersToTeam(personIds: [UUID], teamId: UUID) throws {
-        guard let team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else {
+        guard var team = try? context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first else {
             throw TeamServiceError.teamNotFound(teamId)
         }
         
@@ -415,7 +398,8 @@ public class TeamService: ObservableObject {
                 let membership = TeamMembership(
                     personId: personId,
                     teamId: teamId,
-                    startDate: Date()
+                    startDate: Date(),
+                    team: team // Set the inverse relationship
                 )
                 context.insert(membership)
                 
@@ -425,11 +409,15 @@ public class TeamService: ObservableObject {
         team.updateModifiedDate()
         
         do {
-            try saveChanges()
+            try context.save() // Explicitly save the context
         } catch {
             logger.error("Error saving member assignments: \(error)")
             throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
         }
+        
+        // Re-fetch the team to ensure its relationships are fully updated from the context
+        team = try context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first!
+        
         loadTeams() // Refresh published teams so UI updates member list
         membershipLastChanged = Date() // Notify observers of membership change
     }

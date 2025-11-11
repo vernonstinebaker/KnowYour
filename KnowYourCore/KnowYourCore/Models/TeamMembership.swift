@@ -9,19 +9,23 @@ public final class TeamMembership: Identifiable {
     @Attribute public var teamId: UUID
     @Attribute public var startDate: Date
     @Attribute public var endDate: Date?
+    
+    @Relationship public var team: Team?
 
     public init(
         id: UUID = UUID(),
         personId: UUID,
         teamId: UUID,
         startDate: Date = Date(),
-        endDate: Date? = nil
+        endDate: Date? = nil,
+        team: Team? = nil
     ) {
         self.id = id
         self.personId = personId
         self.teamId = teamId
         self.startDate = startDate
         self.endDate = endDate
+        self.team = team
     }
 
     /// Whether this membership is currently active (computed from endDate)

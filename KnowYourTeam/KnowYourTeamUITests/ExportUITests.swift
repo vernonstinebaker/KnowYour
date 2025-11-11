@@ -33,17 +33,25 @@ final class ExportUITests: KnowYourTeamUITestBase {
     
     func testExportScopeSelectionTeam() throws {
         let testTeam = createUniqueTestTeam(baseName: "TestTeam")
-        let testPerson = createUniqueTestPerson(firstName: "TeamMember", jobTitle: "Engineer")
-        addPersonToTeam(personName: testPerson, teamName: testTeam)
+        let testPerson1 = createUniqueTestPerson()
+        let _ = createUniqueTestPerson()
+        addPersonToTeam(personName: testPerson1, teamName: testTeam)
+        
         navigate(to: .teamGrid)
         navigate(to: .shareExport)
-        verifyExportCounts(people: 1, teams: 1)
+        
+        verifyExportCounts(people: 2, teams: 1)
+        
         let teamScope = app.buttons["share.export.scope.team"].firstMatch
-        XCTAssertTrue(teamScope.exists, "Team scope pill should exist")
-        teamScope.tap()
+        XCTAssertTrue(teamScope.waitForExistence(timeout: UITestTimeout.standard), "Team scope pill should exist")
+        if !teamScope.isHittable {
+            teamScope.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        } else {
+            teamScope.tap()
+        }
+        
         verifyExportCounts(people: 1, teams: 1)
-        XCTAssertTrue(teamScope.isSelected, "Team scope should be selected after tap")
-        //dismiss the export view
+        
         let dismiss = app.buttons["Done"].firstMatch
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()

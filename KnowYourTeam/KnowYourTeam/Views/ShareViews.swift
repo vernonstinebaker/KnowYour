@@ -20,6 +20,7 @@ struct IOSShareView: View {
      @State private var showingDocumentPicker = false
      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingSystemShare = false
+    @State private var exportError: String?
     
     var body: some View {
         NavigationView {
@@ -44,6 +45,10 @@ struct IOSShareView: View {
                 VStack(spacing: DesignTokens.Spacing.l) {
                       // Save to Files button
                       Button {
+                          guard canExportData() else {
+                              exportError = "Unable to export: Invalid data or filename"
+                              return
+                          }
                           showingDocumentPicker = true
                       } label: {
                           HStack(spacing: DesignTokens.Spacing.m) {
@@ -183,6 +188,15 @@ struct IOSShareView: View {
                 }
                 .padding(.horizontal, DesignTokens.Spacing.xxl)
                 
+                // Error display
+                if let exportError = exportError {
+                    Text(exportError)
+                        .font(.caption)
+                        .foregroundColor(.red)
+                        .padding(.horizontal)
+                        .multilineTextAlignment(.center)
+                }
+                
                 Spacer()
             }
             .navigationTitle("Share")
@@ -203,11 +217,12 @@ struct IOSShareView: View {
             defaultFilename: shareContent.fileName
         ) { result in
             switch result {
-            case .success:
+            case .success(let url):
+                print("Successfully saved to: \(url)")
                 dismiss()
-            case .failure:
-                // Handle error silently for now
-                break
+            case .failure(let error):
+                print("Export failed: \(error.localizedDescription)")
+                exportError = "Failed to save file: \(error.localizedDescription)"
             }
         }
         .sheet(isPresented: $showingSystemShare) {
@@ -225,6 +240,12 @@ struct IOSShareView: View {
             UIPasteboard.general.string = jsonString
         }
         dismiss()
+    }
+    
+    private func canExportData() -> Bool {
+        return !shareContent.jsonData.isEmpty && 
+               shareContent.fileName.hasSuffix(".json") &&
+               shareContent.fileName.count > 4
     }
 }
 
@@ -315,7 +336,8 @@ struct JSONDocument: FileDocument {
     }
     
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
-        FileWrapper(regularFileWithContents: data)
+        let fileWrapper = FileWrapper(regularFileWithContents: data)
+        return fileWrapper
     }
 }
 

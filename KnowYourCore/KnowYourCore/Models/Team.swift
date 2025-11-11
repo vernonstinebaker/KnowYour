@@ -40,11 +40,17 @@ public final class Team: Identifiable, Hashable {
     @Attribute public var color: TeamColor
     @Attribute public var createdDate: Date
     @Attribute public var modifiedDate: Date
-    @Attribute public var memberIds: Set<UUID>
+    
+    @Relationship(deleteRule: .cascade, inverse: \TeamMembership.team)
+    public var memberships: [TeamMembership]? = []
     
     // SoftDeletable properties
     @Attribute public var isDeleted: Bool
     @Attribute public var deletedDate: Date?
+    
+    public var memberIds: Set<UUID> {
+        Set(memberships?.map { $0.personId } ?? [])
+    }
     
     public init(
         id: UUID = UUID(),
@@ -52,7 +58,6 @@ public final class Team: Identifiable, Hashable {
         teamDescription: String? = nil,
         color: TeamColor = .blue,
         createdDate: Date = Date(),
-        memberIds: Set<UUID> = [],
         isDeleted: Bool = false,
         deletedDate: Date? = nil
     ) {
@@ -62,20 +67,12 @@ public final class Team: Identifiable, Hashable {
         self.color = color
         self.createdDate = createdDate
         self.modifiedDate = Date()
-        self.memberIds = memberIds
         self.isDeleted = isDeleted
         self.deletedDate = deletedDate
     }
     
     public func updateModifiedDate() {
         modifiedDate = Date()
-    }
-    
-    // Note: memberIds is now managed by TeamService and kept in sync with TeamMembership records
-    // Direct manipulation should be avoided - use TeamService methods instead
-    
-    public var memberCount: Int {
-        memberIds.count
     }
 }
 
