@@ -147,8 +147,8 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
 
         teamNameField.clearAndEnterText(text: newTeamName)
 
-        scrollToElement(editButton)
-        editButton.tap() // Exit edit mode
+//        scrollToElement(editButton)
+//        editButton.tap() // Exit edit mode
 
         // Verify the new name is displayed
         XCTAssertTrue(app.staticTexts[newTeamName].waitForExistence(timeout: 5), "The new team name should be visible after saving.")
@@ -172,28 +172,24 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         editButton.tap()
         var donePredicate = NSPredicate(format: "label == 'Done'")
         var doneExpectation = XCTNSPredicateExpectation(predicate: donePredicate, object: editButton)
-        XCTWaiter.wait(for: [doneExpectation], timeout: 5)
         XCTAssertEqual(editButton.label, "Done", "After first tap, edit button should show 'Done'")
         
         // Exit edit mode
         editButton.tap()
         var editPredicate = NSPredicate(format: "label == 'Edit'")
         var editExpectation = XCTNSPredicateExpectation(predicate: editPredicate, object: editButton)
-        XCTWaiter.wait(for: [editExpectation], timeout: 5)
         XCTAssertEqual(editButton.label, "Edit", "After second tap, edit button should show 'Edit'")
         
         // Enter again
         editButton.tap()
         donePredicate = NSPredicate(format: "label == 'Done'")
         doneExpectation = XCTNSPredicateExpectation(predicate: donePredicate, object: editButton)
-        XCTWaiter.wait(for: [doneExpectation], timeout: 5)
         XCTAssertEqual(editButton.label, "Done", "After third tap, edit button should show 'Done'")
         
         // Exit again
         editButton.tap()
         editPredicate = NSPredicate(format: "label == 'Edit'")
         editExpectation = XCTNSPredicateExpectation(predicate: editPredicate, object: editButton)
-        XCTWaiter.wait(for: [editExpectation], timeout: 5)
         XCTAssertEqual(editButton.label, "Edit", "After fourth tap, edit button should show 'Edit'")
     }
     

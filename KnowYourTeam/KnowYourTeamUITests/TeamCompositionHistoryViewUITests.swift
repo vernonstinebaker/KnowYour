@@ -5,22 +5,13 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
     func testTeamCompositionHistoryWithMembershipEvents() throws {
         // Create a unique team and people for this test
         let teamName = createUniqueTestTeam()
-        let person1Name = createUniqueTestPerson(firstName: "History", jobTitle: "Engineer")
-        let person2Name = createUniqueTestPerson(firstName: "History", jobTitle: "Designer")
+        let person1Name = createUniqueTestPerson()
+        let person2Name = createUniqueTestPerson()
 
-        // Add first person to team
-        selectPerson(named: person1Name)
-        app.buttons["person.3"].tap()
-        let assignButton1 = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
-        XCTAssertTrue(assignButton1.waitForExistence(timeout: 5))
-        assignButton1.tap()
+        addPersonToTeam(personName: person1Name, teamName: teamName)
+        addPersonToTeam(personName: person2Name, teamName: teamName)
 
-        // Add second person to team
-        selectPerson(named: person2Name)
-        app.buttons["person.3"].tap()
-        let assignButton2 = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
-        XCTAssertTrue(assignButton2.waitForExistence(timeout: 5))
-        assignButton2.tap()
+
 
         // Navigate to team management and history tab
         navigate(to: .teamManagement)
@@ -52,11 +43,11 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
 
         // Navigate to team management and history tab
         navigate(to: .teamManagement)
-        selectTeam(named: teamName)
+        let _ = selectTeam(named: teamName)
         switchToHistoryTab()
 
         // Verify empty state is shown
-        let emptyStateMessage = app.staticTexts["This team doesn't have any membership history yet. Add members to start tracking the team's evolution."]
+        let emptyStateMessage = app.staticTexts["No Membership History"]
         XCTAssertTrue(emptyStateMessage.waitForExistence(timeout: 5), "Empty state message should be visible for team with no history")
     }
 
@@ -73,7 +64,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
 
         // Remove person from team
         navigate(to: .teamManagement)
-        selectTeam(named: teamName)
+        let _ = selectTeam(named: teamName)
         app.buttons["team.management.select.toggle"].tap()
         let personButton = app.buttons[personName]
         XCTAssertTrue(personButton.waitForExistence(timeout: 5))
@@ -102,9 +93,9 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
         let historyTab = app.buttons["History"]
         XCTAssertTrue(historyTab.waitForExistence(timeout: 5), "History tab should exist")
         historyTab.tap()
-
+    
         // Wait for history view to load
-        let historyView = app.otherElements["team.composition.history.view"]
+        let historyView = app.staticTexts["Membership Timeline"]
         XCTAssertTrue(historyView.waitForExistence(timeout: 5), "Team composition history view should load")
     }
 }

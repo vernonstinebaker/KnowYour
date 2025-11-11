@@ -22,6 +22,7 @@ struct SnapshotHelper {
     }
     
     /// Generate a textual snapshot of a SwiftUI view
+    @MainActor
     static func snapshot<V: View>(
         of view: V,
         configuration: Configuration = .default,
@@ -48,6 +49,7 @@ struct SnapshotHelper {
     }
     
     /// Generate SHA256 hash of view snapshot for comparison
+    @MainActor
     static func hash<V: View>(
         of view: V,
         configuration: Configuration = .default
@@ -57,6 +59,7 @@ struct SnapshotHelper {
     }
     
     /// Assert that a view matches a known hash baseline
+    @MainActor
     static func assertMatches<V: View>(
         view: V,
         expectedHash: String,
@@ -142,6 +145,7 @@ typealias PlatformRect = NSRect
 
 extension SnapshotHelper {
     /// Generate baseline snapshot for a view (use this to create initial hashes)
+    @MainActor
     static func generateBaseline<V: View>(
         for view: V,
         name: String,

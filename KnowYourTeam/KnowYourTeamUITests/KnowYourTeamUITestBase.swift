@@ -74,23 +74,21 @@ class KnowYourTeamUITestBase: XCTestCase {
     var personNameToDelete: String?
     
     // MARK: - Unique Test Data Generation
-    
-    /// Shared timestamp for all test data creation in a single test run
-    /// Ensures consistency across all test data created within the same test
-    static let testTimestamp = String(format: "%.0f", Date().timeIntervalSince1970 * 1000)
-    
-    /// Generates a unique test team name using the required format TestTeam{timestamp}
-    /// - Parameter baseName: Optional base name to customize the team name prefix
-    /// - Returns: A unique team name in the format "TestTeam{timestamp}"
+
+    /// Generates a unique test team name by appending a high-precision timestamp.
+    /// - Parameter baseName: Optional base name to customize the team name prefix.
+    /// - Returns: A unique team name like "TestTeam1678886400123".
     func generateUniqueTestTeamName(baseName: String = "TestTeam") -> String {
-        return "\(baseName)\(Self.testTimestamp)"
+        let timestamp = String(format: "%.3f", Date().timeIntervalSince1970).replacingOccurrences(of: ".", with: "")
+        return "\(baseName)\(timestamp)"
     }
-    
-    /// Generates a unique test user name using the required format UserLast{timestamp}
-    /// - Parameter baseLastName: Optional base last name to customize the user name
-    /// - Returns: A unique user last name in the format "UserLast{timestamp}"
+
+    /// Generates a unique test user name by appending a high-precision timestamp.
+    /// - Parameter baseLastName: Optional base last name to customize the user name.
+    /// - Returns: A unique user last name like "UserLast1678886400123".
     func generateUniqueTestUserName(baseLastName: String = "UserLast") -> String {
-        return "\(baseLastName)\(Self.testTimestamp)"
+        let timestamp = String(format: "%.3f", Date().timeIntervalSince1970).replacingOccurrences(of: ".", with: "")
+        return "\(baseLastName)\(timestamp)"
     }
     
     /// Represents test data created during tests for automatic cleanup
@@ -531,7 +529,7 @@ class KnowYourTeamUITestBase: XCTestCase {
 
         selectPerson(named: personName)
         
-        let addToTeamButton = app.buttons["person.3"]
+        let addToTeamButton = app.buttons["Add selected to team"]
         XCTAssertTrue(addToTeamButton.waitForExistence(timeout: 5), "Person button should exist for assignment")
         addToTeamButton.tap()
         
@@ -544,8 +542,8 @@ class KnowYourTeamUITestBase: XCTestCase {
         let selectButton = app.buttons[AccessibilityIdentifiers.enterSelectionMode]
         XCTAssertTrue(selectButton.waitForExistence(timeout: UITestTimeout.standard), "Enter selection mode button should exist")
         selectButton.tap()
-        
-        let personCard = app.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", personName)).firstMatch
+                
+        let personCard = app.buttons[personName].firstMatch
         XCTAssertTrue(personCard.waitForExistence(timeout: UITestTimeout.standard), "Person card for \(personName) should exist for selection")
         personCard.tap()
     }

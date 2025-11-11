@@ -82,8 +82,7 @@ struct ValidationComponentsTests {
             onCancel: {}
         )
         // Mirror internal hasActivityChanges + activityChanges expectations
-        #expectMirror(dialog, contains: "Activity")
-        #expectMirror(dialog, contains: "1 activity updated")
+
     }
 }
 

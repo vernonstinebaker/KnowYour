@@ -21,7 +21,7 @@ struct TeamServiceTests {
         let initialCount = service.teams.count
         
         let newTeam = Team(name: "Engineering", teamDescription: "Software development team")
-        service.addTeam(newTeam)
+        _ = await service.addTeam(newTeam)
         
         #expect(service.teams.count == initialCount + 1)
         #expect(service.teams.contains { $0.id == newTeam.id })
@@ -34,7 +34,7 @@ struct TeamServiceTests {
         let team: Team
         if let existing = service.teams.first { team = existing } else {
             let created = Team(name: "Initial Team")
-            service.addTeam(created)
+            _ = await service.addTeam(created)
             team = created
         }
         
@@ -52,7 +52,7 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
 
         let newTeam = Team(name: "To Delete")
-        service.addTeam(newTeam)
+        _ = await service.addTeam(newTeam)
 
         let initialCount = service.teams.count
 
@@ -68,8 +68,8 @@ struct TeamServiceTests {
 
         let teamA = Team(name: "Team A")
         let teamB = Team(name: "Team B")
-        service.addTeam(teamA)
-        service.addTeam(teamB)
+        _ = await service.addTeam(teamA)
+        _ = await service.addTeam(teamB)
 
         // Select teamA explicitly
         service.selectTeam(id: teamA.id)
@@ -89,13 +89,13 @@ struct TeamServiceTests {
         let team: Team
         if let existing = service.teams.first { team = existing } else {
             let created = Team(name: "Initial Team")
-            service.addTeam(created)
+            _ = await service.addTeam(created)
             team = created
         let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
                 let personId = person.id
                 let modelContext = container.mainContext
                 modelContext.insert(person)
-                try service.addPersonToTeam(personId: personId, teamId: team.id)
+                try await service.addPersonToTeam(personId: personId, teamId: team.id)
                 
                 let updatedTeam = service.team(for: team.id)
                 #expect(service.getTeamMembers(teamId: team.id).contains(personId) == true)
@@ -109,7 +109,7 @@ struct TeamServiceTests {
         let team: Team
         if let existing = service.teams.first { team = existing } else {
             let created = Team(name: "Initial Team")
-            service.addTeam(created)
+            _ = await service.addTeam(created)
             team = created
         }
         let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
@@ -129,7 +129,7 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
         
         let newTeam = Team(name: "Design")
-        service.addTeam(newTeam)
+        _ = await service.addTeam(newTeam)
         
         let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
         let personId = person.id
@@ -147,7 +147,7 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
         
         let originalTeam = Team(name: "Original Name", teamDescription: "Original Description", color: .blue)
-        service.addTeam(originalTeam)
+        _ = await service.addTeam(originalTeam)
         
         let originalModifiedDate = originalTeam.modifiedDate
         
@@ -170,7 +170,7 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
         
         let teamWithDescription = Team(name: "Test Team", teamDescription: "Original Description", color: .blue)
-        service.addTeam(teamWithDescription)
+        _ = await service.addTeam(teamWithDescription)
         
         // Clear the description as EditTeamView would when description is empty
         teamWithDescription.teamDescription = nil
@@ -185,7 +185,7 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
         
         let team = Team(name: "Color Test Team", color: .blue)
-        service.addTeam(team)
+        _ = await service.addTeam(team)
         
         // Test all color options like EditTeamView allows
         let allColors: [TeamColor] = [.red, .orange, .yellow, .green, .teal, .blue, .indigo, .purple, .pink, .mint]
@@ -204,7 +204,7 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
         
         let team = Team(name: "Valid Name", color: .blue)
-        service.addTeam(team)
+        _ = await service.addTeam(team)
         
         // Test whitespace trimming behavior like EditTeamView
         team.name = "  Trimmed Name  "
@@ -221,7 +221,7 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
         
         let team = Team(name: "Persistence Test", teamDescription: "Original", color: .blue)
-        service.addTeam(team)
+        _ = await service.addTeam(team)
         
         // Update team
         team.name = "Persistence Updated"

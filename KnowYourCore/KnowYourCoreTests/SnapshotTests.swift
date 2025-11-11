@@ -6,7 +6,8 @@ import SwiftUI
 struct SnapshotTests {
     
     @Test("Snapshot helper generates consistent hashes")
-    func snapshotHelperConsistency() {
+    @MainActor
+    func snapshotHelperConsistency() async {
         let testView = Text("Hello World")
             .accessibilityIdentifier("test.label")
         
@@ -18,7 +19,8 @@ struct SnapshotTests {
     }
     
     @Test("Structurally different views generate different hashes")
-    func structurallyDifferentViewsGenerateDifferentHashes() {
+    @MainActor
+    func structurallyDifferentViewsGenerateDifferentHashes() async {
         // These views have different structures, not just content
         let view1 = Text("Hello").font(.title)
         let view2 = VStack {
@@ -33,7 +35,8 @@ struct SnapshotTests {
     }
     
     @Test("Glass capsule style baseline snapshot")
-    func glassCapsuleStyleBaseline() {
+    @MainActor
+    func glassCapsuleStyleBaseline() async {
         // Test the core design token implementation  
         let testButton = Button("Test") {}
             .modifier(GlassCapsuleStyle())
@@ -49,7 +52,8 @@ struct SnapshotTests {
     }
     
     @Test("Team avatar view baseline snapshot")
-    func teamAvatarViewBaseline() {
+    @MainActor
+    func teamAvatarViewBaseline() async {
         // Test the team avatar component with different sizes
         let team = Team(name: "Engineering", color: .blue)
         

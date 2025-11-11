@@ -3,7 +3,7 @@ import Foundation
 @testable import KnowYourCore
 
 struct PersonEditSessionInteractionTests {
-    @Test func testValidationBlocksSaveWhenLastNameEmpty() async throws {
+    @Test @MainActor func testValidationBlocksSaveWhenLastNameEmpty() async throws {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -11,11 +11,11 @@ struct PersonEditSessionInteractionTests {
             onboardDate: Date(),
             onboardTitle: "Engineer"
         )
-        var session = PersonEditSession(person: original)
+        var session = await PersonEditSession(person: original)
         
         // Clear last name
         session.lastName = ""
-        let issues = session.validate()
+        let issues = await session.validate()
         #expect(issues.contains(.emptyLastName))
         #expect(!issues.isEmpty)
         
@@ -24,7 +24,7 @@ struct PersonEditSessionInteractionTests {
         #expect(!session.validate().isEmpty)
     }
     
-    @Test func testDirtyDetectionWithNoChanges() async throws {
+    @Test @MainActor func testDirtyDetectionWithNoChanges() async throws {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -32,13 +32,13 @@ struct PersonEditSessionInteractionTests {
             onboardDate: Date(),
             onboardTitle: "Engineer"
         )
-        let session = PersonEditSession(person: original)
+        let session = await PersonEditSession(person: original)
         
         // No changes -> not dirty
         #expect(!session.isDirty(comparedTo: original))
     }
     
-    @Test func testDirtyDetectionWithChanges() async throws {
+    @Test @MainActor func testDirtyDetectionWithChanges() async throws {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -46,14 +46,14 @@ struct PersonEditSessionInteractionTests {
             onboardDate: Date(),
             onboardTitle: "Engineer"
         )
-        var session = PersonEditSession(person: original)
+        var session = await PersonEditSession(person: original)
         
         // Change first name
         session.firstName = "Janet"
         #expect(session.isDirty(comparedTo: original))
     }
     
-    @Test func testTrimmingWhitespace() async throws {
+    @Test @MainActor func testTrimmingWhitespace() async throws {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -61,18 +61,18 @@ struct PersonEditSessionInteractionTests {
             onboardDate: Date(),
             onboardTitle: "Engineer"
         )
-        var session = PersonEditSession(person: original)
+        var session = await PersonEditSession(person: original)
         
         // Add whitespace
         session.firstName = "  Jane  "
         session.lastName = "  Doe  "
         
-        let trimmed = session.trimmed()
+        let trimmed = await session.trimmed()
         #expect(trimmed.firstName == "Jane")
         #expect(trimmed.lastName == "Doe")
     }
     
-    @Test func testValidationPassesWithValidData() async throws {
+    @Test @MainActor func testValidationPassesWithValidData() async throws {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -80,7 +80,7 @@ struct PersonEditSessionInteractionTests {
             onboardDate: Date(),
             onboardTitle: "Engineer"
         )
-        var session = PersonEditSession(person: original)
+        var session = await PersonEditSession(person: original)
         
         // Modify fields with valid data
         session.firstName = "Janet"

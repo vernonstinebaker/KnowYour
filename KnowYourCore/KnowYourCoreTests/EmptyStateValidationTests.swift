@@ -38,7 +38,7 @@ struct EmptyStateValidationTests {
             if trimmed.isEmpty {
                 #expect(true) // Empty text should be caught
             } else {
-                #expect(text.count <= 100) // Long text should fail length check
+                #expect(text.count > 100) // Long text should fail length check
             }
         }
     }

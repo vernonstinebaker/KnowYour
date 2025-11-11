@@ -9,9 +9,10 @@ enum TeamFactory {
     }
     
     /// Create a team and add members explicitly using TeamMembership records
-    static func makeWithMembers(name: String = "Team", color: TeamColor = .blue, personIds: [UUID], teamService: TeamService) throws -> Team {
+    @MainActor
+    static func makeWithMembers(name: String = "Team", color: TeamColor = .blue, personIds: [UUID], teamService: TeamService) async throws -> Team {
         let team = Team(name: name, color: color)
-        teamService.addTeam(team)
+        _ = await teamService.addTeam(team)
         
         // Create explicit TeamMembership records
         for personId in personIds {

@@ -28,7 +28,7 @@ public class TeamService: ObservableObject {
     // MARK: - Team Management
     
     /// Add a new team
-    public func addTeam(_ team: Team) {
+    public func addTeam(_ team: Team) -> Team {
         context.insert(team)
         do {
             try saveChanges()
@@ -39,6 +39,7 @@ public class TeamService: ObservableObject {
         if selectedTeamId == nil {
             selectedTeamId = team.id
         }
+        return team
     }
     
     /// Save a team (insert if new, update if existing)
