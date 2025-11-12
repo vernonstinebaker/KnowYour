@@ -9,6 +9,9 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         verifyExportCounts(people: 1, teams: 1)
         let shareButton = app.buttons["share.export.share.button"].firstMatch
         shareButton.tap()
+        #if os(iOS)
+        saveExportViaShareSheet()
+        #endif
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
         verifyImportImpact(peopleAdds: 0, teamsAdds: 0, addsLabel: "Adds")
@@ -30,21 +33,9 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         navigate(to: .shareExport)
         verifyExportCounts(people: 1, teams: 0)
         app.buttons["share.export.share.button"].firstMatch.tap()
-        
-        let saveToFilesButton = app.collectionViews.cells["Save to Files"].firstMatch
-        XCTAssertTrue(saveToFilesButton.waitForExistence(timeout: 5), "The 'Save to Files' button should appear in the share sheet.")
-        saveToFilesButton.tap()
-        
-        print(app.debugDescription)
-        
-        let saveButtonInFiles = app.navigationBars.buttons["Save"].firstMatch
-        XCTAssertTrue(saveButtonInFiles.waitForExistence(timeout: 5), "The 'Save' button in the file browser should appear.")
-        saveButtonInFiles.tap()
-
-        let replaceButton = app.alerts.buttons["Replace"].firstMatch
-        if replaceButton.waitForExistence(timeout: 2) {
-            replaceButton.tap()
-        }
+        #if os(iOS)
+        saveExportViaShareSheet()
+        #endif
 
         app.buttons["checkmark.circle"].firstMatch.tap() // Enter selection mode
         app.buttons[personName].firstMatch.tap() // Select the person

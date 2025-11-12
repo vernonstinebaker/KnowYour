@@ -169,4 +169,30 @@ final class ExportUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
     }
+    
+    func testCompleteExportFlow() throws {
+        seedMinimumPeople()
+        navigate(to: .shareExport)
+        
+        let shareButton = app.buttons["share.export.share.button"].firstMatch
+        let predicate = NSPredicate(format: "isEnabled == true")
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: shareButton)
+        wait(for: [expectation], timeout: UITestTimeout.long)
+        
+        XCTAssertTrue(shareButton.isEnabled, "Share button should enable with configured export")
+        XCTAssertFalse(app.staticTexts["Export Error"].exists, "No export error should be displayed")
+        shareButton.tap()
+        
+        #if os(iOS)
+        saveExportViaShareSheet()
+        #endif
+        let exportRoot = app.otherElements["share.export.root"].firstMatch
+        if !exportRoot.exists {
+            navigate(to: .teamGrid)
+        }
+        //dismiss the export view
+        let dismiss = app.buttons["Done"].firstMatch
+        XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
+        dismiss.tap()
+    }
 }
