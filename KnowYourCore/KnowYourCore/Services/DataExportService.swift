@@ -7,7 +7,7 @@ public class DataExportService {
     private let personService: PersonService
     private let teamService: TeamService
     private let settingsService: SettingsService
-    private let logger = Logger(subsystem: "com.knowyourteam", category: "DataExportService")
+    private let logger = Logger(subsystem: "agility.plus.knowyourteam", category: "DataExportService")
     
     public init(personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
         self.personService = personService

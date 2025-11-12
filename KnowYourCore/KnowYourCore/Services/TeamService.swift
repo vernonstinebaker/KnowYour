@@ -14,7 +14,7 @@ public class TeamService: ObservableObject {
     private let container: ModelContainer
     public let context: ModelContext
     private let isInMemory: Bool
-    private let logger = Logger(subsystem: "com.knowyourteam", category: "TeamService")
+    private let logger = Logger(subsystem: "agility.plus.knowyourteam", category: "TeamService")
     
     public init(container: ModelContainer) {
         self.container = container
