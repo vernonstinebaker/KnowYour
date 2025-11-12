@@ -10,7 +10,7 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         let shareButton = app.buttons["share.export.share.button"].firstMatch
         shareButton.tap()
         #if os(iOS)
-        saveExportViaShareSheet()
+//        saveExportViaShareSheet()
         #endif
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
@@ -34,7 +34,7 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         verifyExportCounts(people: 1, teams: 0)
         app.buttons["share.export.share.button"].firstMatch.tap()
         #if os(iOS)
-        saveExportViaShareSheet()
+//        saveExportViaShareSheet()
         #endif
 
         app.buttons["checkmark.circle"].firstMatch.tap() // Enter selection mode

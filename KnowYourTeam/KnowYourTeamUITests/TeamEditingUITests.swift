@@ -57,8 +57,6 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(updatedTeamPill.waitForExistence(timeout: 5), "Updated team should appear in main view")
     }
     
-
-    
     func testEditTeamDescription() throws {
         let teamName = createUniqueTestTeam()
         let description = "This is a test description."
@@ -68,27 +66,23 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
 
         let editButton = app.buttons["team.management.edit.button"]
         editButton.tap()
-
+        
         let descriptionField = app.textFields["Team description (optional)"]
         XCTAssertTrue(descriptionField.waitForExistence(timeout: 5))
-
+        
         descriptionField.tap()
-        descriptionField.clearAndEnterText(text: description)
-
-        editButton.tap() // Exit edit mode
-
-        // Re-enter edit mode to verify the description was saved
+        descriptionField.typeText(description)
+        
+        let backButton = app.buttons["BackButton"]
+        backButton.tap()
+        
+        let _ = selectTeam(named: teamName)
         editButton.tap()
+        
+        let confirmDescriptionField = app.textFields[description]
+        XCTAssertTrue(confirmDescriptionField.waitForExistence(timeout: 5), "Description field should be updated")
 
-        XCTAssertTrue(descriptionField.waitForExistence(timeout: 5))
-        // Wait for the value to be updated
-        let predicate = NSPredicate(format: "value == %@", description)
-        expectation(for: predicate, evaluatedWith: descriptionField, handler: nil)
-        waitForExpectations(timeout: 5, handler: nil)
-        let descriptionValue = descriptionField.value as? String
-        XCTAssertEqual(descriptionValue, description, "Team description should be saved correctly")
-
-        editButton.tap() // Exit edit mode
+        backButton.tap()
     }
     
     func testEditTeamColor() throws {
@@ -147,8 +141,7 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
 
         teamNameField.clearAndEnterText(text: newTeamName)
 
-//        scrollToElement(editButton)
-//        editButton.tap() // Exit edit mode
+        editButton.tap() 
 
         // Verify the new name is displayed
         XCTAssertTrue(app.staticTexts[newTeamName].waitForExistence(timeout: 5), "The new team name should be visible after saving.")
@@ -255,6 +248,4 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         let teamPillDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: teamPill)
         self.wait(for: [teamPillDisappeared], timeout: 5, enforceOrder: true)
     }
-    
-
 }

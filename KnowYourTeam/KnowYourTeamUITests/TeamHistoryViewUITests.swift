@@ -79,7 +79,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         // Navigate to person profile and teams tab to verify empty state
         navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
-
+        
         // Check that the empty state message is displayed (look for the actual text content)
         let emptyStateMessage = app.staticTexts["This person hasn't been assigned to any teams yet."]
         XCTAssertTrue(emptyStateMessage.waitForExistence(timeout: 5), "The empty state message for team history should be visible.")

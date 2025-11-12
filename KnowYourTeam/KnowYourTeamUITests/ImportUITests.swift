@@ -94,12 +94,8 @@ final class ImportUITests: KnowYourTeamUITestBase {
         let importDataButton = app.buttons["Import Data"].firstMatch
         XCTAssertTrue(importDataButton.waitForExistence(timeout: 3), "Import Data menu item should appear")
         importDataButton.tap()
-        
-        // Check if file picker appears (this will vary by platform)
-        // On iOS, we might see a file picker, on macOS it might be different
-        // Note: File picker interaction is complex in UI tests and may require
-        // pre-placed test files or different approaches for full automation
-        // For now, we verify the import flow initiates correctly
-        XCTAssertTrue(true, "Import file selection flow initiated")
+
+        let recentButton = app.buttons["Recents"].firstMatch
+        XCTAssertTrue(recentButton.waitForExistence(timeout: 3), "Recent button should appear")
     }
 }

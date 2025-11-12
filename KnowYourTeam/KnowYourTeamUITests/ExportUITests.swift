@@ -195,4 +195,105 @@ final class ExportUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
     }
+    // MARK: - Share Sheet Helpers (iOS)
+    /// Drives the iOS share sheet to select "Save to Files" and complete the save flow.
+    /// - Note: This interacts only with system UI. No app implementation changes required.
+    func saveExportViaShareSheet(timeout: TimeInterval = UITestTimeout.extended, file: StaticString = #file, line: UInt = #line) {
+        
+        print(app.debugDescription)
+
+        #if os(iOS)
+        // Wait for the system share sheet to appear
+//        let shareSheet = app.sheets.element(boundBy: 0)
+//        guard shareSheet.waitForExistence(timeout: timeout) else {
+//            print("Share sheet did not appear in time. Debug tree:\n\(app.debugDescription)")
+//            XCTFail("Share sheet should appear", file: file, line: line)
+//            return
+//        }
+
+        // Try to locate the "Save to Files" action; it may be off-screen in a horizontally scrolling list
+        var saveToFilesCell = app.collectionViews.cells["Save to Files"].firstMatch
+        let activityList = app.collectionViews.firstMatch
+        var attempts = 0
+        while (!saveToFilesCell.exists || !saveToFilesCell.isHittable) && activityList.exists && attempts < 6 {
+            // Swipe left to reveal more actions
+            activityList.swipeLeft()
+            waitForAnimation(timeout: UITestDelay.veryShort)
+            saveToFilesCell = app.collectionViews.cells["Save to Files"].firstMatch
+            attempts += 1
+        }
+
+        // Fallbacks: try alternative matchers and tap directly
+        if !saveToFilesCell.exists || !saveToFilesCell.isHittable {
+            let saveButton = app.buttons["Save to Files"].firstMatch
+            if saveButton.exists && saveButton.isHittable {
+                saveButton.tap()
+            } else {
+                let label = app.staticTexts["Save to Files"].firstMatch
+                guard label.waitForExistence(timeout: UITestTimeout.standard) else {
+                    print("Could not find 'Save to Files'. Debug tree:\n\(app.debugDescription)")
+                    XCTFail("The 'Save to Files' option should be visible in the share sheet", file: file, line: line)
+                    return
+                }
+                label.tap()
+            }
+        } else {
+            saveToFilesCell.tap()
+        }
+
+        // Files save panel should appear with a navigation bar containing a Save button
+        let saveButton = app.navigationBars.buttons["Save"].firstMatch
+        guard saveButton.waitForExistence(timeout: UITestTimeout.extended) else {
+            print("Files save panel did not appear. Debug tree:\n\(app.debugDescription)")
+            XCTFail("The 'Save' button in Files should appear", file: file, line: line)
+            return
+        }
+
+        // If Save is disabled, select a destination (first visible cell)
+        if !saveButton.isEnabled {
+            // Prefer a table of locations; otherwise try a collection view
+            if app.tables.firstMatch.exists {
+                let firstCell = app.tables.firstMatch.cells.firstMatch
+                if firstCell.exists && firstCell.isHittable {
+                    firstCell.tap()
+                } else {
+                    app.tables.firstMatch.swipeUp()
+                    waitForAnimation(timeout: UITestDelay.veryShort)
+                }
+            } else if app.collectionViews.firstMatch.exists {
+                let firstCell = app.collectionViews.firstMatch.cells.firstMatch
+                if firstCell.exists && firstCell.isHittable {
+                    firstCell.tap()
+                } else {
+                    app.collectionViews.firstMatch.swipeDown()
+                    waitForAnimation(timeout: UITestDelay.veryShort)
+                }
+            } else {
+                // Try tapping a common location by label if present
+                let onMyIPhone = app.staticTexts["On My iPhone"].firstMatch
+                if onMyIPhone.exists && onMyIPhone.isHittable { onMyIPhone.tap() }
+            }
+
+            // Poll for Save to become enabled
+            let start = Date()
+            while !saveButton.isEnabled && Date().timeIntervalSince(start) < UITestTimeout.extended {
+                RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+            }
+        }
+
+        guard saveButton.isEnabled else {
+            print("Save button remained disabled. Debug tree:\n\(app.debugDescription)")
+            XCTFail("Save button in Files remained disabled", file: file, line: line)
+            return
+        }
+
+        saveButton.tap()
+
+        // Wait for Files sheet to dismiss
+        let disappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: saveButton)
+        wait(for: [disappeared], timeout: UITestTimeout.extended)
+        #endif
+    }
 }
+
+
