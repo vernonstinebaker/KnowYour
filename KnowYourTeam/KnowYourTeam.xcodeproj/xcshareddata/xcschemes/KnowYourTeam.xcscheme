@@ -64,9 +64,6 @@
                ReferencedContainer = "container:KnowYourTeam.xcodeproj">
             </BuildableReference>
             <SkippedTests>
-
-
-
                <Test
                   Identifier = "MultiWindowIntegrationTests">
                </Test>

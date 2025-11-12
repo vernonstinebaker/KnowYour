@@ -419,14 +419,16 @@ struct TeamGridView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         #if os(iOS)
-        ToolbarItemGroup(placement: .navigationBarLeading) {
-            SelectionToolbar(
-                isSelectionMode: $isSelectionMode,
-                selectedPeople: $selectedPeople,
-                filteredPeople: filteredPeople,
-                showAddToTeamSheet: { showAddToTeamSheet() },
-                showDeleteConfirmation: { showDeleteConfirmation() }
-            )
+        if !filteredPeople.isEmpty {
+            ToolbarItemGroup(placement: .navigationBarLeading) {
+                SelectionToolbar(
+                    isSelectionMode: $isSelectionMode,
+                    selectedPeople: $selectedPeople,
+                    filteredPeople: filteredPeople,
+                    showAddToTeamSheet: { showAddToTeamSheet() },
+                    showDeleteConfirmation: { showDeleteConfirmation() }
+                )
+            }
         }
          ToolbarItemGroup(placement: .navigationBarTrailing) {
              OptionsToolbar(
@@ -440,14 +442,16 @@ struct TeamGridView: View {
              )
         }
         #else
-        ToolbarItemGroup(placement: .automatic) {
-            SelectionToolbar(
-                isSelectionMode: $isSelectionMode,
-                selectedPeople: $selectedPeople,
-                filteredPeople: filteredPeople,
-                showAddToTeamSheet: { showAddToTeamSheet() },
-                showDeleteConfirmation: { showDeleteConfirmation() }
-            )
+        if !filteredPeople.isEmpty {
+            ToolbarItemGroup(placement: .automatic) {
+                SelectionToolbar(
+                    isSelectionMode: $isSelectionMode,
+                    selectedPeople: $selectedPeople,
+                    filteredPeople: filteredPeople,
+                    showAddToTeamSheet: { showAddToTeamSheet() },
+                    showDeleteConfirmation: { showDeleteConfirmation() }
+                )
+            }
         }
          ToolbarItemGroup(placement: .automatic) {
              OptionsToolbar(

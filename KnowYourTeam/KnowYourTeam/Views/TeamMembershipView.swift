@@ -437,7 +437,7 @@ private struct SelectableMemberRowView: View {
     // Add sample team and people
     let team = Team(name: "Engineering", color: .blue)
     team.teamDescription = "Software development team"
-    teamService.addTeam(team)
+    let _ = teamService.addTeam(team)
     
     let person1 = Person(firstName: "Alice", lastName: "Johnson", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
     let person2 = Person(firstName: "Bob", lastName: "Smith", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Designer")
@@ -462,7 +462,7 @@ private struct SelectableMemberRowView: View {
     // Add sample team (no members)
     let team = Team(name: "Marketing", color: .orange)
     team.teamDescription = "Brand marketing team"
-    teamService.addTeam(team)
+    let _ = teamService.addTeam(team)
     
     // Add some available people
     let person1 = Person(firstName: "Carol", lastName: "Davis", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Manager")

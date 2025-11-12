@@ -184,7 +184,7 @@ private struct TeamManagementStackView: View {
         .onChange(of: teamService.teams) { updateDisplayedTeams() }
         .sheet(isPresented: $showingAddTeamSheet) {
             AddTeamView { newTeam in
-                teamService.addTeam(newTeam)
+                let _ = teamService.addTeam(newTeam)
             }
         }
         .sheet(isPresented: $showingArchivedTeamsView) {
@@ -428,7 +428,7 @@ private struct TeamMembersDetailView: View {
             if isSelectionMode && !selectedMemberIds.isEmpty {
                 removeMembersButton
             } else if !isSelectionMode {
-                addMemberButtons
+                addMemberButtons(isEmpty: membersList.isEmpty)
             }
         }
         .searchable(text: $memberSearchText, prompt: "Search members…")
@@ -455,20 +455,63 @@ private struct TeamMembersDetailView: View {
         .padding()
     }
 
-    private var addMemberButtons: some View {
+    private func addMemberButtons(isEmpty: Bool) -> some View {
         VStack(spacing: DesignTokens.Spacing.s) {
-            HStack(spacing: DesignTokens.Spacing.s) {
-                Button { showingAddMemberSheet = true } label: {
-                    HStack { Image(systemName: "person.badge.plus"); Text("Create New Person") }
+            #if os(iOS)
+            if horizontalSizeClass == .compact {
+                // iPhone portrait: stack buttons vertically, single per row
+                if !isEmpty {
+                    Button { showingAddMemberSheet = true } label: {
+                        HStack { Image(systemName: "person.badge.plus"); Text("Create New Person") }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                    .accessibilityIdentifier("team.management.add.member.new")
                 }
-                .buttonStyle(.borderedProminent)
-                .accessibilityIdentifier("team.management.add.member.new")
                 Button { showingSelectPersonSheet = true } label: {
                     HStack { Image(systemName: "person.2"); Text("Add Existing Person") }
                 }
                 .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                .accessibilityIdentifier("team.management.add.member.existing")
+            } else {
+                // Larger iOS screens: show side-by-side
+                HStack(spacing: DesignTokens.Spacing.s) {
+                    if !isEmpty {
+                        Button { showingAddMemberSheet = true } label: {
+                            HStack { Image(systemName: "person.badge.plus"); Text("Create New Person") }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                        .accessibilityIdentifier("team.management.add.member.new")
+                    }
+                    Button { showingSelectPersonSheet = true } label: {
+                        HStack { Image(systemName: "person.2"); Text("Add Existing Person") }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                    .accessibilityIdentifier("team.management.add.member.existing")
+                }
+            }
+            #else
+            // macOS: always side-by-side
+            HStack(spacing: DesignTokens.Spacing.s) {
+                if !isEmpty {
+                    Button { showingAddMemberSheet = true } label: {
+                        HStack { Image(systemName: "person.badge.plus"); Text("Create New Person") }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                    .accessibilityIdentifier("team.management.add.member.new")
+                }
+                Button { showingSelectPersonSheet = true } label: {
+                    HStack { Image(systemName: "person.2"); Text("Add Existing Person") }
+                }
+                .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
                 .accessibilityIdentifier("team.management.add.member.existing")
             }
+            #endif
         }
         .padding()
     }
@@ -479,6 +522,7 @@ private struct TeamMembersDetailView: View {
                 showingRemoveMembersAlert = true
             }
             .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
             .accessibilityIdentifier("team.management.remove.selected")
         }
         .padding()

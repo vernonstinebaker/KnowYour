@@ -196,7 +196,7 @@ extension EmptyStateComponent.Configuration {
             message: "Add your first team member to get started.",
             action: EmptyStateComponent.ActionConfiguration(
                 title: "Add Member",
-                controlSize: .large,
+                controlSize: .regular,
                 accessibilityIdentifier: "management.add.member.button",
                 accessibilityHint: "Opens sheet to add people to this team",
                 handler: onAddMember
