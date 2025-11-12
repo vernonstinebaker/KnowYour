@@ -3,69 +3,17 @@ import KnowYourCore
 
 // MARK: - Glass Card Style
 
-/// A view modifier that applies the standard "Liquid Glass" card aesthetic.
-/// This includes the background material, corner radius, stroke, and shadow.
-struct GlassCardStyle: ViewModifier {
-    func body(content: Content) -> some View {
-        content
+/// Applies the standard "Liquid Glass" card aesthetic using shared design tokens.
+extension View {
+    func glassCardStyle() -> some View {
+        self
             .background(.ultraThinMaterial)
             .cornerRadius(DesignTokens.CornerRadius.card)
-            .shadow(color: DesignTokens.Shadows.card.color, radius: DesignTokens.Shadows.card.radius, x: DesignTokens.Shadows.card.x, y: DesignTokens.Shadows.card.y)
-    }
-}
-
-extension View {
-    /// Applies the standard "Liquid Glass" card aesthetic to a view.
-    func glassCardStyle() -> some View {
-        self.modifier(GlassCardStyle())
-    }
-}
-
-// MARK: - Section Header
-
-/// A reusable view for displaying a consistent section header title with a divider.
-struct SectionHeader: View {
-    let title: String
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(scaledFont(.subheadline, weight: .semibold))
-                .foregroundColor(.primary)
-                .kerning(0.5)
-            Rectangle()
-                .fill(Color.primary.opacity(DesignTokens.Opacity.divider))
-                .frame(height: 1)
-        }
-    }
-
-    private func scaledFont(_ style: Font.TextStyle, weight: Font.Weight? = nil) -> Font {
-        // This is a simplified version of the helper in PersonProfileView.
-        // For a full design system, this could be further centralized.
-        let baseFont = Font.system(style, design: .default)
-        return weight.map { baseFont.weight($0) } ?? baseFont
-    }
-}
-
-// MARK: - Floating Toolbar
-
-/// A reusable floating toolbar with the standard "Liquid Glass" capsule aesthetic.
-struct FloatingToolbar<Content: View>: View {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        HStack(spacing: DesignTokens.Spacing.m) {
-            content
-        }
-        .padding(.horizontal, DesignTokens.Spacing.l)
-        .padding(.vertical, DesignTokens.Spacing.m)
-        .clipShape(Capsule())
-        .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
-        .padding(DesignTokens.Spacing.l)
+            .shadow(
+                color: DesignTokens.Shadows.card.color,
+                radius: DesignTokens.Shadows.card.radius,
+                x: DesignTokens.Shadows.card.x,
+                y: DesignTokens.Shadows.card.y
+            )
     }
 }

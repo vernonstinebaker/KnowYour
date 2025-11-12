@@ -223,11 +223,8 @@ struct ShareImportView: View {
         
         let peopleAdds = importPeople.subtracting(currentPeople).count
         let peopleExisting = importPeople.intersection(currentPeople).count
-        let _ = currentPeople.subtracting(importPeople).count
-        
         let teamAdds = importTeams.subtracting(currentTeams).count
         let teamExisting = importTeams.intersection(currentTeams).count
-        let _ = currentTeams.subtracting(importTeams).count
         
         return VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Impact").font(.headline).textCase(.none)

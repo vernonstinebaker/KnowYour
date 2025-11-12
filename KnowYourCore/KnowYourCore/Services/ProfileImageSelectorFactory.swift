@@ -10,7 +10,7 @@ public final class MockProfileImageSelector: ProfileImageSelecting {
     public init() {}
     
     public func selectImage() async throws -> Data? {
-        return mockImageData
+        mockImageData
     }
     
     public func captureImage() async throws -> Data? {
@@ -27,5 +27,14 @@ public extension EnvironmentValues {
     var profileImageSelector: ProfileImageSelecting {
         get { self[ProfileImageSelectorKey.self] }
         set { self[ProfileImageSelectorKey.self] = newValue }
+    }
+}
+
+/// Factory and configuration utilities for resolving the appropriate ProfileImageSelecting implementation.
+public enum ProfileImageSelectorFactory {
+    /// Returns the default profile image selector for the current platform.
+    /// Callers can override via the `profileImageSelector` environment value.
+    public static func makeDefaultSelector() -> ProfileImageSelecting {
+        MockProfileImageSelector()
     }
 }

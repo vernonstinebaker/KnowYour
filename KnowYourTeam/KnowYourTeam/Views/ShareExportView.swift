@@ -282,9 +282,7 @@ struct ShareExportView: View {
         }
     }
     
-    private func dismissIfPresented() {
-        onDismiss()
-    }
+
 }
 
 #Preview {

@@ -101,33 +101,6 @@ public final class IOSProfileImageSelector: ObservableObject, ProfileImageSelect
     }
 }
 
-/// SwiftUI view for presenting PhotosPicker
-public struct PhotosPickerView: View {
-    @ObservedObject private var selector: IOSProfileImageSelector
-    @Binding private var selectedItem: PhotosPickerItem?
-    
-    public init(selector: IOSProfileImageSelector, selectedItem: Binding<PhotosPickerItem?>) {
-        self.selector = selector
-        self._selectedItem = selectedItem
-    }
-    
-    public var body: some View {
-        PhotosPicker(
-            selection: $selectedItem,
-            matching: .images,
-            photoLibrary: .shared()
-        ) {
-            Text("Choose from Library")
-        }
-        .buttonStyle(.bordered)
-        .onChange(of: selectedItem) { _, newValue in
-            Task {
-                await selector.handlePhotoSelection(newValue)
-            }
-        }
-    }
-}
-
 /// SwiftUI wrapper for camera capture
 public struct CameraPickerView: UIViewControllerRepresentable {
     private let selector: IOSProfileImageSelector

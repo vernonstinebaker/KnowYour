@@ -568,14 +568,6 @@ public struct ValidationWarningModifier: ViewModifier {
     }
 }
 
-// MARK: - Utility Modifiers
-
-public struct EmptyModifier: ViewModifier {
-    public init() {}
-    public func body(content: Content) -> some View {
-        content
-    }
-}
 
 // MARK: - Team Avatar View
 // Provides a consistent avatar representation for a Team using its color & initial.

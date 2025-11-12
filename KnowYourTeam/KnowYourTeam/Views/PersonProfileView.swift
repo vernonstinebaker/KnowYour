@@ -1870,39 +1870,6 @@ Spacer()
         .accessibilityIdentifier("profile.share.button")
     }
 
-    // MARK: - Liquid Glass Toolbar Button Style
-    private struct LiquidGlassToolbarButtonStyle: ButtonStyle {
-        let isProminent: Bool
-        @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-        func makeBody(configuration: Configuration) -> some View {
-            configuration.label
-                .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(isProminent ? .white : .primary)
-                .frame(width: 28, height: 28)
-                .background {
-                    if isProminent {
-                        Circle()
-                            .fill(Color.accentColor)
-                            .shadow(color: Color.black.opacity(0.2), radius: 2, x: 0, y: 1)
-                    } else {
-                        Circle()
-                            .fill(.ultraThinMaterial)
-                            .overlay(
-                                Circle()
-                                    .stroke(Color.white.opacity(0.2), lineWidth: 0.5)
-                            )
-                            .shadow(color: Color.black.opacity(0.1), radius: 1, x: 0, y: 1)
-                    }
-                }
-                .opacity(configuration.isPressed ? 0.8 : 1.0)
-                .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-                .animation(
-                    reduceMotion ? nil : DesignTokens.Animation.springQuick, 
-                    value: configuration.isPressed
-                )
-        }
-    }
     // MARK: - Validation & Save Logic
     private var canSave: Bool {
         guard let session else { return false }

@@ -163,26 +163,18 @@ class TeamEditingUITests: KnowYourTeamUITestBase {
         
         // Enter edit mode
         editButton.tap()
-        var donePredicate = NSPredicate(format: "label == 'Done'")
-        var doneExpectation = XCTNSPredicateExpectation(predicate: donePredicate, object: editButton)
         XCTAssertEqual(editButton.label, "Done", "After first tap, edit button should show 'Done'")
         
         // Exit edit mode
         editButton.tap()
-        var editPredicate = NSPredicate(format: "label == 'Edit'")
-        var editExpectation = XCTNSPredicateExpectation(predicate: editPredicate, object: editButton)
         XCTAssertEqual(editButton.label, "Edit", "After second tap, edit button should show 'Edit'")
         
         // Enter again
         editButton.tap()
-        donePredicate = NSPredicate(format: "label == 'Done'")
-        doneExpectation = XCTNSPredicateExpectation(predicate: donePredicate, object: editButton)
         XCTAssertEqual(editButton.label, "Done", "After third tap, edit button should show 'Done'")
         
         // Exit again
         editButton.tap()
-        editPredicate = NSPredicate(format: "label == 'Edit'")
-        editExpectation = XCTNSPredicateExpectation(predicate: editPredicate, object: editButton)
         XCTAssertEqual(editButton.label, "Edit", "After fourth tap, edit button should show 'Edit'")
     }
     

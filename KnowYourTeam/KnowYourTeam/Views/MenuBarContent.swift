@@ -180,7 +180,7 @@ private struct AddTeamShortcutSheet: View {
         guard !isSaving else { return }
         isSaving = true
         let team = Team(name: teamName, color: selectedColor)
-        teamService.addTeam(team)
+        _ = teamService.addTeam(team)
         isPresented = false
         isSaving = false
     }
