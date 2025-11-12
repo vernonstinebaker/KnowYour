@@ -12,7 +12,6 @@ class TeamManagementViewTests: KnowYourTeamUITestBase {
         let _ = selectTeam(named: teamName)
         
         app.buttons["management.add.member.button"].tap()
-        app.buttons["team.management.add.member.new"].tap()
         
         // Use the extracted form completion logic
         let personName = fillOutPersonForm(firstName: "New", lastName: "Person", jobTitle: "QA")
