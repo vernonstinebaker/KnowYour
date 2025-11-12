@@ -65,7 +65,7 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
         navigate(to: .addTeam)
         
         // Use the unique naming helper method with custom color selection
-        let teamName = createUniqueTestTeam()
+        let _ = createUniqueTestTeam()
         
         // Verify team was created (look for team pill)
         let teamPills = app.buttons.matching(identifier: "team.pill")

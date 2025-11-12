@@ -68,7 +68,7 @@ struct ComprehensiveExportImportIntegrationTests {
         
         let allTeams = [executiveTeam, engineeringTeam, designTeam, crossFunctionalTeam]
         for team in allTeams {
-            teamService.addTeam(team)
+            let _ = teamService.addTeam(team)
         }
 
         // Create membership records for all team members
@@ -252,7 +252,7 @@ struct ComprehensiveExportImportIntegrationTests {
         
         // Add a new team
         let devopsTeam = TeamFactory.make(name: "DevOps", color: .red)
-        teamService.addTeam(devopsTeam)
+        let _ = teamService.addTeam(devopsTeam)
         try teamService.addPersonToTeam(personId: newPerson.id, teamId: devopsTeam.id)
         
         // Current state: 11 people, 5 teams
@@ -310,7 +310,7 @@ struct ComprehensiveExportImportIntegrationTests {
         }
         
         let alienTeam = TeamFactory.make(name: "Galactic Exploration", color: .pink)
-        teamService.addTeam(alienTeam)
+        let _ = teamService.addTeam(alienTeam)
         
         // Current state is completely different
         #expect(personService.people.count == 7) // 5 removed + 2 alien = 7 total
@@ -387,7 +387,7 @@ struct ComprehensiveExportImportIntegrationTests {
                 name: dept,
                 color: teamColor
             )
-            teamService.addTeam(deptTeam)
+            let _ = teamService.addTeam(deptTeam)
             departmentTeams.append(deptTeam)
             
             // Add members to department team
@@ -417,7 +417,7 @@ struct ComprehensiveExportImportIntegrationTests {
                 name: teamName,
                 color: .indigo
             )
-            teamService.addTeam(crossTeam)
+            let _ = teamService.addTeam(crossTeam)
             
             // Add cross-functional members to the team
             for memberId in crossFunctionalMembers {

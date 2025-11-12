@@ -71,7 +71,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
     func testTeamPillViewInstantiation() async throws {
         let (_, teamService, _) = try await makeServices()
         let team = TeamFactory.make(name: "Engineering", color: .blue)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         // Smoke test: ensure view can be created
         _ = TeamPillView(team: team, isSelected: false, onTap: {})
@@ -85,7 +85,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
         try await personService.savePerson(person)
 
         let team = TeamFactory.make(name: "Engineering", color: .blue)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
@@ -134,7 +134,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
 
         // Create team without fake memberIds
         let team = TeamFactory.make(name: "Engineering", color: .blue)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         // Create explicit TeamMembership record
         // Note: TeamMembership records are the exclusive source of truth for team membership
@@ -169,7 +169,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
         try await personService.savePerson(person)
         
         let team = TeamFactory.make(name: "Test Team")
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         // Test adding membership
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)

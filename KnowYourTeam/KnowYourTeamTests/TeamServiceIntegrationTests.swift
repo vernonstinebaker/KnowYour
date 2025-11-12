@@ -28,7 +28,7 @@ struct TeamServiceIntegrationTests {
             color: .blue
         )
 
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         // Verify team was added
         #expect(teamService.teams.count == 1)
@@ -46,7 +46,7 @@ struct TeamServiceIntegrationTests {
         let teamService = TeamService(container: container)
 
         let team = Team(name: "Design", color: .green)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         // Update team
         team.name = "UX Design"
@@ -69,8 +69,8 @@ struct TeamServiceIntegrationTests {
         let team1 = Team(name: "Engineering", color: .blue)
         let team2 = Team(name: "Design", color: .green)
 
-        teamService.addTeam(team1)
-        teamService.addTeam(team2)
+        let _ = teamService.addTeam(team1)
+        let _ = teamService.addTeam(team2)
 
         #expect(teamService.teams.count == 2)
         #expect(teamService.selectedTeamId == team1.id) // First team selected
@@ -91,7 +91,7 @@ struct TeamServiceIntegrationTests {
 
         // Create team and people
         let team = Team(name: "Engineering", color: .blue)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         let person1 = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
         let person2 = Person(firstName: "Bob", lastName: "Johnson", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Senior")
@@ -123,8 +123,8 @@ struct TeamServiceIntegrationTests {
         let team1 = Team(name: "Engineering", color: .blue)
         let team2 = Team(name: "Design", color: .green)
 
-        teamService.addTeam(team1)
-        teamService.addTeam(team2)
+        let _ = teamService.addTeam(team1)
+        let _ = teamService.addTeam(team2)
 
         // Initially first team selected
         #expect(teamService.selectedTeamId == team1.id)
@@ -151,7 +151,7 @@ struct TeamServiceIntegrationTests {
         ]
 
         for team in teams {
-            teamService.addTeam(team)
+            let _ = teamService.addTeam(team)
         }
 
         #expect(teamService.teams.count == 3)
@@ -169,7 +169,7 @@ struct TeamServiceIntegrationTests {
 
         // Create team and person
         let team = Team(name: "Engineering", color: .blue)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         let person = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
         try await personService.savePerson(person)
@@ -203,7 +203,7 @@ struct TeamServiceIntegrationTests {
 
         // Create team and person
         let team = Team(name: "Engineering", color: .blue)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
 
         let person = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
         try await personService.savePerson(person)

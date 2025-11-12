@@ -246,7 +246,7 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testEndToEndQuietHoursScheduling() async throws {
-        let (personService, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Set up quiet hours: 21:00-22:00 (to ensure times are in the future)
         let settings = settingsService.settings
@@ -294,7 +294,7 @@ struct NotificationIntegrationTests {
     }
 
     @Test func testQuietHoursSettingsChangeTriggersRescheduling() async throws {
-        let (_, settingsService, notificationService, reminderService) = try await makeServicesWithData()
+        let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications initially
         let settings = settingsService.settings

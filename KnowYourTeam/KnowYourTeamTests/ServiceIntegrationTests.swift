@@ -30,8 +30,8 @@ struct ServiceIntegrationTests {
         let engineeringTeam = TeamFactory.make(name: "Engineering", color: .blue)
         let designTeam = TeamFactory.make(name: "Design", color: .green)
         
-        teamService.addTeam(engineeringTeam)
-        teamService.addTeam(designTeam)
+        let _ = teamService.addTeam(engineeringTeam)
+        let _ = teamService.addTeam(designTeam)
         
         #expect(teamService.teams.count == 2)
         
@@ -41,8 +41,8 @@ struct ServiceIntegrationTests {
         try teamService.addPersonToTeam(personId: bob.id, teamId: designTeam.id)
         
         // Verify team membership
-        let updatedEngineering = teamService.team(for: engineeringTeam.id)
-        let updatedDesign = teamService.team(for: designTeam.id)
+        let _ = teamService.team(for: engineeringTeam.id)
+        let _ = teamService.team(for: designTeam.id)
         
         let engineeringMembers = teamService.getTeamMembers(teamId: engineeringTeam.id)
         let designMembers = teamService.getTeamMembers(teamId: designTeam.id)
@@ -57,7 +57,7 @@ struct ServiceIntegrationTests {
         // Test removing person from team
         try teamService.removePersonFromTeam(personId: alice.id, teamId: engineeringTeam.id)
         
-        let finalEngineering = teamService.team(for: engineeringTeam.id)
+        let _ = teamService.team(for: engineeringTeam.id)
         let finalEngineeringMembers = teamService.getTeamMembers(teamId: engineeringTeam.id)
         #expect(finalEngineeringMembers.count == 1)
         #expect(finalEngineeringMembers.contains(charlie.id) == true)
@@ -86,9 +86,9 @@ struct ServiceIntegrationTests {
         let backendTeam = TeamFactory.make(name: "Backend", color: .red)
         let devopsTeam = TeamFactory.make(name: "DevOps", color: .orange)
         
-        teamService.addTeam(frontendTeam)
-        teamService.addTeam(backendTeam)
-        teamService.addTeam(devopsTeam)
+        let _ = teamService.addTeam(frontendTeam)
+        let _ = teamService.addTeam(backendTeam)
+        let _ = teamService.addTeam(devopsTeam)
         
         // Add person to multiple teams
         try teamService.addPersonToTeam(personId: alice.id, teamId: frontendTeam.id)
@@ -147,7 +147,7 @@ struct ServiceIntegrationTests {
         ]
         
         for team in teams {
-            teamService.addTeam(team)
+            let _ = teamService.addTeam(team)
         }
 
         // Create membership records
@@ -205,7 +205,7 @@ struct ServiceIntegrationTests {
                 group.addTask { () async -> UUID in
                     return await MainActor.run {
                         let team = TeamFactory.make(name: "Team \(index)", color: .blue)
-                        teamService.addTeam(team)
+                        let _ = teamService.addTeam(team)
                         return team.id
                     }
                 }
@@ -320,7 +320,7 @@ struct ServiceIntegrationTests {
         try await personService.savePerson(person)
         
         let team = TeamFactory.make(name: "Engineering", color: .blue)
-        teamService.addTeam(team)
+        let _ = teamService.addTeam(team)
         
         // Initial state
         #expect(personService.people.count == 1)
@@ -332,7 +332,7 @@ struct ServiceIntegrationTests {
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
         
         // Verify state is synchronized
-        let updatedTeam = teamService.team(for: team.id)
+        let _ = teamService.team(for: team.id)
         let updatedTeamMembers = teamService.getTeamMembers(teamId: team.id)
         #expect(updatedTeamMembers.count == 1)
         #expect(updatedTeamMembers.contains(person.id) == true)
@@ -343,7 +343,7 @@ struct ServiceIntegrationTests {
         try await personService.savePerson(person)
         
         // Verify person update doesn't affect team membership
-        let stillUpdatedTeam = teamService.team(for: team.id)
+        let _ = teamService.team(for: team.id)
         let stillUpdatedTeamMembers = teamService.getTeamMembers(teamId: team.id)
         #expect(stillUpdatedTeamMembers.count == 1)
         #expect(stillUpdatedTeamMembers.contains(person.id) == true)

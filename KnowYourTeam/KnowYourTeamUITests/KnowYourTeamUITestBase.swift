@@ -368,7 +368,11 @@ class KnowYourTeamUITestBase: XCTestCase {
         jobTitleTextField.tap()
         jobTitleTextField.typeText(jobTitle)
         
-        app.buttons[AccessibilityIdentifiers.saveButton].tap()
+        let saveButton = app.buttons[AccessibilityIdentifiers.saveButton]
+        saveButton.tap()
+        
+        // Wait for the sheet to dismiss by waiting for the save button to disappear.
+        waitForDisappearance(saveButton, timeout: UITestTimeout.standard)
         
         return fullName
     }

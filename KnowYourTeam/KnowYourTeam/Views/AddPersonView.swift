@@ -1,49 +1,12 @@
 import SwiftUI
 #if os(iOS)
 import PhotosUI
-import UIKit
 #else
 import AppKit
 #endif
 import KnowYourCore
 
-#if os(iOS)
-/// Simple camera view for iOS
-struct CameraView: UIViewControllerRepresentable {
-    let onCapture: (UIImage?) -> Void
-    
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.delegate = context.coordinator
-        picker.sourceType = .camera
-        picker.allowsEditing = true
-        return picker
-    }
-    
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
-    
-    func makeCoordinator() -> Coordinator {
-        Coordinator(onCapture: onCapture)
-    }
-    
-    class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let onCapture: (UIImage?) -> Void
-        
-        init(onCapture: @escaping (UIImage?) -> Void) {
-            self.onCapture = onCapture
-        }
-        
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey : Any]) {
-            let image = (info[.editedImage] as? UIImage) ?? (info[.originalImage] as? UIImage)
-            onCapture(image)
-        }
-        
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            onCapture(nil)
-        }
-    }
-}
-#endif
+// The local, problematic CameraView has been removed.
 
 /// View for adding a new team member
 struct AddPersonView: View {
@@ -58,10 +21,10 @@ struct AddPersonView: View {
     @State private var profileImageData: Data?
     @State private var isSelectingImage = false
     
-    // Platform-specific UI state  
+    // Platform-specific UI state
 #if os(iOS)
     @State private var selectedPhotoItem: PhotosPickerItem?
-    @State private var showingCamera = false
+    // The local @State for showingCamera has been removed.
 #endif
     
     var isFormValid: Bool {
@@ -205,9 +168,14 @@ struct AddPersonView: View {
             }
 #endif
 #if os(iOS)
-            .sheet(isPresented: $showingCamera) {
-                CameraView { image in
-                    handleCameraCapture(image)
+            // Use the sheet driven by the shared image selector service
+            .sheet(isPresented: Binding(
+                get: { (imageSelector as? IOSProfileImageSelector)?.showingCamera ?? false },
+                set: { if !$0 { (imageSelector as? IOSProfileImageSelector)?.handleCameraCancel() } }
+            )) {
+                if let selector = imageSelector as? IOSProfileImageSelector {
+                    CameraPickerView(selector: selector)
+                        .ignoresSafeArea()
                 }
             }
 #endif
@@ -275,9 +243,6 @@ struct AddPersonView: View {
     }
     
     private func capturePhoto() async {
-#if os(iOS)
-        showingCamera = true
-#else
         isSelectingImage = true
         defer { isSelectingImage = false }
         
@@ -286,7 +251,6 @@ struct AddPersonView: View {
         } catch {
             saveError = error.localizedDescription
         }
-#endif
     }
     
 #if os(iOS)
@@ -314,18 +278,7 @@ struct AddPersonView: View {
         }
     }
     
-    private func handleCameraCapture(_ image: UIImage?) {
-        showingCamera = false
-        
-        guard let image = image else { return }
-        
-        guard let data = ImageProcessing.imageToJPEGData(image, compressionQuality: 0.8) else {
-            saveError = "Failed to process image"
-            return
-        }
-        
-        profileImageData = data
-    }
+    // The local handleCameraCapture function has been removed.
 #endif
 }
 
