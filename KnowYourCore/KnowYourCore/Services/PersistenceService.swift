@@ -127,8 +127,8 @@ public class InMemoryPersistenceService: PersistenceManaging {
 @MainActor
 public class UserDefaultsPersistenceService: PersistenceManaging {
     private let userDefaults: UserDefaults
-    private let peopleKey = "agility.plus.knowyourteam.people"
-    private let settingsKey = "agility.plus.knowyourteam.settings"
+    private let peopleKey = "plus.agility.knowyourteam.people"
+    private let settingsKey = "plus.agility.knowyourteam.settings"
     
     public init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults

@@ -138,7 +138,7 @@ struct ShareExportView: View {
             settingsSection
             integritySection
             Spacer()
-            actionButtons
+            shareButton
         }
         .padding(DesignTokens.Spacing.l)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
@@ -211,7 +211,7 @@ struct ShareExportView: View {
         }
     }
     
-    private var actionButtons: some View {
+     private var shareButton: some View {
         HStack {
             Spacer()
             if let shareContent = shareContent {

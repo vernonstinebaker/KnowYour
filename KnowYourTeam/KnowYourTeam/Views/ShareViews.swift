@@ -11,9 +11,10 @@ import AppKit
 // MARK: - Share Content Model
 // Using KnowYourCore.ShareContent instead of duplicate definition
 
-// MARK: - Platform-specific Share Views
+// MARK: - Legacy platform-specific share views have been removed. Use ShareExportView instead.
 
 #if os(iOS)
+@available(*, deprecated, message: "Use ShareExportView instead")
 struct IOSShareView: View {
     let shareContent: KnowYourCore.ShareContent
     @Environment(\.dismiss) private var dismiss
@@ -260,6 +261,7 @@ struct ShareSheet: UIViewControllerRepresentable {
 }
 
 #else
+@available(*, deprecated, message: "Use ShareExportView instead")
 struct MacShareView: View {
     let shareContent: KnowYourCore.ShareContent
     @Environment(\.dismiss) private var dismiss

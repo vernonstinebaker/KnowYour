@@ -7,7 +7,7 @@ public class DataExportService {
     private let personService: PersonService
     private let teamService: TeamService
     private let settingsService: SettingsService
-    private let logger = Logger(subsystem: "agility.plus.knowyourteam", category: "DataExportService")
+    private let logger = Logger(subsystem: "plus.agility.knowyourteam", category: "DataExportService")
     
     public init(personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
         self.personService = personService
@@ -21,32 +21,6 @@ public class DataExportService {
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter
     }()
-    
-    /// Creates a complete export of all team data
-    @available(*, deprecated, message: "Use buildExport(options:) instead")
-    public func createFullExport() async throws -> TeamDataExport {
-        let people = personService.people
-        let teams = teamService.teams
-
-        let personDTOs = people.map { PersonDTO(model: $0) }
-        let teamDTOs = teams.map { team in
-            let memberIds = teamService.getTeamMembers(teamId: team.id)
-            return TeamDTO(model: team, memberIds: memberIds)
-        }
-
-        // Capture team membership history
-        let membershipHistory = teamService.getMembershipHistory()
-        let teamMembershipDTOs = membershipHistory.map { TeamMembershipDTO(model: $0) }
-
-        let settingsDTO = AppSettingsDTO(model: settingsService.settings)
-
-        return TeamDataExport(
-            people: personDTOs,
-            teams: teamDTOs,
-            teamMemberships: teamMembershipDTOs,
-            settings: settingsDTO
-        )
-    }
     
     /// Creates an export for specific team
     public enum ExportScope: Equatable, Hashable {
@@ -67,32 +41,7 @@ public class DataExportService {
         }
     }
     
-    /// Legacy method retained until call sites migrated; prefer buildExport(options:)
-    @available(*, deprecated, message: "Use buildExport(options:) with .team scope instead")
-    public func createTeamExport(teamId: UUID) throws -> TeamDataExport {
-        let memberIds = teamService.getTeamMembers(teamId: teamId)
-        let teamMembers = personService.people.filter { memberIds.contains($0.id) }
-        let team = teamService.teams.first { $0.id == teamId }
-        
-        guard let team = team else {
-            throw DataExportError.teamNotFound
-        }
-        
-        let personDTOs = teamMembers.map { PersonDTO(model: $0) }
-        let teamDTO = TeamDTO(model: team, memberIds: memberIds)
-        
-        // Capture team membership history for this team
-        let membershipHistory = teamService.getMembershipHistory()
-        let teamMembershipDTOs = membershipHistory.filter { $0.teamId == teamId }.map { TeamMembershipDTO(model: $0) }
-        
-        return TeamDataExport(
-            people: personDTOs,
-            teams: [teamDTO],
-            teamMemberships: teamMembershipDTOs,
-            settings: nil
-        )
-    }
-    
+
     /// Exports data as JSON
     public func exportAsJSON(_ export: TeamDataExport, prettyPrinted: Bool = true) throws -> Data {
         let encoder = JSONEncoder()
@@ -166,48 +115,8 @@ public class DataExportService {
         }.value
     }
     
-    /// Legacy method for backward compatibility
-    public func buildExportLegacy(options: ExportOptions) async throws -> TeamDataExport {
-        let people = personService.people
-        let teams = teamService.teams
+    // Legacy buildExportLegacy removed; use buildExport(options:) instead.
 
-        let personDTOs = people.map { PersonDTO(model: $0) }
-        let teamDTOs = teams.map { team in
-            let memberIds = teamService.getTeamMembers(teamId: team.id)
-            return TeamDTO(model: team, memberIds: memberIds)
-        }
-
-        // Capture team membership history for legacy compatibility
-        let membershipHistory = teamService.getMembershipHistory()
-        let teamMembershipDTOs = membershipHistory.map { TeamMembershipDTO(model: $0) }
-
-        let settingsDTO = AppSettingsDTO(model: settingsService.settings)
-
-        switch options.scope {
-        case .all:
-            let full = TeamDataExport(people: personDTOs, teams: teamDTOs, teamMemberships: teamMembershipDTOs, settings: settingsDTO)
-            if options.includeSettings { return full }
-            return TeamDataExport(people: personDTOs, teams: teamDTOs, teamMemberships: teamMembershipDTOs, settings: nil)
-        case .team(let id):
-            let memberIds = teamDTOs.first { $0.id == id }?.memberIds ?? []
-            let filteredPeople = personDTOs.filter { memberIds.contains($0.id) }
-            let filteredTeams = teamDTOs.filter { $0.id == id }
-            let filteredMemberships = teamMembershipDTOs.filter { $0.teamId == id }
-            let settings = options.includeSettings ? settingsDTO : nil
-            return TeamDataExport(people: filteredPeople, teams: filteredTeams, teamMemberships: filteredMemberships, settings: settings)
-        case .person(let id):
-            let filteredPeople = personDTOs.filter { $0.id == id }
-            // Include teams that this person is a member of
-            let personTeams = teamDTOs.filter { team in
-                team.memberIds.contains(id)
-            }
-            // Include membership history for this person
-            let filteredMemberships = teamMembershipDTOs.filter { $0.personId == id }
-            let settings = options.includeSettings ? settingsDTO : nil
-            return TeamDataExport(people: filteredPeople, teams: personTeams, teamMemberships: filteredMemberships, settings: settings)
-        }
-    }
-    
     // MARK: - Background Processing Helpers
     
     /// Data snapshot structure for thread-safe transfer

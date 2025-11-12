@@ -92,11 +92,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
         let export = try await exportService.buildExport(options: .init(scope: .all))
         let shareContent = try exportService.createShareContent(export: export)
 
-        #if os(iOS)
-        _ = IOSShareView(shareContent: shareContent)
-        #else
-        _ = MacShareView(shareContent: shareContent)
-        #endif
+        _ = ShareExportView(personService: personService, teamService: teamService, settingsService: settingsService, onDismiss: {})
 
         XCTAssertTrue(shareContent.fileName.contains("KnowYourTeam"))
     }
