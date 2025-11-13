@@ -58,13 +58,13 @@ class CrossPlatformConsistencyTests: XCTestCase {
         return (personService, teamService, settingsService)
     }
 
-    func testPersonCardInstantiation() async throws {
+    func testPersonViewInstantiation() async throws {
         let (personService, _, _) = try await makeServices()
         let person = PersonFactory.make(first: "Alice", last: "Smith", title: "Engineer")
         try await personService.savePerson(person)
 
         // Smoke test: ensure view can be created
-        _ = PersonCard(person: person, isSelected: false, onTap: {})
+        _ = PersonView(person: person, style: .card(), isSelected: false, onTap: {})
         XCTAssertTrue(true)
     }
 

@@ -533,7 +533,7 @@ private struct TeamMembersDetailView: View {
         return ScrollView {
             LazyVGrid(columns: columns, alignment: .leading, spacing: DesignTokens.Spacing.m) {
                 ForEach(members) { member in
-                    PersonRowComponent(
+                    PersonView(
                         person: member,
                         style: .row,
                         isSelected: selectedMemberIds.contains(member.id),

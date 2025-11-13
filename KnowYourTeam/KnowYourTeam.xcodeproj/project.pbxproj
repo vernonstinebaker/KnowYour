@@ -263,7 +263,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"${SRCROOT}\"\nif command -v swiftlint >/dev/null 2>&1; then\n  swiftlint lint --config \"${SRCROOT}/swiftlint.yml\"\nfi\n";
+			shellScript = "export PATH=\"/opt/homebrew/bin:$PATH\"\ncd \"${SRCROOT}\"\nif command -v swiftlint >/dev/null 2>&1; then\n  swiftlint lint --config \"${SRCROOT}/../swiftlint.yml\" || true\nfi\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

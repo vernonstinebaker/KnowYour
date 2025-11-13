@@ -47,7 +47,9 @@ public class SwiftDataPersistenceService: PersistenceManaging {
 
     public func fetchAllPeople() async throws -> [Person] {
         let context = container.mainContext
-        return try context.fetch(FetchDescriptor<Person>())
+        // Only return active (non-deleted) people for primary app flows.
+        let descriptor = FetchDescriptor<Person>(predicate: #Predicate { $0.isDeleted == false })
+        return try context.fetch(descriptor)
     }
 
     public func fetchPerson(withId id: UUID) async throws -> Person? {

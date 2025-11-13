@@ -1,0 +1,2 @@
+# Forward to root config
+parent_config: ../swiftlint.yml

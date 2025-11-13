@@ -30,9 +30,7 @@ public class PersonService: PersonManaging, ObservableObject {
         isLoading = true
         error = nil
         do {
-            let fetchedPeople = try await persistenceService.fetchAllPeople()
-            // Filter out soft deleted people
-            let activePeople = fetchedPeople.filter { !$0.isDeleted }
+            let activePeople = try await persistenceService.fetchAllPeople()
             people = activePeople.sorted { $0.displayName < $1.displayName }
             isLoading = false
             return people

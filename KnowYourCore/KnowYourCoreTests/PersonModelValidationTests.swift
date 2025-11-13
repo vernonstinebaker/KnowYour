@@ -29,7 +29,7 @@ struct PersonModelValidationTests {
         #expect(person.id != nil)
     }
 
-    @Test func testPersonCardLongNameHandling() {
+    @Test func testPersonLongNameHandling() {
         // Test long name handling logic
         let person = makePerson(first: "Christopher", last: "Rodriguez", title: "Senior Technical Lead")
 
@@ -42,7 +42,7 @@ struct PersonModelValidationTests {
         #expect(person.currentTitle.count > 5)
     }
 
-    @Test func testPersonCardImageData() {
+    @Test func testPersonImageData() {
         // Test profile image data handling without UI
         let imageData = Data([1, 2, 3, 4, 5])
         let person = makePerson(first: "Alex", last: "Johnson", title: "Designer", imageData: imageData)
@@ -52,7 +52,7 @@ struct PersonModelValidationTests {
         #expect(imageData.count == 5)
     }
 
-    @Test func testPersonCardAccessibilityLogic() {
+    @Test func testPersonAccessibilityLogic() {
         // Test accessibility logic without UI rendering
         let person = makePerson(first: "Maria", last: "Garcia", title: "Data Scientist")
 
@@ -72,7 +72,7 @@ struct PersonModelValidationTests {
         #expect(accessibilityContent.contains("Data Scientist"))
     }
 
-    @Test func testPersonCardDataProcessing() {
+    @Test func testPersonDataProcessing() {
         // Test data processing logic for person cards
         let person1 = makePerson(first: "John", last: "Doe", title: "Developer")
         let person2 = makePerson(first: "Jane", last: "Smith", title: "Manager")

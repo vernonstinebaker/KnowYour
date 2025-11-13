@@ -4,8 +4,8 @@ import KnowYourCore
 import UIKit
 #endif
 
-/// Unified component for displaying person information in various layouts
-public struct PersonRowComponent: View {
+/// Unified view for displaying person information in various layouts
+public struct PersonView: View {
     public let person: Person
     public let style: Style
     public let isSelected: Bool
@@ -36,7 +36,7 @@ public struct PersonRowComponent: View {
     public var body: some View {
         Group {
             switch style.buttonStyleType {
-            case .personCard:
+            case .card:
                 Button(action: onTap) {
                     content
                 }
@@ -72,7 +72,7 @@ public struct PersonRowComponent: View {
         }
     }
 
-    // MARK: - Card Style (PersonCard replacement)
+    // MARK: - Card Style
     private var cardContent: some View {
         ZStack {
             profileImageView
@@ -107,7 +107,7 @@ public struct PersonRowComponent: View {
         #endif
     }
 
-    // MARK: - Row Style (TeamMemberRowView replacement)
+    // MARK: - Row Style
     private var rowContent: some View {
         HStack(spacing: DesignTokens.Spacing.s) {
             profileImageView
@@ -145,7 +145,7 @@ public struct PersonRowComponent: View {
         .contentShape(Rectangle())
     }
 
-    // MARK: - Compact Style (MenuBarContent replacement)
+    // MARK: - Compact Style
     private var compactContent: some View {
         HStack {
             profileImageView
@@ -274,7 +274,7 @@ public struct PersonRowComponent: View {
 }
 
 // MARK: - Style Definition
-extension PersonRowComponent {
+extension PersonView {
     public enum Style {
         case card(cardSize: CGSize? = nil)
         case row
@@ -305,14 +305,14 @@ extension PersonRowComponent {
 
         var buttonStyleType: ButtonStyleType {
             switch self {
-            case .card: return .personCard
+            case .card: return .card
             case .row: return .plain
             case .compact: return .plain
             }
         }
 
         enum ButtonStyleType {
-            case personCard
+            case card
             case plain
         }
     }
@@ -362,5 +362,29 @@ private extension View {
                     .stroke(DesignTokens.Gradients.cardStroke, lineWidth: 0.8)
             )
         #endif
+    }
+}
+
+// MARK: - Button Style
+struct PersonCardButtonStyle: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            #if os(iOS)
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .animation(
+                reduceMotion ? nil : DesignTokens.Animation.springStandard,
+                value: configuration.isPressed
+            )
+            #else
+            // Enhanced macOS button style with smooth spring animation
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            .opacity(configuration.isPressed ? 0.9 : 1.0)
+            .animation(
+                reduceMotion ? nil : DesignTokens.Animation.springQuick,
+                value: configuration.isPressed
+            )
+            #endif
     }
 }

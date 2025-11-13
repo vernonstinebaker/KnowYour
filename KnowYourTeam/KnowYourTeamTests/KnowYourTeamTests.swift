@@ -43,7 +43,7 @@ struct KnowYourTeamTests {
         #expect(person.fullName == "Janet Johnson")
     }
 
-    @Test @MainActor func testPersonCardViewCreation() async throws {
+    @Test @MainActor func testPersonViewCreation() async throws {
         let person = Person(
             firstName: "Alice",
             lastName: "Brown",
@@ -52,10 +52,10 @@ struct KnowYourTeamTests {
             onboardTitle: "Designer"
         )
 
-        let personCard = PersonCard(person: person, isSelected: false) { /* tap */ }
+        let personView = PersonView(person: person, style: .card(), isSelected: false) { /* tap */ }
 
         // Test that the view can be created without crashing
-        _ = personCard
+        _ = personView
 
         // We can't easily test the tap action in unit tests without UI testing framework
         // but we can verify the closure is stored

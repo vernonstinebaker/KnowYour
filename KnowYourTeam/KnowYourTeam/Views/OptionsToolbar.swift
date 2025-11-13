@@ -1,6 +1,11 @@
 import SwiftUI
 import KnowYourCore
 
+public enum SortField {
+    case firstName
+    case lastName
+}
+
 struct OptionsToolbar: View {
     @Binding var showingSettings: Bool
     @Binding var sortField: SortField

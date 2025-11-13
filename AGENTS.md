@@ -78,7 +78,7 @@ The KnowYour ecosystem is designed with a modular architecture to support future
    ```
 
 **UI Test Base Class**: All UI tests should inherit from `KnowYourTeamUITestBase` which provides:
-- Automatic app launching with proper test flags (`-UITesting`, `-inMemory`)
+- Automatic app launching with proper test flags (`-UITesting`)
 - Test data cleanup in `tearDownWithError()`
 - Shared navigation helpers and accessibility identifiers
 - Consistent timeout and delay constants
@@ -208,6 +208,9 @@ router.navigate(to: .addPerson)
 - **Typography**: `DesignTokens.Typography.body/headline/title3` or `scaledSystem(size:weight:for:)`
 
 ## Common Agent Tasks
+
+### High-Priority Cleanup
+- [ ] Eliminate remaining `try!` and `as!` usages in non-test, non-preview production code paths (KnowYourTeam views and related helpers). Prefer safe Schema initialization and explicit error handling for ModelContainer creation.
 
 ### Running Tests
 ```bash

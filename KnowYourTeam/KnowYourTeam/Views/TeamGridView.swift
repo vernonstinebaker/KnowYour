@@ -23,7 +23,7 @@ struct TeamGridView: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     #if os(iOS)
-    // Used to align grid item width with PersonCard size
+    // Used to align grid item width with PersonView card size
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
@@ -59,7 +59,7 @@ struct TeamGridView: View {
 
     private var gridItems: [GridItem] {
         #if os(iOS)
-        // Align grid cell minimum with PersonCard's width to prevent overlap
+        // Align grid cell minimum with PersonView's card width to prevent overlap
         let minCardWidth: CGFloat = (horizontalSizeClass == .regular) ? 160 : 110
         let spacing: CGFloat = DesignTokens.Layout.gridSpacing // unified spacing for iOS/iPadOS
         return [
@@ -357,12 +357,12 @@ struct TeamGridView: View {
                     spacing: gridSpacing
                 ) {
                      ForEach(filteredPeople) { person in
-                           PersonRowComponent(
-                               person: person,
-                               style: .card(cardSize: cardSize),
-                               isSelected: selectedPeople.contains(person.id),
-                               showSelectionIndicator: isSelectionMode
-                           ) {
+PersonView(
+                                person: person,
+                                style: .card(cardSize: cardSize),
+                                isSelected: selectedPeople.contains(person.id),
+                                showSelectionIndicator: isSelectionMode
+                            ) {
                                if isSelectionMode {
                                    if selectedPeople.contains(person.id) {
                                        selectedPeople.remove(person.id)

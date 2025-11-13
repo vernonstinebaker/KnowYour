@@ -92,21 +92,24 @@ struct ShareExportView: View {
                 }
                 ToolbarItem(placement: .primaryAction) {
                     if let shareContent = shareContent, let url = shareContent.fileURL {
-                        ShareLink(
-                            item: url,
-                            subject: Text("KnowYourTeam Data Export"),
-                            message: Text(shareContent.text),
-                            preview: SharePreview("KnowYourTeam Export", icon: Image(systemName: "doc.text"))
-                        ) {
-                            Label("Share", systemImage: "square.and.arrow.up")
-                        }
-                        .disabled(export == nil || isBuilding)
-                        .accessibilityIdentifier("share.export.share.button")
-                    } else {
-                        Button("Share") { Task { await share() } }
-                            .disabled(true)
-                            .accessibilityIdentifier("share.export.share.button")
-                    }
+                         ShareLink(
+                             item: url,
+                             subject: Text("KnowYourTeam Data Export"),
+                             message: Text(shareContent.text),
+                             preview: SharePreview("KnowYourTeam Export", icon: Image(systemName: "doc.text"))
+                         ) {
+                             Label("Share", systemImage: "square.and.arrow.up")
+                         }
+                         .disabled(export == nil || isBuilding)
+                         .accessibilityIdentifier("share.export.share.button")
+                     } else if export != nil, !isBuilding {
+                         Button("Share") { Task { await share() } }
+                             .accessibilityIdentifier("share.export.share.button")
+                     } else {
+                         Button("Share") { }
+                             .disabled(true)
+                             .accessibilityIdentifier("share.export.share.button")
+                     }
                 }
             }
         }
@@ -176,7 +179,8 @@ struct ShareExportView: View {
         .accessibilityIdentifier("share.export.settings.section")
     }
 
-    @ViewBuilder private var integritySection: some View {
+    @ViewBuilder
+    private var integritySection: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let export = export {
                 HStack(spacing: 16) {
@@ -191,7 +195,9 @@ struct ShareExportView: View {
             } else if isBuilding {
                 ProgressView("Building export...")
             } else {
-                Text("No export built").font(.footnote).foregroundStyle(.secondary)
+                Text("No export built")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
             }
         }
         .accessibilityElement(children: .contain)
@@ -236,14 +242,18 @@ struct ShareExportView: View {
                     .disabled(export == nil || isBuilding)
                     .accessibilityIdentifier("share.export.share.button")
                 }
+            } else if export != nil, !isBuilding {
+                Button("Share") {
+                    Task {
+                        await share()
+                    }
+                }
+                .accessibilityIdentifier("share.export.share.button")
             } else {
-                                        Button("Share") {
-                                            Task {
-                                                await share()
-                                            }
-                                        }
-                                        .disabled(true)
-                                        .accessibilityIdentifier("share.export.share.button")            }
+                Button("Share") {}
+                    .disabled(true)
+                    .accessibilityIdentifier("share.export.share.button")
+            }
         }
     }
 

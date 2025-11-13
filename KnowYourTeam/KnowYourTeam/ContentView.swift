@@ -89,6 +89,9 @@ struct ContentView: View {
         }
         .onAppear {
             logger.info("👁️ ContentView appeared")
+            if let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
+                print("Database is stored at: \(url.path)")
+            }
             // Don't await handleAppLaunch to avoid blocking UI rendering
             Task {
                 await handleAppLaunch()
