@@ -14,7 +14,6 @@ struct TeamPillView: View {
     let isSelected: Bool
     let onTap: (() -> Void)?
     let icon: String?  // Optional icon override
-    @State private var isPressed = false
     @State private var isHovered = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion

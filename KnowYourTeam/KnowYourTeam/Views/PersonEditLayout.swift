@@ -7,10 +7,6 @@ import SwiftUI
 /// with a corresponding Implementation Note entry in AGENTS.md.
 struct PersonEditLayout {
     static let sidebarMinWidth: CGFloat = 280
-    static let sidebarWidthFraction: CGFloat = 0.25
-    static let sheetMinWidth: CGFloat = 900
-    static let sheetMinHeight: CGFloat = 620
     static let detailMinWidth: CGFloat = 520
     static let detailMinHeight: CGFloat = 640
-    static let headshotMaxWidth: CGFloat = 280 // constrains scaling on very wide windows
 }

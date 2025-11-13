@@ -12,7 +12,6 @@ struct OptionsToolbar: View {
     @Binding var sortAscending: Bool
     @EnvironmentObject private var settingsService: SettingsService
     @EnvironmentObject private var router: Router
-    let selectedTeam: Team?
     let openShareExport: () -> Void
     let showImportDialog: () -> Void
 

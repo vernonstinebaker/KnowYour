@@ -152,16 +152,16 @@ struct ServiceFailureTests {
 
         // Create team with person as member
         let team = Team(name: "Test Team", color: .green)
-        teamService.addTeam(team)
-        try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
-
+teamService.addTeam(team)
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+ 
         // Test getting team members
         let members = teamService.getTeamMembers(teamId: team.id)
         #expect(members.count == 1)
         #expect(members.first == person.id)
 
         // Test removing person from team
-        try! teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
+        try teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
 
         let updatedMembers = teamService.getTeamMembers(teamId: team.id)
         #expect(updatedMembers.isEmpty)
@@ -258,7 +258,7 @@ struct ServiceFailureTests {
             teamService.addTeam(team)
             let memberIds = Array(people.prefix(5)).map { $0.id }
             for memberId in memberIds {
-                try! teamService.addPersonToTeam(personId: memberId, teamId: team.id)
+                try teamService.addPersonToTeam(personId: memberId, teamId: team.id)
             }
         }
 
@@ -375,7 +375,7 @@ struct ServiceFailureTests {
 
         let team = Team(name: "Connected Team", color: .purple)
         teamService.addTeam(team)
-        try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+        try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         // Test export with interconnected data
         let export = try await exportService.buildExport(options: .init(scope: .all))
@@ -415,7 +415,7 @@ struct ServiceFailureTests {
             teamService.addTeam(team)
             let memberIds = Array(people.prefix(10)).map { $0.id }
             for memberId in memberIds {
-                try! teamService.addPersonToTeam(personId: memberId, teamId: team.id)
+                try teamService.addPersonToTeam(personId: memberId, teamId: team.id)
             }
         }
 

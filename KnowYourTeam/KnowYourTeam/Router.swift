@@ -40,30 +40,6 @@ public final class Router: ObservableObject {
         logger.info("New path count: \(self.path.count)")
     }
 
-    /// Navigate back one level
-    public func navigateBack() {
-        if !path.isEmpty {
-            logger.info("Navigating back")
-            path.removeLast()
-        }
-    }
-
-    /// Navigate to root (clear all navigation)
-    public func navigateToRoot() {
-        if !path.isEmpty {
-            logger.info("Navigating to root")
-            path.removeLast(path.count)
-        }
-    }
-
-    /// Replace current route with new route
-    public func replaceCurrent(with route: Route) {
-        if !path.isEmpty {
-            path.removeLast()
-        }
-        navigate(to: route)
-    }
-
     // MARK: - Deep Linking
 
     /// Handle deep link URL and navigate accordingly
@@ -116,11 +92,6 @@ public final class Router: ObservableObject {
     /// Navigate to person profile
     public func showPersonProfile(_ person: Person) {
         navigate(to: .personProfile(person.id))
-    }
-
-    /// Navigate to person profile by ID
-    public func showPersonProfileId(_ personId: Person.ID) {
-        navigate(to: .personProfile(personId))
     }
 
     /// Navigate to team management

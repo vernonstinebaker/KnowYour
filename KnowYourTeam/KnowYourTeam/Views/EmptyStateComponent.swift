@@ -174,17 +174,6 @@ extension EmptyStateComponent.Configuration {
         )
     }
 
-    /// Management view empty teams (sidebar style)
-    public static func managementNoTeams() -> Self {
-        EmptyStateComponent.Configuration(
-            iconName: "person.3",
-            title: "No Teams",
-            message: "Create your first team to get started.",
-            style: .fullFrame,
-            accessibilityIdentifier: "management.empty.teams"
-        )
-    }
-
     /// Management view empty members (with add button)
     public static func managementNoMembers(
         onAddMember: @escaping () -> Void
@@ -202,64 +191,6 @@ extension EmptyStateComponent.Configuration {
                 handler: onAddMember
             ),
             accessibilityIdentifier: "management.empty.members"
-        )
-    }
-
-    /// Team membership empty state (detailed message)
-    public static func teamMembershipEmpty(
-        hasAvailablePeople: Bool,
-        onAddMembers: (() -> Void)? = nil
-    ) -> Self {
-        EmptyStateComponent.Configuration(
-            iconName: "person.3.fill",
-            iconSize: 64,
-            title: "No Members",
-            message: "This team doesn't have any members yet. Add people to this team to get started.",
-            action: hasAvailablePeople && onAddMembers != nil ? EmptyStateComponent.ActionConfiguration(
-                title: "Add Members",
-                controlSize: .large,
-                accessibilityIdentifier: "team.membership.add.members.button",
-                accessibilityHint: "Opens sheet to add people to this team",
-                handler: onAddMembers!
-            ) : nil,
-            padding: EdgeInsets(top: DesignTokens.Spacing.xxxl, leading: DesignTokens.Spacing.xxxl, bottom: DesignTokens.Spacing.xxxl, trailing: DesignTokens.Spacing.xxxl),
-            accessibilityIdentifier: "team.membership.empty.state"
-        )
-    }
-
-    /// Search empty state for team members
-    public static func teamMemberSearchEmpty(searchText: String) -> Self {
-        EmptyStateComponent.Configuration(
-            iconName: "magnifyingglass",
-            title: "No Results",
-            titleFont: DesignTokens.Typography.title3,
-            message: "No team members match '\(searchText)'",
-            padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.l),
-            accessibilityIdentifier: "team.membership.search.empty"
-        )
-    }
-
-    /// Search empty state for available people to add
-    public static func availablePeopleSearchEmpty(searchText: String) -> Self {
-        EmptyStateComponent.Configuration(
-            iconName: "magnifyingglass",
-            title: "No Results",
-            titleFont: DesignTokens.Typography.title3,
-            message: "No people match '\(searchText)'",
-            padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.l),
-            accessibilityIdentifier: "add.members.search.empty"
-        )
-    }
-
-    /// All people assigned empty state
-    public static func allPeopleAssigned() -> Self {
-        EmptyStateComponent.Configuration(
-            iconName: "person.3.sequence.fill",
-            title: "All People Assigned",
-            titleFont: DesignTokens.Typography.title3,
-            message: "Everyone is already a member of this team.",
-            padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.l),
-            accessibilityIdentifier: "add.members.all.assigned"
         )
     }
 

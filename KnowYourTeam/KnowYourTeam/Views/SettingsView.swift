@@ -395,13 +395,11 @@ struct NotificationSettingsDetailView: View {
 
                                 Button("Enable Notifications") {
                                     Task {
-                                        do {
-                                            _ = try await notificationService.requestAuthorization()
-                                        } catch {
-                                            // Handle error - could show alert
-                                            print("Failed to request authorization: \(error)")
-                                        }
-                                    }
+                                                                                 do {
+                                                                                    _ = try await notificationService.requestAuthorization()
+                                                                                } catch {
+                                                                                    print("Failed to request authorization: \(error)")
+                                                                                }                                    }
                                 }
                                 .buttonStyle(.borderedProminent)
                                 .accessibilityIdentifier("notification.settings.enable.button")

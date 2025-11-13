@@ -187,8 +187,6 @@ struct AddPersonView: View {
                     .foregroundColor(.red)
                     .padding(DesignTokens.Spacing.s)
                     .background(.thinMaterial, in: Capsule())
-//                    .overlay(Color.red.opacity(0.1))
-//                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
                     .padding()
                     .transition(.move(edge: .bottom).combined(with: .opacity))
             }

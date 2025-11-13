@@ -23,7 +23,7 @@ struct TeamGridView: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     #if os(iOS)
-    // Used to align grid item width with PersonView card size
+    // Used to align grid item width with PersonRowComponent card size
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
@@ -44,7 +44,6 @@ struct TeamGridView: View {
     @State private var sortField: SortField = .firstName
     @State private var sortAscending = true
     @State private var showingShareExport = false
-    @State private var showingAddMenu = false
     @State private var isLoading = false
 
     @StateObject private var importCoordinator: ImportCoordinator
@@ -357,7 +356,7 @@ struct TeamGridView: View {
                     spacing: gridSpacing
                 ) {
                      ForEach(filteredPeople) { person in
-PersonView(
+                         PersonRowComponent(
                                 person: person,
                                 style: .card(cardSize: cardSize),
                                 isSelected: selectedPeople.contains(person.id),
@@ -377,7 +376,6 @@ PersonView(
                  }
             }
         }
-//        .scrollContentBackground(.hidden)
     }
 
     private var addMenuButton: some View {
@@ -433,7 +431,6 @@ PersonView(
                   showingSettings: $showingSettings,
                   sortField: $sortField,
                   sortAscending: $sortAscending,
-                   selectedTeam: teamService.selectedTeam,
 
                    openShareExport: { showingShareExport = true },
                    showImportDialog: { importCoordinator.showingImportPicker = true }
@@ -456,7 +453,6 @@ PersonView(
                  showingSettings: $showingSettings,
                   sortField: $sortField,
                   sortAscending: $sortAscending,
-                   selectedTeam: teamService.selectedTeam,
 
                    openShareExport: { showingShareExport = true },
                    showImportDialog: { importCoordinator.startImport() }

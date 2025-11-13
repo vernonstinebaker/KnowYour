@@ -64,7 +64,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
         try await personService.savePerson(person)
 
         // Smoke test: ensure view can be created
-        _ = PersonView(person: person, style: .card(), isSelected: false, onTap: {})
+        _ = PersonRowComponent(person: person, style: .card(), isSelected: false, onTap: {})
         XCTAssertTrue(true)
     }
 

@@ -52,7 +52,7 @@ struct KnowYourTeamTests {
             onboardTitle: "Designer"
         )
 
-        let personView = PersonView(person: person, style: .card(), isSelected: false) { /* tap */ }
+        let personView = PersonRowComponent(person: person, style: .card(), isSelected: false) { /* tap */ }
 
         // Test that the view can be created without crashing
         _ = personView

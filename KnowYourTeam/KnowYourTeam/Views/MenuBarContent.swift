@@ -8,7 +8,6 @@ struct MenuBarContent: View {
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
     @EnvironmentObject private var commandCenter: CommandCenter
-    @State private var searchQuery = ""
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "MenuBar")
 
     private var recentPeople: [Person] {
@@ -85,104 +84,6 @@ struct MenuBarContent: View {
 
     private func quitApp() {
         NSApp.terminate(nil)
-    }
-}
-
-// Minimal add person placeholder for quick entry; can be expanded later.
-private struct AddPersonShortcutSheet: View {
-    @Binding var isPresented: Bool
-    @EnvironmentObject private var personService: PersonService
-    @State private var firstName = ""
-    @State private var lastName = ""
-    @State private var title = ""
-    @State private var isSaving = false
-    @State private var errorMessage: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Quick Add Person").font(.headline).textCase(.none)
-            TextField("First Name", text: $firstName)
-            TextField("Last Name", text: $lastName)
-            TextField("Title", text: $title)
-            if let errorMessage = errorMessage {
-                Text(errorMessage)
-                    .foregroundStyle(.red)
-                    .font(.caption)
-            }
-            HStack {
-                Spacer()
-                Button("Cancel") { isPresented = false }
-                Button("Save") { Task { await save() } }
-                    .disabled(firstName.isEmpty || lastName.isEmpty || title.isEmpty || isSaving)
-            }
-        }
-        .padding(DesignTokens.Spacing.xxl)
-        .frame(width: 320)
-    }
-
-    private func save() async {
-        guard !isSaving else { return }
-        isSaving = true
-        do {
-            _ = try await personService.addPerson(firstName: firstName, lastName: lastName, title: title, onboardDate: Date())
-            isPresented = false
-        } catch {
-            errorMessage = error.localizedDescription
-        }
-        isSaving = false
-    }
-}
-
-// Minimal add team placeholder for quick entry; matches add person functionality.
-private struct AddTeamShortcutSheet: View {
-    @Binding var isPresented: Bool
-    @EnvironmentObject private var teamService: TeamService
-    @State private var teamName = ""
-    @State private var selectedColor: TeamColor = .blue
-    @State private var isSaving = false
-    @State private var errorMessage: String?
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Quick Add Team").font(.headline).textCase(.none)
-            TextField("Team Name", text: $teamName)
-            HStack(spacing: 8) {
-                ForEach(TeamColor.allCases, id: \.self) { color in
-                    Button(action: { selectedColor = color }) {
-                        Circle()
-                            .fill(color.color)
-                            .frame(width: 20, height: 20)
-                            .overlay(
-                                Circle()
-                                    .stroke(selectedColor == color ? Color.primary : Color.clear, lineWidth: 2)
-                            )
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            if let errorMessage = errorMessage {
-                Text(errorMessage)
-                    .foregroundStyle(.red)
-                    .font(.caption)
-            }
-            HStack {
-                Spacer()
-                Button("Cancel") { isPresented = false }
-                Button("Save") { Task { await save() } }
-                    .disabled(teamName.isEmpty || isSaving)
-            }
-        }
-        .padding(DesignTokens.Spacing.xxl)
-        .frame(width: 320)
-    }
-
-    private func save() async {
-        guard !isSaving else { return }
-        isSaving = true
-        let team = Team(name: teamName, color: selectedColor)
-        _ = teamService.addTeam(team)
-        isPresented = false
-        isSaving = false
     }
 }
 #endif

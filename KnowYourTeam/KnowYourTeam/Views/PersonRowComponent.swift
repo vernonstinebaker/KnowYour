@@ -5,7 +5,7 @@ import UIKit
 #endif
 
 /// Unified view for displaying person information in various layouts
-public struct PersonView: View {
+public struct PersonRowComponent: View {
     public let person: Person
     public let style: Style
     public let isSelected: Bool
@@ -274,7 +274,7 @@ public struct PersonView: View {
 }
 
 // MARK: - Style Definition
-extension PersonView {
+extension PersonRowComponent {
     public enum Style {
         case card(cardSize: CGSize? = nil)
         case row

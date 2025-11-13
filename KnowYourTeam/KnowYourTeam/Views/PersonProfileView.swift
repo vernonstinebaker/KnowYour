@@ -56,7 +56,6 @@ struct PersonProfileView: View {
 
     // Focus / scrolling
     @FocusState private var focusedField: Field?
-    @Namespace private var scrollSpace
 
     private enum Field: Hashable {
         case firstName, middleName, lastName, preferredName, currentTitle
@@ -236,9 +235,6 @@ struct PersonProfileView: View {
 
               // Quick Actions
               VStack(spacing: DesignTokens.Spacing.l) {
-                 // TODO: Consider adding back email/calendar integration later
-                 // quickActionRow(icon: "envelope", title: "Send Email", action: composeEmail)
-                 // quickActionRow(icon: "calendar.badge.plus", title: "Schedule Meeting", action: scheduleMeeting)
              }
              .padding(.horizontal, DesignTokens.Spacing.xxl)
              .padding(.vertical, DesignTokens.Spacing.xxl)
@@ -256,34 +252,6 @@ Spacer()
             // Tab Content
             tabContentView(availableWidth: availableWidth)
         }
-    }
-
-    // MARK: - Quick Action Row
-    private func quickActionRow(icon: String, title: String, action: @escaping () -> Void, accessibilityIdentifier: String? = nil) -> some View {
-        Button(action: action) {
-            HStack(spacing: DesignTokens.Spacing.m) {
-                 Image.safeSystemName(icon)
-                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
-                     .foregroundColor(.primary)
-                    .frame(width: 24)
-
-                Text(title)
-                    .font(.body)
-                    .foregroundColor(.primary)
-
-                Spacer()
-            }
-            .padding(.vertical, DesignTokens.Spacing.m)
-            .padding(.horizontal, DesignTokens.Spacing.l)
-            .background(.ultraThinMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
-            .overlay(
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
-                    .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-            )
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier(accessibilityIdentifier ?? "")
     }
 
     // MARK: - macOS Background
@@ -305,10 +273,6 @@ Spacer()
 
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
-//                // Dynamic background with gradient overlay
-//                Color.clear
-//                    .overlay(DesignTokens.Gradients.profileHero)
-//                
                 VStack(spacing: DesignTokens.Spacing.l) {
                     HStack(alignment: .top, spacing: 24) {
                          // Profile Image
@@ -1777,47 +1741,6 @@ Spacer()
         }
     }
 
-    @ViewBuilder private var toolbarButtonCluster: some View {
-        HStack(spacing: DesignTokens.Spacing.m) {
-            if isEditing {
-                cancelButton
-                saveButton
-            } else {
-                doneButton
-                editButton
-            }
-        }
-        .padding(.horizontal, DesignTokens.Spacing.l)
-        .padding(.vertical, DesignTokens.Spacing.m)
-        .clipShape(Capsule())
-        .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
-        .padding(DesignTokens.Spacing.l)
-    }
-
-    private func quickActionButton(icon: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-             Image.safeSystemName(icon)
-                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
-                 .foregroundColor(.primary)
-                 .frame(width: 36, height: 36)
-                 .background(.ultraThinMaterial)
-                 .clipShape(Circle())
-                .overlay(
-                    Circle()
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                )
-        }
-        .buttonStyle(.plain)
-    }
-
-    private var doneButton: some View {
-        Button(action: { dismiss() }) {
-            Image(systemName: "checkmark")
-                .frame(width: 16, height: 16)
-        }
-        .accessibilityLabel("Done")
-    }
-
     private var editButton: some View {
         Button(action: beginEditing) {
             Image(systemName: "pencil")
@@ -1924,34 +1847,6 @@ Spacer()
     // MARK: - Quick Actions
     private func shareProfile() {
         showingShareExport = true
-    }
-
-    private func composeEmail() {
-        let subject = "Re: \(person.fullName)"
-        let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-        let mailtoURL = "mailto:?subject=\(encodedSubject)"
-
-        #if os(macOS)
-        if let url = URL(string: mailtoURL) {
-            NSWorkspace.shared.open(url)
-        }
-        #else
-        if let url = URL(string: mailtoURL) {
-            UIApplication.shared.open(url)
-        }
-        #endif
-    }
-
-    private func scheduleMeeting() {
-        #if os(macOS)
-        if let url = URL(string: "/System/Applications/Calendar.app") {
-            NSWorkspace.shared.open(url)
-        }
-        #else
-        if let url = URL(string: "calshow://") {
-            UIApplication.shared.open(url)
-        }
-        #endif
     }
 
     private func performSave() {

@@ -123,10 +123,6 @@ private struct TeamHistoryRow: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    private var teamName: String {
-        team.name
-    }
-
     private var teamColor: Color {
         team.color.color
     }
@@ -194,7 +190,7 @@ private struct TeamHistoryRow: View {
             // Team Details
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                 HStack {
-                    Text(teamName)
+                    Text(team.name)
                         .font(DesignTokens.Typography.body)
                         .foregroundColor(.primary)
                         .lineLimit(1)
