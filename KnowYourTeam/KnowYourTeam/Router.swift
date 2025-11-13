@@ -13,7 +13,6 @@ public final class Router: ObservableObject {
         case addPerson(teamId: UUID?)
         case addTeam
 
-
         public var id: Self { self }
     }
 

@@ -10,7 +10,7 @@ struct SelectionToolbar: View {
     let filteredPeople: [Person]
     let showAddToTeamSheet: () -> Void
     let showDeleteConfirmation: () -> Void
-    
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -42,7 +42,6 @@ struct SelectionToolbar: View {
                 .disabled(filteredPeople.isEmpty)
                 .help(filteredPeople.isEmpty ? "No people to select" : (isSelectionMode ? "Exit selection mode" : "Enter selection mode"))
             }
-
 
             // Dynamic expansion for both platforms
             if canShowActions {

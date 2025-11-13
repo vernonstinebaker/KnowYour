@@ -13,15 +13,14 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
     public let phone: String?
     public let customFields: [String: String]
 
-    
     private enum CodingKeys: String, CodingKey {
         case id, firstName, lastName, currentTitle, onboardDate, onboardTitle
         case profileImageBase64, email, phone, customFields
     }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        
+
         id = try container.decode(UUID.self, forKey: .id)
         firstName = try container.decode(String.self, forKey: .firstName)
         lastName = try container.decode(String.self, forKey: .lastName)
@@ -29,15 +28,15 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
         onboardDate = try container.decode(Date.self, forKey: .onboardDate)
         onboardTitle = try container.decode(String.self, forKey: .onboardTitle)
         profileImageBase64 = try container.decodeIfPresent(String.self, forKey: .profileImageBase64)
-        
+
         // Backward compatibility: these fields may not exist in older exports
         email = try container.decodeIfPresent(String.self, forKey: .email)
         phone = try container.decodeIfPresent(String.self, forKey: .phone)
-        
+
         customFields = try container.decode([String: String].self, forKey: .customFields)
 
     }
-    
+
     public init(
         id: UUID = UUID(),
         firstName: String,
@@ -62,7 +61,7 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
         self.customFields = customFields
 
     }
-    
+
     public init(model: Person) {
         self.id = model.id
         self.firstName = model.firstName
@@ -76,10 +75,10 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
         self.customFields = model.customFields.mapValues { $0.displayValue }
 
     }
-    
+
     public func toModel() -> Person {
         let profileImageData = profileImageBase64?.data(using: .utf8).flatMap { Data(base64Encoded: $0) }
-        
+
         let person = Person(
             firstName: firstName,
             lastName: lastName,
@@ -90,13 +89,11 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
             email: email,
             phone: phone
         )
-        
+
         // Set the ID to match the DTO
         person.id = id
         person.customFields = customFields.mapValues { CustomFieldValue.text($0) }
 
-        
         return person
     }
 }
-

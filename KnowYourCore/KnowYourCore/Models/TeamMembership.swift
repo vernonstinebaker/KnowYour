@@ -9,7 +9,7 @@ public final class TeamMembership: Identifiable {
     @Attribute public var teamId: UUID
     @Attribute public var startDate: Date
     @Attribute public var endDate: Date?
-    
+
     @Relationship public var team: Team?
 
     public init(

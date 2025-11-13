@@ -3,7 +3,7 @@ import SwiftData
 import KnowYourCore
 import os.log
 
-public 
+public
 
 struct ContentView: View {
     @EnvironmentObject private var reminderService: ReminderService
@@ -135,7 +135,6 @@ struct ContentView: View {
         // Mark as launched
         UserDefaults.standard.set(true, forKey: "hasLaunchedBefore")
     }
-    
 }
 
 #Preview {

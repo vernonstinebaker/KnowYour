@@ -1,4 +1,3 @@
-
 import XCTest
 @testable import KnowYourCore
 
@@ -20,13 +19,13 @@ final class ActivityTests: XCTestCase {
     func testActivityEncodingAndDecoding() throws {
         let startDate = Date()
         let activity = Activity(startDate: startDate, notes: "Test")
-        
+
         let encoder = JSONEncoder()
         let data = try encoder.encode(activity)
-        
+
         let decoder = JSONDecoder()
         let decodedActivity = try decoder.decode(Activity.self, from: data)
-        
+
         XCTAssertEqual(activity.id, decodedActivity.id)
         XCTAssertEqual(activity.notes, decodedActivity.notes)
     }

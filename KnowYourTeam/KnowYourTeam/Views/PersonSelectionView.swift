@@ -5,16 +5,16 @@ import KnowYourCore
 struct PersonSelectionView: View {
     let onPersonSelected: (Person) -> Void
     /// Optional team context; when provided, exclude people already in that team
-    var teamId: UUID? = nil
-    
+    var teamId: UUID?
+
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
-    
+
     @State private var searchText = ""
     @State private var isLoading = false
     @State private var people: [Person] = []
-    
+
     private var filteredPeople: [Person] {
         // Exclude existing members if teamId provided
         let base: [Person]
@@ -24,7 +24,7 @@ struct PersonSelectionView: View {
         } else {
             base = people
         }
-        
+
         if searchText.isEmpty {
             return base
         } else {
@@ -34,7 +34,7 @@ struct PersonSelectionView: View {
             }
         }
     }
-    
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -68,7 +68,7 @@ struct PersonSelectionView: View {
             loadPeople()
         }
     }
-    
+
     private var emptyStateView: some View {
         EmptyStateComponent(configuration: .personSearchEmpty(
             searchText: searchText,
@@ -76,7 +76,7 @@ struct PersonSelectionView: View {
         ))
         .padding()
     }
-    
+
     private var peopleList: some View {
         ScrollView {
             LazyVStack(spacing: DesignTokens.Spacing.s) {
@@ -96,7 +96,7 @@ struct PersonSelectionView: View {
             .padding()
         }
     }
-    
+
     private func loadPeople() {
         isLoading = true
         Task {

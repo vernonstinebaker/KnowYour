@@ -1,7 +1,7 @@
 import XCTest
 
 final class ImportUITests: KnowYourTeamUITestBase {
-    
+
     func testNavigateToShareImportView() throws {
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
@@ -12,9 +12,9 @@ final class ImportUITests: KnowYourTeamUITestBase {
         let previewSection = app.otherElements["share.import.preview.section"].firstMatch
         XCTAssertTrue(previewSection.exists, "Preview section should be visible")
     }
-    
+
     func testImportStrategyMerge() throws {
-        let _ = createUniqueTestPerson()
+        _ = createUniqueTestPerson()
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
         let strategyPicker = app.segmentedControls["share.import.strategy.picker"].firstMatch
@@ -27,9 +27,9 @@ final class ImportUITests: KnowYourTeamUITestBase {
         let existingLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Existing'")).firstMatch
         XCTAssertTrue(existingLabel.exists, "Existing impact should show for merge")
     }
-    
+
     func testImportStrategyReplace() throws {
-        let _ = createUniqueTestPerson()
+        _ = createUniqueTestPerson()
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
         let strategyPicker = app.segmentedControls["share.import.strategy.picker"].firstMatch
@@ -45,9 +45,9 @@ final class ImportUITests: KnowYourTeamUITestBase {
         let deleteLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Delete Current'")).firstMatch
         XCTAssertTrue(deleteLabel.exists, "Delete Current impact should show for replace")
     }
-    
+
     func testImportPreviewAndImpact() throws {
-        let _ = createUniqueTestPerson()
+        _ = createUniqueTestPerson()
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
         let previewSection = app.otherElements["share.import.preview.section"].firstMatch
@@ -64,7 +64,7 @@ final class ImportUITests: KnowYourTeamUITestBase {
             XCTAssertTrue(impactNote.label.contains("Existing items remain"), "Impact note should explain merge behavior")
         }
     }
-    
+
     func testImportIntegrityValidation() throws {
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
@@ -89,7 +89,7 @@ final class ImportUITests: KnowYourTeamUITestBase {
         let moreMenuButton = app.buttons["More actions menu"].firstMatch
         XCTAssertTrue(moreMenuButton.waitForExistence(timeout: 5), "More actions menu button should be accessible")
         moreMenuButton.tap()
-        
+
         // Tap Import Data using button label
         let importDataButton = app.buttons["Import Data"].firstMatch
         XCTAssertTrue(importDataButton.waitForExistence(timeout: 3), "Import Data menu item should appear")

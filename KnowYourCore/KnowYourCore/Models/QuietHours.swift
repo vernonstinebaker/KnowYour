@@ -9,7 +9,7 @@ public struct QuietHoursRange: Sendable, Identifiable {
     public var endMinute: Int
     public var isEnabled: Bool
     public var label: String
-    
+
     public nonisolated init(
         id: UUID = UUID(),
         startHour: Int,
@@ -27,7 +27,7 @@ public struct QuietHoursRange: Sendable, Identifiable {
         self.isEnabled = isEnabled
         self.label = label
     }
-    
+
     /// Create a quiet hours range from a simple hour range (for backward compatibility)
     public nonisolated static func from(hourRange: ClosedRange<Int>, label: String = "") -> QuietHoursRange {
         return QuietHoursRange(
@@ -39,7 +39,7 @@ public struct QuietHoursRange: Sendable, Identifiable {
             label: label
         )
     }
-    
+
     /// Convert to a simple hour range (for backward compatibility)
     /// Returns nil for midnight-crossing ranges that cannot be represented as a simple ClosedRange
     public nonisolated var hourRange: ClosedRange<Int>? {
@@ -50,15 +50,15 @@ public struct QuietHoursRange: Sendable, Identifiable {
         }
         return startHour...effectiveEndHour
     }
-    
+
     /// Check if a given time (hour, minute) falls within this quiet hours range
     public func contains(hour: Int, minute: Int) -> Bool {
         guard isEnabled else { return false }
-        
+
         let currentMinutes = hour * 60 + minute
         let startMinutes = startHour * 60 + startMinute
         let endMinutes = endHour * 60 + endMinute
-        
+
         if startMinutes <= endMinutes {
             // Same day range
             return currentMinutes >= startMinutes && currentMinutes <= endMinutes
@@ -80,7 +80,7 @@ extension QuietHoursRange: Codable {
         self.isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
         self.label = try container.decodeIfPresent(String.self, forKey: .label) ?? ""
     }
-    
+
     public nonisolated func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -91,7 +91,7 @@ extension QuietHoursRange: Codable {
         try container.encode(isEnabled, forKey: .isEnabled)
         try container.encode(label, forKey: .label)
     }
-    
+
     private enum CodingKeys: String, CodingKey {
         case id, startHour, startMinute, endHour, endMinute, isEnabled, label
     }
@@ -291,7 +291,7 @@ extension QuietHoursRange {
                 isEnabled: isEnabled,
                 label: label + " (Late)"
             )]
-            
+
             // Only create the early window if endMinutes > 0
             if endMinutes > 0 {
                 windows.append(QuietHoursWindow(
@@ -302,7 +302,7 @@ extension QuietHoursRange {
                     label: label + " (Early)"
                 ))
             }
-            
+
             return windows
         }
     }

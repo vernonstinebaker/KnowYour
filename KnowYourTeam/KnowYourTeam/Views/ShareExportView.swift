@@ -15,17 +15,15 @@ struct ShareExportView: View {
     @State private var isBuilding = false
     @State private var errorMessage: String?
     @State private var shareContent: ShareContent?
-    
-    @Environment(\.accessibilityReduceMotion) var reduceMotion: Bool
-    
 
-    
+    @Environment(\.accessibilityReduceMotion) var reduceMotion: Bool
+
     let onDismiss: () -> Void
-    
+
     let personService: PersonService
     let teamService: TeamService
     let settingsService: SettingsService
-    
+
     init(personService: PersonService, teamService: TeamService, settingsService: SettingsService, onDismiss: @escaping () -> Void = {}, initialScope: ExportScope = .all, preloadedExport: TeamDataExport? = nil) {
         self.personService = personService
         self.teamService = teamService
@@ -36,11 +34,11 @@ struct ShareExportView: View {
             _export = State(initialValue: preloadedExport)
         }
     }
-    
+
     private var dataExportService: DataExportService {
         DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
     }
-    
+
     @ViewBuilder
     private var mainView: some View {
 #if os(iOS)
@@ -62,20 +60,20 @@ struct ShareExportView: View {
         NavigationStack {
             ZStack {
                 LiquidGlassSheetBackground()
-                
+
                 Form {
                     Section {
                         scopePills
                     } header: {
                         Text("Scope")
                     }
-                    
+
                     Section {
                         settingsSection
                     } header: {
                         Text("Settings")
                     }
-                    
+
                     Section {
                         integritySection
                     } header: {
@@ -115,7 +113,7 @@ struct ShareExportView: View {
         .frame(minWidth: 480, minHeight: 580)
 #endif
     }
-    
+
     var body: some View {
         mainView
             .accessibilityIdentifier("share.export.root")
@@ -130,7 +128,7 @@ struct ShareExportView: View {
                 Button("OK", role: .cancel) { errorMessage = nil }
             } message: { Text(errorMessage ?? "Unknown error") }
     }
-    
+
     @ViewBuilder
     private var content: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
@@ -145,7 +143,7 @@ struct ShareExportView: View {
         .background(.ultraThinMaterial)
         .animation(reduceMotion ? nil : .default, value: export?.peopleCount)
     }
-    
+
     private var scopePills: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: DesignTokens.Spacing.s) {
@@ -164,7 +162,7 @@ struct ShareExportView: View {
         }
         .accessibilityIdentifier("share.export.scope.pills")
     }
-    
+
     private var settingsSection: some View {
         VStack(alignment: .leading, spacing: 6) {
             Toggle("Include App Settings", isOn: $includeSettings)
@@ -177,7 +175,7 @@ struct ShareExportView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.export.settings.section")
     }
-    
+
     @ViewBuilder private var integritySection: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let export = export {
@@ -199,7 +197,7 @@ struct ShareExportView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.export.integrity.section")
     }
-    
+
     private func statBlock(label: String, value: Int?, id: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label)
@@ -210,7 +208,7 @@ struct ShareExportView: View {
                 .accessibilityIdentifier("share.export.integrity.\(id).count")
         }
     }
-    
+
      private var shareButton: some View {
         HStack {
             Spacer()
@@ -248,7 +246,7 @@ struct ShareExportView: View {
                                         .accessibilityIdentifier("share.export.share.button")            }
         }
     }
-    
+
     private func buildExport(force: Bool = false) async {
         if export != nil && !force { return }
         isBuilding = true
@@ -267,7 +265,7 @@ struct ShareExportView: View {
             errorMessage = error.localizedDescription
         }
     }
-    
+
     private func share() async {
         guard let export else { return }
         do {
@@ -281,7 +279,6 @@ struct ShareExportView: View {
             }
         }
     }
-    
 
 }
 
@@ -296,5 +293,3 @@ struct ShareExportView: View {
     let settingsService = SettingsService(persistenceService: persistence)
     ShareExportView(personService: personService, teamService: teamService, settingsService: settingsService, onDismiss: {})
 }
-
-

@@ -6,16 +6,16 @@ struct AddToTeamSheet: View {
     let teams: [Team]
     let teamMemberCounts: [UUID: Int]
     let onAssignToTeam: (UUID) -> Void
-    
+
     @Environment(\.dismiss) private var dismiss
-    
+
     var body: some View {
         NavigationStack {
             ZStack {
                 // Unified liquid glass background for stylistic consistency
                 LiquidGlassSheetBackground()
                     .transition(.opacity)
-                
+
                 List {
                     Section {
                         ForEach(teams) { team in
@@ -29,7 +29,7 @@ struct AddToTeamSheet: View {
                     } footer: {
                         Text("Assign \(selectedPeople.count) selected people to a team.")
                     }
-                    
+
                     if teams.isEmpty {
                         Section {
                             VStack(spacing: 12) {
@@ -122,13 +122,13 @@ private struct AssignTeamRowView: View {
         Team(name: "Design", color: .purple),
         Team(name: "Marketing", color: .green)
     ]
-    
+
     let memberCounts: [UUID: Int] = [
         sampleTeams[0].id: 5,
         sampleTeams[1].id: 3,
         sampleTeams[2].id: 0
     ]
-    
+
     AddToTeamSheet(
         selectedPeople: [UUID(), UUID()],
         teams: sampleTeams,

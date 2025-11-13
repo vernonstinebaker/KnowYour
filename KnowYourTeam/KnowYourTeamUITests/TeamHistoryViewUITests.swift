@@ -22,7 +22,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         assignButton.tap()
 
         navigate(to: .teamManagement)
-        let _ = selectTeam(named: historyTeam)
+        _ = selectTeam(named: historyTeam)
         app.buttons["team.management.select.toggle"].tap()
         let personButton = app.buttons[personName]
         XCTAssertTrue(personButton.waitForExistence(timeout: 5))
@@ -37,7 +37,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         allTeamsButton.tap()
         navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
-        
+
         let activeRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.current.row.'")).firstMatch
         XCTAssertTrue(activeRow.waitForExistence(timeout: 5), "Should have an active team row after being assigned.")
 
@@ -47,21 +47,21 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
 
     func testTeamHistoryWithOnlyActiveMembership() throws {
         let teamName = createUniqueTestTeam(baseName: "ActiveTeam")
-        
+
         let personName = createUniqueTestPerson(firstName: "Active", jobTitle: "Current Tester")
         selectPerson(named: personName)
-        
+
         let addToTeamButton = app.buttons["person.3"]
         XCTAssertTrue(addToTeamButton.waitForExistence(timeout: 5), "Person button should exist for assignment")
         addToTeamButton.tap()
-        
+
         let assignButton = app.buttons.element(matching: NSPredicate(format: "label BEGINSWITH %@", "Assign to team: \(teamName)"))
         XCTAssertTrue(assignButton.waitForExistence(timeout: 5), "Assign to team button should appear")
         assignButton.tap()
-        
+
         navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
-        
+
         let currentTeamRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH 'team.history.current.row.'")).firstMatch
         XCTAssertTrue(currentTeamRow.waitForExistence(timeout: 5), "Should have at least one current team row.")
 
@@ -79,7 +79,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         // Navigate to person profile and teams tab to verify empty state
         navigate(to: .personProfile(name: personName))
         navigateToTeamsTab()
-        
+
         // Check that the empty state message is displayed (look for the actual text content)
         let emptyStateMessage = app.staticTexts["This person hasn't been assigned to any teams yet."]
         XCTAssertTrue(emptyStateMessage.waitForExistence(timeout: 5), "The empty state message for team history should be visible.")
@@ -98,7 +98,7 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         assignButton.tap()
 
         // Archive the team
-        let _ = archiveTeam(named: teamName)
+        _ = archiveTeam(named: teamName)
 
         // Navigate back to grid and then to person profile
         navigate(to: .teamGrid)
@@ -113,7 +113,6 @@ final class TeamHistoryViewUITests: KnowYourTeamUITestBase {
         let currentTeamsTitle = app.staticTexts["team.history.current.title"]
         XCTAssertFalse(currentTeamsTitle.exists, "Current teams section should not be visible after team is archived.")
     }
-
 
     // MARK: - Helper Methods
 

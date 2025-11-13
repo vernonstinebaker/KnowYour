@@ -6,19 +6,19 @@ import KnowYourCore
 struct ArchivedTeamsView: View {
     @EnvironmentObject private var teamService: TeamService
     @Environment(\.dismiss) private var dismiss
-    
+
     // Accessibility and layout environments
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
-    
+
     @State private var archivedTeams: [Team] = []
     @State private var isLoading = true
     @State private var selectedTeam: Team?
     @State private var showingRestoreAlert = false
     @State private var showingPermanentDeleteAlert = false
-    
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
@@ -66,15 +66,15 @@ struct ArchivedTeamsView: View {
         }
         .accessibilityIdentifier("archived.teams.root")
     }
-    
+
     // MARK: - Empty State
-    
+
     private var emptyArchivedTeamsView: some View {
         EmptyStateComponent(configuration: .archivedTeamsEmpty())
     }
-    
+
     // MARK: - Teams List
-    
+
     private var archivedTeamsListView: some View {
         List {
             ForEach(archivedTeams) { team in
@@ -91,37 +91,37 @@ struct ArchivedTeamsView: View {
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
     }
-    
+
     // MARK: - Actions
-    
+
     private func loadArchivedTeams() {
         isLoading = true
         archivedTeams = teamService.getArchivedTeams()
         isLoading = false
     }
-    
+
     private func restoreTeamAction(_ team: Team) {
         selectedTeam = team
         showingRestoreAlert = true
     }
-    
+
     private func permanentDeleteTeamAction(_ team: Team) {
         selectedTeam = team
         showingPermanentDeleteAlert = true
     }
-    
+
     private func restoreTeam(_ team: Team) {
         // Use TeamService method to restore the team
         teamService.restoreTeam(id: team.id)
-        
+
         // Remove from our local array
         archivedTeams.removeAll { $0.id == team.id }
     }
-    
+
     private func permanentlyDeleteTeam(_ team: Team) {
         // Use the hard delete method from TeamService
         teamService.deleteTeam(id: team.id)
-        
+
         // Remove from our local array
         archivedTeams.removeAll { $0.id == team.id }
     }
@@ -133,24 +133,24 @@ private struct ArchivedTeamRowView: View {
     let team: Team
     let onRestore: () -> Void
     let onPermanentDelete: () -> Void
-    
+
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    
+
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.m) {
             // Team info
             HStack(spacing: DesignTokens.Spacing.m) {
                 TeamAvatarView(team: team, size: 44, font: DesignTokens.Typography.subheadline)
-                
+
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                     HStack {
                         Text(team.name)
                             .font(DesignTokens.Typography.subheadline)
                             .fontWeight(.medium)
                             .foregroundColor(.primary)
-                        
+
                         Spacer()
-                        
+
                         Text("ARCHIVED")
                             .font(DesignTokens.Typography.caption2)
                             .fontWeight(.semibold)
@@ -160,14 +160,14 @@ private struct ArchivedTeamRowView: View {
                             .background(Color.secondary.opacity(0.1))
                             .clipShape(Capsule())
                     }
-                    
+
                     if let description = team.teamDescription, !description.isEmpty {
                         Text(description)
                             .font(DesignTokens.Typography.caption)
                             .foregroundColor(.secondary)
                             .lineLimit(2)
                     }
-                    
+
                     if let deletedDate = team.deletedDate {
                         Text("Archived \(deletedDate, style: .relative)")
                             .font(DesignTokens.Typography.caption2)
@@ -175,7 +175,7 @@ private struct ArchivedTeamRowView: View {
                     }
                 }
             }
-            
+
             // Action buttons
             HStack(spacing: DesignTokens.Spacing.m) {
                 Button("Restore") {
@@ -183,9 +183,9 @@ private struct ArchivedTeamRowView: View {
                 }
                 .buttonStyle(.bordered)
                 .accessibilityIdentifier("archived.team.restore.\(team.id)")
-                
+
                 Spacer()
-                
+
                 Button("Delete Forever") {
                     onPermanentDelete()
                 }
@@ -212,14 +212,14 @@ private struct ArchivedTeamRowView: View {
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
     let container = try! ModelContainer(for: schema, configurations: [configuration])
     let teamService = TeamService(container: container)
-    
+
     // Create sample archived team
     let archivedTeam = Team(name: "Old Marketing Team", color: .orange)
     archivedTeam.isDeleted = true
     archivedTeam.deletedDate = Date().addingTimeInterval(-86400 * 7) // 7 days ago
     archivedTeam.teamDescription = "Previous marketing team that was restructured"
     container.mainContext.insert(archivedTeam)
-    
+
     return ArchivedTeamsView()
         .environmentObject(teamService)
         .modelContainer(container)

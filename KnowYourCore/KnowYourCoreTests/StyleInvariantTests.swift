@@ -40,12 +40,12 @@ struct StyleInvariantTests {
         #expect(DesignTokens.Stroke.maxStrokeOpacity <= maxAllowed, "Stroke max opacity exceeds design ceiling")
         #expect(DesignTokens.Stroke.standardStrokeOpacity <= DesignTokens.Stroke.maxStrokeOpacity, "Standard stroke opacity must not exceed declared max")
     }
- 
+
     @Test @MainActor func testGlassStrokeOpacityWithinLimit() async throws {
         let maxAllowed: Double = 0.30
         #expect(DesignTokens.Opacity.glassStroke <= maxAllowed, "Glass stroke opacity exceeds design ceiling")
     }
- 
+
     @Test @MainActor func testInteractiveRegularRangeValidity() async throws {
         #expect(DesignTokens.Opacity.interactiveRegularMin < DesignTokens.Opacity.interactiveRegularMax, "Interactive regular min must be < max")
         #expect((0.0...1.0).contains(DesignTokens.Opacity.interactiveRegularMin))
@@ -54,15 +54,15 @@ struct StyleInvariantTests {
 
     @Test @MainActor func testDesignTokensTypographyCompleteness() async throws {
         // Validate all typography tokens are properly defined and accessible
-        let _ = DesignTokens.Typography.largeTitle
-        let _ = DesignTokens.Typography.title
-        let _ = DesignTokens.Typography.title2
-        let _ = DesignTokens.Typography.title3
-        let _ = DesignTokens.Typography.headline
-        let _ = DesignTokens.Typography.body
-        let _ = DesignTokens.Typography.subheadline
-        let _ = DesignTokens.Typography.caption
-        let _ = DesignTokens.Typography.caption2
+        _ = DesignTokens.Typography.largeTitle
+        _ = DesignTokens.Typography.title
+        _ = DesignTokens.Typography.title2
+        _ = DesignTokens.Typography.title3
+        _ = DesignTokens.Typography.headline
+        _ = DesignTokens.Typography.body
+        _ = DesignTokens.Typography.subheadline
+        _ = DesignTokens.Typography.caption
+        _ = DesignTokens.Typography.caption2
         // Test scaledSystem helper - Font is never nil, so just verify the function works
         let scaled = DesignTokens.Typography.scaledSystem(size: 14, weight: .regular, dynamicTypeSize: .large)
         #expect(scaled == scaled) // Just verify the function works
@@ -70,27 +70,27 @@ struct StyleInvariantTests {
 
     @Test @MainActor func testDesignTokensSpacingCompleteness() async throws {
         // Validate all spacing tokens are properly defined
-        let _ = DesignTokens.Spacing.xs
-        let _ = DesignTokens.Spacing.s
-        let _ = DesignTokens.Spacing.m
-        let _ = DesignTokens.Spacing.l
-        let _ = DesignTokens.Spacing.xl
-        let _ = DesignTokens.Spacing.xxl
-        let _ = DesignTokens.Spacing.xxxl
+        _ = DesignTokens.Spacing.xs
+        _ = DesignTokens.Spacing.s
+        _ = DesignTokens.Spacing.m
+        _ = DesignTokens.Spacing.l
+        _ = DesignTokens.Spacing.xl
+        _ = DesignTokens.Spacing.xxl
+        _ = DesignTokens.Spacing.xxxl
         // Validate semantic spacings
-        let _ = DesignTokens.Spacing.cardPadding
-        let _ = DesignTokens.Spacing.sectionPadding
-        let _ = DesignTokens.Spacing.toolbarPadding
-        let _ = DesignTokens.Spacing.profileTopPadding
-        let _ = DesignTokens.Spacing.profileHeroPadding
+        _ = DesignTokens.Spacing.cardPadding
+        _ = DesignTokens.Spacing.sectionPadding
+        _ = DesignTokens.Spacing.toolbarPadding
+        _ = DesignTokens.Spacing.profileTopPadding
+        _ = DesignTokens.Spacing.profileHeroPadding
     }
 
     @Test @MainActor func testDesignTokensCornerRadiusCompleteness() async throws {
         // Validate all corner radius tokens are properly defined
-        let _ = DesignTokens.CornerRadius.small
-        let _ = DesignTokens.CornerRadius.standard
-        let _ = DesignTokens.CornerRadius.card
-        let _ = DesignTokens.CornerRadius.profile
+        _ = DesignTokens.CornerRadius.small
+        _ = DesignTokens.CornerRadius.standard
+        _ = DesignTokens.CornerRadius.card
+        _ = DesignTokens.CornerRadius.profile
         // Validate they are reasonable values
         #expect(DesignTokens.CornerRadius.small > 0)
         #expect(DesignTokens.CornerRadius.standard >= DesignTokens.CornerRadius.small)
@@ -100,12 +100,12 @@ struct StyleInvariantTests {
 
     @Test @MainActor func testDesignTokensShadowsCompleteness() async throws {
         // Validate all shadow tokens are properly defined
-        let _ = DesignTokens.Shadows.floatingButton
-        let _ = DesignTokens.Shadows.card
-        let _ = DesignTokens.Shadows.cardSecondary
-        let _ = DesignTokens.Shadows.floating
-        let _ = DesignTokens.Shadows.elevated
-        let _ = DesignTokens.Shadows.profile
+        _ = DesignTokens.Shadows.floatingButton
+        _ = DesignTokens.Shadows.card
+        _ = DesignTokens.Shadows.cardSecondary
+        _ = DesignTokens.Shadows.floating
+        _ = DesignTokens.Shadows.elevated
+        _ = DesignTokens.Shadows.profile
         // Shadow opacity validation - need to access the Color properly
         let cardShadowColor = DesignTokens.Shadows.card.color
         // Skip opacity validation as .opacity is a function, not a property
@@ -113,22 +113,22 @@ struct StyleInvariantTests {
 
     @Test @MainActor func testDesignTokensGradientsCompleteness() async throws {
         // Validate all gradient tokens are properly defined
-        let _ = DesignTokens.Gradients.cardBackground
-        let _ = DesignTokens.Gradients.buttonPressed
-        let _ = DesignTokens.Gradients.interactiveGlass
-        let _ = DesignTokens.Gradients.profileHero
-        let _ = DesignTokens.Gradients.addButtonGlass
-        let _ = DesignTokens.Gradients.pillSelectedGlass
-        let _ = DesignTokens.Gradients.pillUnselectedStroke
-        let _ = DesignTokens.Gradients.toolbarRadial
+        _ = DesignTokens.Gradients.cardBackground
+        _ = DesignTokens.Gradients.buttonPressed
+        _ = DesignTokens.Gradients.interactiveGlass
+        _ = DesignTokens.Gradients.profileHero
+        _ = DesignTokens.Gradients.addButtonGlass
+        _ = DesignTokens.Gradients.pillSelectedGlass
+        _ = DesignTokens.Gradients.pillUnselectedStroke
+        _ = DesignTokens.Gradients.toolbarRadial
         // LinearGradient doesn't have isEmpty, so just verify creation
-        let _ = DesignTokens.Gradients.cardBackground
+        _ = DesignTokens.Gradients.cardBackground
     }
 
     @Test @MainActor func testDesignTokensValidationCompleteness() async throws {
         // Validate validation tokens are properly defined
-        let _ = DesignTokens.Validation.errorBorderOpacity
-        let _ = DesignTokens.Validation.warningBorderOpacity
+        _ = DesignTokens.Validation.errorBorderOpacity
+        _ = DesignTokens.Validation.warningBorderOpacity
         // These properties don't exist in the current DesignTokens
         // let _ = DesignTokens.Validation.errorColor
         // let _ = DesignTokens.Validation.warningColor

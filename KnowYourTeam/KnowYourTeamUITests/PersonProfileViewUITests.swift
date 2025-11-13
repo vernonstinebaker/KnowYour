@@ -39,7 +39,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(teamsTab.waitForExistence(timeout: UITestTimeout.standard), "Teams tab should exist")
         teamsTab.tap()
         XCTAssertTrue(app.staticTexts["No Team History"].waitForExistence(timeout: UITestTimeout.standard), "No Team message should be visible")
-        
+
         let relationshipsTab = app.buttons["profile.tab.relationships"]
         XCTAssertTrue(relationshipsTab.waitForExistence(timeout: UITestTimeout.standard), "Relationships tab should exist")
         relationshipsTab.tap()
@@ -66,12 +66,12 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
 
         #if os(iOS)
         XCTAssertTrue(app.otherElements["share.export.root"].firstMatch.exists, "ShareExportView root should exist after navigation")
-        
-        //dismiss the export view
+
+        // dismiss the export view
         let dismiss = app.buttons["Done"].firstMatch
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
-        
+
         #elseif os(macOS)
         // On macOS, the share action opens a standard sharing service menu.
         // We can check if the menu appears.
@@ -103,7 +103,7 @@ final class PersonProfileViewUITests: KnowYourTeamUITestBase {
         addPersonToTeam(personName: personName, teamName: teamName)
 
         // Archive the team, which moves the membership to history
-        let _ = archiveTeam(named: teamName)
+        _ = archiveTeam(named: teamName)
 
         navigate(to: .teamGrid)
         navigate(to: .personProfile(name: personName))

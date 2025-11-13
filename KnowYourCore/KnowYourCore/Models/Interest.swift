@@ -11,7 +11,7 @@ public final class Interest: Identifiable, Codable, Hashable {
     public var lastModifiedDate: Date
     // Owning person relationship (excluded from JSON to avoid recursion)
     @Relationship(inverse: \Person.interests) public var person: Person?
-    
+
     public init(
         id: UUID = UUID(),
         name: String,
@@ -27,11 +27,11 @@ public final class Interest: Identifiable, Codable, Hashable {
         self.lastModifiedDate = lastModifiedDate
         self.person = person
     }
-    
+
     private enum CodingKeys: String, CodingKey {
         case id, name, detail, createdDate, lastModifiedDate
     }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(UUID.self, forKey: .id)
@@ -41,7 +41,7 @@ public final class Interest: Identifiable, Codable, Hashable {
         self.lastModifiedDate = try container.decode(Date.self, forKey: .lastModifiedDate)
         self.person = nil // linked by parent (Person) decode
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -50,13 +50,13 @@ public final class Interest: Identifiable, Codable, Hashable {
         try container.encode(createdDate, forKey: .createdDate)
         try container.encode(lastModifiedDate, forKey: .lastModifiedDate)
     }
-    
+
     // MARK: - Mutation Helpers
     public func updateName(_ newName: String) {
         name = newName
         lastModifiedDate = Date()
     }
-    
+
     public func updateDetail(_ newDetail: String?) {
         detail = newDetail
         lastModifiedDate = Date()

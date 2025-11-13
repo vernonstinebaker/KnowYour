@@ -11,7 +11,7 @@ struct SettingsView: View {
      @Environment(\.accessibilityReduceMotion) private var reduceMotion
      @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
      @Environment(\.colorScheme) private var colorScheme
-    
+
     @State private var showingPermissionAlert = false
     @State private var permissionAlertMessage = ""
     @State private var showingNotificationSettings = false
@@ -32,12 +32,12 @@ struct SettingsView: View {
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
-                            
+
                              Text("Show Birthday")
                                  .font(DesignTokens.Typography.body)
-                            
+
                             Spacer()
-                            
+
                             Toggle(isOn: Binding(
                                 get: { settingsService.settings.biographicalDisplay.showBirthday },
                                 set: { newValue in
@@ -50,18 +50,18 @@ struct SettingsView: View {
                             }
                             .toggleStyle(.switch)
                         }
-                        
+
                         HStack {
                              Image(systemName: "calendar.badge.clock")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
-                            
+
                              Text("Show Age")
                                  .font(DesignTokens.Typography.body)
-                            
+
                             Spacer()
-                            
+
                             Toggle(isOn: Binding(
                                 get: { settingsService.settings.biographicalDisplay.showAge },
                                 set: { newValue in
@@ -74,18 +74,18 @@ struct SettingsView: View {
                             }
                             .toggleStyle(.switch)
                         }
-                        
+
                         HStack {
                              Image(systemName: "calendar.badge.plus")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
-                            
+
                              Text("Show Onboard Date")
                                  .font(DesignTokens.Typography.body)
-                            
+
                             Spacer()
-                            
+
                             Toggle(isOn: Binding(
                                 get: { settingsService.settings.biographicalDisplay.showOnboardDate },
                                 set: { newValue in
@@ -98,18 +98,18 @@ struct SettingsView: View {
                             }
                             .toggleStyle(.switch)
                         }
-                        
+
                         HStack {
                              Image(systemName: "building.2.fill")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
-                            
+
                              Text("Show Years with Company")
                                  .font(DesignTokens.Typography.body)
-                            
+
                             Spacer()
-                            
+
                             Toggle(isOn: Binding(
                                 get: { settingsService.settings.biographicalDisplay.showYearsWithCompany },
                                 set: { newValue in
@@ -122,18 +122,18 @@ struct SettingsView: View {
                             }
                             .toggleStyle(.switch)
                         }
-                        
+
                         HStack {
                              Image(systemName: "person.2.fill")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
-                            
+
                              Text("Show Relationships")
                                  .font(DesignTokens.Typography.body)
-                            
+
                             Spacer()
-                            
+
                             Toggle(isOn: Binding(
                                 get: { settingsService.settings.biographicalDisplay.showRelationships },
                                 set: { newValue in
@@ -146,18 +146,18 @@ struct SettingsView: View {
                             }
                             .toggleStyle(.switch)
                         }
-                        
+
                         HStack {
                              Image(systemName: "slider.horizontal.3")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
-                            
+
                              Text("Show Custom Fields")
                                  .font(DesignTokens.Typography.body)
-                            
+
                             Spacer()
-                            
+
                             Toggle(isOn: Binding(
                                 get: { settingsService.settings.biographicalDisplay.showCustomFields },
                                 set: { newValue in
@@ -173,19 +173,19 @@ struct SettingsView: View {
                     } header: {
                         Text("Biographical Information Display")
                     }
-                    
+
                     Section {
                         HStack {
                              Image(systemName: "bell.fill")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
                                 .frame(width: 20, height: 20)
-                            
+
                              Text("Enable Notifications")
                                  .font(DesignTokens.Typography.body)
-                            
+
                             Spacer()
-                            
+
                             Toggle(isOn: Binding(
                                 get: { settingsService.settings.notificationSettings.isEnabled },
                                 set: { newValue in
@@ -202,21 +202,21 @@ struct SettingsView: View {
                             }
                             .toggleStyle(.switch)
                         }
-                        
+
                         // Permission status and manual request
                         VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                             HStack {
                              Text("Permission Status")
                                  .font(DesignTokens.Typography.subheadline)
                                     .foregroundColor(.secondary)
-                                
+
                                 Spacer()
-                                
+
                                  Text(permissionStatusText)
                                      .font(DesignTokens.Typography.subheadline)
                                     .foregroundColor(permissionStatusColor)
                             }
-                            
+
                             if !notificationService.isAuthorized {
                                  Button(action: {
                                      Task {
@@ -229,20 +229,20 @@ struct SettingsView: View {
                                 }
                             }
                         }
-                        
+
                         Button(action: { showingNotificationSettings = true }) {
                             HStack {
                                  Image(systemName: "bell.badge.fill")
                                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
-                                
+
                              Text("Notification Settings")
                                  .font(DesignTokens.Typography.body)
                                  .foregroundColor(.primary)
-                                
+
                                 Spacer()
-                                
+
                                 Image(systemName: "chevron.right")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
@@ -254,17 +254,17 @@ struct SettingsView: View {
                     } header: {
                         Text("Notifications & Reminders")
                     }
-                    
+
                     Section {
                         HStack {
                              Image(systemName: "info.circle.fill")
                                  .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                                  .foregroundColor(.accentColor)
-                            
+
                             Text("Version")
-                            
+
                             Spacer()
-                            
+
                             Text("1.0.0")
                                 .foregroundColor(.secondary)
                         }
@@ -310,7 +310,7 @@ struct SettingsView: View {
         .frame(minWidth: 480, minHeight: 580)
         #endif
     }
-    
+
     /// Computed property for permission status text
     private var permissionStatusText: String {
         switch notificationService.authorizationStatus {
@@ -330,7 +330,7 @@ struct SettingsView: View {
             return "Unknown"
         }
     }
-    
+
     /// Computed property for permission status color
     private var permissionStatusColor: Color {
         switch notificationService.authorizationStatus {
@@ -342,7 +342,7 @@ struct SettingsView: View {
             return .orange
         }
     }
-    
+
     /// Request notification permission with user feedback
     private func requestNotificationPermission() async {
         do {
@@ -355,7 +355,7 @@ struct SettingsView: View {
         } catch {
             permissionAlertMessage = "Failed to request notification permission: \(error.localizedDescription)"
         }
-        
+
         showingPermissionAlert = true
     }
 }
@@ -370,7 +370,7 @@ struct NotificationSettingsDetailView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
-    
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -380,7 +380,7 @@ struct NotificationSettingsDetailView: View {
                 #else
                 LiquidGlassSheetBackground()
                 #endif
-                
+
                 Form {
                     if !notificationService.isAuthorized {
                         Section {
@@ -388,11 +388,11 @@ struct NotificationSettingsDetailView: View {
                                 Text("Notifications are not enabled")
                                     .font(DesignTokens.Typography.headline)
                                     .foregroundColor(.primary)
-                                
+
                                 Text("To receive reminders for birthdays and other events, you need to allow notifications.")
                                     .font(DesignTokens.Typography.body)
                                     .foregroundColor(.secondary)
-                                
+
                                 Button("Enable Notifications") {
                                     Task {
                                         do {
@@ -410,7 +410,7 @@ struct NotificationSettingsDetailView: View {
                             Text("Permissions")
                         }
                     }
-                    
+
                 Section {
                     ForEach(NotificationCategory.allCases, id: \ .self) { category in
                 VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
@@ -419,12 +419,12 @@ struct NotificationSettingsDetailView: View {
                                      .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                                      .foregroundColor(.accentColor)
                                     .frame(width: 20, height: 20)
-                                
+
                                  Text(category.displayName)
                                      .font(DesignTokens.Typography.body)
-                                
+
                                 Spacer()
-                                
+
                                 Toggle(isOn: Binding(
                                     get: { settingsService.settings.notificationSettings.enabledCategories.contains(category) },
                                     set: { newValue in
@@ -437,15 +437,15 @@ struct NotificationSettingsDetailView: View {
                                 }
                                 .toggleStyle(.switch)
                             }
-                            
+
                             if settingsService.settings.notificationSettings.enabledCategories.contains(category) {
                                 HStack {
                                  Text("Remind me")
                                          .font(DesignTokens.Typography.subheadline)
                                         .foregroundColor(.secondary)
-                                    
+
                                     Spacer()
-                                    
+
                                     Picker("", selection: Binding(
                                         get: { settingsService.settings.notificationSettings.reminderDaysInAdvance[category] ?? 1 },
                                         set: { newValue in
@@ -470,7 +470,7 @@ struct NotificationSettingsDetailView: View {
                 } footer: {
                     Text("Choose which types of events you want to be reminded about and how many days in advance.")
                 }
-                
+
                 Section {
                     QuietHoursInlineEditor()
                 } header: {
@@ -508,7 +508,7 @@ struct NotificationSettingsDetailView: View {
         .frame(minWidth: 480, minHeight: 580)
         #endif
     }
-    
+
     private func iconForCategory(_ category: NotificationCategory) -> String {
         switch category {
         case .birthdays: return "gift.fill"
@@ -525,28 +525,27 @@ struct QuietHoursInlineEditor: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorScheme) private var colorScheme
-    @State private var newRangeDraft: QuietHoursRange? = nil
-    @State private var editingRangeDraft: QuietHoursRange? = nil
+    @State private var newRangeDraft: QuietHoursRange?
+    @State private var editingRangeDraft: QuietHoursRange?
     @State private var errorMessage: String?
-    
-    // MARK: - Cross-Platform Background Colors
 
+    // MARK: - Cross-Platform Background Colors
 
     init(showDraftEditor: Bool = false) {
         if showDraftEditor {
             _newRangeDraft = State(initialValue: QuietHoursRange(startHour: 22, startMinute: 0, endHour: 8, endMinute: 0, label: "Do Not Disturb"))
         }
     }
-    
+
     private var ranges: [QuietHoursRange] {
         settingsService.settings.notificationSettings.quietHoursRanges
     }
-    
+
     // Display ranges directly (no merging needed since stored as ranges)
     private var displayRanges: [QuietHoursRange] {
         ranges
     }
-    
+
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.l) {
             if displayRanges.isEmpty && newRangeDraft == nil && editingRangeDraft == nil {
@@ -554,7 +553,7 @@ struct QuietHoursInlineEditor: View {
             } else {
                 rangesList
             }
-            
+
             if newRangeDraft != nil {
                 newRangeEditor(draft: $newRangeDraft)
             } else if editingRangeDraft != nil {
@@ -571,12 +570,12 @@ struct QuietHoursInlineEditor: View {
             }
         }
     }
-    
+
     @ViewBuilder
     private var emptyStateView: some View {
         EmptyStateComponent(configuration: .quietHoursEmpty())
     }
-    
+
     @ViewBuilder
     private var rangesList: some View {
         VStack(spacing: DesignTokens.Spacing.m) {
@@ -585,17 +584,17 @@ struct QuietHoursInlineEditor: View {
             }
         }
     }
-    
+
     private func setEnabled(for range: QuietHoursRange, to enabled: Bool) async throws {
         var updated = range
         updated.isEnabled = enabled
         try await settingsService.updateQuietHoursRange(updated)
     }
-    
+
     private func remove(range: QuietHoursRange) async throws {
         try await settingsService.removeQuietHoursRange(id: range.id)
     }
-    
+
     private func rangeDisplayRow(_ range: QuietHoursRange) -> some View {
         HStack(spacing: DesignTokens.Spacing.m) {
             Toggle(isOn: Binding(
@@ -614,21 +613,21 @@ struct QuietHoursInlineEditor: View {
             }
             .toggleStyle(.switch)
             .accessibilityLabel("Enable \(range.label)")
-            
+
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
                 Text(range.label)
                     .font(DesignTokens.Typography.subheadline)
                     .foregroundColor(range.isEnabled ? .primary : .secondary)
-                
+
                 let startTime = String(format: "%02d:%02d", range.startHour, range.startMinute)
                 let endTime = String(format: "%02d:%02d", range.endHour, range.endMinute)
                 Text("\(startTime) - \(endTime)")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
-            
+
             Spacer()
-            
+
             HStack(spacing: DesignTokens.Spacing.s) {
                 Button("Edit") {
                     editingRangeDraft = range
@@ -636,7 +635,7 @@ struct QuietHoursInlineEditor: View {
                 .font(.caption)
                 .foregroundColor(.accentColor)
                 .accessibilityIdentifier("quiet.hours.edit.\(range.id)")
-                
+
                 Button(role: .destructive) {
                     Task {
                         do {
@@ -659,7 +658,7 @@ struct QuietHoursInlineEditor: View {
         .accessibilityElement(children: .combine)
         .accessibilityIdentifier("quiet.hours.range.\(range.id)")
     }
-    
+
     private func editor(draft: Binding<QuietHoursRange?>) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             HStack(alignment: .top, spacing: DesignTokens.Spacing.m) {
@@ -669,7 +668,7 @@ struct QuietHoursInlineEditor: View {
                         DatePicker(
                             "Start Time",
                             selection: Binding(
-                                get: { 
+                                get: {
                                     let range = draft.wrappedValue ?? QuietHoursRange(startHour: 22, startMinute: 0, endHour: 8, endMinute: 0)
                                     return Calendar.current.date(bySettingHour: range.startHour, minute: range.startMinute, second: 0, of: Date()) ?? Date()
                                 },
@@ -685,11 +684,11 @@ struct QuietHoursInlineEditor: View {
                         )
                         .labelsHidden()
                         .accessibilityIdentifier("quiet.hours.new.start")
-                        
+
                         DatePicker(
                             "End Time",
                             selection: Binding(
-                                get: { 
+                                get: {
                                     let range = draft.wrappedValue ?? QuietHoursRange(startHour: 22, startMinute: 0, endHour: 8, endMinute: 0)
                                     return Calendar.current.date(bySettingHour: range.endHour, minute: range.endMinute, second: 0, of: Date()) ?? Date()
                                 },
@@ -706,7 +705,7 @@ struct QuietHoursInlineEditor: View {
                         .labelsHidden()
                         .accessibilityIdentifier("quiet.hours.new.end")
                     }
-                    
+
                     Toggle("Enabled", isOn: Binding(
                         get: { draft.wrappedValue?.isEnabled ?? true },
                         set: { newValue in
@@ -718,7 +717,7 @@ struct QuietHoursInlineEditor: View {
                         .toggleStyle(.switch)
                         .accessibilityIdentifier("quiet.hours.new.enabled")
                 }
-                
+
                 Button(role: .destructive) {
                     newRangeDraft = nil
                 } label: {
@@ -726,7 +725,7 @@ struct QuietHoursInlineEditor: View {
                 }
                 .buttonStyle(.borderless)
                 .accessibilityIdentifier("quiet.hours.new.cancel")
-                
+
                 Button("Save") {
                     if let range = draft.wrappedValue {
                         Task {
@@ -761,11 +760,11 @@ struct QuietHoursInlineEditor: View {
         )
         .accessibilityIdentifier("quiet.hours.new.container")
     }
-    
+
     private func newRangeEditor(draft: Binding<QuietHoursRange?>) -> some View {
         editor(draft: draft)
     }
-    
+
     @ViewBuilder
     private var addRangeButton: some View {
         Button {
@@ -787,7 +786,7 @@ struct QuietHoursInlineEditor: View {
     let persistenceService = InMemoryPersistenceService()
     let settingsService = SettingsService(persistenceService: persistenceService)
     let notificationService = NotificationService()
-    
+
     return SettingsView()
         .environmentObject(settingsService)
         .environmentObject(notificationService)

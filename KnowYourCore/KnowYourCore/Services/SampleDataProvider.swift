@@ -4,13 +4,13 @@ import SwiftUI
 #if DEBUG
 /// Provides sample data for development and testing purposes
 public class SampleDataProvider {
-    
+
     /// Loads profile image data from a given file path
     private static func loadImageData(from filePath: String) -> Data? {
         guard FileManager.default.fileExists(atPath: filePath) else { return nil }
         return try? Data(contentsOf: URL(fileURLWithPath: filePath))
     }
-    
+
     /// Gets the path to a headshot image by index
     private static func headshotPath(for index: Int) -> String? {
         // Path to the KnowYourTeam test resources
@@ -18,7 +18,7 @@ public class SampleDataProvider {
         let filename = String(format: "headshot_%03d.jpg", (index % 48) + 1) // Cycle through available images
         return "\(baseDir)/\(filename)"
     }
-    
+
     /// Creates 30 comprehensive sample people with realistic data
     public static func createSamplePeople() -> [Person] {
         let sampleData: [(String, String, String, String, Int)] = [
@@ -29,7 +29,7 @@ public class SampleDataProvider {
             ("David", "Kim", "Principal Engineer", "Senior Engineer", 15),
             ("Rachel", "Thompson", "Frontend Developer", "Developer", 5),
             ("James", "Wilson", "Backend Developer", "Developer", 6),
-            
+
             // Product Team
             ("Lisa", "Anderson", "Senior Product Manager", "Product Manager", 7),
             ("Kevin", "Brown", "Product Owner", "Associate PM", 4),
@@ -37,7 +37,7 @@ public class SampleDataProvider {
             ("Ryan", "Davis", "VP of Product", "Product Manager", 10),
             ("Jessica", "Miller", "Technical Product Manager", "PM", 6),
             ("Alex", "Martinez", "Product Designer", "UX Designer", 5),
-            
+
             // Design Team
             ("Sophie", "Taylor", "Head of Design", "Senior Designer", 11),
             ("Daniel", "Lee", "UX Designer", "Designer", 4),
@@ -45,7 +45,7 @@ public class SampleDataProvider {
             ("Chris", "Moore", "Design Systems Lead", "UX Designer", 8),
             ("Anna", "White", "User Researcher", "UX Researcher", 6),
             ("Jordan", "Jackson", "Motion Designer", "Designer", 5),
-            
+
             // Marketing Team
             ("Nicole", "Harris", "Marketing Director", "Marketing Manager", 9),
             ("Tyler", "Clark", "Content Marketing Manager", "Content Writer", 4),
@@ -53,7 +53,7 @@ public class SampleDataProvider {
             ("Andrew", "Walker", "Growth Marketing Lead", "Marketing Analyst", 6),
             ("Megan", "Hall", "Brand Manager", "Marketing Associate", 5),
             ("Brandon", "Young", "Performance Marketing Specialist", "Digital Marketer", 4),
-            
+
             // Operations Team
             ("Jennifer", "Allen", "Head of Operations", "Operations Manager", 12),
             ("Steven", "King", "HR Business Partner", "HR Coordinator", 7),
@@ -62,11 +62,11 @@ public class SampleDataProvider {
             ("Ashley", "Adams", "Executive Assistant", "Assistant", 6),
             ("Joshua", "Baker", "IT Support Specialist", "IT Technician", 4)
         ]
-        
+
         return sampleData.enumerated().map { (index, sampleItem) in
             let (firstName, lastName, currentTitle, onboardTitle, monthsAgo) = sampleItem
             let onboardDate = Calendar.current.date(byAdding: .month, value: -monthsAgo, to: Date()) ?? Date()
-            
+
             // Load real headshot image for this person
             let profileImageData: Data?
             if let imagePath = headshotPath(for: index),
@@ -86,7 +86,7 @@ public class SampleDataProvider {
                 profileImageData = nil
                 #endif
             }
-            
+
             return Person(
                 firstName: firstName,
                 lastName: lastName,
@@ -97,7 +97,7 @@ public class SampleDataProvider {
             )
         }
     }
-    
+
     /// Creates sample teams with descriptions and colors
     public static func createSampleTeams() -> [Team] {
         return [
@@ -108,16 +108,16 @@ public class SampleDataProvider {
             Team(name: "Operations", teamDescription: "Business operations and support", color: .red)
         ]
     }
-    
+
     /// Creates exportable sample data structure
     public static func createSampleDataExport() -> TeamDataExport {
         let people = createSamplePeople()
         let teams = createSampleTeams()
-        
+
         // Convert to DTOs
         let personDTOs = people.map { PersonDTO(model: $0) }
         var teamDTOs: [TeamDTO] = []
-        
+
         // Distribute people across teams and create team DTOs with member IDs
         for (teamIndex, team) in teams.enumerated() {
             let teamMemberIds = people.enumerated().compactMap { (personIndex, person) in
@@ -125,13 +125,13 @@ public class SampleDataProvider {
             }
             teamDTOs.append(TeamDTO(model: team, memberIds: teamMemberIds))
         }
-        
+
         return TeamDataExport(
             people: personDTOs,
             teams: teamDTOs
         )
     }
-    
+
     /// Exports sample data as JSON
     public static func exportSampleDataAsJSON(prettyPrinted: Bool = true) throws -> Data {
         let exportData = createSampleDataExport()
@@ -142,26 +142,24 @@ public class SampleDataProvider {
         }
         return try encoder.encode(exportData)
     }
-    
+
     /// Saves sample data export to file
     public static func saveSampleDataToFile(filePath: String, prettyPrinted: Bool = true) throws {
         let jsonData = try exportSampleDataAsJSON(prettyPrinted: prettyPrinted)
         try jsonData.write(to: URL(fileURLWithPath: filePath))
     }
-    
 
-    
     #if os(iOS)
     /// Creates a gray square placeholder image with head icon for a person
     public static func createProfilePlaceholder(for person: Person) -> Data? {
         let size = CGSize(width: 120, height: 120)
         let renderer = UIGraphicsImageRenderer(size: size)
-        
+
         let image = renderer.image { context in
             // Draw gray square background
             UIColor.systemGray4.setFill()
             context.cgContext.fill(CGRect(origin: .zero, size: size))
-            
+
             // Draw person head icon using SF Symbol
             let iconSize: CGFloat = 60
             let iconRect = CGRect(
@@ -170,7 +168,7 @@ public class SampleDataProvider {
                 width: iconSize,
                 height: iconSize
             )
-            
+
             // Create person.fill SF Symbol
             let symbolConfig = UIImage.SymbolConfiguration(pointSize: iconSize, weight: .medium)
             if let personIcon = UIImage(systemName: "person.fill", withConfiguration: symbolConfig) {
@@ -178,7 +176,7 @@ public class SampleDataProvider {
                 personIcon.draw(in: iconRect, blendMode: .normal, alpha: 1.0)
             }
         }
-        
+
         return image.pngData()
     }
     #endif

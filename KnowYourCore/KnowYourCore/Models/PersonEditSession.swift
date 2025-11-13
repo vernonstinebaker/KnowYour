@@ -14,7 +14,7 @@ public struct PersonEditSession: Hashable, Sendable {
     public var email: String
     public var phone: String
     public var profileImageData: Data?
-    
+
     // MARK: - Draft Nested Types
     public struct RelationshipDraft: Hashable, Sendable {
         public var id: UUID
@@ -36,7 +36,7 @@ public struct PersonEditSession: Hashable, Sendable {
             self.isDeleted = isDeleted
         }
     }
-    
+
     public struct InterestDraft: Hashable, Sendable {
         public var id: UUID
         public var name: String
@@ -51,7 +51,7 @@ public struct PersonEditSession: Hashable, Sendable {
             self.isDeleted = isDeleted
         }
     }
-    
+
     public struct EmploymentRoleDraft: Hashable, Sendable {
         public var id: UUID
         public var title: String
@@ -68,7 +68,7 @@ public struct PersonEditSession: Hashable, Sendable {
             self.isDeleted = isDeleted
         }
     }
-    
+
     public struct EmploymentCompanyDraft: Hashable, Sendable {
         public var id: UUID
         public var companyName: String
@@ -89,7 +89,7 @@ public struct PersonEditSession: Hashable, Sendable {
             self.isDeleted = isDeleted
         }
     }
-    
+
     // Draft collections
     public var relationshipDrafts: [RelationshipDraft] = []
     public var interestDrafts: [InterestDraft] = []
@@ -101,7 +101,7 @@ public struct PersonEditSession: Hashable, Sendable {
         public var notes: String
         public var isNew: Bool
         public var isDeleted: Bool
-        
+
         /// Derived flag indicating whether any non-midnight time components are present
         /// on either the start or end date. Time inclusion is inferred (not persisted)
         /// so toggling time off normalizes dates to midnight to avoid phantom dirty state.
@@ -115,7 +115,7 @@ public struct PersonEditSession: Hashable, Sendable {
             if let endDate, hasTime(endDate) { return true }
             return false
         }
-        
+
         public init(id: UUID = UUID(), startDate: Date, endDate: Date? = nil, notes: String = "", isNew: Bool = false, isDeleted: Bool = false) {
             self.id = id
             self.startDate = startDate
@@ -124,7 +124,7 @@ public struct PersonEditSession: Hashable, Sendable {
             self.isNew = isNew
             self.isDeleted = isDeleted
         }
-        
+
         /// Removes time components (sets to start of day) for both start and end dates (if present).
         /// Safe to call repeatedly; idempotent.
         public mutating func disableTimeComponents(calendar: Calendar = .current) {
@@ -133,7 +133,7 @@ public struct PersonEditSession: Hashable, Sendable {
                 endDate = calendar.startOfDay(for: end)
             }
         }
-        
+
         /// Enables time components by applying hour/minute/second from a reference date
         /// only if the draft currently has no time components. Avoids clobbering existing
         /// explicit times when toggling repeatedly.
@@ -212,7 +212,7 @@ public struct PersonEditSession: Hashable, Sendable {
         case multipleCurrentCompanies
         case activityDateInversion(id: UUID)
     }
-    
+
     /// Profile sections for organizing validation errors and UI layout.
     public enum ProfileSection {
         case overview
@@ -220,7 +220,7 @@ public struct PersonEditSession: Hashable, Sendable {
         case employment
         case activity
     }
-  
+
     /// Validate required fields & draft collections; returns array so UI can show multiple issues simultaneously.
     public func validate() -> [ValidationError] {
         let t = trimmed()
@@ -263,7 +263,7 @@ public struct PersonEditSession: Hashable, Sendable {
         }
         return issues
     }
-    
+
     /// Filter validation errors by profile section for contextual display.
     public func errorsForSection(_ section: ProfileSection) -> [ValidationError] {
         let allErrors = validate()
@@ -301,12 +301,12 @@ public struct PersonEditSession: Hashable, Sendable {
             }
         }
     }
-    
+
     /// Get validation errors that are blocking (errors) vs warnings (currently none).
     public func blockingErrors() -> [ValidationError] {
         validate() // All current errors are blocking
     }
-    
+
     /// Get validation warnings that don't prevent saving (currently none).
     public func validationWarnings() -> [ValidationError] {
         [] // No warnings implemented yet
@@ -316,7 +316,7 @@ public struct PersonEditSession: Hashable, Sendable {
     public func hasBlockingErrors() -> Bool {
         !blockingErrors().isEmpty
     }
-    
+
     /// Whether the draft has any validation warnings.
     public func hasValidationWarnings() -> Bool {
         !validationWarnings().isEmpty

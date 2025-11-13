@@ -12,7 +12,7 @@ class ImportCoordinator: ObservableObject {
     private let personService: PersonService
     private let teamService: TeamService
     private let settingsService: SettingsService
-    
+
     private var isFileAccessing: URL?
 
     init(personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
@@ -46,7 +46,7 @@ class ImportCoordinator: ObservableObject {
                     return
                 }
                 self.isFileAccessing = url
-                
+
                 let jsonData = try Data(contentsOf: url)
                 let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
                 let export = try await service.importFromJSON(jsonData)
@@ -57,7 +57,7 @@ class ImportCoordinator: ObservableObject {
             }
         }
     }
-    
+
     func cleanup() {
         if let url = isFileAccessing {
             url.stopAccessingSecurityScopedResource()

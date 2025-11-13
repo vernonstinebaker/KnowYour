@@ -5,7 +5,7 @@ import KnowYourCore
 @Suite(.serialized)
 @MainActor
 struct QuietHoursEngineTests {
-    
+
     @Test @MainActor func testNextAllowedDeliveryDateOutsideQuietHours() {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current

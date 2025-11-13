@@ -8,7 +8,7 @@ struct InterestTests {
         #expect(interest.name == "Photography")
         #expect(interest.detail == "Landscape and portraits")
     }
-    
+
     @Test func testInterestUpdateMutations() async throws {
         var interest = Interest(name: "Reading")
         interest.updateName("Reading Books")
@@ -27,7 +27,7 @@ struct EmploymentModelTests {
         #expect(role.endDate == nil)
         #expect(role.isCurrent == true)
     }
-    
+
     @Test func testEmploymentCompanyInitialization() async throws {
         let start = Date()
         let company = EmploymentCompany(companyName: "Acme Corp", startDate: start, isCurrent: true)
@@ -37,7 +37,7 @@ struct EmploymentModelTests {
         #expect(company.isCurrent == true)
         #expect(company.roles.isEmpty)
     }
-    
+
     @Test func testEmploymentCompanyWithRoles() async throws {
         let now = Date()
         let earlier = Calendar.current.date(byAdding: .month, value: -6, to: now)!
@@ -64,7 +64,7 @@ struct PersonProfileExtensionsTests {
         #expect(p.employmentHistory.isEmpty)
         #expect(p.interests.isEmpty)
     }
-    
+
     @Test func testPersonEncodingDecodingWithNewFields() async throws {
         let start = Date()
         let role = EmploymentRole(title: "Engineer", startDate: start)

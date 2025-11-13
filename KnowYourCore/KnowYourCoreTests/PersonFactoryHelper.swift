@@ -21,7 +21,7 @@ enum PersonFactory {
             profileImageData: imageData
         )
     }
-    
+
     static func many(count: Int, title: String = "Engineer") -> [Person] {
         (1...count).map { idx in
             make(first: "Person\(idx)", last: "Last\(idx)", title: title, onboard: Date(timeIntervalSince1970: TimeInterval(idx)))

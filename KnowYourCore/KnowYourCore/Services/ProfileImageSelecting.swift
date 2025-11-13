@@ -13,10 +13,10 @@ public typealias PlatformImage = NSImage
 public protocol ProfileImageSelecting: AnyObject {
     /// Present image selection interface and return selected image data
     func selectImage() async throws -> Data?
-    
+
     /// Whether camera capture is available on this platform
     var supportsCameraCapture: Bool { get }
-    
+
     /// Present camera capture interface (if supported)
     func captureImage() async throws -> Data?
 }
@@ -28,7 +28,7 @@ public enum ProfileImageSelectionError: Error, LocalizedError {
     case invalidImageData
     case accessDenied
     case unknownError(underlying: Error)
-    
+
     public var errorDescription: String? {
         switch self {
         case .cancelled:
@@ -49,7 +49,7 @@ public enum ProfileImageSelectionError: Error, LocalizedError {
 public struct ImageSelectionResult {
     public let imageData: Data
     public let platformImage: PlatformImage
-    
+
     public init(imageData: Data, platformImage: PlatformImage) {
         self.imageData = imageData
         self.platformImage = platformImage
@@ -68,7 +68,7 @@ public enum ImageProcessing {
         return bitmap.representation(using: .jpeg, properties: [.compressionFactor: compressionQuality])
         #endif
     }
-    
+
     /// Create platform image from data
     public static func imageFromData(_ data: Data) -> PlatformImage? {
         #if os(iOS)
@@ -77,24 +77,24 @@ public enum ImageProcessing {
         return NSImage(data: data)
         #endif
     }
-    
+
     /// Resize image to maximum dimensions while preserving aspect ratio
     public static func resizeImage(_ image: PlatformImage, maxSize: CGFloat) -> PlatformImage? {
         let size = image.size
         let aspectRatio = size.width / size.height
-        
+
         var newSize: CGSize
         if size.width > size.height {
             newSize = CGSize(width: maxSize, height: maxSize / aspectRatio)
         } else {
             newSize = CGSize(width: maxSize * aspectRatio, height: maxSize)
         }
-        
+
         // Only resize if actually larger
         if size.width <= newSize.width && size.height <= newSize.height {
             return image
         }
-        
+
         #if os(iOS)
         UIGraphicsBeginImageContextWithOptions(newSize, false, 0.0)
         image.draw(in: CGRect(origin: .zero, size: newSize))

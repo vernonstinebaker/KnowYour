@@ -8,7 +8,7 @@ import os.log
 /// Features dynamic hero section, tabbed navigation, and enhanced visual design.
 struct PersonProfileView: View {
     let person: Person
-    
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
@@ -20,15 +20,15 @@ struct PersonProfileView: View {
         let baseFont = Font.system(style, design: .default)
         return weight.map { baseFont.weight($0) } ?? baseFont
     }
-    
+
     private func scaledTitleFont(weight: Font.Weight = .semibold) -> Font {
         DesignTokens.Typography.title2.weight(weight)
     }
-    
+
     private func scaledBodyFont(weight: Font.Weight = .regular) -> Font {
         DesignTokens.Typography.body.weight(weight)
     }
-    
+
     private func scaledCaptionFont(weight: Font.Weight = .regular) -> Font {
         DesignTokens.Typography.caption.weight(weight)
     }
@@ -40,7 +40,7 @@ struct PersonProfileView: View {
 
     // Editing State
     @State private var isEditing = false
-    @State private var session: PersonEditSession? = nil
+    @State private var session: PersonEditSession?
     @State private var showDiscardDialog = false
     @State private var showSaveErrorAlert = false
     @State private var isSaving = false
@@ -53,16 +53,16 @@ struct PersonProfileView: View {
 
     // Tab Navigation
     @State private var selectedTab: ProfileTab = .overview
-    
+
     // Focus / scrolling
     @FocusState private var focusedField: Field?
     @Namespace private var scrollSpace
-    
+
     private enum Field: Hashable {
         case firstName, middleName, lastName, preferredName, currentTitle
         case onboardDate, birthday
     }
-    
+
     private enum ProfileTab: String, CaseIterable {
         case overview = "Overview"
         case teams = "Teams"
@@ -70,7 +70,7 @@ struct PersonProfileView: View {
         case employment = "Employment"
         case activity = "Activity"
     }
-    
+
     // MARK: - Accessibility-Aware Materials
     private var accessibleUltraThinMaterial: AnyShapeStyle {
         if reduceTransparency {
@@ -83,7 +83,7 @@ struct PersonProfileView: View {
             return AnyShapeStyle(.ultraThinMaterial)
         }
     }
-    
+
     private var accessibleRegularMaterial: AnyShapeStyle {
         if reduceTransparency {
             #if os(iOS)
@@ -95,9 +95,7 @@ struct PersonProfileView: View {
             return AnyShapeStyle(.regularMaterial)
         }
     }
-    
 
-    
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -106,14 +104,14 @@ struct PersonProfileView: View {
             #else
             macOSBackground
             #endif
-            
+
             if sizeClass == .regular {
                 twoColumnLayout(availableWidth: 800)
             } else {
                 singleColumnLayout(availableWidth: 400)
             }
         }
-        .onChange(of: session) { oldValue, newValue in
+        .onChange(of: session) { _, _ in
             announceValidationErrorsIfNeeded()
         }
         .onAppear {
@@ -166,13 +164,11 @@ struct PersonProfileView: View {
         .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
         #endif
     }
-    
 
-    
     // MARK: - Two Column Layout (macOS & iPad)
     private func twoColumnLayout(availableWidth: CGFloat) -> some View {
         let sidebarWidth = max(PersonEditLayout.sidebarMinWidth, min(400, availableWidth * 0.35))
-        
+
         return HStack(spacing: 0) {
             // Sidebar Column
             sidebarColumn
@@ -181,26 +177,26 @@ struct PersonProfileView: View {
             Rectangle()
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
-            
+
             // Main Content Column
             mainContentColumn(availableWidth: max(0, availableWidth - sidebarWidth))
         }
     }
-    
+
     // MARK: - Single Column Layout (iPhone)
     private func singleColumnLayout(availableWidth: CGFloat) -> some View {
         VStack(spacing: 0) {
             // Enhanced Hero Section
             enhancedHeroSection(availableWidth: availableWidth)
-            
+
             // Tab Navigation
             tabNavigationBar
-            
+
             // Tab Content
             tabContentView(availableWidth: availableWidth)
         }
     }
-    
+
     // MARK: - Sidebar Column
     private var sidebarColumn: some View {
         VStack(spacing: 0) {
@@ -209,13 +205,13 @@ struct PersonProfileView: View {
                      profileImageView(size: 120)
                          .accessibilityIdentifier("profile.image.display")
                 .floatingShadow()
-                
+
                 VStack(spacing: DesignTokens.Spacing.s) {
                      Text(person.fullName)
                          .font(scaledTitleFont())
                          .foregroundColor(.primary)
                          .multilineTextAlignment(.center)
-                     
+
                      if !person.currentTitle.isEmpty {
                          Text(person.currentTitle)
                              .font(scaledBodyFont())
@@ -223,7 +219,7 @@ struct PersonProfileView: View {
                              .multilineTextAlignment(.center)
                      }
                  }
-                
+
                      // Inline Team List + Quick Stats (tenure)
                      VStack(spacing: DesignTokens.Spacing.s) {
                          HStack(spacing: DesignTokens.Spacing.xxxl) {
@@ -235,9 +231,9 @@ struct PersonProfileView: View {
             .padding(.horizontal, DesignTokens.Spacing.xxl)
             .padding(.top, DesignTokens.Spacing.profileTopPadding)
             .padding(.bottom, DesignTokens.Spacing.xxxl)
-            
+
              Divider()
-             
+
               // Quick Actions
               VStack(spacing: DesignTokens.Spacing.l) {
                  // TODO: Consider adding back email/calendar integration later
@@ -246,7 +242,7 @@ struct PersonProfileView: View {
              }
              .padding(.horizontal, DesignTokens.Spacing.xxl)
              .padding(.vertical, DesignTokens.Spacing.xxl)
-            
+
 Spacer()
         }
     }
@@ -256,12 +252,12 @@ Spacer()
         VStack(spacing: 0) {
             // Tab Navigation
             tabNavigationBar
-            
+
             // Tab Content
             tabContentView(availableWidth: availableWidth)
         }
     }
-    
+
     // MARK: - Quick Action Row
     private func quickActionRow(icon: String, title: String, action: @escaping () -> Void, accessibilityIdentifier: String? = nil) -> some View {
         Button(action: action) {
@@ -270,11 +266,11 @@ Spacer()
                       .font(DesignTokens.Typography.scaledSystem(size: 16, weight: .medium, dynamicTypeSize: dynamicTypeSize))
                      .foregroundColor(.primary)
                     .frame(width: 24)
-                
+
                 Text(title)
                     .font(.body)
                     .foregroundColor(.primary)
-                
+
                 Spacer()
             }
             .padding(.vertical, DesignTokens.Spacing.m)
@@ -289,14 +285,14 @@ Spacer()
         .buttonStyle(.plain)
         .accessibilityIdentifier(accessibilityIdentifier ?? "")
     }
-    
+
     // MARK: - macOS Background
     private var macOSBackground: some View {
         Rectangle()
             .fill(.background)
             .ignoresSafeArea()
     }
-    
+
     // MARK: - Enhanced Hero Section
     private func enhancedHeroSection(availableWidth: CGFloat) -> some View {
         let imageSize: CGFloat = {
@@ -306,7 +302,7 @@ Spacer()
             return 160
             #endif
         }()
-        
+
         return VStack(spacing: 0) {
             ZStack(alignment: .top) {
 //                // Dynamic background with gradient overlay
@@ -319,20 +315,20 @@ Spacer()
                          profileImageView(size: imageSize)
                              .accessibilityIdentifier("profile.image.display")
                              .floatingShadow()
-                        
+
                          // Name & Info
                           VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                              Text(person.fullName)
                                  .font(scaledTitleFont())
                                  .foregroundColor(.primary)
                                  .accessibilityIdentifier("profile.hero.name")
-                             
+
                              if !person.currentTitle.isEmpty {
                                  Text(person.currentTitle)
                                      .font(scaledBodyFont())
                                      .foregroundColor(.secondary)
                              }
-                            
+
                             // Quick Stats
                     HStack(alignment: .top, spacing: DesignTokens.Spacing.l) {
     tenureStat
@@ -349,7 +345,7 @@ Spacer()
             .frame(height: max(200, imageSize + 120))
         }
     }
-    
+
     private func statItem(count: Int, label: String) -> some View {
         VStack(spacing: 4) {
         Text(label.uppercased())
@@ -360,7 +356,7 @@ Spacer()
             .foregroundColor(.primary)
         }
     }
-    
+
     private var tenureStat: some View {
         let now = Date()
         let result: TenureDisplay = {
@@ -443,14 +439,14 @@ Spacer()
             )
         }
     }
-    
+
     // MARK: - Tenure Formatting Helpers
     struct TenureDisplay {
         let years: Int
         let months: Int
         let isLessThanOneMonth: Bool
     }
-    
+
         struct TenureFormatter {
             static func topLevelTenure(for person: Person, now: Date) -> TenureDisplay {
                 // Selection order simplified (Implementation Note AE): current company start -> onboardDate -> now safeguard
@@ -494,7 +490,7 @@ Spacer()
                 return TenureDisplay(years: years, months: months, isLessThanOneMonth: lt1)
             }
         }
-    
+
     // MARK: - Tab Navigation Bar
     private var tabNavigationBar: some View {
         Picker("", selection: $selectedTab) {
@@ -505,7 +501,7 @@ Spacer()
         }
         .pickerStyle(.segmented)
     }
-    
+
     // MARK: - Tab Content
     private func tabContentView(availableWidth: CGFloat) -> some View {
         ScrollView {
@@ -522,7 +518,7 @@ Spacer()
                 case .activity:
                     activityTabContent(availableWidth: availableWidth)
                 }
-                
+
                 Spacer(minLength: 100)
             }
         .padding(.horizontal, DesignTokens.Spacing.xxxl)
@@ -530,7 +526,7 @@ Spacer()
             .padding(.bottom, 48)
         }
     }
-    
+
     // MARK: - Overview Tab
     private func overviewTabContent(availableWidth: CGFloat) -> some View {
         VStack(spacing: DesignTokens.Spacing.xxxl) {
@@ -550,7 +546,7 @@ Spacer()
             interestsSection
         }
     }
-    
+
     // MARK: - Relationships Tab
     private func relationshipsTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 32) {
@@ -574,7 +570,7 @@ Spacer()
         }
         .accessibilityIdentifier("profile.section.relationships.header")
     }
-    
+
     // MARK: - Employment Tab
     private func employmentTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxxl) {
@@ -598,17 +594,17 @@ Spacer()
         }
         .accessibilityIdentifier("profile.section.employment")
     }
-    
+
     // MARK: - Teams Tab
     private func teamsTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
             sectionHeader("Team History")
-            
+
             TeamHistoryView(personId: person.id, teamService: teamService)
         }
         .accessibilityIdentifier("profile.section.teams")
     }
-    
+
       // MARK: - Activity Tab
       private func activityTabContent(availableWidth: CGFloat) -> some View {
           VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
@@ -689,7 +685,7 @@ Spacer()
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
      }
- 
+
       private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
           VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
               // Row 0: Include time + delete
@@ -811,7 +807,6 @@ Spacer()
                    }
                }
 
-
               // Row 3: Notes
               TextField("Notes (optional)", text: draft.notes, axis: .vertical)
                   .textFieldStyle(.roundedBorder)
@@ -837,7 +832,7 @@ Spacer()
               }
           }
      }
- 
+
      private func validationContainsActivityDateInversion(id: UUID) -> Bool {
          guard let session else { return false }
          return session.validate().contains { error in
@@ -868,12 +863,12 @@ Spacer()
              }
          )
      }
-    
+
     // MARK: - Basic Info Section
     private func basicInfoSection(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             sectionHeader("Basic Information")
-            
+
              if isEditing {
                  VStack(spacing: DesignTokens.Spacing.l) {
                      HStack(spacing: DesignTokens.Spacing.l) {
@@ -884,7 +879,7 @@ Spacer()
                         )
                         .focused($focusedField, equals: .firstName)
                         .id(Field.firstName)
-                        
+
                         editableTextField(
                             label: "Middle Name",
                             value: Binding(get: { session?.middleName ?? (person.middleName ?? "") }, set: { session?.middleName = $0 }),
@@ -893,12 +888,12 @@ Spacer()
                         .focused($focusedField, equals: .middleName)
                         .id(Field.middleName)
                     }
-                    
+
                      HStack(spacing: DesignTokens.Spacing.l) {
                          lastNameField
                             .focused($focusedField, equals: .lastName)
                             .id(Field.lastName)
-                        
+
                         editableTextField(
                             label: "Preferred Name",
                             value: Binding(get: { session?.preferredName ?? (person.preferredName ?? "") }, set: { session?.preferredName = $0 }),
@@ -907,7 +902,7 @@ Spacer()
                         .focused($focusedField, equals: .preferredName)
                         .id(Field.preferredName)
                     }
-                    
+
                     editableTextField(
                         label: "Job Title",
                         value: Binding(get: { session?.currentTitle ?? person.currentTitle }, set: { session?.currentTitle = $0 }),
@@ -924,15 +919,15 @@ Spacer()
                             Divider().frame(height: 40)
                             infoRow(label: "Middle Name", value: person.middleName ?? "—")
                         }
-                        
+
                         Divider()
-                        
+
                         HStack {
                             infoRow(label: "Last Name", value: person.lastName)
                             Divider().frame(height: 40)
                             infoRow(label: "Preferred", value: person.preferredName ?? "—")
                         }
-                        
+
                         if !person.currentTitle.isEmpty {
                             Divider()
                             infoRow(label: "Job Title", value: person.currentTitle)
@@ -942,12 +937,12 @@ Spacer()
             }
         }
     }
-    
+
     // MARK: - Dates Section
     private func datesSection(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             sectionHeader("Important Dates")
-            
+
             if isEditing {
                 VStack(spacing: DesignTokens.Spacing.l) {
                     DatePicker(
@@ -958,7 +953,7 @@ Spacer()
                     .accessibilityIdentifier("profile.field.onboardDate")
                     .focused($focusedField, equals: .onboardDate)
                     .id(Field.onboardDate)
-                    
+
                     HStack {
                         if let birthday = session?.birthday {
                             DatePicker(
@@ -976,7 +971,7 @@ Spacer()
                               Text("Not Set")
                                   .foregroundColor(Color.secondary.opacity(DesignTokens.Opacity.secondaryTextMuted))
                         }
-                        
+
                         Button(session?.birthday == nil ? "Set" : "Clear") {
                             if session?.birthday == nil {
                                 session?.birthday = Date()
@@ -998,7 +993,7 @@ Spacer()
                             label: "Onboard Date",
                             value: DateFormatter.localizedString(from: person.onboardDate, dateStyle: .medium, timeStyle: .none)
                         )
-                        
+
                         if let birthday = person.birthday {
                             Divider()
                             infoRow(
@@ -1011,27 +1006,27 @@ Spacer()
             }
         }
     }
-    
+
     private var lastNameField: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("LAST NAME")
                 .font(.caption.weight(.semibold))
                 .foregroundColor(.secondary)
-            
+
             let binding = Binding(
                 get: { session?.lastName ?? person.lastName },
                 set: { session?.lastName = $0 }
             )
-            
+
             let hasError = isEditing && (session?.lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
-            
+
             TextField("Last Name", text: binding)
                 .textFieldStyle(.roundedBorder)
                 .accessibilityIdentifier("profile.field.lastName")
                 .modifier(validationModifier(hasError))
         }
     }
-    
+
     // MARK: - Interests Section
     private var interestsSection: some View {
         VStack(alignment: .leading, spacing: 20) {
@@ -1081,7 +1076,7 @@ Spacer()
             }
         }
     }
-    
+
     private var relationshipsReadView: some View {
         if person.relationships.isEmpty {
             AnyView(EmptyStateComponent(configuration: .personRelationshipsEmpty()))
@@ -1118,9 +1113,6 @@ Spacer()
         }
     }
 
-
-
-    
     // MARK: - Relationships (Edit Mode)
     private var relationshipDraftsEditor: some View {
         VStack(spacing: 16) {
@@ -1132,7 +1124,7 @@ Spacer()
                     }
                 }
             }
-            
+
             Button {
                 addRelationshipDraft()
             } label: {
@@ -1146,7 +1138,7 @@ Spacer()
                  .background(.ultraThinMaterial)
                  .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
     }
-    
+
     private func relationshipEditRow(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
@@ -1158,7 +1150,7 @@ Spacer()
                     }
                     .pickerStyle(.menu)
                     .accessibilityIdentifier("profile.relationship.type.\(draft.wrappedValue.id.uuidString)")
-                    
+
                     let isNameEmpty = draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                     let hasError = isNameEmpty && (submitAttempted || touchedRelationshipDrafts.contains(draft.wrappedValue.id))
                     TextField("Name", text: draft.name)
@@ -1166,17 +1158,17 @@ Spacer()
                         .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
                         .modifier(validationModifier(hasError))
                         .onSubmit { touchedRelationshipDrafts.insert(draft.wrappedValue.id) }
-                    
+
                     if draft.wrappedValue.type == .other {
                         TextField("Custom Label", text: draft.customLabel)
                             .textFieldStyle(.roundedBorder)
                             .accessibilityIdentifier("profile.relationship.customLabel.\(draft.wrappedValue.id.uuidString)")
                     }
-                    
+
                     // Dates (Birthday / Anniversary)
                     disclosureDateEditors(draft: draft)
                 }
-                
+
                 Button(role: .destructive) {
                     draft.wrappedValue.isDeleted = true
                 } label: {
@@ -1194,7 +1186,7 @@ Spacer()
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
     }
-    
+
     @ViewBuilder private func disclosureDateEditors(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             // Birthday editor
@@ -1213,7 +1205,7 @@ Spacer()
                     .buttonStyle(.bordered)
                     .accessibilityIdentifier("profile.relationship.birthday.set.\(draft.wrappedValue.id.uuidString)")
             }
-            
+
             // Anniversary only if supported
             if draft.type.wrappedValue.supportsAnniversary {
                 if let anniversary = draft.anniversary.wrappedValue {
@@ -1235,7 +1227,7 @@ Spacer()
         }
         .font(.caption)
     }
-    
+
     // MARK: - Interest Editing Row
     private func employmentCompanyEditRow(draft: Binding<PersonEditSession.EmploymentCompanyDraft>, index: Int) -> some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -1323,7 +1315,7 @@ Spacer()
         )
         .accessibilityIdentifier("profile.employment.company.container.\(draft.wrappedValue.id.uuidString)")
     }
-    
+
     private func employmentRoleEditRow(role: Binding<PersonEditSession.EmploymentRoleDraft>, companyId: UUID) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
@@ -1367,9 +1359,7 @@ Spacer()
         )
         .accessibilityIdentifier("profile.employment.role.container.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
     }
-    
 
-    
     private func dateRangeString(start: Date, end: Date?) -> String {
         let cal = Calendar.current
         func hasTime(_ date: Date) -> Bool {
@@ -1384,7 +1374,7 @@ Spacer()
         if let end = end { return "\(startString) – \(formatter.string(from: end))" }
         return "\(startString) – Present"
     }
-    
+
     private var employmentReadView: some View {
         Group {
             if person.employmentHistory.isEmpty {
@@ -1401,7 +1391,7 @@ Spacer()
             }
         }
     }
-    
+
     private func employmentCompanyReadRow(_ company: EmploymentCompany) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 8) {
@@ -1425,7 +1415,7 @@ Spacer()
                 Spacer()
                 companyTenureView(company)
             }
-            
+
             // Roles
             if !company.roles.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
@@ -1446,11 +1436,11 @@ Spacer()
         }
         .accessibilityIdentifier("profile.employment.company.display.\(company.id.uuidString)")
     }
-    
+
     private var employmentDraftsEditor: some View {
         VStack(spacing: 16) {
             if let drafts = session?.employmentDrafts {
-                 ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, element in
+                 ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
                     if let binding = bindingForEmploymentCompanyDraft(at: idx), !binding.wrappedValue.isDeleted {
                         employmentCompanyEditRow(draft: binding, index: idx)
                     }
@@ -1468,7 +1458,7 @@ Spacer()
                  .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .accessibilityIdentifier("profile.employment.editor")
     }
-    
+
     private func interestEditRow(draft: Binding<PersonEditSession.InterestDraft>) -> some View {
         HStack(alignment: .top, spacing: 12) {
             VStack(alignment: .leading, spacing: 6) {
@@ -1497,20 +1487,20 @@ Spacer()
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
     }
-    
+
     private func addInterestDraft() {
         guard var s = session else { return }
         s.interestDrafts.append(.init(name: "", isNew: true))
         session = s
     }
-    
+
     private func addEmploymentCompanyDraft() {
         guard var s = session else { return }
         let newCompany = PersonEditSession.EmploymentCompanyDraft(companyName: "", startDate: Date(), isCurrent: s.employmentDrafts.contains { $0.isCurrent } ? false : true, isNew: true)
         s.employmentDrafts.append(newCompany)
         session = s
     }
-    
+
     private func addEmploymentRoleDraft(companyIndex: Int) {
         guard var s = session else { return }
         guard s.employmentDrafts.indices.contains(companyIndex) else { return }
@@ -1518,13 +1508,13 @@ Spacer()
         s.employmentDrafts[companyIndex].roles.append(newRole)
         session = s
     }
-    
+
     private func addRelationshipDraft() {
         guard var s = session else { return }
         s.relationshipDrafts.append(.init(type: .spouse, name: "", isNew: true))
         session = s
     }
-    
+
     private func bindingForInterestDraft(at index: Int) -> Binding<PersonEditSession.InterestDraft>? {
         guard let current = session, current.interestDrafts.indices.contains(index) else { return nil }
         return Binding<PersonEditSession.InterestDraft>(
@@ -1541,7 +1531,7 @@ Spacer()
             }
         )
     }
-    
+
     private func bindingForEmploymentCompanyDraft(at index: Int) -> Binding<PersonEditSession.EmploymentCompanyDraft>? {
         guard let current = session, current.employmentDrafts.indices.contains(index) else { return nil }
         return Binding<PersonEditSession.EmploymentCompanyDraft>(
@@ -1558,7 +1548,7 @@ Spacer()
             }
         )
     }
-    
+
     private func bindingForEmploymentRoleDraft(companyIndex: Int, roleIndex: Int) -> Binding<PersonEditSession.EmploymentRoleDraft>? {
         guard let current = session,
               current.employmentDrafts.indices.contains(companyIndex),
@@ -1581,7 +1571,7 @@ Spacer()
             }
         )
     }
-    
+
     private func bindingForRelationshipDraft(at index: Int) -> Binding<PersonEditSession.RelationshipDraft>? {
         guard let current = session, current.relationshipDrafts.indices.contains(index) else { return nil }
         return Binding<PersonEditSession.RelationshipDraft>(
@@ -1598,7 +1588,7 @@ Spacer()
             }
         )
     }
-    
+
     // MARK: - Helpers
     private func editableTextField(label: String, value: Binding<String>, id: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -1610,14 +1600,14 @@ Spacer()
                 .accessibilityIdentifier("profile.field.\(id)")
         }
     }
-    
+
     private func validationModifier(_ hasError: Bool) -> some ViewModifier {
         ValidationModifier(hasError: hasError)
     }
-    
+
     private struct ValidationModifier: ViewModifier {
         let hasError: Bool
-        
+
         func body(content: Content) -> some View {
             if hasError {
                 content.modifier(ValidationErrorModifier())
@@ -1626,7 +1616,7 @@ Spacer()
             }
         }
     }
-    
+
     private func sectionHeader(_ title: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title.uppercased())
@@ -1638,7 +1628,7 @@ Spacer()
                 .frame(height: 1)
         }
     }
-    
+
     private func infoCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1662,7 +1652,7 @@ Spacer()
             )
             .cardShadow()
     }
-    
+
     private func infoRow(label: String, value: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label.uppercased())
@@ -1674,9 +1664,9 @@ Spacer()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-    
+
     @Environment(\.profileImageSelector) private var profileImageSelector
-    
+
     private func profileImageView(size: CGFloat) -> some View {
         VStack(spacing: 0) {
             let displayData: Data? = {
@@ -1751,7 +1741,7 @@ Spacer()
             }
         }
     }
-    
+
     private func selectProfileImage() async {
         guard isEditing else { return }
         do {
@@ -1763,7 +1753,7 @@ Spacer()
             // Silently ignore for now; future enhancement: surface error toast
         }
     }
-    
+
     // MARK: - Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
@@ -1786,7 +1776,7 @@ Spacer()
             }
         }
     }
-    
+
     @ViewBuilder private var toolbarButtonCluster: some View {
         HStack(spacing: DesignTokens.Spacing.m) {
             if isEditing {
@@ -1803,7 +1793,7 @@ Spacer()
         .overlay(Capsule().stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5))
         .padding(DesignTokens.Spacing.l)
     }
-    
+
     private func quickActionButton(icon: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
              Image.safeSystemName(icon)
@@ -1819,7 +1809,7 @@ Spacer()
         }
         .buttonStyle(.plain)
     }
-    
+
     private var doneButton: some View {
         Button(action: { dismiss() }) {
             Image(systemName: "checkmark")
@@ -1875,7 +1865,7 @@ Spacer()
         guard let session else { return false }
         return session.isDirty(comparedTo: person) && !session.hasBlockingErrors() && !isSaving
     }
-    
+
     // MARK: - Editing Actions
     private func beginEditing() {
         session = PersonEditSession(person: person)
@@ -1902,18 +1892,18 @@ Spacer()
             showDiscardDialog = true
         }
     }
-    
+
     // MARK: - Accessibility Helpers
     private func announceValidationErrorsIfNeeded() {
         guard isEditing, let session, submitAttempted else { return }
         let currentErrorCount = session.blockingErrors().count
-        
+
         if currentErrorCount > previousValidationErrorCount {
             // New errors appeared
             let newErrorCount = currentErrorCount - previousValidationErrorCount
             #if os(iOS)
-            let announcement = newErrorCount == 1 
-                ? "Validation error found" 
+            let announcement = newErrorCount == 1
+                ? "Validation error found"
                 : "\(newErrorCount) validation errors found"
             UIAccessibility.post(notification: .announcement, argument: announcement)
             #endif
@@ -1921,26 +1911,26 @@ Spacer()
             // Errors were resolved
             let resolvedCount = previousValidationErrorCount - currentErrorCount
             #if os(iOS)
-            let announcement = resolvedCount == 1 
-                ? "Validation error resolved" 
+            let announcement = resolvedCount == 1
+                ? "Validation error resolved"
                 : "\(resolvedCount) validation errors resolved"
             UIAccessibility.post(notification: .announcement, argument: announcement)
             #endif
         }
-        
+
         previousValidationErrorCount = currentErrorCount
     }
-    
+
     // MARK: - Quick Actions
     private func shareProfile() {
         showingShareExport = true
     }
-    
+
     private func composeEmail() {
         let subject = "Re: \(person.fullName)"
         let encodedSubject = subject.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
         let mailtoURL = "mailto:?subject=\(encodedSubject)"
-        
+
         #if os(macOS)
         if let url = URL(string: mailtoURL) {
             NSWorkspace.shared.open(url)
@@ -1951,7 +1941,7 @@ Spacer()
         }
         #endif
     }
-    
+
     private func scheduleMeeting() {
         #if os(macOS)
         if let url = URL(string: "/System/Applications/Calendar.app") {
@@ -1963,7 +1953,7 @@ Spacer()
         }
         #endif
     }
-    
+
     private func performSave() {
         guard let session else { return }
         guard session.isDirty(comparedTo: person) else {
@@ -2008,11 +1998,7 @@ Spacer()
         }
     }
 
-
-
-
 }
-
 
 // MARK: - Preview
 #Preview {

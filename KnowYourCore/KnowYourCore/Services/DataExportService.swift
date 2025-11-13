@@ -8,39 +8,38 @@ public class DataExportService {
     private let teamService: TeamService
     private let settingsService: SettingsService
     private let logger = Logger(subsystem: "plus.agility.knowyourteam", category: "DataExportService")
-    
+
     public init(personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
         self.personService = personService
         self.teamService = teamService
         self.settingsService = settingsService
     }
-    
+
     private static let filenameDateFormatter: DateFormatter = {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd-HHmm"
         formatter.locale = Locale(identifier: "en_US_POSIX")
         return formatter
     }()
-    
+
     /// Creates an export for specific team
     public enum ExportScope: Equatable, Hashable {
         case all
         case team(UUID)
         case person(UUID)
     }
-    
+
     public struct ExportOptions: Equatable {
         public let scope: ExportScope
         public let includeSettings: Bool
         public let prettyPrint: Bool
-        
+
         public init(scope: ExportScope = .all, includeSettings: Bool = true, prettyPrint: Bool = true) {
             self.scope = scope
             self.includeSettings = includeSettings
             self.prettyPrint = prettyPrint
         }
     }
-    
 
     /// Exports data as JSON
     public func exportAsJSON(_ export: TeamDataExport, prettyPrinted: Bool = true) throws -> Data {
@@ -51,34 +50,32 @@ public class DataExportService {
         }
         return try encoder.encode(export)
     }
-    
+
     /// Creates a temporary file for sharing with improved error handling
     public func createTemporaryFile(data: Data, fileName: String) throws -> URL {
         let tempDir = FileManager.default.temporaryDirectory
         let fileURL = tempDir.appendingPathComponent(fileName)
-        
+
         // Ensure the temporary directory exists
         if !FileManager.default.fileExists(atPath: tempDir.path) {
             try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true, attributes: nil)
         }
-        
+
         // Remove existing file if it exists
         if FileManager.default.fileExists(atPath: fileURL.path) {
             try FileManager.default.removeItem(at: fileURL)
         }
-        
+
         // Write the data with error context
         do {
             try data.write(to: fileURL, options: [.atomic])
         } catch {
             throw DataExportError.exportFailed("Failed to write temporary file: \(error.localizedDescription)")
         }
-        
+
         return fileURL
     }
-    
 
-    
     /// Creates shareable content optimized for iOS sharing (no file system dependency)
     public func createInMemoryShareContent(export: TeamDataExport) throws -> ShareContent {
         let jsonData = try exportAsJSON(export)
@@ -93,17 +90,17 @@ public class DataExportService {
             checksum: export.checksum
         )
     }
-    
+
     // MARK: Unified Export Builder
-    
+
     /// Progress callback for background operations
     public typealias ProgressCallback = @Sendable (Double) -> Void
-    
+
     /// Builds export with background processing and optional progress indication
     public func buildExport(options: ExportOptions, progress: ProgressCallback? = nil) async throws -> TeamDataExport {
         // Phase 1: Capture data snapshots and create DTOs on main thread (SwiftData requirement)
         let (dataSnapshot, settings) = await captureDataSnapshots(options: options, progress: progress)
-        
+
         // Phase 2: Apply filtering and create final export on background thread
         return await Task.detached {
             await self.processExportInBackground(
@@ -114,58 +111,58 @@ public class DataExportService {
             )
         }.value
     }
-    
+
     // Legacy buildExportLegacy removed; use buildExport(options:) instead.
 
     // MARK: - Background Processing Helpers
-    
+
     /// Data snapshot structure for thread-safe transfer
     private struct DataSnapshot: Sendable {
         let peopleData: [PersonDTO]
         let teamsData: [TeamDTO]
         let teamMemberships: [TeamMembershipDTO]
     }
-    
+
     /// Captures data snapshots on main thread (required for SwiftData access)
     @MainActor
     private func captureDataSnapshots(options: ExportOptions, progress: ProgressCallback?) async -> (DataSnapshot, AppSettings?) {
         progress?(0.1) // 10% - Starting data capture
-        
+
         let people = personService.people
         let teams = teamService.teams
-        
+
         progress?(0.3) // 30% - Data captured, converting to DTOs
-        
+
         // Convert to DTOs on main thread to avoid Sendable issues
         let personDTOs = people.map { PersonDTO(model: $0) }
-        
+
         progress?(0.4) // 40% - Person DTOs created
-        
+
         // Capture team membership history and convert to DTOs
         let membershipHistory = teamService.getMembershipHistory()
         let teamMembershipDTOs = membershipHistory.map { TeamMembershipDTO(model: $0) }
-        
+
         // Also capture current memberships for TeamDTO compatibility
         let teamDTOs = teams.map { team in
             let memberIds = Array(team.memberIds)
             return TeamDTO(model: team, memberIds: memberIds)
         }
-        
+
         progress?(0.6) // 60% - Team DTOs created
-        
+
         let settings = options.includeSettings ? settingsService.settings : nil
-        
+
         progress?(0.7) // 70% - Ready for background processing
-        
+
         let snapshot = DataSnapshot(
             peopleData: personDTOs,
             teamsData: teamDTOs,
             teamMemberships: teamMembershipDTOs
         )
-        
+
         return (snapshot, settings)
     }
-    
+
     /// Processes export filtering and final assembly on background thread
     private func processExportInBackground(
         snapshot: DataSnapshot,
@@ -174,11 +171,11 @@ public class DataExportService {
         progress: ProgressCallback?
     ) async -> TeamDataExport {
         progress?(0.8) // 80% - Starting background filtering
-        
+
         let settingsDTO = settings.map { AppSettingsDTO(model: $0) }
-        
+
         progress?(0.9) // 90% - Settings DTO created
-        
+
         // Apply scope filtering
         let result: TeamDataExport
         switch options.scope {
@@ -203,19 +200,19 @@ public class DataExportService {
             let filteredSettings = options.includeSettings ? settingsDTO : nil
             result = TeamDataExport(people: filteredPeople, teams: personTeams, teamMemberships: filteredMemberships, settings: filteredSettings)
         }
-        
+
         progress?(1.0) // 100% - Export complete
-        
+
         return result
     }
-    
+
     /// Updated share content factory using unified builder.
     /// - Parameter useTemporaryFile: When true (default), writes JSON to a temp file and returns its URL for platform share sheets that prefer a file (macOS & some iOS targets).
     ///                                When false, returns in-memory only (fileURL nil) for lightweight sharing / previews.
     public func createShareContent(export: TeamDataExport, useTemporaryFile: Bool = true, prettyPrinted: Bool = true) throws -> ShareContent {
         let jsonData = try exportAsJSON(export, prettyPrinted: prettyPrinted)
         let fileName = "KnowYourTeam-Export-\(DataExportService.filenameDateFormatter.string(from: Date())).json"
-        var fileURL: URL? = nil
+        var fileURL: URL?
         if useTemporaryFile {
             // Best-effort temp file creation; fall back silently to in-memory if it fails
             if let url = try? createTemporaryFile(data: jsonData, fileName: fileName) {
@@ -232,14 +229,14 @@ public class DataExportService {
             checksum: export.checksum
         )
     }
-    
+
     /// Imports team data from JSON
     public func importFromJSON(_ jsonData: Data) async throws -> TeamDataExport {
         let decoder = JSONDecoder()
         decoder.dateDecodingStrategy = .iso8601
         return try decoder.decode(TeamDataExport.self, from: jsonData)
     }
-    
+
     /// Imports and applies team data from export
     public func importAndApplyData(_ export: TeamDataExport, mergeStrategy: ImportStrategy = .replace) async throws {
         switch mergeStrategy {
@@ -251,7 +248,7 @@ public class DataExportService {
             try await mergeData(with: export)
         }
     }
-    
+
     private func replaceAllData(with export: TeamDataExport) async throws {
         // Clear existing data first (people, teams) to ensure true replacement
         // Delete people
@@ -262,16 +259,16 @@ public class DataExportService {
         for existingTeam in teamService.teams {
             teamService.deleteTeam(id: existingTeam.id)
         }
-        
+
         // Convert DTOs back to models and save
         let people = export.people.map { $0.toModel() }
         let teams = export.teams.map { $0.toModel() }
-        
+
         // Save imported data
         for person in people {
             try await personService.savePerson(person)
         }
-        
+
         for team in teams {
             try await teamService.saveTeam(team)
         }
@@ -294,7 +291,7 @@ public class DataExportService {
                 }
             }
         }
-        
+
         // Restore team membership history from the exported data
         await MainActor.run {
             // First, import the full membership history if available
@@ -319,11 +316,11 @@ public class DataExportService {
                     }
                 }
             }
-            
+
             // Save all membership changes
             try? teamService.context.save()
         }
-        
+
         // Apply settings if included
         if let settingsDTO = export.settings {
             let encoder = JSONEncoder()
@@ -338,17 +335,17 @@ public class DataExportService {
             try await settingsService.saveSettings()
         }
     }
-    
+
     private func mergeData(with export: TeamDataExport) async throws {
         // Convert DTOs to models and merge with existing data
         let importedPeople = export.people.map { $0.toModel() }
         let importedTeams = export.teams.map { $0.toModel() }
-        
+
         // Merge people (savePerson handles both create and update)
         for person in importedPeople {
             try await personService.savePerson(person)
         }
-        
+
         // Merge teams
         for team in importedTeams {
             if teamService.teams.contains(where: { $0.id == team.id }) {
@@ -375,7 +372,7 @@ public class DataExportService {
                 }
             }
         }
-        
+
         // Restore team membership history from the exported data
         await MainActor.run {
             // First, import the full membership history if available
@@ -384,7 +381,7 @@ public class DataExportService {
                     // Check if this membership already exists to avoid duplicates
                     let existingMembership = teamService.getTeamMembershipHistory(for: membershipDTO.personId)
                         .first { $0.teamId == membershipDTO.teamId && $0.startDate == membershipDTO.startDate }
-                    
+
                     if existingMembership == nil {
                         let membership = membershipDTO.toModel()
                         teamService.context.insert(membership)
@@ -412,7 +409,7 @@ public class DataExportService {
                     }
                 }
             }
-            
+
             // Save all membership changes
             try? teamService.context.save()
         }
@@ -429,7 +426,7 @@ public struct ShareContent {
     public let peopleCount: Int?
     public let teamsCount: Int?
     public let checksum: String?
-    
+
     public init(text: String, fileURL: URL?, jsonData: Data, fileName: String, peopleCount: Int?, teamsCount: Int?, checksum: String?) {
         self.text = text
         self.fileURL = fileURL
@@ -454,7 +451,7 @@ public enum DataExportError: LocalizedError, Equatable {
     case importFailed(String)
     case fileAccessDenied
     case temporaryFileCreationFailed
-    
+
     public var errorDescription: String? {
         switch self {
         case .teamNotFound:
@@ -469,7 +466,7 @@ public enum DataExportError: LocalizedError, Equatable {
             return "Unable to create temporary file. Please try using the copy or system share options instead."
         }
     }
-    
+
     public var recoverySuggestion: String? {
         switch self {
         case .fileAccessDenied:
@@ -480,8 +477,8 @@ public enum DataExportError: LocalizedError, Equatable {
             return nil
         }
     }
-    
-    public static func ==(lhs: DataExportError, rhs: DataExportError) -> Bool {
+
+    public static func == (lhs: DataExportError, rhs: DataExportError) -> Bool {
         switch (lhs, rhs) {
         case (.teamNotFound, .teamNotFound), (.fileAccessDenied, .fileAccessDenied), (.temporaryFileCreationFailed, .temporaryFileCreationFailed):
             return true
@@ -494,4 +491,3 @@ public enum DataExportError: LocalizedError, Equatable {
         }
     }
 }
-

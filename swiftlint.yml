@@ -1,0 +1,35 @@
+# swiftlint.yml - focused config for KnowYour*
+# Only lint our main modules
+included:
+  - KnowYourCore
+  - KnowYourTeam
+# Don’t lint deps or build artifacts
+excluded:
+  - Pods
+  - Carthage
+  - .build
+  - DerivedData
+  - vendor
+# Disable noisy style/size rules for now.
+# We'll re-enable selectively once the baseline is clean.
+disabled_rules:
+  - line_length
+  - identifier_name
+  - type_body_length
+  - file_length
+  - function_body_length
+  - cyclomatic_complexity
+  - large_tuple
+  - nesting
+  - todo
+  - comment_spacing
+  - trailing_whitespace
+# Opt-in rules that we DO care about at this stage
+opt_in_rules:
+  - unused_import
+  - redundant_discardable_let
+  - redundant_nil_coalescing
+  - redundant_optional_initialization
+  - force_try
+  - force_cast
+reporter: "xcode"

@@ -9,7 +9,7 @@ import Foundation
         let persistence = SwiftDataPersistenceService(container: container)
         return PersonService(persistenceService: persistence)
     }
-    
+
     @Test func testImageAdditionPersistsAndMarksDirty() async throws {
         let service = try makeService()
         let person = PersonFactory.make(first: "Image", last: "Add", title: "Engineer")
@@ -26,7 +26,7 @@ import Foundation
         let fresh = PersonEditSession(person: fetched!)
         #expect(!fresh.isDirty(comparedTo: fetched!))
     }
-    
+
     @Test func testImageRemovalPersistsAndMarksDirty() async throws {
         let service = try makeService()
         let initialData = Data([0x01])
@@ -42,7 +42,7 @@ import Foundation
         let fresh = PersonEditSession(person: fetched!)
         #expect(!fresh.isDirty(comparedTo: fetched!))
     }
-    
+
     @Test func testImageToggledBackClearsDirty() async throws {
         let service = try makeService()
         let person = PersonFactory.make(first: "Image", last: "Toggle", title: "Engineer")

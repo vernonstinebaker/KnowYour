@@ -74,12 +74,12 @@ final class RelationshipOrderingTests: XCTestCase {
     }
 
     func testTieBreakersByDisplayLabelThenName() {
-        let a = Relationship(type: .other, name: "Zed", customLabel: "Alpha")
-        let b = Relationship(type: .other, name: "Alpha", customLabel: "Beta")
-        let c = Relationship(type: .other, name: "Beta", customLabel: "Beta")
-        let person = makePerson([c, b, a])
+        let relationshipa = Relationship(type: .other, name: "Zed", customLabel: "Alpha")
+        let relationshipb = Relationship(type: .other, name: "Alpha", customLabel: "Beta")
+        let relationshipc = Relationship(type: .other, name: "Beta", customLabel: "Beta")
+        let person = makePerson([relationshipc, relationshipb, relationshipa])
         let ordered = person.orderedRelationships.filter { $0.type == .other }
         // displayLabel ascending: Alpha, Beta, Beta ; within Beta group name ascending Alpha before Beta
-        XCTAssertEqual(ordered.map { $0.id }, [a.id, b.id, c.id])
+        XCTAssertEqual(ordered.map { $0.id }, [relationshipa.id, relationshipb.id, relationshipc.id])
     }
 }

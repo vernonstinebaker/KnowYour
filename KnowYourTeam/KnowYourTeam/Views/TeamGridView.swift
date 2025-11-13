@@ -56,7 +56,7 @@ struct TeamGridView: View {
             settingsService: settingsService
         ))
     }
-    
+
     private var gridItems: [GridItem] {
         #if os(iOS)
         // Align grid cell minimum with PersonCard's width to prevent overlap
@@ -84,7 +84,7 @@ struct TeamGridView: View {
         return CGSize(width: 180, height: 220)
         #endif
     }
-    
+
     // Performance-optimized filtered people with background processing and caching
     @State private var cachedFilteredPeople: [Person] = []
     @State private var filteringTask: Task<Void, Never>?
@@ -106,33 +106,32 @@ struct TeamGridView: View {
         let displayNameLower: String
         let titleLower: String
     }
-    
+
     private var filteredPeople: [Person] {
         // Return cached results for immediate UI responsiveness
         return cachedFilteredPeople
     }
-    
+
     // Optimized background filtering function (Swift 6 Sendable-safe)
     private func updateFilteredPeople() {
         // Cancel any existing filtering task
         filteringTask?.cancel()
-        
+
         // Start new filtering task, orchestrated on MainActor
         filteringTask = Task { @MainActor in
             // Snapshot current UI state and data on the main actor
              let allPeople = personService.people
              let currentSelectedTeamId = teamService.selectedTeamId
 
-
             let currentSearchText = searchText
             let currentSortField = sortField
             let currentSortAscending = sortAscending
-            
+
             // Team member IDs snapshot (IDs are Sendable)
             let teamMemberIds: Set<UUID>? = currentSelectedTeamId.flatMap { id in
                 Set(teamService.getTeamMembers(teamId: id))
             }
-            
+
             // Build a Sendable projection for background work
             let index: [PersonIndex] = allPeople.map { person in
                 PersonIndex(
@@ -143,7 +142,7 @@ struct TeamGridView: View {
                     titleLower: person.currentTitle.lowercased()
                 )
             }
-            
+
             // Perform filtering/sorting off the main actor using only Sendable data
             let orderedIds: [UUID] = await Task.detached(priority: .userInitiated) {
                 var items = index
@@ -168,7 +167,7 @@ struct TeamGridView: View {
 
                 return items.map { $0.id }
             }.value
-            
+
             // Map IDs back to live Person instances on the main actor
             if !Task.isCancelled {
                 let byId = Dictionary(uniqueKeysWithValues: allPeople.map { ($0.id, $0) })
@@ -176,7 +175,7 @@ struct TeamGridView: View {
             }
         }
     }
-    
+
     var body: some View {
         // Root ZStack for content and floating add button overlay
         ZStack(alignment: .top) {
@@ -260,10 +259,9 @@ struct TeamGridView: View {
                  onDismiss: { showingShareExport = false },
                  initialScope: teamService.selectedTeamId.map { .team($0) } ?? .all
 
-
             )
         }
-        
+
         .task {
             isLoading = true
             do {
@@ -289,12 +287,12 @@ struct TeamGridView: View {
             updateFilteredPeople()
         }
     }
-    
+
     // MARK: - Layout Constants
     private var pillBarHeight: CGFloat { DesignTokens.Layout.pillBarHeight }
     private var gridSpacing: CGFloat { DesignTokens.Layout.gridSpacing }
     private var pillVerticalPadding: CGFloat { 2 }
-    
+
     // MARK: - Components
     @ViewBuilder
     private var teamSelectorView: some View {
@@ -321,7 +319,7 @@ struct TeamGridView: View {
         .frame(height: pillBarHeight)
         .padding(.vertical, pillVerticalPadding)
     }
-    
+
     @ViewBuilder
     private var mainContentView: some View {
         if !filteredPeople.isEmpty {
@@ -349,7 +347,7 @@ struct TeamGridView: View {
             }
         }
     }
-    
+
     @ViewBuilder
     private var teamGridView: some View {
         ScrollView {
@@ -381,7 +379,7 @@ struct TeamGridView: View {
         }
 //        .scrollContentBackground(.hidden)
     }
-    
+
     private var addMenuButton: some View {
         Menu {
              Button { router.showAddPerson(for: teamService.selectedTeamId) } label: {
@@ -402,7 +400,7 @@ struct TeamGridView: View {
         .buttonStyle(.plain)
         .padding(DesignTokens.Spacing.l)
     }
-    
+
     // MARK: - Selection Actions
     private func showAddToTeamSheet() { showingAddToTeamSheet = true }
     private func showDeleteConfirmation() { showingDeleteConfirmation = true }
@@ -414,7 +412,7 @@ struct TeamGridView: View {
         await selectionManager.deleteSelectedPeople(selectedPeople)
         selectedPeople.removeAll(); isSelectionMode = false
     }
-    
+
     // MARK: - Toolbar
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {

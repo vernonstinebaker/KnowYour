@@ -15,21 +15,21 @@ struct ShareFlowIntegrationTests {
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
 
         // Seed with test data
-        let p1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
-        let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
-        let p3 = PersonFactory.make(first: "Charlie", last: "Xray", title: "Manager")
-        try await personService.savePerson(p1)
-        try await personService.savePerson(p2)
-        try await personService.savePerson(p3)
+        let person1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
+        let person2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
+        let person3 = PersonFactory.make(first: "Charlie", last: "Xray", title: "Manager")
+        try await personService.savePerson(person1)
+        try await personService.savePerson(person2)
+        try await personService.savePerson(person3)
 
         let team1 = TeamFactory.make(name: "Engineering", color: .blue)
         let team2 = TeamFactory.make(name: "Leadership", color: .green)
-        teamService.addTeam(team1)
-        teamService.addTeam(team2)
+        _ = teamService.addTeam(team1)
+        _ = teamService.addTeam(team2)
 
-        try! teamService.addPersonToTeam(personId: p1.id, teamId: team1.id)
-        try! teamService.addPersonToTeam(personId: p2.id, teamId: team1.id)
-        try! teamService.addPersonToTeam(personId: p3.id, teamId: team2.id)
+        try! teamService.addPersonToTeam(personId: person1.id, teamId: team1.id)
+        try! teamService.addPersonToTeam(personId: person2.id, teamId: team1.id)
+        try! teamService.addPersonToTeam(personId: person3.id, teamId: team2.id)
 
         return (personService, teamService, settingsService, exportService)
     }

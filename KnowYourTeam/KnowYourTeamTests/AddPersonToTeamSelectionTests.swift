@@ -13,12 +13,12 @@ struct AddPersonToTeamSelectionTests {
         let persistence = SwiftDataPersistenceService(container: container)
         let teamService = TeamService(container: container)
         let personService = PersonService(persistenceService: persistence)
-        let _ = SettingsService(persistenceService: persistence)
+        _ = SettingsService(persistenceService: persistence)
         let router = Router()
 
         // Seed a team and select it
         let team = Team(name: "Engineering")
-        let _ = teamService.addTeam(team)
+        _ = teamService.addTeam(team)
         teamService.selectTeam(id: team.id)
 
         // Act: simulate AddPerson sheet opened with selected team

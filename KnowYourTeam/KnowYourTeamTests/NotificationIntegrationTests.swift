@@ -166,9 +166,9 @@ struct NotificationIntegrationTests {
 
         // Set quiet hours from 22:00 to 08:00
         let quietHoursRange = QuietHoursRange(
-            startHour: 22, 
-            startMinute: 0, 
-            endHour: 8, 
+            startHour: 22,
+            startMinute: 0,
+            endHour: 8,
             endMinute: 0,
             label: "Late Night"
         )

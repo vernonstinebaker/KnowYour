@@ -6,7 +6,7 @@ public struct LayoutProbe {
     public let size: CGSize
     public let origin: CGPoint
     public let frame: CGRect
-    
+
     public init(size: CGSize, origin: CGPoint) {
         self.size = size
         self.origin = origin
@@ -17,7 +17,7 @@ public struct LayoutProbe {
 /// View modifier that captures layout information
 public struct LayoutProbeModifier: ViewModifier {
     @Binding var probe: LayoutProbe?
-    
+
     public func body(content: Content) -> some View {
         content
             .background(

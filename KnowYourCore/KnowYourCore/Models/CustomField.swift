@@ -7,7 +7,7 @@ public enum CustomFieldValue: Codable, Hashable, Sendable {
     case date(Date)
     case boolean(Bool)
     case url(URL)
-    
+
     public var displayValue: String {
         switch self {
         case .text(let value):
@@ -22,7 +22,7 @@ public enum CustomFieldValue: Codable, Hashable, Sendable {
             return value.absoluteString
         }
     }
-    
+
     public var stringValue: String? {
         switch self {
         case .text(let value):
@@ -33,7 +33,7 @@ public enum CustomFieldValue: Codable, Hashable, Sendable {
             return nil
         }
     }
-    
+
     public var numberValue: Double? {
         switch self {
         case .number(let value):
@@ -42,7 +42,7 @@ public enum CustomFieldValue: Codable, Hashable, Sendable {
             return nil
         }
     }
-    
+
     public var dateValue: Date? {
         switch self {
         case .date(let value):
@@ -51,7 +51,7 @@ public enum CustomFieldValue: Codable, Hashable, Sendable {
             return nil
         }
     }
-    
+
     public var boolValue: Bool? {
         switch self {
         case .boolean(let value):
@@ -60,7 +60,7 @@ public enum CustomFieldValue: Codable, Hashable, Sendable {
             return nil
         }
     }
-    
+
     public var urlValue: URL? {
         switch self {
         case .url(let value):
@@ -79,7 +79,7 @@ public struct CustomFieldDefinition: Identifiable, Codable, Hashable, Sendable {
     public let isRequired: Bool
     public let displayOrder: Int
     public let isVisibleInBiography: Bool
-    
+
     public init(
         id: UUID = UUID(),
         name: String,
@@ -95,11 +95,11 @@ public struct CustomFieldDefinition: Identifiable, Codable, Hashable, Sendable {
         self.displayOrder = displayOrder
         self.isVisibleInBiography = isVisibleInBiography
     }
-    
+
     private enum CodingKeys: String, CodingKey {
         case id, name, type, isRequired, displayOrder, isVisibleInBiography
     }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
@@ -110,7 +110,7 @@ public struct CustomFieldDefinition: Identifiable, Codable, Hashable, Sendable {
         // Default visibility to true if missing to maintain backward compatibility
         self.isVisibleInBiography = try container.decodeIfPresent(Bool.self, forKey: .isVisibleInBiography) ?? true
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -134,12 +134,12 @@ public enum CustomFieldType: String, CaseIterable, Sendable { // Custom Codable 
     case boolean = "Yes/No"
     /// URL input field with validation
     case url = "URL"
-    
+
     /// Human-readable display name for the field type
     public var displayName: String {
         return rawValue
     }
-    
+
     /// Creates a sensible default value for this field type
     /// - Returns: A CustomFieldValue with appropriate default content
     public func defaultValue() -> CustomFieldValue {
@@ -156,7 +156,7 @@ public enum CustomFieldType: String, CaseIterable, Sendable { // Custom Codable 
             return .url(URL(string: "https://")!)
         }
     }
-    
+
     // Tolerant mapping from loose serialized forms
     public static func fromAnyString(_ raw: String) -> CustomFieldType? {
         let normalized = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
@@ -181,7 +181,7 @@ extension CustomFieldType: Codable {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Cannot initialize CustomFieldType from invalid String value \(raw)")
         }
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(self.rawValue)

@@ -12,7 +12,7 @@ public final class AppSettings {
     // Store notification settings as encoded Data following the same pattern
     private var notificationSettingsData: Data
     public var customFieldDefinitions: [CustomFieldDefinition]
-    
+
     public init(
         id: UUID = UUID(),
         biographicalDisplay: BiographicalDisplaySettings = BiographicalDisplaySettings(),
@@ -24,7 +24,7 @@ public final class AppSettings {
         self.notificationSettingsData = (try? JSONEncoder().encode(notificationSettings)) ?? Data()
         self.customFieldDefinitions = customFieldDefinitions
     }
-    
+
     public var biographicalDisplay: BiographicalDisplaySettings {
         get {
             if let decoded = try? JSONDecoder().decode(BiographicalDisplaySettings.self, from: biographicalDisplayData) {
@@ -36,7 +36,7 @@ public final class AppSettings {
             biographicalDisplayData = (try? JSONEncoder().encode(newValue)) ?? Data()
         }
     }
-    
+
     public var notificationSettings: NotificationSettings {
         get {
             if let decoded = try? JSONDecoder().decode(NotificationSettings.self, from: notificationSettingsData) {
@@ -61,7 +61,7 @@ public struct BiographicalDisplaySettings: Sendable {
     public var showCustomFields: Bool
     public var visibleCustomFields: Set<String>
     public var fieldDisplayOrder: [BiographicalField]
-    
+
     public nonisolated init(
         showBirthday: Bool = true,
         showAge: Bool = true,
@@ -107,7 +107,7 @@ extension BiographicalDisplaySettings: Codable {
             self.fieldDisplayOrder = BiographicalField.defaultOrder
         }
     }
-    
+
     public nonisolated func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(showBirthday, forKey: .showBirthday)
@@ -121,7 +121,7 @@ extension BiographicalDisplaySettings: Codable {
         // Encode using canonical rawValue ordering
         try container.encode(fieldDisplayOrder.map { $0.rawValue }, forKey: .fieldDisplayOrder)
     }
-    
+
     private enum CodingKeys: String, CodingKey {
         case showBirthday, showAge, showOnboardDate, showYearsWithCompany
         case showRelationships, showCustomFields
@@ -130,7 +130,7 @@ extension BiographicalDisplaySettings: Codable {
 }
 
 /// Represents different biographical fields that can be displayed
-public enum BiographicalField: String, CaseIterable, Sendable { 
+public enum BiographicalField: String, CaseIterable, Sendable {
     case birthday = "Birthday"
     case age = "Age"
     case onboardDate = "Onboard Date"
@@ -138,9 +138,9 @@ public enum BiographicalField: String, CaseIterable, Sendable {
 
     case relationships = "Relationships"
     case customFields = "Custom Fields"
-    
+
     public var displayName: String { rawValue }
-    
+
     /// Default order for displaying biographical fields
     public nonisolated static let defaultOrder: [BiographicalField] = [
         .birthday,
@@ -150,7 +150,7 @@ public enum BiographicalField: String, CaseIterable, Sendable {
         .relationships,
         .customFields
     ]
-    
+
     /// Tolerant mapping from various serialized forms (lowercase, camelCase, rawValue, etc.)
     nonisolated static func fromAnyString(_ string: String) -> BiographicalField? {
         let normalized = string.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -179,7 +179,7 @@ extension BiographicalField: Codable {
             throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown BiographicalField value: \(value)")
         }
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)
@@ -194,12 +194,12 @@ public extension AppSettings {
         // Sort by display order
         customFieldDefinitions.sort { $0.displayOrder < $1.displayOrder }
     }
-    
+
     /// Remove a custom field definition
     func removeCustomFieldDefinition(withId id: UUID) {
         customFieldDefinitions.removeAll { $0.id == id }
     }
-    
+
     /// Update a custom field definition
     func updateCustomFieldDefinition(_ definition: CustomFieldDefinition) {
         if let index = customFieldDefinitions.firstIndex(where: { $0.id == definition.id }) {
@@ -207,7 +207,7 @@ public extension AppSettings {
             customFieldDefinitions.sort { $0.displayOrder < $1.displayOrder }
         }
     }
-    
+
     /// Get custom field definitions that should be visible in biography
     var visibleCustomFieldDefinitions: [CustomFieldDefinition] {
         return customFieldDefinitions

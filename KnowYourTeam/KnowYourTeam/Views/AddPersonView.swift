@@ -11,7 +11,7 @@ import KnowYourCore
 /// View for adding a new team member
 struct AddPersonView: View {
     let onSave: (Person) -> Void
-    
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.profileImageSelector) private var imageSelector
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -20,19 +20,19 @@ struct AddPersonView: View {
     @State private var currentTitle = ""
     @State private var profileImageData: Data?
     @State private var isSelectingImage = false
-    
+
     // Platform-specific UI state
 #if os(iOS)
     @State private var selectedPhotoItem: PhotosPickerItem?
     // The local @State for showingCamera has been removed.
 #endif
-    
+
     var isFormValid: Bool {
         !firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
         !currentTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
-    
+
     @ViewBuilder
     private var profileImagePreview: some View {
         if let imageData = profileImageData,
@@ -65,7 +65,7 @@ struct AddPersonView: View {
             }
         }
     }
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -143,7 +143,7 @@ struct AddPersonView: View {
                         dismiss()
                     }
                 }
-                
+
                 ToolbarItem(placement: .navigationBarTrailing) {
                     Button("Save") {
                         savePerson()
@@ -158,7 +158,7 @@ struct AddPersonView: View {
                         dismiss()
                     }
                 }
-                
+
                 ToolbarItem {
                     Button("Save") {
                         savePerson()
@@ -197,13 +197,12 @@ struct AddPersonView: View {
         .frame(minWidth: 450, minHeight: 300)
         #endif
     }
-    
+
     @EnvironmentObject private var personService: PersonService
     @State private var isSaving = false
     @State private var saveError: String?
-    
-    // MARK: - Cross-Platform Background Colors
 
+    // MARK: - Cross-Platform Background Colors
 
     private func savePerson() {
         guard !isSaving else { return }
@@ -230,63 +229,61 @@ struct AddPersonView: View {
             }
         }
     }
-    
+
     private func selectPhoto() async {
         isSelectingImage = true
         defer { isSelectingImage = false }
-        
+
         do {
             profileImageData = try await imageSelector.selectImage()
         } catch {
             saveError = error.localizedDescription
         }
     }
-    
+
     private func capturePhoto() async {
         isSelectingImage = true
         defer { isSelectingImage = false }
-        
+
         do {
             profileImageData = try await imageSelector.captureImage()
         } catch {
             saveError = error.localizedDescription
         }
     }
-    
+
 #if os(iOS)
     private func handlePhotoSelection(_ item: PhotosPickerItem?) async {
         guard let item = item else { return }
-        
+
         isSelectingImage = true
         defer { isSelectingImage = false }
-        
+
         do {
             guard let data = try await item.loadTransferable(type: Data.self) else {
                 saveError = "Failed to load image data"
                 return
             }
-            
+
             // Validate it's actually image data
             guard ImageProcessing.imageFromData(data) != nil else {
                 saveError = "Invalid image data"
                 return
             }
-            
+
             profileImageData = data
         } catch {
             saveError = error.localizedDescription
         }
     }
-    
+
     // The local handleCameraCapture function has been removed.
 #endif
 }
 
-
-
 // MARK: - Preview
 #Preview {
-    AddPersonView { person in
+    AddPersonView { _ in
         // Person added successfully
     }
 }

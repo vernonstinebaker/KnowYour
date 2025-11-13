@@ -4,17 +4,17 @@ import KnowYourCore
 /// View for adding a new team
 struct AddTeamView: View {
     let onSave: (Team) -> Void
-    
+
     @Environment(\.dismiss) private var dismiss
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var name = ""
     @State private var teamDescription = ""
     @State private var selectedColor: TeamColor = .blue
-    
+
     var isFormValid: Bool {
         !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
-    
+
     var body: some View {
         NavigationStack {
             Form {
@@ -45,7 +45,7 @@ ToolbarItem(placement: .navigationBarLeading) {
     }
     .accessibilityIdentifier("add.team.cancel.button")
 }
-                
+
 ToolbarItem(placement: .navigationBarTrailing) {
     Button("Save") {
         saveTeam()
@@ -62,7 +62,7 @@ ToolbarItem {
     }
     .accessibilityIdentifier("add.team.cancel.button")
 }
-                
+
 ToolbarItem {
     Button("Save") {
         saveTeam()
@@ -77,14 +77,14 @@ ToolbarItem {
         .frame(minWidth: 450, minHeight: 350)
         #endif
     }
-    
+
     private func saveTeam() {
         let team = Team(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
             teamDescription: teamDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : teamDescription.trimmingCharacters(in: .whitespacesAndNewlines),
             color: selectedColor
         )
-        
+
         onSave(team)
         dismiss()
     }
@@ -92,7 +92,7 @@ ToolbarItem {
 
 // MARK: - Preview
 #Preview {
-    AddTeamView { team in
+    AddTeamView { _ in
         // Team added successfully
     }
 }

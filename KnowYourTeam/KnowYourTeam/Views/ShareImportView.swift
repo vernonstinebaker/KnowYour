@@ -2,7 +2,6 @@ import SwiftUI
 import KnowYourCore
 import SwiftData
 
-
 #if os(iOS)
 private struct AXAnchor: UIViewRepresentable {
     let id: String
@@ -23,9 +22,9 @@ struct ShareImportView: View {
     @EnvironmentObject private var personService: PersonService
     @EnvironmentObject private var teamService: TeamService
     @EnvironmentObject private var settingsService: SettingsService
-    
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    
+
     let importData: TeamDataExport
     @State private var selectedStrategy: ImportStrategy = .merge
     @State private var isProcessing = false
@@ -41,7 +40,7 @@ struct ShareImportView: View {
     private var dataExportService: DataExportService {
         DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
     }
-    
+
     var body: some View {
         content
             .confirmationDialog("Import Data", isPresented: $showingConfirmation) {
@@ -65,7 +64,7 @@ struct ShareImportView: View {
                 Text(errorMessage ?? "Unknown error")
             }
     }
-    
+
     @ViewBuilder private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
@@ -99,7 +98,7 @@ struct ShareImportView: View {
     private var strategySection: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Import Strategy").font(.headline).textCase(.none)
-            
+
             Picker("Strategy", selection: $selectedStrategy) {
                 Text("Merge with Existing Data").tag(ImportStrategy.merge)
                 Text("Replace All Data").tag(ImportStrategy.replace)
@@ -109,7 +108,7 @@ struct ShareImportView: View {
             #if os(iOS)
             AXAnchor(id: "share.import.strategy.picker")
             #endif
-            
+
             Text(strategyDescription)
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -120,7 +119,7 @@ struct ShareImportView: View {
         .background(AXAnchor(id: "share.import.strategy.section"))
         #endif
     }
-    
+
     private var strategyDescription: String {
         switch selectedStrategy {
         case .merge:
@@ -129,16 +128,16 @@ struct ShareImportView: View {
             return "All current data will be deleted and replaced with the imported data. This cannot be undone."
         }
     }
-    
+
     private func previewSection(for data: TeamDataExport) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Preview").font(.headline).textCase(.none)
-            
+
             HStack(spacing: DesignTokens.Spacing.xxl) {
                 statBlock(label: "People", value: data.people.count, systemImage: "person.2")
                 statBlock(label: "Teams", value: data.teams.count, systemImage: "person.3")
             }
-            
+
             if selectedStrategy == .replace {
                 HStack {
                     Image(systemName: "exclamationmark.triangle.fill")
@@ -155,25 +154,25 @@ struct ShareImportView: View {
         }
         .accessibilityIdentifier("share.import.preview.section")
     }
-    
+
     private func integritySection(for data: TeamDataExport) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Integrity").font(.headline).textCase(.none)
-            
+
             let isValid = data.validateIntegrity()
-            
+
             HStack {
                 Image(systemName: isValid ? "checkmark.circle.fill" : "xmark.circle.fill")
                     .foregroundStyle(isValid ? .green : .red)
-                
+
                 Text(isValid ? "Integrity validation passed" : "Integrity validation failed")
                     .font(.subheadline)
                     .foregroundStyle(isValid ? .green : .red)
-                
+
                 Spacer()
             }
             .accessibilityIdentifier("share.import.integrity.status")
-            
+
             HStack(spacing: DesignTokens.Spacing.l) {
                 if let peopleCount = data.peopleCount {
                     integrityStat(label: "People", value: peopleCount, id: "share.import.integrity.people")
@@ -182,14 +181,14 @@ struct ShareImportView: View {
                     integrityStat(label: "Teams", value: teamsCount, id: "share.import.integrity.teams")
                 }
             }
-            
+
             if let checksum = data.checksum {
                 Text("Checksum: \(String(checksum.prefix(16)))...")
                     .font(.caption.monospaced())
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("share.import.integrity.checksum")
             }
-            
+
             if !isValid {
                 Text("The imported file may be corrupted or incomplete. Proceed with caution.")
                     .font(.caption)
@@ -203,7 +202,7 @@ struct ShareImportView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.integrity.section")
     }
-    
+
     private func integrityStat(label: String, value: Int, id: String) -> some View {
         VStack(spacing: DesignTokens.Spacing.xs) {
             Text("\(value)")
@@ -214,21 +213,21 @@ struct ShareImportView: View {
         }
         .accessibilityIdentifier(id)
     }
-    
+
     private func impactSection(for data: TeamDataExport) -> some View {
         let currentPeople = Set(personService.people.map { $0.id })
         let currentTeams = Set(teamService.teams.map { $0.id })
         let importPeople = Set(data.people.map { $0.id })
         let importTeams = Set(data.teams.map { $0.id })
-        
+
         let peopleAdds = importPeople.subtracting(currentPeople).count
         let peopleExisting = importPeople.intersection(currentPeople).count
         let teamAdds = importTeams.subtracting(currentTeams).count
         let teamExisting = importTeams.intersection(currentTeams).count
-        
+
         return VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
             Text("Impact").font(.headline).textCase(.none)
-            
+
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                 Text("People").font(.subheadline.weight(.semibold))
                 HStack(spacing: DesignTokens.Spacing.l) {
@@ -241,7 +240,7 @@ struct ShareImportView: View {
                     }
                 }
             }
-            
+
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
                 Text("Teams").font(.subheadline.weight(.semibold))
                 HStack(spacing: DesignTokens.Spacing.l) {
@@ -254,7 +253,7 @@ struct ShareImportView: View {
                     }
                 }
             }
-            
+
             if selectedStrategy == .merge && (peopleExisting > 0 || teamExisting > 0) {
                 Text("Existing items remain unchanged unless IDs match; matching IDs will be updated.")
                     .font(.caption)
@@ -268,7 +267,7 @@ struct ShareImportView: View {
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.impact.section")
     }
-    
+
     private func impactStat(label: String, value: Int, id: String) -> some View {
         VStack(spacing: DesignTokens.Spacing.xs) {
             Text("\(value)")
@@ -279,29 +278,29 @@ struct ShareImportView: View {
         }
         .accessibilityIdentifier(id)
     }
-    
+
     private func statBlock(label: String, value: Int, systemImage: String) -> some View {
         VStack(spacing: 6) {
             Image.safeSystemName(systemImage)
                 .font(.title2)
                 .foregroundStyle(.secondary)
-            
+
             Text("\(value)")
                 .font(.title3.weight(.semibold))
-            
+
             Text(label)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
         .frame(minWidth: 60)
     }
-    
+
     private func performImport() {
         isProcessing = true
         Task {
             do {
                 try await dataExportService.importAndApplyData(importData, mergeStrategy: selectedStrategy)
-                
+
                 await MainActor.run {
                     successMessage = "Import completed successfully"
                     isProcessing = false
@@ -325,7 +324,7 @@ struct ShareImportView: View {
     let personService = PersonService(persistenceService: persistence)
     let teamService = TeamService(container: container)
     let settingsService = SettingsService(persistenceService: persistence)
-    
+
     ShareImportView(importData: TeamDataExport(people: [], teams: []))
         .environmentObject(personService)
         .environmentObject(teamService)

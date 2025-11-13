@@ -184,7 +184,7 @@ private struct TeamManagementStackView: View {
         .onChange(of: teamService.teams) { updateDisplayedTeams() }
         .sheet(isPresented: $showingAddTeamSheet) {
             AddTeamView { newTeam in
-                let _ = teamService.addTeam(newTeam)
+                _ = teamService.addTeam(newTeam)
             }
         }
         .sheet(isPresented: $showingArchivedTeamsView) {
@@ -227,7 +227,7 @@ private struct TeamMembersDetailView: View {
     @State private var showingDeleteTeamAlert = false
 
     @State private var selectedTab: TeamDetailTab = .members
-    
+
     enum TeamDetailTab: String, CaseIterable {
         case members = "Members"
         case history = "History"
@@ -242,7 +242,7 @@ private struct TeamMembersDetailView: View {
             if let team = teamService.team(for: teamId) {
                 VStack(spacing: 0) {
                     header(team: team)
-                    
+
                     // Tab picker
                     Picker("View", selection: $selectedTab) {
                         ForEach(TeamDetailTab.allCases, id: \.self) { tab in
@@ -253,7 +253,7 @@ private struct TeamMembersDetailView: View {
                     .padding(.horizontal)
                     .padding(.vertical, DesignTokens.Spacing.s)
                     .background(.regularMaterial)
-                    
+
                     tabContent(team: team)
                 }
                 .onAppear {

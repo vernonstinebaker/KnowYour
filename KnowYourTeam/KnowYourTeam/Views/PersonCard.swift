@@ -1,26 +1,24 @@
 import SwiftUI
 import KnowYourCore
 
-
-
 /// A card view displaying a team member's photo, name, and title
 struct PersonCard: View {
     let person: Person
     let isSelected: Bool
      let onTap: () -> Void
-     
+
      @Environment(\.accessibilityReduceMotion) private var reduceMotion
      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    
+
     #if os(macOS)
     @State private var isHovered = false
     #endif
-    
+
     // Performance optimization: cached computed properties
     private var displayName: String {
         "\(person.firstName) \(person.lastName)"
     }
-    
+
     // Optimized profile image view with caching
     @ViewBuilder
     private var profileImageView: some View {
@@ -35,7 +33,7 @@ struct PersonCard: View {
             placeholderView
         }
     }
-    
+
     // Reusable placeholder view
     private var placeholderView: some View {
         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
@@ -47,7 +45,7 @@ struct PersonCard: View {
                     .foregroundColor(.secondary)
             )
     }
-    
+
     // Optimized gradient overlay - cached view
     private var textOverlayGradient: some View {
         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
@@ -62,7 +60,7 @@ struct PersonCard: View {
                 )
             )
     }
-    
+
     // Optimized text content area
     @ViewBuilder
     private var textContentView: some View {
@@ -74,7 +72,7 @@ struct PersonCard: View {
                     .foregroundColor(.white)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                
+
                 Text(person.currentTitle)
                      .font(DesignTokens.Typography.caption)
                     .foregroundColor(.white.opacity(DesignTokens.Opacity.secondaryText))
@@ -86,7 +84,7 @@ struct PersonCard: View {
             .padding(.bottom, DesignTokens.Spacing.l)
         }
     }
-    
+
     // Optimized selection indicator - only render when selected
     @ViewBuilder
     private var selectionIndicator: some View {
@@ -105,11 +103,11 @@ struct PersonCard: View {
             }
         }
     }
-    
+
     #if os(iOS)
     // Adaptive sizing based on device - larger for iPad
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-    
+
     private var cardWidth: CGFloat {
         // Use size class to detect iPad-sized screens
         return horizontalSizeClass == .regular ? 160 : 110
@@ -122,19 +120,19 @@ struct PersonCard: View {
     private let cardWidth: CGFloat = 180
     private let cardHeight: CGFloat = 220
     #endif
-    
+
     var body: some View {
         Button(action: onTap) {
             ZStack {
                 // Profile image or placeholder (optimized)
                 profileImageView
-                
+
                 // Gradient overlay for text readability (optimized)
                 textOverlayGradient
-                
+
                 // Name and title overlay (optimized)
                 textContentView
-                
+
                 // Selection indicator overlay (optimized)
                 selectionIndicator
             }
@@ -203,7 +201,7 @@ struct PersonCard: View {
 // MARK: - Button Style
 struct PersonCardButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             #if os(iOS)
@@ -233,7 +231,7 @@ struct PersonCardButtonStyle: ButtonStyle {
         onboardDate: Calendar.current.date(byAdding: .month, value: -8, to: Date()) ?? Date(),
         onboardTitle: "Software Engineer"
     )
-    
+
     return PersonCard(person: samplePerson, isSelected: false) {
         print("Person card tapped")
     }

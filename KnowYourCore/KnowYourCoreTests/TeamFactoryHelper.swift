@@ -7,18 +7,18 @@ enum TeamFactory {
         let team = Team(name: name, color: color)
         return team
     }
-    
+
     /// Create a team and add members explicitly using TeamMembership records
     @MainActor
     static func makeWithMembers(name: String = "Team", color: TeamColor = .blue, personIds: [UUID], teamService: TeamService) async throws -> Team {
         let team = Team(name: name, color: color)
         _ = await teamService.addTeam(team)
-        
+
         // Create explicit TeamMembership records
         for personId in personIds {
             try teamService.addPersonToTeam(personId: personId, teamId: team.id)
         }
-        
+
         return team
     }
 }

@@ -23,14 +23,14 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
 
         let teamNameField = app.textFields["add.team.name.field"]
         waitForDisappearance(teamNameField, timeout: 10)
-        
+
         // Verify the team can be selected from the management screen
         navigate(to: .teamManagement)
-        
+
         let teamButton = app.buttons.containing(NSPredicate(format: "label CONTAINS[c] %@", teamName)).firstMatch
         XCTAssertTrue(teamButton.waitForExistence(timeout: 10), "Newly created team button should exist in management view")
         teamButton.tap()
-        
+
         // Verify something on the next screen to confirm navigation
         XCTAssertTrue(app.staticTexts[teamName].waitForExistence(timeout: 5), "Team detail view should be visible after selection")
     }
@@ -60,31 +60,31 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
         // Verify form dismisses
         waitForDisappearance(teamNameField, timeout: 10)
     }
-    
+
     func testTeamCreationWithColor() throws {
         navigate(to: .addTeam)
-        
+
         // Use the unique naming helper method with custom color selection
-        let _ = createUniqueTestTeam()
-        
+        _ = createUniqueTestTeam()
+
         // Verify team was created (look for team pill)
         let teamPills = app.buttons.matching(identifier: "team.pill")
         XCTAssertTrue(teamPills.firstMatch.waitForExistence(timeout: 5), "Team should be created")
     }
-    
+
     func testTeamColorEnum() throws {
         navigate(to: .addTeam)
-        
+
         // Verify color buttons exist with proper labels
         let greenColorButton = app.buttons["Green"]
         XCTAssertTrue(greenColorButton.exists, "Green color button should exist")
-        
+
         let blueColorButton = app.buttons["Blue"]
         XCTAssertTrue(blueColorButton.exists, "Blue color button should exist")
-        
+
         let redColorButton = app.buttons["Red"]
         XCTAssertTrue(redColorButton.exists, "Red color button should exist")
-        
+
         // Count total color buttons (should be 10)
         let colorButtonLabels = ["Blue", "Green", "Orange", "Red", "Purple", "Yellow", "Pink", "Indigo", "Teal", "Mint"]
         var foundCount = 0
@@ -94,13 +94,13 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
             }
         }
         XCTAssertEqual(foundCount, 10, "Should have exactly 10 color option buttons")
-        
+
         // Cancel the form
         let cancelButton = app.buttons["add.team.cancel.button"]
         if cancelButton.waitForExistence(timeout: 3) {
             cancelButton.tap()
         }
-        
+
         // Verify form dismisses
         let teamNameField = app.textFields["add.team.name.field"]
         waitForDisappearance(teamNameField, timeout: 10)

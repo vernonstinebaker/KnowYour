@@ -11,7 +11,7 @@ public final class Relationship: Identifiable, Codable, Hashable {
     public var birthday: Date?
     public var anniversary: Date?
     @Relationship(inverse: \Person.relationships) public var person: Person?
-    
+
     public init(
         id: UUID = UUID(),
         type: RelationshipType,
@@ -29,9 +29,9 @@ public final class Relationship: Identifiable, Codable, Hashable {
         self.anniversary = anniversary
         self.person = person
     }
-    
+
     private enum CodingKeys: String, CodingKey { case id, type, name, customLabel, birthday, anniversary }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(UUID.self, forKey: .id)
@@ -42,7 +42,7 @@ public final class Relationship: Identifiable, Codable, Hashable {
         self.anniversary = try container.decodeIfPresent(Date.self, forKey: .anniversary)
         self.person = nil
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -52,20 +52,20 @@ public final class Relationship: Identifiable, Codable, Hashable {
         try container.encodeIfPresent(birthday, forKey: .birthday)
         try container.encodeIfPresent(anniversary, forKey: .anniversary)
     }
-    
+
     // MARK: - Computed
     public var age: Int? {
         guard let birthday = birthday else { return nil }
         return Calendar.current.dateComponents([.year], from: birthday, to: Date()).year
     }
-    
+
     public var yearsTogether: Int? {
         guard let anniversary = anniversary else { return nil }
         return Calendar.current.dateComponents([.year], from: anniversary, to: Date()).year
     }
-    
+
     public var displayLabel: String { customLabel?.isEmpty == false ? customLabel! : type.displayName }
-    
+
     public var description: String {
         var components = [displayLabel, name]
         if let age = age { components.append("(age \(age))") }

@@ -11,7 +11,7 @@ enum ExportVerifier {
         precondition(export.teams.map { $0.id }.sorted() == decoded.teams.map { $0.id }.sorted(), "Team IDs mismatch after round trip")
         return decoded
     }
-    
+
     static func assertSortedKeys(jsonData: Data) {
         if let json = String(data: jsonData, encoding: .utf8) {
             if let peopleRange = json.range(of: "\"people\""), let teamsRange = json.range(of: "\"teams\"") {
@@ -19,7 +19,7 @@ enum ExportVerifier {
             }
         }
     }
-    
+
     private struct DummyExportEncoder {
         let encoder: JSONEncoder = {
             let e = JSONEncoder()

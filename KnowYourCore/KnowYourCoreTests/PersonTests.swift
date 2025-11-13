@@ -3,7 +3,7 @@ import Foundation
 @testable import KnowYourCore
 
 struct PersonTests {
-    
+
     @Test func testPersonInitialization() async throws {
         let person = Person(
             firstName: "John",
@@ -12,7 +12,7 @@ struct PersonTests {
             onboardDate: Date(),
             onboardTitle: "Junior Developer"
         )
-        
+
         #expect(person.firstName == "John")
         #expect(person.lastName == "Doe")
         #expect(person.currentTitle == "Software Engineer")
@@ -23,7 +23,7 @@ struct PersonTests {
         #expect(person.customFields.isEmpty)
 
     }
-    
+
     @Test func testPersonWithPreferredName() async throws {
         let person = Person(
             firstName: "Jonathan",
@@ -33,11 +33,11 @@ struct PersonTests {
             onboardDate: Date(),
             onboardTitle: "Associate"
         )
-        
+
         #expect(person.displayName == "Jon")
         #expect(person.fullName == "Jonathan Smith")
     }
-    
+
     @Test func testPersonWithMiddleName() async throws {
         let person = Person(
             firstName: "John",
@@ -47,14 +47,14 @@ struct PersonTests {
             onboardDate: Date(),
             onboardTitle: "Junior"
         )
-        
+
         #expect(person.fullName == "John Michael Doe")
     }
-    
+
     @Test func testPersonAge() async throws {
         let calendar = Calendar.current
         let birthDate = calendar.date(byAdding: .year, value: -30, to: Date())!
-        
+
         let person = Person(
             firstName: "Jane",
             lastName: "Smith",
@@ -63,14 +63,14 @@ struct PersonTests {
             onboardTitle: "Junior Designer",
             birthday: birthDate
         )
-        
+
         #expect(person.age == 30)
     }
-    
+
     @Test func testPersonYearsWithCompany() async throws {
         let calendar = Calendar.current
         let onboardDate = calendar.date(byAdding: .year, value: -3, to: Date())!
-        
+
         let person = Person(
             firstName: "Bob",
             lastName: "Johnson",
@@ -78,10 +78,10 @@ struct PersonTests {
             onboardDate: onboardDate,
             onboardTitle: "Engineer"
         )
-        
+
         #expect(person.yearsWithCompany == 3)
     }
-    
+
     @Test func testCustomFields() async throws {
         var person = Person(
             firstName: "Charlie",
@@ -90,21 +90,21 @@ struct PersonTests {
             onboardDate: Date(),
             onboardTitle: "Associate PM"
         )
-        
+
         person.setCustomField("Department", value: .text("Engineering"))
         person.setCustomField("Employee ID", value: .number(12345))
         person.setCustomField("Remote", value: .boolean(true))
-        
+
         #expect(person.customFields.count == 3)
         #expect(person.customFields["Department"]?.stringValue == "Engineering")
         #expect(person.customFields["Employee ID"]?.numberValue == 12345)
         #expect(person.customFields["Remote"]?.boolValue == true)
-        
+
         person.removeCustomField("Department")
         #expect(person.customFields.count == 2)
         #expect(person.customFields["Department"] == nil)
     }
-    
+
     @Test func testRelationships() async throws {
         var person = Person(
             firstName: "David",
@@ -113,26 +113,26 @@ struct PersonTests {
             onboardDate: Date(),
             onboardTitle: "Manager"
         )
-        
+
         let spouse = Relationship(
             type: .spouse,
             name: "Sarah Miller",
             anniversary: Date()
         )
-        
+
         let child = Relationship(
             type: .daughter,
             name: "Emma Miller",
             birthday: Date()
         )
-        
+
         person.addRelationship(spouse)
         person.addRelationship(child)
-        
+
         #expect(person.relationships.count == 2)
         #expect(person.relationships.contains { $0.name == "Sarah Miller" })
         #expect(person.relationships.contains { $0.name == "Emma Miller" })
-        
+
         person.removeRelationship(withId: spouse.id)
         #expect(person.relationships.count == 1)
         #expect(!person.relationships.contains { $0.name == "Sarah Miller" })

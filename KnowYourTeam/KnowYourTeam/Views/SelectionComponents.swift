@@ -8,12 +8,12 @@ struct SelectionManager {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "SelectionManager")
     private let personService: PersonService
     private let teamService: TeamService
-    
+
     init(personService: PersonService, teamService: TeamService) {
         self.personService = personService
         self.teamService = teamService
     }
-    
+
     func assignSelectedPeopleToTeam(_ selectedPeople: Set<UUID>, teamId: UUID) async {
         logger.info("Assigning \(selectedPeople.count) people to team \(teamId)")
         do {
@@ -23,12 +23,12 @@ struct SelectionManager {
             // TODO: Show user error feedback
         }
     }
-    
+
     func deleteSelectedPeople(_ selectedPeople: Set<UUID>) async {
         logger.info("Deleting \(selectedPeople.count) selected people")
-        
+
         let peopleToDelete = personService.people.filter { selectedPeople.contains($0.id) }
-        
+
         for person in peopleToDelete {
             try? await personService.deletePerson(withId: person.id)
         }
@@ -41,7 +41,7 @@ struct SelectionActionButtons: View {
     @Binding var selectedPeople: Set<UUID>
     @Binding var showingAddToTeamSheet: Bool
     @Binding var showingDeleteConfirmation: Bool
-    
+
     var body: some View {
         HStack(spacing: 16) {
             SelectionActionButton(
@@ -50,7 +50,7 @@ struct SelectionActionButtons: View {
                 color: .accentColor,
                 action: { showingAddToTeamSheet = true }
             )
-            
+
             SelectionActionButton(
                 title: "Delete",
                 systemImage: "trash",
@@ -68,10 +68,10 @@ struct SelectionActionButton: View {
     let action: () -> Void
     @State private var isPressed = false
     @State private var isHovered = false
-    
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-    
+
     var body: some View {
         Button(action: action) {
             VStack(spacing: 4) {
@@ -102,13 +102,13 @@ struct SelectionActionButton: View {
                 .onEnded { _ in isPressed = false }
         )
     }
-    
+
     private var selectionButtonBackground: some View {
         ZStack {
             // Base material with Apple Photos-level opacity
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .fill(.thinMaterial)
-            
+
             // Sophisticated gradient overlay with 4-color stops
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .fill(
@@ -123,19 +123,19 @@ struct SelectionActionButton: View {
                          endPoint: .bottomTrailing
                      )
                 )
-            
+
             // Subtle color tint based on button type
              RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                  .fill(color.opacity(DesignTokens.Opacity.colorTintSubtle))
         }
     }
-    
+
     private func selectionButtonOverlay(color: Color) -> some View {
         ZStack {
             // Primary stroke with refined opacity
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .stroke(color.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
-            
+
             // Inner highlight for depth
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)

@@ -1,21 +1,21 @@
 import XCTest
 
 final class AddActivityUITests: KnowYourTeamUITestBase {
-    
+
     func testAddActivityFlow() throws {
         let personName = createUniqueTestPerson()
-        
+
         navigate(to: .personProfile(name: personName))
 
         // Enter edit mode
         app.buttons["profile.edit.button"].tap()
-        
+
         // Switch to Activity tab
         app.buttons["profile.tab.activity"].tap()
-        
+
         // Add new activity
         app.buttons["profile.activity.add"].tap()
-        
+
         let notesTextField = app.textFields.matching(NSPredicate(format: "identifier BEGINSWITH 'profile.activity.notes.'")).firstMatch
 
         guard notesTextField.waitForExistence(timeout: 5) else {
@@ -27,30 +27,29 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         notesTextField.typeText("Team building kickoff.")
         XCTAssertEqual(notesTextField.value as? String, "Team building kickoff.")
 
-        
         // Toggle time on
         let timeToggle = app.switches.matching(identifier: "profile.activity.time.toggle.").firstMatch
         if timeToggle.waitForExistence(timeout: 2) {
             timeToggle.tap()
         }
-        
+
         // Save the activity
         app.buttons["profile.edit.save"].tap()
-        
+
         // Verify activity appears
         XCTAssertTrue(app.staticTexts.containing(NSPredicate(format: "label CONTAINS[c] 'Team building kickoff.'")).firstMatch.waitForExistence(timeout: 5))
     }
-    
+
     func testEditActivityToggleTimeAndSave() throws {
         let uniqueUser = createUniqueTestPerson()
         let activityNotes = "Toggle time test"
 
         navigate(to: .personProfile(name: uniqueUser))
-        
+
         // Enter edit mode and go to activity tab
         app.buttons["profile.edit.button"].tap()
         app.buttons["profile.tab.activity"].tap()
-        
+
         // Add an activity to edit
         app.buttons["profile.activity.add"].tap()
 
@@ -60,75 +59,74 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(notesField.waitForExistence(timeout: 3), "Notes text field should exist.")
         notesField.tap()
         notesField.typeText(activityNotes)
-        
+
         // Find the time toggle using a partial match. The default state is ON.
         let timeTogglePredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.time.toggle.'")
         let timeToggle = app.switches.matching(timeTogglePredicate).firstMatch
         XCTAssertTrue(timeToggle.waitForExistence(timeout: 2), "Time toggle switch should exist.")
-        
+
         // Tap the toggle to turn it OFF.
         timeToggle.tap()
-        
+
         // Save the new activity
         app.buttons["profile.edit.save"].tap()
-        
+
         // Verify that no validation error appeared
         let validationBanner = app.otherElements["profile.validation.activity"]
         XCTAssertFalse(validationBanner.waitForExistence(timeout: 2), "No activity validation banner should be visible")
-        
+
         // Verify that the saved activity text exists AND does not contain a time.
         // The presence of " at " in the label indicates a time is displayed.
         let displayPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.display.' AND label CONTAINS %@ AND NOT (label CONTAINS ' at ')", activityNotes)
         let activityDisplayRow = app.staticTexts.matching(displayPredicate).firstMatch
-        
+
         XCTAssertTrue(activityDisplayRow.waitForExistence(timeout: 5), "An activity display row with notes '\(activityNotes)' and no time should exist.")
     }
-    
+
     func testDeleteActivityAndSave() throws {
         let noteText = "To be deleted"
         let personName = createUniqueTestPerson()
 
         navigate(to: .personProfile(name: personName))
-        
+
         // Enter edit mode, go to the activity tab, and add a new activity
         app.buttons["profile.edit.button"].tap()
         app.buttons["profile.tab.activity"].tap()
         app.buttons["profile.activity.add"].tap()
-        
+
         // Find the notes field using a partial match and enter the note text.
         let notesPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.notes.'")
         let notesField = app.textFields.matching(notesPredicate).firstMatch
         XCTAssertTrue(notesField.waitForExistence(timeout: 3), "The notes text field should exist.")
         notesField.tap()
         notesField.typeText(noteText)
-        
+
         // Save the new activity
         app.buttons["profile.edit.save"].tap()
-        
+
         // Verify the activity was saved by finding the display text that contains our note.
         let displayPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.display.' AND label CONTAINS %@", noteText)
         let savedActivityText = app.staticTexts.matching(displayPredicate).firstMatch
         XCTAssertTrue(savedActivityText.waitForExistence(timeout: 5), "Activity with note '\(noteText)' should be visible after saving.")
-        
+
         // Re-enter edit mode to delete the activity
         app.buttons["profile.edit.button"].tap()
-        
+
         // Find the delete button associated with the activity.
         // Since there's only one, a partial match is sufficient and reliable.
         let deleteButtonPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.delete.'")
         let deleteButton = app.buttons.matching(deleteButtonPredicate).firstMatch
         XCTAssertTrue(deleteButton.waitForExistence(timeout: 3), "The delete button for the activity should exist.")
         deleteButton.tap()
-        
+
         // Save the changes (the deletion)
         app.buttons["profile.edit.save"].tap()
-        
+
         // Verify deletion by confirming the specific element we found earlier no longer exists.
         let savedActivityDisappeared = expectation(for: NSPredicate(format: "exists == false"), evaluatedWith: savedActivityText)
         self.wait(for: [savedActivityDisappeared], timeout: 5, enforceOrder: true)
     }
 
-    
     func testAddActivityWithoutTime() throws {
         let activityNotes = "All-day conference"
         let personName = createUniqueTestPerson()
@@ -167,7 +165,6 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(savedActivityText.waitForExistence(timeout: 5), "Saved activity with notes '\(activityNotes)' and no time should be visible.")
     }
 
-    
     func testAddActivityWithEndDateOnly() throws {
         let personName = createUniqueTestPerson()
 
@@ -201,10 +198,10 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         // starts with 'profile.activity.display.'.
         let savedActivityPredicate = NSPredicate(format: "identifier BEGINSWITH 'profile.activity.display.'")
         let savedActivityText = app.staticTexts.matching(savedActivityPredicate).firstMatch
-        
+
         XCTAssertTrue(savedActivityText.waitForExistence(timeout: 5), "Saved activity should be displayed as static text.")
     }
-    
+
     func testDiscardDialogShowsActivitySectionForTimeEdit() throws {
         let personName = createUniqueTestPerson()
 
@@ -275,20 +272,20 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
         let anyDisplayRow = app.staticTexts.matching(NSPredicate(format: "identifier BEGINSWITH %@", "profile.activity.display.")).firstMatch
         XCTAssertTrue(anyDisplayRow.waitForExistence(timeout: 5), "At least one activity display row should exist")
     }
-    
+
     func testAddActivity() throws {
         let personName = createUniqueTestPerson()
-        
+
         navigate(to: .personProfile(name: personName))
-        
+
         let element = app/*@START_MENU_TOKEN@*/.buttons["profile.tab.activity"]/*[[ ".segmentedControls", ".buttons[\"Activity\"]", ".buttons[\"profile.tab.activity\"]" ],[[-1,2],[-1,1],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch
-        element.tap() 
-    
+        element.tap()
+
         let element1 = app.buttons["profile.edit.button"]
         element1.tap()
-        
+
         app/*@START_MENU_TOKEN@*/.staticTexts["Add Activity"]/*[[ ".buttons", ".staticTexts", ".staticTexts[\"Add Activity\"]" ],[[-1,2],[-1,0,1]],[[-1,2],[-1,1]]],[0]]@END_MENU_TOKEN@*/.firstMatch.tap()
-        
+
         // Query for a TextField with the correct prefix
         let notesTextField = app.textFields.matching(
             NSPredicate(format: "identifier BEGINSWITH 'profile.activity.notes.'")
@@ -302,7 +299,7 @@ final class AddActivityUITests: KnowYourTeamUITestBase {
 
         notesTextField.tap()
         notesTextField.typeText("This will now succeed.")
-        
+
         XCTAssertEqual(notesTextField.value as? String, "This will now succeed.")
     }
 }

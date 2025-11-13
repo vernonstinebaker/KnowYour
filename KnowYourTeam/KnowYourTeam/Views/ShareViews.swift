@@ -22,7 +22,7 @@ struct IOSShareView: View {
      @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var showingSystemShare = false
     @State private var exportError: String?
-    
+
     var body: some View {
         NavigationView {
             VStack(spacing: DesignTokens.Spacing.xxl) {
@@ -30,11 +30,11 @@ struct IOSShareView: View {
                     Image(systemName: "square.and.arrow.up")
                          .font(DesignTokens.Typography.scaledSystem(size: 48, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                         .foregroundColor(.accentColor)
-                    
+
                     Text("Share Team Data")
                         .font(.title2)
                         .fontWeight(.semibold)
-                    
+
                     Text(shareContent.text)
                         .font(.body)
                         .foregroundColor(.secondary)
@@ -42,7 +42,7 @@ struct IOSShareView: View {
                         .padding(.horizontal)
                 }
                 .padding(.top)
-                
+
                 VStack(spacing: DesignTokens.Spacing.l) {
                       // Save to Files button
                       Button {
@@ -71,11 +71,11 @@ struct IOSShareView: View {
                                   // Base material with refined opacity
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(.thinMaterial)
-                                  
+
                                   // Sophisticated gradient overlay
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(DesignTokens.Gradients.cardBackground)
-                                  
+
                                   // Subtle accent color tint
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTint))
@@ -86,7 +86,7 @@ struct IOSShareView: View {
                                   // Primary stroke with refined opacity
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .stroke(Color.white.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
-                                  
+
                                   // Inner highlight for depth
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)
@@ -94,7 +94,7 @@ struct IOSShareView: View {
                               }
                           )
                       }
-                     
+
                       // Copy JSON button
                       Button {
                           copyToClipboard()
@@ -117,11 +117,11 @@ struct IOSShareView: View {
                                   // Base material with refined opacity
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(.thinMaterial)
-                                  
+
                                   // Sophisticated gradient overlay
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(DesignTokens.Gradients.cardBackground)
-                                  
+
                                   // Subtle accent color tint
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTint))
@@ -132,7 +132,7 @@ struct IOSShareView: View {
                                   // Primary stroke with refined opacity
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .stroke(Color.white.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
-                                  
+
                                   // Inner highlight for depth
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)
@@ -140,7 +140,7 @@ struct IOSShareView: View {
                               }
                           )
                       }
-                    
+
                       // Share via System button
                       Button {
                           showingSystemShare = true
@@ -163,11 +163,11 @@ struct IOSShareView: View {
                                   // Base material with refined opacity
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(.thinMaterial)
-                                  
+
                                   // Sophisticated gradient overlay
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(DesignTokens.Gradients.cardBackground)
-                                  
+
                                   // Subtle accent color tint
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTint))
@@ -178,7 +178,7 @@ struct IOSShareView: View {
                                   // Primary stroke with refined opacity
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .stroke(Color.white.opacity(DesignTokens.Opacity.strokePrimary), lineWidth: 0.5)
-                                  
+
                                   // Inner highlight for depth
                                   RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                                       .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.25)
@@ -188,7 +188,7 @@ struct IOSShareView: View {
                       }
                 }
                 .padding(.horizontal, DesignTokens.Spacing.xxl)
-                
+
                 // Error display
                 if let exportError = exportError {
                     Text(exportError)
@@ -197,7 +197,7 @@ struct IOSShareView: View {
                         .padding(.horizontal)
                         .multilineTextAlignment(.center)
                 }
-                
+
                 Spacer()
             }
             .navigationTitle("Share")
@@ -235,16 +235,16 @@ struct IOSShareView: View {
             }
         }
     }
-    
+
     private func copyToClipboard() {
         if let jsonString = String(data: shareContent.jsonData, encoding: .utf8) {
             UIPasteboard.general.string = jsonString
         }
         dismiss()
     }
-    
+
     private func canExportData() -> Bool {
-        return !shareContent.jsonData.isEmpty && 
+        return !shareContent.jsonData.isEmpty &&
                shareContent.fileName.hasSuffix(".json") &&
                shareContent.fileName.count > 4
     }
@@ -252,11 +252,11 @@ struct IOSShareView: View {
 
 struct ShareSheet: UIViewControllerRepresentable {
     let activityItems: [Any]
-    
+
     func makeUIViewController(context: Context) -> UIActivityViewController {
         UIActivityViewController(activityItems: activityItems, applicationActivities: nil)
     }
-    
+
     func updateUIViewController(_ uiViewController: UIActivityViewController, context: Context) {}
 }
 
@@ -265,27 +265,27 @@ struct ShareSheet: UIViewControllerRepresentable {
 struct MacShareView: View {
     let shareContent: KnowYourCore.ShareContent
     @Environment(\.dismiss) private var dismiss
-    
+
     var body: some View {
         VStack(spacing: DesignTokens.Spacing.xl) {
             Text("Share Team Data")
                 .font(.title2)
                 .fontWeight(.semibold)
-            
+
             Text(shareContent.text)
                 .foregroundColor(.secondary)
-            
+
             VStack(spacing: 12) {
                 Button("Save to File") {
                     saveToFile()
                 }
                 .buttonStyle(ShareButtonStyle(prominent: true))
-                
+
                 Button("Copy JSON") {
                     copyToClipboard()
                 }
                 .buttonStyle(ShareButtonStyle(prominent: false))
-                
+
                 Button("Cancel") {
                     dismiss()
                 }
@@ -295,12 +295,12 @@ struct MacShareView: View {
         .padding(DesignTokens.Spacing.xxl)
         .frame(minWidth: 300)
     }
-    
+
     private func saveToFile() {
         let savePanel = NSSavePanel()
         savePanel.allowedContentTypes = [.json]
         savePanel.nameFieldStringValue = shareContent.fileName
-        
+
         if savePanel.runModal() == .OK, let url = savePanel.url {
             do {
                 try shareContent.jsonData.write(to: url)
@@ -310,7 +310,7 @@ struct MacShareView: View {
             }
         }
     }
-    
+
     private func copyToClipboard() {
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
@@ -323,20 +323,20 @@ struct MacShareView: View {
 // MARK: - Supporting Types
 struct JSONDocument: FileDocument {
     static var readableContentTypes: [UTType] { [.json] }
-    
+
     let data: Data
-    
+
     init(data: Data) {
         self.data = data
     }
-    
+
     init(configuration: ReadConfiguration) throws {
         guard let data = configuration.file.regularFileContents else {
             throw CocoaError(.fileReadCorruptFile)
         }
         self.data = data
     }
-    
+
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         let fileWrapper = FileWrapper(regularFileWithContents: data)
         return fileWrapper
@@ -345,9 +345,9 @@ struct JSONDocument: FileDocument {
 
 struct ShareButtonStyle: ButtonStyle {
     let prominent: Bool
-    
+
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.body.weight(.medium))
@@ -360,7 +360,7 @@ struct ShareButtonStyle: ButtonStyle {
             .opacity(configuration.isPressed ? 0.9 : 1.0)
             .animation(reduceMotion ? nil : DesignTokens.Animation.springQuick, value: configuration.isPressed)
     }
-    
+
     @ViewBuilder
     private func backgroundView(isPressed: Bool) -> some View {
         if prominent {
@@ -368,11 +368,11 @@ struct ShareButtonStyle: ButtonStyle {
                 // Base material with Apple Photos-level opacity
                 Capsule()
                     .fill(.thinMaterial)
-                
+
                  // Accent color overlay
                  Capsule()
                      .fill(Color.accentColor.opacity(DesignTokens.Opacity.accentTintProminent))
-                
+
                 // Sophisticated gradient for depth
                 Capsule()
                     .fill(DesignTokens.Gradients.shareButtonGlass)
@@ -382,14 +382,14 @@ struct ShareButtonStyle: ButtonStyle {
                 // Base material with Apple Photos-level opacity
                 Capsule()
                     .fill(.thinMaterial)
-                
+
                 // Sophisticated gradient overlay
                 Capsule()
                     .fill(DesignTokens.Gradients.cardBackground)
             }
         }
     }
-    
+
     private var overlayView: some View {
         Capsule()
             .stroke(

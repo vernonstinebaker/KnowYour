@@ -22,7 +22,6 @@ import Foundation
         #expect(issues == [.emptyLastName])
     }
 
-
     @Test func testDirtyDetection() async throws {
         let person = Person(firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
         var session = PersonEditSession(person: person)

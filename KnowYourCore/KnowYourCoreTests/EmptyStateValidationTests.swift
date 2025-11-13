@@ -6,13 +6,13 @@ import KnowYourCore
 /// Moved from UI tests to unit tests as this tests validation logic, not UI
 @Suite(.serialized)
 struct EmptyStateValidationTests {
-    
+
     @Test func testEmptyStateMessageValidation() {
         // Test empty state message validation rules
         let validEmptyStateTexts = [
             "No Team Members",
             "Add your first team member to get started",
-            "No Teams", 
+            "No Teams",
             "Create your first team",
             "All Team Members Assigned",
             "No Available People",

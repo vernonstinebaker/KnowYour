@@ -11,12 +11,12 @@ enum TestDataFactory {
             Person(firstName: "David", lastName: "Brown", currentTitle: "Developer", onboardDate: Date(), onboardTitle: "Developer"),
             Person(firstName: "Eve", lastName: "Davis", currentTitle: "Analyst", onboardDate: Date(), onboardTitle: "Analyst")
         ]
-        
+
         let team = Team(name: "Test Team", color: .blue)
-        
+
         let personDTOs = people.map { PersonDTO(model: $0) }
         let teamDTO = TeamDTO(model: team, memberIds: people.map { $0.id })
-        
+
         return TeamDataExport(people: personDTOs, teams: [teamDTO])
     }
 }

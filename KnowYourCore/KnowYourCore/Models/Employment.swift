@@ -9,7 +9,7 @@ public final class EmploymentRole: Identifiable, Codable, Hashable {
     public var startDate: Date
     public var endDate: Date?
     @Relationship(inverse: \EmploymentCompany.roles) public var company: EmploymentCompany?
-    
+
     public init(
         id: UUID = UUID(),
         title: String,
@@ -23,9 +23,9 @@ public final class EmploymentRole: Identifiable, Codable, Hashable {
         self.endDate = endDate
         self.company = company
     }
-    
+
     private enum CodingKeys: String, CodingKey { case id, title, startDate, endDate }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(UUID.self, forKey: .id)
@@ -34,7 +34,7 @@ public final class EmploymentRole: Identifiable, Codable, Hashable {
         self.endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
         self.company = nil
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -42,7 +42,7 @@ public final class EmploymentRole: Identifiable, Codable, Hashable {
         try container.encode(startDate, forKey: .startDate)
         try container.encodeIfPresent(endDate, forKey: .endDate)
     }
-    
+
     public var isCurrent: Bool { endDate == nil }
 }
 
@@ -56,7 +56,7 @@ public final class EmploymentCompany: Identifiable, Codable, Hashable {
     public var isCurrent: Bool
     @Relationship public var roles: [EmploymentRole]
     @Relationship(inverse: \Person.employmentHistory) public var person: Person?
-    
+
     public init(
         id: UUID = UUID(),
         companyName: String,
@@ -74,9 +74,9 @@ public final class EmploymentCompany: Identifiable, Codable, Hashable {
         self.roles = roles
         self.person = person
     }
-    
+
     private enum CodingKeys: String, CodingKey { case id, companyName, startDate, endDate, isCurrent, roles }
-    
+
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.id = try container.decode(UUID.self, forKey: .id)
@@ -87,7 +87,7 @@ public final class EmploymentCompany: Identifiable, Codable, Hashable {
         self.roles = try container.decodeIfPresent([EmploymentRole].self, forKey: .roles) ?? []
         self.person = nil
     }
-    
+
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(id, forKey: .id)
@@ -97,9 +97,9 @@ public final class EmploymentCompany: Identifiable, Codable, Hashable {
         try container.encode(isCurrent, forKey: .isCurrent)
         try container.encode(roles, forKey: .roles)
     }
-    
+
     public var hasOpenRole: Bool { roles.contains { $0.endDate == nil } }
-    
+
     /// The title of the current or most recent role
     public var roleTitle: String {
         roles.first(where: { $0.isCurrent })?.title ?? roles.last?.title ?? ""

@@ -11,11 +11,9 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
         addPersonToTeam(personName: person1Name, teamName: teamName)
         addPersonToTeam(personName: person2Name, teamName: teamName)
 
-
-
         // Navigate to team management and history tab
         navigate(to: .teamManagement)
-        let _ = selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
         switchToHistoryTab()
 
         // Verify analytics section exists
@@ -43,7 +41,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
 
         // Navigate to team management and history tab
         navigate(to: .teamManagement)
-        let _ = selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
         switchToHistoryTab()
 
         // Verify empty state is shown
@@ -64,7 +62,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
 
         // Remove person from team
         navigate(to: .teamManagement)
-        let _ = selectTeam(named: teamName)
+        _ = selectTeam(named: teamName)
         app.buttons["team.management.select.toggle"].tap()
         let personButton = app.buttons[personName]
         XCTAssertTrue(personButton.waitForExistence(timeout: 5))
@@ -93,7 +91,7 @@ final class TeamCompositionHistoryViewUITests: KnowYourTeamUITestBase {
         let historyTab = app.buttons["History"]
         XCTAssertTrue(historyTab.waitForExistence(timeout: 5), "History tab should exist")
         historyTab.tap()
-    
+
         // Wait for history view to load
         let historyView = app.staticTexts["Membership Timeline"]
         XCTAssertTrue(historyView.waitForExistence(timeout: 5), "Team composition history view should load")

@@ -1,7 +1,7 @@
 import XCTest
 
 final class ExportUITests: KnowYourTeamUITestBase {
-    
+
     func testNavigateToShareExportView() throws {
         navigate(to: .teamGrid)
         navigate(to: .shareExport)
@@ -12,7 +12,7 @@ final class ExportUITests: KnowYourTeamUITestBase {
         let includeToggle = app.switches["share.export.settings.include"].firstMatch
         XCTAssertTrue(includeToggle.exists, "Include settings toggle should be visible")
     }
-    
+
     func testExportScopeSelectionAll() throws {
         seedMinimumPeople()
         let extraPerson = createUniqueTestPerson(firstName: "Extra", jobTitle: "Tester")
@@ -25,23 +25,23 @@ final class ExportUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(shareButton.waitForExistence(timeout: UITestTimeout.standard), "Share button should exist")
         XCTAssertTrue(shareButton.isEnabled, "Share button should enable after export build")
 
-        //dismiss the export view
+        // dismiss the export view
         let dismiss = app.buttons["Done"].firstMatch
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
     }
-    
+
     func testExportScopeSelectionTeam() throws {
         let testTeam = createUniqueTestTeam(baseName: "TestTeam")
         let testPerson1 = createUniqueTestPerson()
-        let _ = createUniqueTestPerson()
+        _ = createUniqueTestPerson()
         addPersonToTeam(personName: testPerson1, teamName: testTeam)
-        
+
         navigate(to: .teamGrid)
         navigate(to: .shareExport)
-        
+
         verifyExportCounts(people: 2, teams: 1)
-        
+
         let teamScope = app.buttons["share.export.scope.team"].firstMatch
         XCTAssertTrue(teamScope.waitForExistence(timeout: UITestTimeout.standard), "Team scope pill should exist")
         if !teamScope.isHittable {
@@ -49,14 +49,14 @@ final class ExportUITests: KnowYourTeamUITestBase {
         } else {
             teamScope.tap()
         }
-        
+
         verifyExportCounts(people: 1, teams: 1)
-        
+
         let dismiss = app.buttons["Done"].firstMatch
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
     }
-    
+
     func testExportSettingsToggles() throws {
         seedMinimumPeople()
         navigate(to: .shareExport)
@@ -68,14 +68,14 @@ final class ExportUITests: KnowYourTeamUITestBase {
         let includeToggle = app.switches["share.export.settings.include"].firstMatch
         XCTAssertTrue(includeToggle.exists, "Include toggle should be visible")
         let initialInclude = (includeToggle.value as? String) == "1"
-        
+
         let innerIncludeSwitch = includeToggle.switches.firstMatch
         if innerIncludeSwitch.exists {
             innerIncludeSwitch.tap()
         } else {
             includeToggle.tap()
         }
-        
+
         waitForAnimation(timeout: UITestDelay.short)
         let newInclude = (includeToggle.value as? String) == "1"
         XCTAssertNotEqual(initialInclude, newInclude, "Include settings toggle should change state")
@@ -83,14 +83,14 @@ final class ExportUITests: KnowYourTeamUITestBase {
         let prettyToggle = app.switches["share.export.settings.pretty"].firstMatch
         XCTAssertTrue(prettyToggle.exists, "Pretty print toggle should be visible")
         let initialPretty = (prettyToggle.value as? String) == "1"
-        
+
         let innerPrettySwitch = prettyToggle.switches.firstMatch
         if innerPrettySwitch.exists {
             innerPrettySwitch.tap()
         } else {
             prettyToggle.tap()
         }
-        
+
         waitForAnimation(timeout: UITestDelay.short)
         let newPretty = (prettyToggle.value as? String) == "1"
         XCTAssertNotEqual(initialPretty, newPretty, "Pretty print toggle should change state")
@@ -104,10 +104,10 @@ final class ExportUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
     }
-    
+
     func testExportIntegrityDisplay() throws {
         seedMinimumPeople()
-        let _ = createUniqueTestPerson(firstName: "Integrity", jobTitle: "Tester")
+        _ = createUniqueTestPerson(firstName: "Integrity", jobTitle: "Tester")
         navigate(to: .teamGrid)
         navigate(to: .shareExport)
         let integritySection = app.otherElements["share.export.integrity.section"].firstMatch
@@ -116,39 +116,39 @@ final class ExportUITests: KnowYourTeamUITestBase {
         XCTAssertTrue(peopleLabel.exists, "People label should display in integrity")
         let teamsLabel = app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Teams'")).firstMatch
         XCTAssertTrue(teamsLabel.exists, "Teams label should display in integrity")
-        
-        //dismiss the export view
+
+        // dismiss the export view
         let dismiss = app.buttons["Done"].firstMatch
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
     }
-    
+
     func testExportShareButton() throws {
         seedMinimumPeople()
         navigate(to: .shareExport)
-        
+
         addTeardownBlock {
             let doneButton = self.app.buttons["Done"].firstMatch
             if doneButton.exists {
                 doneButton.tap()
             }
         }
-        
+
         let includeToggle = app.switches["share.export.settings.include"].firstMatch
-        
+
         let innerIncludeSwitch = includeToggle.switches.firstMatch
         if innerIncludeSwitch.exists {
             innerIncludeSwitch.tap()
         } else {
             includeToggle.tap()
         }
-        
+
         // Wait for the share button to become enabled
         let shareButton = app.buttons["share.export.share.button"].firstMatch
         let predicate = NSPredicate(format: "isEnabled == true")
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: shareButton)
         wait(for: [expectation], timeout: UITestTimeout.long)
-        
+
         XCTAssertTrue(shareButton.isEnabled, "Share button should enable with configured export")
         XCTAssertFalse(app.staticTexts["Export Error"].exists, "No export error should be displayed")
         shareButton.tap()
@@ -164,25 +164,25 @@ final class ExportUITests: KnowYourTeamUITestBase {
         if !exportRoot.exists {
             navigate(to: .teamGrid)
         }
-        //dismiss the export view
+        // dismiss the export view
         let dismiss = app.buttons["Done"].firstMatch
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
     }
-    
+
     func testCompleteExportFlow() throws {
         seedMinimumPeople()
         navigate(to: .shareExport)
-        
+
         let shareButton = app.buttons["share.export.share.button"].firstMatch
         let predicate = NSPredicate(format: "isEnabled == true")
         let expectation = XCTNSPredicateExpectation(predicate: predicate, object: shareButton)
         wait(for: [expectation], timeout: UITestTimeout.long)
-        
+
         XCTAssertTrue(shareButton.isEnabled, "Share button should enable with configured export")
         XCTAssertFalse(app.staticTexts["Export Error"].exists, "No export error should be displayed")
         shareButton.tap()
-        
+
         #if os(iOS)
         saveExportViaShareSheet()
         #endif
@@ -190,7 +190,7 @@ final class ExportUITests: KnowYourTeamUITestBase {
         if !exportRoot.exists {
             navigate(to: .teamGrid)
         }
-        //dismiss the export view
+        // dismiss the export view
         let dismiss = app.buttons["Done"].firstMatch
         XCTAssertTrue(dismiss.exists, "Dismiss button should exist")
         dismiss.tap()
@@ -199,7 +199,7 @@ final class ExportUITests: KnowYourTeamUITestBase {
     /// Drives the iOS share sheet to select "Save to Files" and complete the save flow.
     /// - Note: This interacts only with system UI. No app implementation changes required.
     func saveExportViaShareSheet(timeout: TimeInterval = UITestTimeout.extended, file: StaticString = #file, line: UInt = #line) {
-        
+
         print(app.debugDescription)
 
         #if os(iOS)
@@ -295,5 +295,3 @@ final class ExportUITests: KnowYourTeamUITestBase {
         #endif
     }
 }
-
-

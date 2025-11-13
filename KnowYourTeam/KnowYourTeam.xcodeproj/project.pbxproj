@@ -112,6 +112,7 @@
 			buildConfigurationList = 3D6ACFBE2E88D15E00A536B2 /* Build configuration list for PBXNativeTarget "KnowYourTeam" */;
 			buildPhases = (
 				3D6ACF992E88D15D00A536B2 /* Sources */,
+				3DC4782C2EC4C7B2009A7EE1 /* SwiftLint */,
 				3D6ACF9A2E88D15D00A536B2 /* Frameworks */,
 				3D6ACF9B2E88D15D00A536B2 /* Resources */,
 				30D4101195FB4AF3A1AE73DA /* Embed Frameworks */,
@@ -243,6 +244,28 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3DC4782C2EC4C7B2009A7EE1 /* SwiftLint */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = SwiftLint;
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cd \"${SRCROOT}\"\nif command -v swiftlint >/dev/null 2>&1; then\n  swiftlint lint --config \"${SRCROOT}/swiftlint.yml\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
 		3D6ACF992E88D15D00A536B2 /* Sources */ = {

@@ -5,8 +5,8 @@ import SwiftData
 @testable import KnowYourCore
 
 //// Import test factories
-//@MainActor
-//enum PersonFactory {
+// @MainActor
+// enum PersonFactory {
 //    static func make(
 //        first: String = "Test",
 //        last: String = "User",
@@ -24,15 +24,15 @@ import SwiftData
 //            profileImageData: imageData
 //        )
 //    }
-//}
+// }
 
-//@MainActor
-//enum TeamFactory {
+// @MainActor
+// enum TeamFactory {
 //    static func make(name: String = "Team", color: TeamColor = .blue, members: [UUID] = []) -> Team {
 //        let team = Team(name: name, color: color, memberIds: Set(members))
 //        return team
 //    }
-//}
+// }
 
 // MARK: - TeamMembership Testing Pattern
 //
@@ -71,7 +71,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
     func testTeamPillViewInstantiation() async throws {
         let (_, teamService, _) = try await makeServices()
         let team = TeamFactory.make(name: "Engineering", color: .blue)
-        let _ = teamService.addTeam(team)
+        _ = teamService.addTeam(team)
 
         // Smoke test: ensure view can be created
         _ = TeamPillView(team: team, isSelected: false, onTap: {})
@@ -85,7 +85,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
         try await personService.savePerson(person)
 
         let team = TeamFactory.make(name: "Engineering", color: .blue)
-        let _ = teamService.addTeam(team)
+        _ = teamService.addTeam(team)
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
@@ -134,7 +134,7 @@ class CrossPlatformConsistencyTests: XCTestCase {
 
         // Create team without fake memberIds
         let team = TeamFactory.make(name: "Engineering", color: .blue)
-        let _ = teamService.addTeam(team)
+        _ = teamService.addTeam(team)
 
         // Create explicit TeamMembership record
         // Note: TeamMembership records are the exclusive source of truth for team membership
@@ -148,40 +148,40 @@ class CrossPlatformConsistencyTests: XCTestCase {
 
         XCTAssertEqual(savedPerson?.firstName, "Alice")
         XCTAssertEqual(savedTeam?.name, "Engineering")
-        
+
         // Verify TeamMembership was created correctly
         let teamMembers = teamService.getTeamMembers(teamId: savedTeam!.id)
         XCTAssertEqual(teamMembers.count, 1)
         XCTAssertTrue(teamMembers.contains(person.id))
-        
+
         // Additional validation: check membership history
         let membershipHistory = teamService.getTeamMembershipHistory(for: person.id)
         XCTAssertEqual(membershipHistory.count, 1)
         XCTAssertEqual(membershipHistory.first?.teamId, team.id)
         XCTAssertNil(membershipHistory.first?.endDate) // Active membership
     }
-    
+
     func testTeamMembershipLifecycle() async throws {
         let (personService, teamService, _) = try await makeServices()
 
         // Create test data
         let person = PersonFactory.make(first: "Test", last: "User")
         try await personService.savePerson(person)
-        
+
         let team = TeamFactory.make(name: "Test Team")
-        let _ = teamService.addTeam(team)
+        _ = teamService.addTeam(team)
 
         // Test adding membership
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
-        
+
         XCTAssertEqual(teamService.getTeamMembers(teamId: team.id).count, 1)
         XCTAssertTrue(teamService.getTeamMembers(teamId: team.id).contains(person.id))
 
         // Test removing membership
         try teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
-        
+
         XCTAssertEqual(teamService.getTeamMembers(teamId: team.id).count, 0)
-        
+
         // Test membership history
         let history = teamService.getTeamMembershipHistory(for: person.id)
         XCTAssertEqual(history.count, 1)

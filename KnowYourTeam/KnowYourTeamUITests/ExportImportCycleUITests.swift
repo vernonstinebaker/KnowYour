@@ -1,10 +1,10 @@
 import XCTest
 
 final class ExportImportCycleUITests: KnowYourTeamUITestBase {
-    
+
     func testExportThenImportMerge() throws {
-        let _ = createUniqueTestPerson()
-        let _ = createUniqueTestTeam()
+        _ = createUniqueTestPerson()
+        _ = createUniqueTestTeam()
         navigate(to: .shareExport)
         verifyExportCounts(people: 1, teams: 1)
         let shareButton = app.buttons["share.export.share.button"].firstMatch
@@ -25,7 +25,7 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         let postPersonCount = app.buttons.matching(NSPredicate(format: "identifier == 'person.card'")).count
         XCTAssertEqual(postPersonCount, 1, "Merge should preserve existing data (no adds from mock)")
     }
-    
+
     func testExportThenImportReplace() throws {
         let personName = createUniqueTestPerson()
         XCTAssertEqual(app.buttons.matching(identifier: personName).count, 1, "Initial person count should be 1")
@@ -41,13 +41,13 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         app.buttons[personName].firstMatch.tap() // Select the person
         app.buttons["Delete selected people"].firstMatch.tap() // Tap delete
         app.alerts.buttons["Delete"].firstMatch.tap() // Confirm delete
-        
+
         XCTAssertEqual(app.buttons.matching(identifier: personName).count, 0, "Person should be deleted before import.")
 
         navigate(to: .shareImport)
 
         app.buttons["share.import.select.file.button"].firstMatch.tap()
-        
+
         let exportedFile = app.collectionViews.cells.containing(.staticText, identifier: "KnowYourTeam Export.json").firstMatch
         XCTAssertTrue(exportedFile.waitForExistence(timeout: 5), "The exported file should be visible in the file picker.")
         exportedFile.tap()
@@ -55,10 +55,10 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         let strategyPicker = app.segmentedControls["share.import.strategy.picker"].firstMatch
         strategyPicker.buttons.element(boundBy: 1).tap() // "Replace" strategy
         verifyImportImpact(peopleAdds: 1, teamsAdds: 0, addsLabel: "Replace") // Verify UI updates to show 1 person will be added
-        
+
         let importButton = app.buttons["share.import.import.button"].firstMatch
         importButton.tap()
-        
+
         let confirmButton = app.alerts.buttons.element(boundBy: 1) // "Import" or "Replace"
         if confirmButton.waitForExistence(timeout: 2) {
             confirmButton.tap()
@@ -68,9 +68,9 @@ final class ExportImportCycleUITests: KnowYourTeamUITestBase {
         let postPersonCount = app.buttons.matching(identifier: personName).count
         XCTAssertEqual(postPersonCount, 1, "Import should have restored the deleted person.")
     }
-    
+
     func testDataPersistenceAfterImport() throws {
-        let _ = createUniqueTestPerson()
+        _ = createUniqueTestPerson()
         navigate(to: .teamGrid)
         navigate(to: .shareImport)
         app.buttons["share.import.import.button"].firstMatch.tap()

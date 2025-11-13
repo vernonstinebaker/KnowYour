@@ -6,13 +6,13 @@ import SwiftUI
 public final class MockProfileImageSelector: ProfileImageSelecting {
     public var supportsCameraCapture: Bool = false
     public var mockImageData: Data?
-    
+
     public init() {}
-    
+
     public func selectImage() async throws -> Data? {
         mockImageData
     }
-    
+
     public func captureImage() async throws -> Data? {
         throw ProfileImageSelectionError.unsupportedOperation
     }

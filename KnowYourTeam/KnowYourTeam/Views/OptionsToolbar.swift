@@ -10,7 +10,7 @@ struct OptionsToolbar: View {
     let selectedTeam: Team?
     let openShareExport: () -> Void
     let showImportDialog: () -> Void
-    
+
     var body: some View {
         HStack(spacing: DesignTokens.Spacing.s) {
             Menu {
@@ -35,7 +35,7 @@ struct OptionsToolbar: View {
 #if os(iOS)
             .accessibilityAddTraits(.isButton)
 #endif
-            
+
             Button {
                 showingSettings = true
             } label: {
@@ -60,6 +60,6 @@ struct OptionsToolbar: View {
 #if os(iOS)
         .padding(.leading, DesignTokens.Spacing.s)
 #endif
-        
+
     }
 }

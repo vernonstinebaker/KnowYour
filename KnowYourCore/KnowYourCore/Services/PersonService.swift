@@ -19,13 +19,13 @@ public class PersonService: PersonManaging, ObservableObject {
     @Published public private(set) var people: [Person] = []
     @Published public private(set) var isLoading = false
     @Published public private(set) var error: Error?
-    
+
     private let persistenceService: PersistenceManaging
-    
+
     public init(persistenceService: PersistenceManaging) {
         self.persistenceService = persistenceService
     }
-    
+
     public func getAllPeople() async throws -> [Person] {
         isLoading = true
         error = nil
@@ -42,11 +42,11 @@ public class PersonService: PersonManaging, ObservableObject {
             throw error
         }
     }
-    
+
     public func getPerson(withId id: UUID) async throws -> Person? {
         return try await persistenceService.fetchPerson(withId: id)
     }
-    
+
     public func savePerson(_ person: Person) async throws {
         isLoading = true
         error = nil
@@ -66,13 +66,13 @@ public class PersonService: PersonManaging, ObservableObject {
             throw error
         }
     }
-    
+
     public func deletePerson(withId id: UUID) async throws {
         // Use soft delete to preserve membership history
         // This ensures team membership records remain meaningful even after "deletion"
         try await softDeletePerson(withId: id)
     }
-    
+
     /// Soft delete a person (preserves data for history)
     public func softDeletePerson(withId id: UUID) async throws {
         isLoading = true
@@ -81,15 +81,15 @@ public class PersonService: PersonManaging, ObservableObject {
             guard let person = try await getPerson(withId: id) else {
                 throw PersonServiceError.personNotFound
             }
-            
+
             // Mark person as deleted
             person.isDeleted = true
             person.deletedDate = Date()
             person.updateLastModified()
-            
+
             // Save the soft deleted person
             try await persistenceService.savePerson(person)
-            
+
             // Remove from local people array (since we filter out deleted)
             people.removeAll { $0.id == id }
             isLoading = false
@@ -99,12 +99,12 @@ public class PersonService: PersonManaging, ObservableObject {
             throw error
         }
     }
-    
+
     public func searchPeople(query: String) async throws -> [Person] {
         if query.isEmpty {
             return people
         }
-        
+
         let lowercasedQuery = query.lowercased()
         return people.filter { person in
             person.firstName.lowercased().contains(lowercasedQuery) ||
@@ -113,7 +113,7 @@ public class PersonService: PersonManaging, ObservableObject {
             (person.preferredName?.lowercased().contains(lowercasedQuery) ?? false)
         }
     }
-    
+
     /// Add a new person with image data
     public func addPerson(
         firstName: String,
@@ -136,21 +136,21 @@ public class PersonService: PersonManaging, ObservableObject {
             onboardTitle: trimmedTitle,
             profileImageData: imageData
         )
-        
+
         try await savePerson(person)
         return person
     }
-    
+
     /// Update person's profile image
     public func updatePersonImage(_ personId: UUID, imageData: Data?) async throws {
         guard let person = try await getPerson(withId: personId) else {
             throw PersonServiceError.personNotFound
         }
-        
+
         person.profileImageData = imageData
         try await savePerson(person)
     }
-    
+
     /// Apply edits from a `PersonEditSession` to the underlying model and persist.
     public func updatePerson(from session: PersonEditSession) async throws {
         guard let person = try await getPerson(withId: session.id) else {
@@ -190,7 +190,9 @@ public class PersonService: PersonManaging, ObservableObject {
                 existing.birthday = draft.birthday
                 existing.anniversary = draft.anniversary
             } else {
-                let rel = Relationship(id: draft.id, type: draft.type, name: draft.name, customLabel: draft.customLabel.isEmpty ? nil : draft.customLabel, birthday: draft.birthday, anniversary: draft.anniversary, person: person)
+                let rel = Relationship(id: draft.id, type: draft.type, name: draft.name,
+                        customLabel: draft.customLabel.isEmpty ? nil : draft.customLabel, birthday: draft.birthday,
+                        anniversary: draft.anniversary, person: person)
                 person.relationships.append(rel)
             }
         }
@@ -203,7 +205,8 @@ public class PersonService: PersonManaging, ObservableObject {
                 existing.updateName(draft.name)
                 existing.updateDetail(draft.detail.isEmpty ? nil : draft.detail)
             } else {
-                let interest = Interest(id: draft.id, name: draft.name, detail: draft.detail.isEmpty ? nil : draft.detail, person: person)
+                let interest = Interest(id: draft.id, name: draft.name,
+                    detail: draft.detail.isEmpty ? nil : draft.detail, person: person)
                 person.interests.append(interest)
             }
         }
@@ -260,7 +263,7 @@ public class PersonService: PersonManaging, ObservableObject {
 public enum PersonServiceError: LocalizedError {
     case personNotFound
     case invalidData
-    
+
     public var errorDescription: String? {
         switch self {
         case .personNotFound:

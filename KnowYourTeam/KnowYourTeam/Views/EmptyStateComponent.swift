@@ -6,11 +6,11 @@ public struct EmptyStateComponent: View {
     public let configuration: Configuration
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    
+
     public init(configuration: Configuration) {
         self.configuration = configuration
     }
-    
+
     public var body: some View {
         VStack(spacing: DesignTokens.Spacing.l) {
             // Icon
@@ -18,7 +18,7 @@ public struct EmptyStateComponent: View {
                 .font(DesignTokens.Typography.scaledSystem(size: configuration.iconSize, weight: .regular, dynamicTypeSize: dynamicTypeSize))
                 .foregroundColor(.secondary)
                 .accessibilityHidden(true)
-            
+
             // Text content
             VStack(spacing: DesignTokens.Spacing.s) {
                 Text(configuration.title)
@@ -26,7 +26,7 @@ public struct EmptyStateComponent: View {
                     .foregroundColor(.primary)
                     .multilineTextAlignment(.center)
                     .accessibilityLabel(configuration.title)
-                
+
                 if let message = configuration.message {
                     Text(message)
                         .font(DesignTokens.Typography.body)
@@ -35,7 +35,7 @@ public struct EmptyStateComponent: View {
                         .accessibilityLabel(message)
                 }
             }
-            
+
             // Action button (optional)
             if let action = configuration.action {
                 Button(action.title) {
@@ -67,7 +67,7 @@ extension EmptyStateComponent {
         public let style: Style
         public let padding: EdgeInsets
         public let accessibilityIdentifier: String
-        
+
         public init(
             iconName: String,
             iconSize: CGFloat = 48,
@@ -90,14 +90,14 @@ extension EmptyStateComponent {
             self.accessibilityIdentifier = accessibilityIdentifier
         }
     }
-    
+
     public struct ActionConfiguration {
         public let title: String
         public let controlSize: ControlSize
         public let accessibilityIdentifier: String
         public let accessibilityHint: String?
         public let handler: () -> Void
-        
+
         public init(
             title: String,
             controlSize: ControlSize = .regular,
@@ -112,7 +112,7 @@ extension EmptyStateComponent {
             self.handler = handler
         }
     }
-    
+
     public enum Style {
         case plain
         case card
@@ -142,7 +142,7 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "empty.state.no.members"
         )
     }
-    
+
     /// No teams configuration
     public static func noTeams(
         onAddTeam: (() -> Void)? = nil
@@ -160,7 +160,7 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "empty.state.no.teams"
         )
     }
-    
+
     /// No team history configuration
     public static func noTeamHistory() -> Self {
         EmptyStateComponent.Configuration(
@@ -173,7 +173,7 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "team.history.empty.state"
         )
     }
-    
+
     /// Management view empty teams (sidebar style)
     public static func managementNoTeams() -> Self {
         EmptyStateComponent.Configuration(
@@ -184,7 +184,7 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "management.empty.teams"
         )
     }
-    
+
     /// Management view empty members (with add button)
     public static func managementNoMembers(
         onAddMember: @escaping () -> Void
@@ -204,7 +204,7 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "management.empty.members"
         )
     }
-    
+
     /// Team membership empty state (detailed message)
     public static func teamMembershipEmpty(
         hasAvailablePeople: Bool,
@@ -226,7 +226,7 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "team.membership.empty.state"
         )
     }
-    
+
     /// Search empty state for team members
     public static func teamMemberSearchEmpty(searchText: String) -> Self {
         EmptyStateComponent.Configuration(
@@ -238,19 +238,19 @@ extension EmptyStateComponent.Configuration {
             accessibilityIdentifier: "team.membership.search.empty"
         )
     }
-    
+
     /// Search empty state for available people to add
     public static func availablePeopleSearchEmpty(searchText: String) -> Self {
         EmptyStateComponent.Configuration(
             iconName: "magnifyingglass",
-            title: "No Results", 
+            title: "No Results",
             titleFont: DesignTokens.Typography.title3,
             message: "No people match '\(searchText)'",
             padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.l),
             accessibilityIdentifier: "add.members.search.empty"
         )
     }
-    
+
     /// All people assigned empty state
     public static func allPeopleAssigned() -> Self {
         EmptyStateComponent.Configuration(
