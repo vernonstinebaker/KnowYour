@@ -139,3 +139,6 @@ Screenshot*.png
 KnowYourTeam.iOS.test.json
 KnowYourTeam.iOS.test.log
 *.backup
+
+Test\ Results
+*.log

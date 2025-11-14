@@ -212,7 +212,7 @@ struct TeamServiceTests {
     }
 
     @Test func testEditTeamColorChange() async throws {
-        let container = try TestModelContainer.make()
+        let container = try TestModelContainerFactory.make()
         let service = TeamService(container: container)
 
         let team = Team(name: "Color Test Team", color: .blue)

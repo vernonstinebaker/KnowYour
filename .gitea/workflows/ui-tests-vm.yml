@@ -39,15 +39,87 @@ jobs:
           ARTIFACTS_DIR="$SOURCE_DIR/build_artifacts"
           mkdir -p "$ARTIFACTS_DIR"
           
-          echo "--- Running KnowYourCore unit tests ---"
+          # Clean up any existing build artifacts to prevent xcodebuild conflicts
+          echo "--- Cleaning up previous build artifacts ---"
+          rm -rf "$ARTIFACTS_DIR"/* 2>/dev/null || true
+          
+          echo "--- Running KnowYourCore unit tests with code coverage ---"
+          # Clean up any existing xcresult files to prevent xcodebuild conflicts
+          rm -rf "$ARTIFACTS_DIR"/*test-results*.xcresult" 2>/dev/null || true
+          rm -rf "$ARTIFACTS_DIR/DerivedData" 2>/dev/null || true
+          
           xcodebuild test \
             -workspace KnowYourTeam.xcworkspace \
             -scheme KnowYourCore \
             -destination "platform=macOS" \
             -resultBundlePath "$ARTIFACTS_DIR/core-test-results.xcresult" \
+            -enableCodeCoverage YES \
+            -derivedDataPath "$ARTIFACTS_DIR/DerivedData" \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGNING_REQUIRED=NO \
             | tee "$ARTIFACTS_DIR/core-test.log"
+          
+          echo "--- Generating code coverage report ---"
+          xcrun xccov view --report --json "$ARTIFACTS_DIR/DerivedData/Logs/Test/*.xcresult" > "$ARTIFACTS_DIR/code-coverage.json" || echo "Code coverage JSON generation failed"
+          
+          echo "--- Generating code coverage HTML report ---"
+          xcrun xccov view --report --html "$ARTIFACTS_DIR/DerivedData/Logs/Test/*.xcresult" --output "$ARTIFACTS_DIR/coverage-report" || echo "Code coverage HTML generation failed"
+          
+          echo "--- Running KnowYourTeam UI tests with code coverage ---"
+          # Clean up any existing xcresult files to prevent xcodebuild conflicts
+          rm -rf "$ARTIFACTS_DIR"/*test-results*.xcresult" 2>/dev/null || true
+          rm -rf "$ARTIFACTS_DIR/DerivedData" 2>/dev/null || true
+          rm -rf "$ARTIFACTS_DIR/UIDerivedData" 2>/dev/null || true
+          
+          xcodebuild test \
+            -workspace KnowYourTeam.xcworkspace \
+            -scheme KnowYourTeam \
+            -destination "platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0" \
+            -resultBundlePath "$ARTIFACTS_DIR/ui-test-results.xcresult" \
+            -enableCodeCoverage YES \
+            -derivedDataPath "$ARTIFACTS_DIR/UIDerivedData" \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGNING_REQUIRED=NO \
+            | tee "$ARTIFACTS_DIR/ui-test.log"
+          
+          echo "--- Generating UI test code coverage report ---"
+          xcrun xccov view --report --json "$ARTIFACTS_DIR/UIDerivedData/Logs/Test/*.xcresult" > "$ARTIFACTS_DIR/ui-code-coverage.json" || echo "UI test code coverage JSON generation failed"
+          
+          echo "--- Generating UI test code coverage HTML report ---"
+          xcrun xccov view --report --html "$ARTIFACTS_DIR/UIDerivedData/Logs/Test/*.xcresult" --output "$ARTIFACTS_DIR/ui-coverage-report" || echo "UI test code coverage HTML generation failed"
+          
+          echo "--- Merging code coverage reports ---"
+          # Ensure merged coverage file doesn't exist
+          rm -f "$ARTIFACTS_DIR/merged-coverage.xcresult" 2>/dev/null || true
+          xcrun xccov merge --output "$ARTIFACTS_DIR/merged-coverage.xcresult" "$ARTIFACTS_DIR/DerivedData/Logs/Test/*.xcresult" "$ARTIFACTS_DIR/UIDerivedData/Logs/Test/*.xcresult" || echo "Code coverage merge failed"
+          
+          echo "--- Generating final merged coverage report ---"
+          # Ensure final coverage files don't exist
+          rm -f "$ARTIFACTS_DIR/final-code-coverage.json" 2>/dev/null || true
+          rm -rf "$ARTIFACTS_DIR/final-coverage-report" 2>/dev/null || true
+          
+          xcrun xccov view --report --json "$ARTIFACTS_DIR/merged-coverage.xcresult" > "$ARTIFACTS_DIR/final-code-coverage.json" || echo "Final code coverage JSON generation failed"
+          xcrun xccov view --report --html "$ARTIFACTS_DIR/merged-coverage.xcresult" --output "$ARTIFACTS_DIR/final-coverage-report" || echo "Final code coverage HTML generation failed"
+          
+          echo "--- Code Coverage Summary ---"
+          if [ -f "$ARTIFACTS_DIR/final-code-coverage.json" ]; then
+            echo "## Code Coverage Summary" >> $GITHUB_STEP_SUMMARY
+            echo "| Target | Line Coverage | Functions Coverage |" >> $GITHUB_STEP_SUMMARY
+            echo "|--------|--------------|------------------|" >> $GITHUB_STEP_SUMMARY
+            
+            # Extract coverage percentages using jq if available, otherwise use basic text parsing
+            if command -v jq >/dev/null 2>&1; then
+              COVERAGE_DATA=$(cat "$ARTIFACTS_DIR/final-code-coverage.json" | jq -r '.targets[]? | select(.name) | "| \(.name) | \(.lineCoverage? // "N/A")% | \(.functionalCoverage? // "N/A")% |"')
+              echo "$COVERAGE_DATA" >> $GITHUB_STEP_SUMMARY
+            else
+              echo "| KnowYourCore | See detailed report | See detailed report |" >> $GITHUB_STEP_SUMMARY
+              echo "| KnowYourTeam | See detailed report | See detailed report |" >> $GITHUB_STEP_SUMMARY
+            fi
+            echo "" >> $GITHUB_STEP_SUMMARY
+            echo "📊 Detailed coverage reports are available in the artifacts." >> $GITHUB_STEP_SUMMARY
+          else
+            echo "⚠️ Code coverage report generation failed" >> $GITHUB_STEP_SUMMARY
+          fi
           
           echo "✅ All tests completed successfully"
           EOF
@@ -76,7 +148,7 @@ jobs:
           
       - name: Execute Script in VM
         working-directory: ${{ gitea.workspace }}
-        timeout-minutes: 45
+        timeout-minutes: 60
         run: |
           SCRIPT_CONTENT=$(cat run_tests.sh)
           tart exec $VM_NAME /bin/bash -c "echo '$SCRIPT_CONTENT' > /tmp/run_tests.sh && chmod +x /tmp/run_tests.sh"
@@ -89,6 +161,18 @@ jobs:
         with:
           name: test-results
           path: ${{ gitea.workspace }}/build_artifacts
+          
+      - name: Upload Code Coverage Reports
+        if: always()
+        uses: actions/upload-artifact@v3
+        with:
+          name: code-coverage-reports
+          path: |
+            ${{ gitea.workspace }}/build_artifacts/coverage-report
+            ${{ gitea.workspace }}/build_artifacts/ui-coverage-report
+            ${{ gitea.workspace }}/build_artifacts/final-coverage-report
+            ${{ gitea.workspace }}/build_artifacts/*code-coverage.json
+            ${{ gitea.workspace }}/build_artifacts/final-code-coverage.json
           
       - name: Stop and Cleanup VM
         if: always()

@@ -2,9 +2,9 @@ import SwiftData
 @testable import KnowYourCore
 
 /// Provides reusable in-memory SwiftData model container for tests.
-enum TestModelContainerFactory {
+public enum TestModelContainerFactory {
     @MainActor
-    static func make() throws -> ModelContainer {
+    public static func make() throws -> ModelContainer {
         try ModelContainer(for: Person.self, Team.self, TeamMembership.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self, Activity.self, AppSettings.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
     }
 }
