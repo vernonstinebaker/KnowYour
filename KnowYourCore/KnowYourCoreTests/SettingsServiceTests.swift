@@ -205,8 +205,16 @@ struct SettingsServiceTests {
         #expect(prettyData.count > normalData.count)
 
         // Both should contain same JSON structure
-        let normalJson = try JSONSerialization.jsonObject(with: normalData) as! [String: Any]
-        let prettyJson = try JSONSerialization.jsonObject(with: prettyData) as! [String: Any]
+        let normalObject = try JSONSerialization.jsonObject(with: normalData)
+        let prettyObject = try JSONSerialization.jsonObject(with: prettyData)
+
+        guard
+            let normalJson = normalObject as? [String: Any],
+            let prettyJson = prettyObject as? [String: Any]
+        else {
+            #expect(Bool(false), "Exported JSON should be a dictionary")
+            return
+        }
 
         // Verify keys are the same (content should be identical)
         #expect(Set(normalJson.keys) == Set(prettyJson.keys))
@@ -367,7 +375,7 @@ struct SettingsServiceTests {
         let settingsService = SettingsService(persistenceService: persistenceService)
 
         // Test with invalid JSON
-        let invalidJson = "{ invalid json }".data(using: .utf8)!
+        let invalidJson = Data("{ invalid json }".utf8)
 
         do {
             try settingsService.importSettings(from: invalidJson)
@@ -384,13 +392,13 @@ struct SettingsServiceTests {
         let settingsService = SettingsService(persistenceService: persistenceService)
 
         // Test with incomplete but valid JSON (missing required fields)
-        let incompleteJson = """
+        let incompleteJson = Data("""
         {
             "biographicalDisplay": {
                 "showBirthday": false
             }
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         // This should work because AppSettingsDTO should have default values
         try settingsService.importSettings(from: incompleteJson)
@@ -562,8 +570,12 @@ struct SettingsServiceTests {
         #expect(range.label == "Late Night")
 
         // Also verify decoding from legacy hour ranges only
-        let legacyOnlyJson = try JSONSerialization.jsonObject(with: data) as! [String: Any]
-        var trimmed = legacyOnlyJson
+        let legacyOnlyObject = try JSONSerialization.jsonObject(with: data)
+        guard var trimmed = legacyOnlyObject as? [String: Any] else {
+            #expect(Bool(false), "Expected top-level NotificationSettings JSON to be a dictionary")
+            return
+        }
+
         // Keep only legacy "quietHours" and required fields for decode
         trimmed.removeValue(forKey: "quietHoursWindows")
         trimmed.removeValue(forKey: "quietHoursRanges")

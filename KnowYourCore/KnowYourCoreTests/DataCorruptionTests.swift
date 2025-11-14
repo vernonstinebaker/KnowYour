@@ -9,12 +9,12 @@ struct DataCorruptionTests {
     // MARK: - Helper Methods
 
     @MainActor
-    private func makeServices() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
+    private func makeServices() throws -> (PersonService, TeamService, SettingsService, DataExportService) {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let settingsService = SettingsService(persistenceService: persistence)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         return (personService, teamService, settingsService, exportService)
     }
@@ -23,9 +23,9 @@ struct DataCorruptionTests {
 
     @Test("Handle completely invalid JSON") @MainActor
     func testCompletelyInvalidJSON() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let invalidJSON = "this is not json at all".data(using: .utf8)!
+        let invalidJSON = Data("this is not json at all".utf8)
 
         do {
             _ = try await exportService.importFromJSON(invalidJSON)
@@ -39,15 +39,15 @@ struct DataCorruptionTests {
 
     @Test("Handle malformed JSON structure") @MainActor
     func testMalformedJSONStructure() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let malformedJSON = """
+        let malformedJSON = Data("""
         {
             "people": "this should be an array",
             "teams": 42,
             "settings": []
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         do {
             _ = try await exportService.importFromJSON(malformedJSON)
@@ -61,9 +61,9 @@ struct DataCorruptionTests {
 
     @Test("Handle JSON with missing required fields") @MainActor
     func testJSONMissingRequiredFields() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let incompleteJSON = """
+        let incompleteJSON = Data("""
         {
             "people": [
                 {
@@ -75,7 +75,7 @@ struct DataCorruptionTests {
             "teams": [],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         do {
             _ = try await exportService.importFromJSON(incompleteJSON)
@@ -89,9 +89,9 @@ struct DataCorruptionTests {
 
     @Test("Handle JSON with invalid UUID format") @MainActor
     func testJSONInvalidUUIDs() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let invalidUUIDJSON = """
+        let invalidUUIDJSON = Data("""
         {
             "people": [
                 {
@@ -106,7 +106,7 @@ struct DataCorruptionTests {
             "teams": [],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         do {
             _ = try await exportService.importFromJSON(invalidUUIDJSON)
@@ -120,9 +120,9 @@ struct DataCorruptionTests {
 
     @Test("Handle JSON with invalid date format") @MainActor
     func testJSONInvalidDateFormat() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let invalidDateJSON = """
+        let invalidDateJSON = Data("""
         {
             "people": [
                 {
@@ -137,7 +137,7 @@ struct DataCorruptionTests {
             "teams": [],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         do {
             _ = try await exportService.importFromJSON(invalidDateJSON)
@@ -153,9 +153,9 @@ struct DataCorruptionTests {
 
     @Test("Handle team with invalid color") @MainActor
     func testTeamInvalidColor() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let invalidColorJSON = """
+        let invalidColorJSON = Data("""
         {
             "people": [],
             "teams": [
@@ -172,7 +172,7 @@ struct DataCorruptionTests {
             ],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         do {
             _ = try await exportService.importFromJSON(invalidColorJSON)
@@ -186,11 +186,11 @@ struct DataCorruptionTests {
 
     @Test("Handle person with extreme string lengths") @MainActor
     func testPersonExtremeStringLengths() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
         let extremeString = String(repeating: "a", count: 10000)
 
-        let extremeStringJSON = """
+        let extremeStringJSON = Data("""
         {
             "people": [
                 {
@@ -205,7 +205,7 @@ struct DataCorruptionTests {
             "teams": [],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         // This should actually succeed - we don't limit string lengths
         do {
@@ -219,12 +219,12 @@ struct DataCorruptionTests {
 
     @Test("Handle circular team membership references") @MainActor
     func testCircularTeamMembershipReferences() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
         let personId = UUID()
         let teamId = UUID()
 
-        let circularJSON = """
+        let circularJSON = Data("""
         {
             "people": [
                 {
@@ -250,7 +250,7 @@ struct DataCorruptionTests {
             ],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         // This should succeed - this is a valid relationship pattern
         do {
@@ -267,9 +267,9 @@ struct DataCorruptionTests {
 
     @Test("Handle corrupted notification settings") @MainActor
     func testCorruptedNotificationSettings() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let corruptedSettingsJSON = """
+        let corruptedSettingsJSON = Data("""
         {
             "people": [],
             "teams": [],
@@ -287,7 +287,7 @@ struct DataCorruptionTests {
                 }
             }
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         do {
             _ = try await exportService.importFromJSON(corruptedSettingsJSON)
@@ -303,7 +303,7 @@ struct DataCorruptionTests {
 
     @Test("Handle oversized JSON payload") @MainActor
     func testOversizedJSONPayload() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
         // Create JSON with many duplicate people to test memory handling
         var largeJSON = "{ \"people\": ["
@@ -323,7 +323,7 @@ struct DataCorruptionTests {
         }
         largeJSON += "], \"teams\": [], \"settings\": null }"
 
-        let largeJSONData = largeJSON.data(using: .utf8)!
+        let largeJSONData = Data(largeJSON.utf8)
 
         // This should succeed but test memory handling
         do {
@@ -338,11 +338,11 @@ struct DataCorruptionTests {
 
     @Test("Handle invalid character encoding") @MainActor
     func testInvalidCharacterEncoding() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
         // Create data with invalid UTF-8 sequences
         var invalidData = Data([0xFF, 0xFE]) // Invalid UTF-8 BOM
-        invalidData.append("{ \"people\": [], \"teams\": [], \"settings\": null }".data(using: .utf8)!)
+        invalidData.append(Data("{ \"people\": [], \"teams\": [], \"settings\": null }".utf8))
 
         do {
             _ = try await exportService.importFromJSON(invalidData)
@@ -355,9 +355,9 @@ struct DataCorruptionTests {
 
     @Test("Handle unicode edge cases") @MainActor
     func testUnicodeEdgeCases() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
-        let unicodeJSON = """
+        let unicodeJSON = Data("""
         {
             "people": [
                 {
@@ -372,7 +372,7 @@ struct DataCorruptionTests {
             "teams": [],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         // This should succeed - Unicode is valid
         do {
@@ -388,10 +388,10 @@ struct DataCorruptionTests {
 
     @Test("Handle partially valid data with some corrupted entries") @MainActor
     func testPartiallyValidDataWithCorruption() async throws {
-        let (_, _, _, exportService) = try await makeServices()
+        let (_, _, _, exportService) = try makeServices()
 
         // JSON with one valid person and one invalid person
-        let mixedValidityJSON = """
+        let mixedValidityJSON = Data("""
         {
             "people": [
                 {
@@ -414,7 +414,7 @@ struct DataCorruptionTests {
             "teams": [],
             "settings": null
         }
-        """.data(using: .utf8)!
+        """.utf8)
 
         do {
             _ = try await exportService.importFromJSON(mixedValidityJSON)

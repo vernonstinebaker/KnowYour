@@ -81,22 +81,6 @@ public final class MacOSProfileImageSelector: ProfileImageSelecting {
     }
 }
 
-/// SwiftUI view for macOS image selection button
-public struct MacOSImagePickerButton: View {
-    private let title: String
-    private let action: () -> Void
 
-    public init(title: String = "Choose Image...", action: @escaping () -> Void) {
-        self.title = title
-        self.action = action
-    }
-
-    public var body: some View {
-        Button(title) {
-            action()
-        }
-        .buttonStyle(.bordered)
-    }
-}
 
 #endif

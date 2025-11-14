@@ -25,7 +25,16 @@ public struct PersonEditSession: Hashable, Sendable {
         public var anniversary: Date?
         public var isNew: Bool
         public var isDeleted: Bool
-        public init(id: UUID = UUID(), type: RelationshipType, name: String, customLabel: String = "", birthday: Date? = nil, anniversary: Date? = nil, isNew: Bool = false, isDeleted: Bool = false) {
+        public init(
+            id: UUID = UUID(),
+            type: RelationshipType,
+            name: String,
+            customLabel: String = "",
+            birthday: Date? = nil,
+            anniversary: Date? = nil,
+            isNew: Bool = false,
+            isDeleted: Bool = false
+        ) {
             self.id = id
             self.type = type
             self.name = name
@@ -43,7 +52,13 @@ public struct PersonEditSession: Hashable, Sendable {
         public var detail: String
         public var isNew: Bool
         public var isDeleted: Bool
-        public init(id: UUID = UUID(), name: String, detail: String = "", isNew: Bool = false, isDeleted: Bool = false) {
+        public init(
+            id: UUID = UUID(),
+            name: String,
+            detail: String = "",
+            isNew: Bool = false,
+            isDeleted: Bool = false
+        ) {
             self.id = id
             self.name = name
             self.detail = detail
@@ -59,7 +74,14 @@ public struct PersonEditSession: Hashable, Sendable {
         public var endDate: Date?
         public var isNew: Bool
         public var isDeleted: Bool
-        public init(id: UUID = UUID(), title: String, startDate: Date, endDate: Date? = nil, isNew: Bool = false, isDeleted: Bool = false) {
+        public init(
+            id: UUID = UUID(),
+            title: String,
+            startDate: Date,
+            endDate: Date? = nil,
+            isNew: Bool = false,
+            isDeleted: Bool = false
+        ) {
             self.id = id
             self.title = title
             self.startDate = startDate
@@ -78,7 +100,16 @@ public struct PersonEditSession: Hashable, Sendable {
         public var roles: [EmploymentRoleDraft]
         public var isNew: Bool
         public var isDeleted: Bool
-        public init(id: UUID = UUID(), companyName: String, startDate: Date, endDate: Date? = nil, isCurrent: Bool = false, roles: [EmploymentRoleDraft] = [], isNew: Bool = false, isDeleted: Bool = false) {
+        public init(
+            id: UUID = UUID(),
+            companyName: String,
+            startDate: Date,
+            endDate: Date? = nil,
+            isCurrent: Bool = false,
+            roles: [EmploymentRoleDraft] = [],
+            isNew: Bool = false,
+            isDeleted: Bool = false
+        ) {
             self.id = id
             self.companyName = companyName
             self.startDate = startDate
@@ -90,10 +121,6 @@ public struct PersonEditSession: Hashable, Sendable {
         }
     }
 
-    // Draft collections
-    public var relationshipDrafts: [RelationshipDraft] = []
-    public var interestDrafts: [InterestDraft] = []
-    public var employmentDrafts: [EmploymentCompanyDraft] = []
     public struct ActivityDraft: Hashable, Sendable {
         public var id: UUID
         public var startDate: Date
@@ -116,7 +143,14 @@ public struct PersonEditSession: Hashable, Sendable {
             return false
         }
 
-        public init(id: UUID = UUID(), startDate: Date, endDate: Date? = nil, notes: String = "", isNew: Bool = false, isDeleted: Bool = false) {
+        public init(
+            id: UUID = UUID(),
+            startDate: Date,
+            endDate: Date? = nil,
+            notes: String = "",
+            isNew: Bool = false,
+            isDeleted: Bool = false
+        ) {
             self.id = id
             self.startDate = startDate
             self.endDate = endDate
@@ -142,12 +176,24 @@ public struct PersonEditSession: Hashable, Sendable {
             let ref = calendar.dateComponents([.hour, .minute, .second], from: reference)
             func apply(_ date: Date) -> Date {
                 let base = calendar.startOfDay(for: date)
-                return calendar.date(bySettingHour: ref.hour ?? 0, minute: ref.minute ?? 0, second: ref.second ?? 0, of: base) ?? date
+                return calendar.date(
+                    bySettingHour: ref.hour ?? 0,
+                    minute: ref.minute ?? 0,
+                    second: ref.second ?? 0,
+                    of: base
+                ) ?? date
             }
             startDate = apply(startDate)
-            if let end = endDate { endDate = apply(end) }
+            if let end = endDate {
+                endDate = apply(end)
+            }
         }
     }
+
+    // Draft collections
+    public var relationshipDrafts: [RelationshipDraft] = []
+    public var interestDrafts: [InterestDraft] = []
+    public var employmentDrafts: [EmploymentCompanyDraft] = []
     public var activityDrafts: [ActivityDraft] = []
 
     public init(person: Person) {
@@ -163,17 +209,41 @@ public struct PersonEditSession: Hashable, Sendable {
         self.email = person.email ?? ""
         self.phone = person.phone ?? ""
         self.profileImageData = person.profileImageData
+
         // Map existing model collections into draft arrays
         self.relationshipDrafts = person.relationships.map { rel in
-            RelationshipDraft(id: rel.id, type: rel.type, name: rel.name, customLabel: rel.customLabel ?? "", birthday: rel.birthday, anniversary: rel.anniversary)
+            RelationshipDraft(
+                id: rel.id,
+                type: rel.type,
+                name: rel.name,
+                customLabel: rel.customLabel ?? "",
+                birthday: rel.birthday,
+                anniversary: rel.anniversary
+            )
         }
         self.interestDrafts = person.interests.map { interest in
-            InterestDraft(id: interest.id, name: interest.name, detail: interest.detail ?? "")
+            InterestDraft(
+                id: interest.id,
+                name: interest.name,
+                detail: interest.detail ?? ""
+            )
         }
         self.employmentDrafts = person.employmentHistory.map { company in
-            EmploymentCompanyDraft(id: company.id, companyName: company.companyName, startDate: company.startDate, endDate: company.endDate, isCurrent: company.isCurrent, roles: company.roles.map { role in
-                EmploymentRoleDraft(id: role.id, title: role.title, startDate: role.startDate, endDate: role.endDate)
-            })
+            EmploymentCompanyDraft(
+                id: company.id,
+                companyName: company.companyName,
+                startDate: company.startDate,
+                endDate: company.endDate,
+                isCurrent: company.isCurrent,
+                roles: company.roles.map { role in
+                    EmploymentRoleDraft(
+                        id: role.id,
+                        title: role.title,
+                        startDate: role.startDate,
+                        endDate: role.endDate
+                    )
+                }
+            )
         }
         self.activityDrafts = person.activities
             .sorted { $0.startDate < $1.startDate }
@@ -225,9 +295,14 @@ public struct PersonEditSession: Hashable, Sendable {
     public func validate() -> [ValidationError] {
         let t = trimmed()
         var issues: [ValidationError] = []
-        if t.lastName.isEmpty { issues.append(.emptyLastName) }
+
+        if t.lastName.isEmpty {
+            issues.append(.emptyLastName)
+        }
+
         // Track current company count
         var currentCompanyCount = 0
+
         for company in employmentDrafts where !company.isDeleted {
             if company.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 issues.append(.employmentCompanyEmptyName(id: company.id))
@@ -235,7 +310,9 @@ public struct PersonEditSession: Hashable, Sendable {
             if let end = company.endDate, end < company.startDate {
                 issues.append(.employmentCompanyDateInversion(id: company.id))
             }
-            if company.isCurrent { currentCompanyCount += 1 }
+            if company.isCurrent {
+                currentCompanyCount += 1
+            }
             for role in company.roles where !role.isDeleted {
                 if role.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     issues.append(.employmentRoleEmptyTitle(companyId: company.id, roleId: role.id))
@@ -245,22 +322,29 @@ public struct PersonEditSession: Hashable, Sendable {
                 }
             }
         }
-        if currentCompanyCount > 1 { issues.append(.multipleCurrentCompanies) }
+
+        if currentCompanyCount > 1 {
+            issues.append(.multipleCurrentCompanies)
+        }
+
         for rel in relationshipDrafts where !rel.isDeleted {
             if rel.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 issues.append(.relationshipEmptyName(id: rel.id))
             }
         }
+
         for interest in interestDrafts where !interest.isDeleted {
             if interest.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 issues.append(.interestEmptyName(id: interest.id))
             }
         }
+
         for activity in activityDrafts where !activity.isDeleted {
             if let end = activity.endDate, end < activity.startDate {
                 issues.append(.activityDateInversion(id: activity.id))
             }
         }
+
         return issues
     }
 
@@ -285,8 +369,11 @@ public struct PersonEditSession: Hashable, Sendable {
                 }
             case .employment:
                 switch error {
-                case .employmentCompanyEmptyName, .employmentCompanyDateInversion,
-                     .employmentRoleEmptyTitle, .employmentRoleDateInversion, .multipleCurrentCompanies:
+                case .employmentCompanyEmptyName,
+                     .employmentCompanyDateInversion,
+                     .employmentRoleEmptyTitle,
+                     .employmentRoleDateInversion,
+                     .multipleCurrentCompanies:
                     return true
                 default:
                     return false
@@ -325,15 +412,24 @@ public struct PersonEditSession: Hashable, Sendable {
     /// Returns a user-friendly message for a validation error.
     public static nonisolated func message(for error: ValidationError) -> String {
         switch error {
-        case .emptyLastName: return "Last name cannot be empty"
-        case .interestEmptyName: return "Interest name cannot be empty"
-        case .relationshipEmptyName: return "Relationship name cannot be empty"
-        case .employmentCompanyEmptyName: return "Company name cannot be empty"
-        case .employmentCompanyDateInversion: return "Company end date must be after start"
-        case .employmentRoleEmptyTitle: return "Role title cannot be empty"
-        case .employmentRoleDateInversion: return "Role end date must be after start"
-        case .multipleCurrentCompanies: return "Only one current company allowed"
-        case .activityDateInversion: return "Activity end date must be after start"
+        case .emptyLastName:
+            return "Last name cannot be empty"
+        case .interestEmptyName:
+            return "Interest name cannot be empty"
+        case .relationshipEmptyName:
+            return "Relationship name cannot be empty"
+        case .employmentCompanyEmptyName:
+            return "Company name cannot be empty"
+        case .employmentCompanyDateInversion:
+            return "Company end date must be after start"
+        case .employmentRoleEmptyTitle:
+            return "Role title cannot be empty"
+        case .employmentRoleDateInversion:
+            return "Role end date must be after start"
+        case .multipleCurrentCompanies:
+            return "Only one current company allowed"
+        case .activityDateInversion:
+            return "Activity end date must be after start"
         }
     }
 
@@ -352,84 +448,193 @@ public struct PersonEditSession: Hashable, Sendable {
             person.profileImageData != profileImageData {
             return true
         }
+
         // Normalize drafts vs models (ignore ordering for now by sorting on id)
-        // We avoid tuple Equatable synthesis issues under upcoming features by mapping to canonical string representations.
-        func relKey(id: UUID, type: RelationshipType, name: String, custom: String, birthday: Date?, anniversary: Date?) -> String {
-            "\(id.uuidString)|\(type.rawValue)|\(name)|\(custom)|b:\(birthday?.timeIntervalSince1970 ?? -1)|a:\(anniversary?.timeIntervalSince1970 ?? -1)"
+        // We avoid tuple Equatable synthesis issues under upcoming features by
+        // mapping to canonical string representations.
+
+        struct RelationshipKey {
+            let id: UUID
+            let type: RelationshipType
+            let name: String
+            let customLabel: String
+            let birthday: Date?
+            let anniversary: Date?
         }
+
+        func relKey(_ r: RelationshipKey) -> String {
+            "\(r.id.uuidString)|\(r.type.rawValue)|\(r.name)|\(r.customLabel)|b:\(r.birthday?.timeIntervalSince1970 ?? -1)|a:\(r.anniversary?.timeIntervalSince1970 ?? -1)"
+        }
+
         let modelRelSet = person.relationships
             .sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { relKey(id: $0.id, type: $0.type, name: $0.name, custom: $0.customLabel ?? "", birthday: $0.birthday, anniversary: $0.anniversary) }
+            .map {
+                relKey(
+                    RelationshipKey(
+                        id: $0.id,
+                        type: $0.type,
+                        name: $0.name,
+                        customLabel: $0.customLabel ?? "",
+                        birthday: $0.birthday,
+                        anniversary: $0.anniversary
+                    )
+                )
+            }
+
         let draftRelSet = relationshipDrafts
             .filter { !$0.isDeleted }
             .sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { relKey(id: $0.id, type: $0.type, name: $0.name, custom: $0.customLabel, birthday: $0.birthday, anniversary: $0.anniversary) }
-        if modelRelSet != draftRelSet { return true }
+            .map {
+                relKey(
+                    RelationshipKey(
+                        id: $0.id,
+                        type: $0.type,
+                        name: $0.name,
+                        customLabel: $0.customLabel,
+                        birthday: $0.birthday,
+                        anniversary: $0.anniversary
+                    )
+                )
+            }
+
+        if modelRelSet != draftRelSet {
+            return true
+        }
+
         func interestKey(id: UUID, name: String, detail: String) -> String {
             "\(id.uuidString)|\(name)|\(detail)"
         }
+
         let modelInterestSet = person.interests
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { interestKey(id: $0.id, name: $0.name, detail: $0.detail ?? "") }
+
         let draftInterestSet = interestDrafts
             .filter { !$0.isDeleted }
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { interestKey(id: $0.id, name: $0.name, detail: $0.detail) }
-        if modelInterestSet != draftInterestSet { return true }
-        func employmentKey(companyId: UUID, name: String, start: Date, end: Date?, current: Bool, roles: [EmploymentRoleDraft]) -> String {
-            let rolesPart = roles.filter { !$0.isDeleted }.sorted { $0.id.uuidString < $1.id.uuidString }.map { role in
-                "r:\(role.id.uuidString)|\(role.title)|s:\(role.startDate.timeIntervalSince1970)|e:\(role.endDate?.timeIntervalSince1970 ?? -1)"
-            }.joined(separator: ";")
+
+        if modelInterestSet != draftInterestSet {
+            return true
+        }
+
+        func employmentKey(
+            companyId: UUID,
+            name: String,
+            start: Date,
+            end: Date?,
+            current: Bool,
+            roles: [EmploymentRoleDraft]
+        ) -> String {
+            let rolesPart = roles
+                .filter { !$0.isDeleted }
+                .sorted { $0.id.uuidString < $1.id.uuidString }
+                .map { role in
+                    "r:\(role.id.uuidString)|\(role.title)|s:\(role.startDate.timeIntervalSince1970)|e:\(role.endDate?.timeIntervalSince1970 ?? -1)"
+                }
+                .joined(separator: ";")
             return "c:\(companyId.uuidString)|\(name)|s:\(start.timeIntervalSince1970)|e:\(end?.timeIntervalSince1970 ?? -1)|cur:\(current)|\(rolesPart)"
         }
+
         let modelEmploymentSet = person.employmentHistory
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { company in
-                employmentKey(companyId: company.id, name: company.companyName, start: company.startDate, end: company.endDate, current: company.isCurrent, roles: company.roles.map { EmploymentRoleDraft(id: $0.id, title: $0.title, startDate: $0.startDate, endDate: $0.endDate) })
+                employmentKey(
+                    companyId: company.id,
+                    name: company.companyName,
+                    start: company.startDate,
+                    end: company.endDate,
+                    current: company.isCurrent,
+                    roles: company.roles.map {
+                        EmploymentRoleDraft(
+                            id: $0.id,
+                            title: $0.title,
+                            startDate: $0.startDate,
+                            endDate: $0.endDate
+                        )
+                    }
+                )
             }
+
         let draftEmploymentSet = employmentDrafts
             .filter { !$0.isDeleted }
             .sorted { $0.id.uuidString < $1.id.uuidString }
-            .map { employmentKey(companyId: $0.id, name: $0.companyName, start: $0.startDate, end: $0.endDate, current: $0.isCurrent, roles: $0.roles) }
-        if modelEmploymentSet != draftEmploymentSet { return true }
+            .map {
+                employmentKey(
+                    companyId: $0.id,
+                    name: $0.companyName,
+                    start: $0.startDate,
+                    end: $0.endDate,
+                    current: $0.isCurrent,
+                    roles: $0.roles
+                )
+            }
+
+        if modelEmploymentSet != draftEmploymentSet {
+            return true
+        }
+
         let cal = Calendar.current
         func hasTime(_ date: Date) -> Bool {
             let comps = cal.dateComponents([.hour, .minute, .second], from: date)
             return (comps.hour ?? 0) != 0 || (comps.minute ?? 0) != 0 || (comps.second ?? 0) != 0
         }
-        func stripTime(_ date: Date) -> Date { cal.startOfDay(for: date) }
+
         // Build lookup of original activity time presence (either start or end has non-midnight components)
         var originalActivityTime: [UUID: Bool] = [:]
-        for a in person.activities { originalActivityTime[a.id] = hasTime(a.startDate) || (a.endDate.map(hasTime) ?? false) }
-        func activityKey(id: UUID, start: Date, end: Date?, notes: String, originalHadTime: Bool) -> String {
+        for a in person.activities {
+            originalActivityTime[a.id] = hasTime(a.startDate) || (a.endDate.map(hasTime) ?? false)
+        }
+
+        func activityKey(
+            id: UUID,
+            start: Date,
+            end: Date?,
+            notes: String,
+            originalHadTime: Bool
+        ) -> String {
+            // For now both branches behave the same; they are kept separate to
+            // document intended semantics and allow future divergence.
+            let s = start.timeIntervalSince1970
+            let e = end?.timeIntervalSince1970 ?? -1
             if originalHadTime {
-                // Original had explicit time; any time change is meaningful and must mark dirty.
-                // Compare full timestamps so changing just the time is detected.
-                let s = start.timeIntervalSince1970
-                let e = end?.timeIntervalSince1970 ?? -1
                 return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
             } else {
-                // Original lacked time; treat it as date-only. Adding time should mark dirty.
-                // Compare full timestamps; any non-midnight time component will differ.
-                let s = start.timeIntervalSince1970
-                let e = end?.timeIntervalSince1970 ?? -1
                 return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
             }
         }
+
         let modelActivitySet = person.activities
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { act in
                 let hadTime = originalActivityTime[act.id] ?? false
-                return activityKey(id: act.id, start: act.startDate, end: act.endDate, notes: act.notes ?? "", originalHadTime: hadTime)
+                return activityKey(
+                    id: act.id,
+                    start: act.startDate,
+                    end: act.endDate,
+                    notes: act.notes ?? "",
+                    originalHadTime: hadTime
+                )
             }
+
         let draftActivitySet = activityDrafts
             .filter { !$0.isDeleted }
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { draft in
                 let hadTime = originalActivityTime[draft.id] ?? false
-                return activityKey(id: draft.id, start: draft.startDate, end: draft.endDate, notes: draft.notes, originalHadTime: hadTime)
+                return activityKey(
+                    id: draft.id,
+                    start: draft.startDate,
+                    end: draft.endDate,
+                    notes: draft.notes,
+                    originalHadTime: hadTime
+                )
             }
-        if modelActivitySet != draftActivitySet { return true }
+
+        if modelActivitySet != draftActivitySet {
+            return true
+        }
+
         return false
     }
 }

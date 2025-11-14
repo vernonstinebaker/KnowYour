@@ -89,10 +89,7 @@ public final class Router: ObservableObject {
 
     // MARK: - Convenience Methods
 
-    /// Navigate to person profile
-    public func showPersonProfile(_ person: Person) {
-        navigate(to: .personProfile(person.id))
-    }
+
 
     /// Navigate to team management
     public func showTeamManagement() {
@@ -115,5 +112,10 @@ public final class Router: ObservableObject {
     /// Navigate to settings
     public func showSettings() {
         navigate(to: .settings)
+    }
+    
+    /// Navigate to person profile
+    public func showPersonProfile(_ person: Person) {
+        navigate(to: .personProfile(person.id))
     }
 }

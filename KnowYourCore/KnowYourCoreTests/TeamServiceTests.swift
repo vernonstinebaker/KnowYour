@@ -32,7 +32,9 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
 
         let team: Team
-        if let existing = service.teams.first { team = existing } else {
+        if let existing = service.teams.first {
+            team = existing
+        } else {
             let created = Team(name: "Initial Team")
             _ = await service.addTeam(created)
             team = created
@@ -87,19 +89,30 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
 
         let team: Team
-        if let existing = service.teams.first { team = existing } else {
+        if let existing = service.teams.first {
+            team = existing
+        } else {
             let created = Team(name: "Initial Team")
             _ = await service.addTeam(created)
             team = created
-        let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
-                let personId = person.id
-                let modelContext = container.mainContext
-                modelContext.insert(person)
-                try await service.addPersonToTeam(personId: personId, teamId: team.id)
+        }
 
-                let updatedTeam = service.team(for: team.id)
-                #expect(service.getTeamMembers(teamId: team.id).contains(personId) == true)
-            }
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Engineer"
+        )
+
+        let personId = person.id
+        let modelContext = container.mainContext
+        modelContext.insert(person)
+
+        try service.addPersonToTeam(personId: personId, teamId: team.id)
+
+        let members = service.getTeamMembers(teamId: team.id)
+        #expect(members.contains(personId) == true)
     }
 
     @Test func testRemovePersonFromTeam() async throws {
@@ -107,21 +120,31 @@ struct TeamServiceTests {
         let service = TeamService(container: container)
 
         let team: Team
-        if let existing = service.teams.first { team = existing } else {
+        if let existing = service.teams.first {
+            team = existing
+        } else {
             let created = Team(name: "Initial Team")
             _ = await service.addTeam(created)
             team = created
         }
-        let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
+
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Engineer"
+        )
+
         let personId = person.id
         let modelContext = container.mainContext
         modelContext.insert(person)
-        try service.addPersonToTeam(personId: personId, teamId: team.id)
 
+        try service.addPersonToTeam(personId: personId, teamId: team.id)
         try service.removePersonFromTeam(personId: personId, teamId: team.id)
 
-        let updatedTeam = service.team(for: team.id)
-        #expect(service.getTeamMembers(teamId: team.id).contains(personId) == false)
+        let members = service.getTeamMembers(teamId: team.id)
+        #expect(members.contains(personId) == false)
     }
 
     @Test func testTeamsContainingPerson() async throws {
@@ -131,10 +154,18 @@ struct TeamServiceTests {
         let newTeam = Team(name: "Design")
         _ = await service.addTeam(newTeam)
 
-        let person = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
+        let person = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Engineer"
+        )
+
         let personId = person.id
         let modelContext = container.mainContext
         modelContext.insert(person)
+
         try service.addPersonToTeam(personId: personId, teamId: newTeam.id)
 
         let containing = service.teams(containing: personId)
@@ -181,7 +212,7 @@ struct TeamServiceTests {
     }
 
     @Test func testEditTeamColorChange() async throws {
-        let container = try TestModelContainerFactory.make()
+        let container = try TestModelContainer.make()
         let service = TeamService(container: container)
 
         let team = Team(name: "Color Test Team", color: .blue)
@@ -210,10 +241,9 @@ struct TeamServiceTests {
         team.name = "  Trimmed Name  "
         service.updateTeam(team)
 
-        // Note: The actual trimming happens in EditTeamView.saveChanges(), 
-        // but we're testing that the service properly handles the trimmed value
+        // Service saves exactly what it receives
         let updatedTeam = service.team(for: team.id)
-        #expect(updatedTeam?.name == "  Trimmed Name  ") // Service saves exactly what it receives
+        #expect(updatedTeam?.name == "  Trimmed Name  ")
     }
 
     @Test func testEditTeamPersistenceAfterReload() async throws {

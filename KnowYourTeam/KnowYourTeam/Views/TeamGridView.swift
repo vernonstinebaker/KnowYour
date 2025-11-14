@@ -23,7 +23,7 @@ struct TeamGridView: View {
     @Environment(\.colorSchemeContrast) private var colorSchemeContrast
 
     #if os(iOS)
-    // Used to align grid item width with PersonRowComponent card size
+    // Used to align grid item width with PersonView card size
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     #endif
 
@@ -356,7 +356,7 @@ struct TeamGridView: View {
                     spacing: gridSpacing
                 ) {
                      ForEach(filteredPeople) { person in
-                         PersonRowComponent(
+                         PersonView(
                                 person: person,
                                 style: .card(cardSize: cardSize),
                                 isSelected: selectedPeople.contains(person.id),

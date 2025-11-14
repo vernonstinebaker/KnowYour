@@ -195,34 +195,32 @@ public struct QuietHoursEngine: QuietHoursEvaluating {
         guard !enabledRanges.isEmpty else { return date }
 
         // If the requested time is not during quiet hours, deliver immediately
-        for range in enabledRanges {
-            if range.contains(hour: calendar.component(.hour, from: date), minute: calendar.component(.minute, from: date)) {
-                // Time is during quiet hours, find the next allowed time
-                let dayStart = calendar.startOfDay(for: date)
-                let currentMinutes = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
-                let startMinutes = range.startHour * 60 + range.startMinute
-                let endMinutes = range.endHour * 60 + range.endMinute
+        for range in enabledRanges where range.contains(hour: calendar.component(.hour, from: date), minute: calendar.component(.minute, from: date)) {
+            // Time is during quiet hours, find the next allowed time
+            let dayStart = calendar.startOfDay(for: date)
+            let currentMinutes = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
+            let startMinutes = range.startHour * 60 + range.startMinute
+            let endMinutes = range.endHour * 60 + range.endMinute
 
-                if startMinutes <= endMinutes {
-                    // Same day range
-                    let endOfQuietMinutes = endMinutes
-                    if currentMinutes < endOfQuietMinutes {
-                        // Move to end of quiet period today
-                        return calendar.date(byAdding: .minute, value: endOfQuietMinutes, to: dayStart) ?? date
-                    }
-                } else {
-                    // Cross-midnight range
-                    if currentMinutes >= startMinutes {
-                        // In late portion (after midnight crossing), move to end of early portion tomorrow
-                        let tomorrow = calendar.date(byAdding: .day, value: 1, to: dayStart)!
-                        return calendar.date(byAdding: .minute, value: endMinutes, to: tomorrow) ?? date
-                    } else if currentMinutes <= endMinutes {
-                        // In early portion, move to end of early portion today
-                        return calendar.date(byAdding: .minute, value: endMinutes, to: dayStart) ?? date
-                    }
+            if startMinutes <= endMinutes {
+                // Same day range
+                let endOfQuietMinutes = endMinutes
+                if currentMinutes < endOfQuietMinutes {
+                    // Move to end of quiet period today
+                    return calendar.date(byAdding: .minute, value: endOfQuietMinutes, to: dayStart) ?? date
                 }
-                // If we reach here, time is not in this range, continue checking
+            } else {
+                // Cross-midnight range
+                if currentMinutes >= startMinutes {
+                    // In late portion (after midnight crossing), move to end of early portion tomorrow
+                    let tomorrow = calendar.date(byAdding: .day, value: 1, to: dayStart)!
+                    return calendar.date(byAdding: .minute, value: endMinutes, to: tomorrow) ?? date
+                } else if currentMinutes <= endMinutes {
+                    // In early portion, move to end of early portion today
+                    return calendar.date(byAdding: .minute, value: endMinutes, to: dayStart) ?? date
+                }
             }
+            // If we reach here, time is not in this range, continue checking
         }
 
         // Time is not in any quiet hours range, deliver at requested time

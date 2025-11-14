@@ -6,7 +6,7 @@ import AppKit
 #endif
 import KnowYourCore
 
-// The local, problematic CameraView has been removed.
+
 
 /// View for adding a new team member
 struct AddPersonView: View {
@@ -24,7 +24,7 @@ struct AddPersonView: View {
     // Platform-specific UI state
 #if os(iOS)
     @State private var selectedPhotoItem: PhotosPickerItem?
-    // The local @State for showingCamera has been removed.
+
 #endif
 
     var isFormValid: Bool {
@@ -275,7 +275,7 @@ struct AddPersonView: View {
         }
     }
 
-    // The local handleCameraCapture function has been removed.
+
 #endif
 }
 

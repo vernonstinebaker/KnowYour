@@ -392,20 +392,18 @@ public class DataExportService {
                 // Create membership records with fallback dates for current team assignments
                 let fallbackDate = Date.distantPast // Use distant past for unknown start dates
                 for teamDTO in export.teams {
-                    for memberId in teamDTO.memberIds {
-                        // Only add if the person exists and isn't already a member
-                        if personService.people.contains(where: { $0.id == memberId }) {
-                            let existingMembers = teamService.getTeamMembers(teamId: teamDTO.id)
-                            if !existingMembers.contains(memberId) {
-                                let membership = TeamMembership(
-                                    personId: memberId,
-                                    teamId: teamDTO.id,
-                                    startDate: fallbackDate,
-                                    endDate: nil
-                                )
-                                teamService.context.insert(membership)
-                            }
-                        }
+                    let existingMembers = teamService.getTeamMembers(teamId: teamDTO.id)
+                    for memberId in teamDTO.memberIds where
+                        personService.people.contains(where: { $0.id == memberId }) &&
+                        !existingMembers.contains(memberId) {
+
+                        let membership = TeamMembership(
+                            personId: memberId,
+                            teamId: teamDTO.id,
+                            startDate: fallbackDate,
+                            endDate: nil
+                        )
+                        teamService.context.insert(membership)
                     }
                 }
             }

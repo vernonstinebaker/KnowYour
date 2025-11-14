@@ -27,9 +27,9 @@ struct ShareFlowIntegrationTests {
         _ = teamService.addTeam(team1)
         _ = teamService.addTeam(team2)
 
-        try! teamService.addPersonToTeam(personId: person1.id, teamId: team1.id)
-        try! teamService.addPersonToTeam(personId: person2.id, teamId: team1.id)
-        try! teamService.addPersonToTeam(personId: person3.id, teamId: team2.id)
+        try teamService.addPersonToTeam(personId: person1.id, teamId: team1.id)
+        try teamService.addPersonToTeam(personId: person2.id, teamId: team1.id)
+        try teamService.addPersonToTeam(personId: person3.id, teamId: team2.id)
 
         return (personService, teamService, settingsService, exportService)
     }

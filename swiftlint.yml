@@ -12,6 +12,8 @@ excluded:
   - vendor
 # Disable noisy style/size rules for now.
 # We'll re-enable selectively once the baseline is clean.
+analyzer_rules:
+  - unused_import
 disabled_rules:
   - line_length
   - identifier_name
@@ -26,10 +28,9 @@ disabled_rules:
   - trailing_whitespace
 # Opt-in rules that we DO care about at this stage
 opt_in_rules:
-  - unused_import
   - redundant_discardable_let
   - redundant_nil_coalescing
-  - redundant_optional_initialization
+  - implicit_optional_initialization
   - force_try
   - force_cast
 # Configure specific rules as warnings instead of errors

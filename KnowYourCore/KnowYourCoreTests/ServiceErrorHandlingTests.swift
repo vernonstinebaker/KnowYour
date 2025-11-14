@@ -111,11 +111,11 @@ struct ServiceErrorHandlingTests {
 
     @Test("DataExportService handles team not found error") @MainActor
     func testDataExportServiceTeamNotFound() async throws {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
-        let teamService = await TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
         let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
 
         // Try to export a non-existent team
@@ -132,15 +132,15 @@ struct ServiceErrorHandlingTests {
 
     @Test("DataExportService handles invalid JSON import") @MainActor
     func testDataExportServiceInvalidJSONImport() async throws {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let settingsService = SettingsService(persistenceService: persistence)
         let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
 
         // Try to import invalid JSON
-        let invalidJSON = "invalid json".data(using: .utf8)!
+        let invalidJSON = Data("invalid json".utf8)
 
         do {
             _ = try await service.importFromJSON(invalidJSON)
@@ -154,11 +154,11 @@ struct ServiceErrorHandlingTests {
 
     @Test("DataExportService handles temporary file creation failure") @MainActor
     func testDataExportServiceTemporaryFileFailure() async throws {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let settingsService = SettingsService(persistenceService: persistence)
         let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
 
         // Create export data
@@ -180,7 +180,7 @@ struct ServiceErrorHandlingTests {
         // Create a mock notification service that simulates denial
         // Note: In real scenarios, this would require mocking UNUserNotificationCenter
 
-        let service = await NotificationService()
+        let service = NotificationService()
 
         // Test that the error type exists and has proper description
         let error = NotificationError.notAuthorized
@@ -191,8 +191,8 @@ struct ServiceErrorHandlingTests {
     @Test("SwiftDataPersistenceService handles model context errors") @MainActor
     func testPersistenceServiceModelContextErrors() async throws {
         // Create a container with invalid configuration to test error handling
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
 
         // Test with invalid person data that might cause encoding issues
         let person = Person(
@@ -217,9 +217,9 @@ struct ServiceErrorHandlingTests {
 
     @Test("SettingsService handles persistence errors") @MainActor
     func testSettingsServicePersistenceErrors() async throws {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let service = await SettingsService(persistenceService: persistence)
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let service = SettingsService(persistenceService: persistence)
 
         // Test loading settings when none exist (should return defaults)
         await service.loadSettings()

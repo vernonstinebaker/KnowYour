@@ -17,8 +17,6 @@ public final class Person: Identifiable, Codable, Hashable {
      @Attribute public var currentTitle: String
      @Attribute public var onboardDate: Date
      @Attribute public var onboardTitle: String
-     // (titleHistory deprecated and fully removed in Implementation Note AA)
-     // (teamId deprecated - team membership now handled via TeamMembership model)
 
     // Personal information
     @Attribute public var birthday: Date?
@@ -95,9 +93,9 @@ public final class Person: Identifiable, Codable, Hashable {
 
                 lastModifiedDate: Date = Date(),
 
-                 isDeleted: Bool = false,
+                isDeleted: Bool = false,
 
-                 deletedDate: Date? = nil
+                deletedDate: Date? = nil
 
              ) {
 

@@ -10,9 +10,25 @@ final class TeamAnalyticsTests: XCTestCase {
     @MainActor
     override func setUp() {
         super.setUp()
-        let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self, TeamMembership.self] as! [any PersistentModel.Type])
+        let schema = Schema([
+            Person.self,
+            Team.self,
+            AppSettings.self,
+            Relationship.self,
+            Interest.self,
+            EmploymentCompany.self,
+            EmploymentRole.self,
+            TeamMembership.self
+        ] as [any PersistentModel.Type])
         let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-        container = try! ModelContainer(for: schema, configurations: [configuration])
+
+        do {
+            container = try ModelContainer(for: schema, configurations: [configuration])
+        } catch {
+            XCTFail("Failed to create in-memory ModelContainer for TeamAnalyticsTests: \(error)")
+            return
+        }
+
         teamService = TeamService(container: container)
     }
 

@@ -81,14 +81,13 @@ struct PersonSelectionView: View {
         ScrollView {
             LazyVStack(spacing: DesignTokens.Spacing.s) {
                 ForEach(filteredPeople) { person in
-                    PersonRowComponent(
+PersonView(
                         person: person,
                         style: .row,
                         isSelected: false,
                         showSelectionIndicator: false,
                         onTap: {
                             onPersonSelected(person)
-                            dismiss()
                         }
                     )
                 }

@@ -37,9 +37,9 @@ struct ProfileImageSelectorTests {
         let testData = Data([1, 2, 3, 4, 5])
 
         #if os(iOS)
-        let testImage = PlatformImage(systemName: "person.fill")!
+        let testImage = try #require(PlatformImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let testImage = PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil)!
+        let testImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
         #endif
 
         let result = ImageSelectionResult(imageData: testData, platformImage: testImage)
@@ -52,48 +52,46 @@ struct ProfileImageSelectorTests {
 
     @Test func testImageProcessingJPEGConversion() async throws {
         #if os(iOS)
-        let testImage = UIImage(systemName: "person.fill")!
+        let testImage = try #require(UIImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let testImage = NSImage(systemSymbolName: "person.fill", accessibilityDescription: nil)!
+        let testImage = try #require(NSImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
         #endif
 
         let jpegData = ImageProcessing.imageToJPEGData(testImage, compressionQuality: 0.8)
-        #expect(jpegData != nil)
-        #expect(!jpegData!.isEmpty)
+        let nonNilJPEG = try #require(jpegData)
+        #expect(!nonNilJPEG.isEmpty)
 
         // Verify we can recreate the image from the data
-        let recreatedImage = ImageProcessing.imageFromData(jpegData!)
+        let recreatedImage = ImageProcessing.imageFromData(nonNilJPEG)
         #expect(recreatedImage != nil)
     }
 
     @Test func testImageProcessingImageFromData() async throws {
         #if os(iOS)
-        let originalImage = PlatformImage(systemName: "person.fill")!
-        let imageData = originalImage.pngData()!
+        let originalImage = try #require(PlatformImage(systemName: "person.fill"))
+        let imageData = try #require(originalImage.pngData())
         #elseif os(macOS)
-        let originalImage = PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil)!
-        let imageData = originalImage.tiffRepresentation!
+        let originalImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
+        let imageData = try #require(originalImage.tiffRepresentation)
         #endif
 
         let recreatedImage = ImageProcessing.imageFromData(imageData)
-        #expect(recreatedImage != nil)
-        #expect(recreatedImage!.size.width > 0)
+        let nonNilImage = try #require(recreatedImage)
+        #expect(nonNilImage.size.width > 0)
     }
 
     @Test func testImageProcessingResizeImage() async throws {
         #if os(iOS)
-        let originalImage = PlatformImage(systemName: "person.fill")!
+        let originalImage = try #require(PlatformImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let originalImage = PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil)!
+        let originalImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
         #endif
 
         let maxSize: CGFloat = 50.0
-        let resizedImage = ImageProcessing.resizeImage(originalImage, maxSize: maxSize)
-
-        #expect(resizedImage != nil)
+        let resizedImage = try #require(ImageProcessing.resizeImage(originalImage, maxSize: maxSize))
 
         // Verify the resized image is within bounds
-        let size = resizedImage!.size
+        let size = resizedImage.size
         #expect(size.width <= maxSize || size.height <= maxSize)
 
         // If the original was smaller, it should not have been resized
@@ -105,18 +103,17 @@ struct ProfileImageSelectorTests {
 
     @Test func testImageProcessingResizeImageNoChangeNeeded() async throws {
         #if os(iOS)
-        let smallImage = PlatformImage(systemName: "person.fill")!
+        let smallImage = try #require(PlatformImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let smallImage = PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil)!
+        let smallImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
         #endif
 
         // Use a very large max size so no resizing occurs
         let maxSize: CGFloat = 1000.0
-        let resizedImage = ImageProcessing.resizeImage(smallImage, maxSize: maxSize)
+        let resizedImage = try #require(ImageProcessing.resizeImage(smallImage, maxSize: maxSize))
 
-        #expect(resizedImage != nil)
         // Should return the original image if no resizing needed
-        #expect(resizedImage!.size == smallImage.size)
+        #expect(resizedImage.size == smallImage.size)
     }
 
     // MARK: - MockProfileImageSelector Tests

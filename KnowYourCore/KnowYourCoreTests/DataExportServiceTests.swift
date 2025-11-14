@@ -6,18 +6,18 @@ import SwiftData
 @MainActor
 struct DataExportServiceTests {
     // Helper to build service graph with empty state
-    private func makeServices() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
-        let container = try await TestModelContainerFactory.make()
-        let persistence = await SwiftDataPersistenceService(container: container)
-        let personService = await PersonService(persistenceService: persistence)
+    private func makeServices() throws -> (PersonService, TeamService, SettingsService, DataExportService) {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
-        let settingsService = await SettingsService(persistenceService: persistence)
+        let settingsService = SettingsService(persistenceService: persistence)
         let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
         return (personService, teamService, settingsService, exportService)
     }
 
     @Test func testFullExportEmptyState() async throws {
-        let (personService, teamService, _, exportService) = try await makeServices()
+        let (personService, teamService, _, exportService) = try makeServices()
         #expect(personService.people.isEmpty)
         #expect(teamService.teams.isEmpty)
         let export = try await exportService.buildExport(options: .init(scope: .all))
@@ -30,17 +30,19 @@ struct DataExportServiceTests {
     }
 
     @Test func testFullExportWithPeopleAndTeams() async throws {
-        let (personService, teamService, _, exportService) = try await makeServices()
+        let (personService, teamService, _, exportService) = try makeServices()
         // Create people
         let p1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
         let p2 = PersonFactory.make(first: "Bob", last: "Yellow", title: "Designer")
         try await personService.savePerson(p1)
         try await personService.savePerson(p2)
-let team = TeamFactory.make(name: "Design", color: .blue)
-teamService.addTeam(t)
-        try teamService.addPersonToTeam(personId: p.id, teamId: t.id)
- 
+
+        let team = TeamFactory.make(name: "Design", color: .blue)
+        _ = teamService.addTeam(team)
+        try teamService.addPersonToTeam(personId: p1.id, teamId: team.id)
+
         // Ensure there are non-default settings to prove omission
+        let (_, _, settingsService, _) = try makeServices()
         try await settingsService.updateNotificationSettings(NotificationSettings(enabledCategories: [.birthdays], quietHoursRanges: []))
 
         let include = try await exportService.buildExport(options: .init(scope: .all, includeSettings: true))
@@ -58,7 +60,7 @@ teamService.addTeam(t)
     }
 
     @Test func testTeamMembershipHistoryPreservation() async throws {
-        let (personService, teamService, settings, exportService) = try await makeServices()
+        let (personService, teamService, _, exportService) = try makeServices()
 
         // Create test data with historical membership information
         let person = PersonFactory.make(first: "John", last: "Doe")
@@ -80,7 +82,11 @@ teamService.addTeam(t)
             try? teamService.context.save()
 
             // Also update team memberIds for compatibility
-            try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+            do {
+                try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+            } catch {
+                Issue.record("addPersonToTeam unexpectedly threw: \(error)")
+            }
             try? teamService.context.save()
         }
 
@@ -134,7 +140,7 @@ teamService.addTeam(t)
     }
 
     @Test func testLegacyExportImportWithFallbackDates() async throws {
-        let (personService, teamService, settings, exportService) = try await makeServices()
+        let (personService, teamService, settingsService, exportService) = try makeServices()
 
         // Create test data without team membership history (legacy style)
         let person = PersonFactoryHelper.createPerson(firstName: "Jane", lastName: "Smith")
@@ -145,7 +151,11 @@ teamService.addTeam(t)
 
         // Add person to team the old way (only memberIds, no membership history)
         await MainActor.run {
-            try! teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+            do {
+                try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
+            } catch {
+                Issue.record("addPersonToTeam unexpectedly threw: \(error)")
+            }
             try? teamService.context.save()
         }
 
@@ -153,7 +163,7 @@ teamService.addTeam(t)
         let legacyExport = TeamDataExport(
             people: [PersonDTO(model: person)],
             teams: [TeamDTO(model: team, memberIds: [person.id])],
-            settings: AppSettingsDTO(model: settings.settings)
+            settings: AppSettingsDTO(model: settingsService.settings)
         )
 
         // Clear all data

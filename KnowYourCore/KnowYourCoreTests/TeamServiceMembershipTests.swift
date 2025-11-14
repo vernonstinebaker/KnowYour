@@ -10,14 +10,25 @@ class TeamServiceMembershipTests: XCTestCase {
     @MainActor
     override func setUpWithError() throws {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
-        container = try! ModelContainer(for: Team.self, Person.self, TeamMembership.self, configurations: config)
+        container = try ModelContainer(
+            for: Team.self,
+            Person.self,
+            TeamMembership.self,
+            configurations: config
+        )
         teamService = TeamService(container: container)
     }
 
     @MainActor
     func testRemovePersonFromTeam_ClosesMembership() throws {
         // 1. Create a person and a team
-        let person = Person(firstName: "Test", lastName: "User", currentTitle: "Tester", onboardDate: Date(), onboardTitle: "Tester")
+        let person = Person(
+            firstName: "Test",
+            lastName: "User",
+            currentTitle: "Tester",
+            onboardDate: Date(),
+            onboardTitle: "Tester"
+        )
         let team = Team(name: "Test Team")
 
         container.mainContext.insert(person)
