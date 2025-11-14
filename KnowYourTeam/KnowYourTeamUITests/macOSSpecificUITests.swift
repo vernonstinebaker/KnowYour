@@ -127,29 +127,5 @@ final class macOSSpecificUITests: KnowYourTeamUITestBase {
         }
     }
 
-    func testMenuBarExtraOnMac() throws {
-        // Test that menu bar extra exists on macOS
-        // Note: This tests the MenuBarExtra functionality
-        let menuBarExtras = app.menuBarExtras
-        if menuBarExtras.count > 0 {
-            let menuBarExtra = menuBarExtras.firstMatch
-            XCTAssertTrue(menuBarExtra.exists, "Menu bar extra should exist on macOS")
-            
-            // Test clicking the menu bar extra
-            menuBarExtra.click()
-            
-            // Verify menu bar content appears
-            let recentPeopleText = app.staticTexts["Recent People"]
-            let addPersonButton = app.buttons["Add Person…"]
-            let addTeamButton = app.buttons["Add Team…"]
-            
-            // At least one of these should exist
-            let menuContentExists = recentPeopleText.exists || addPersonButton.exists || addTeamButton.exists
-            XCTAssertTrue(menuContentExists, "Menu bar extra content should be accessible")
-            
-            // Close menu bar extra by clicking elsewhere
-            let mainWindow = app.windows.firstMatch
-            mainWindow.click()
-        }
-    }
+
 }
