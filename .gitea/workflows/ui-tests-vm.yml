@@ -104,8 +104,7 @@ jobs:
             
             # Extract coverage percentages using jq if available, otherwise use basic text parsing
             if command -v jq >/dev/null 2>&1; then
-              COVERAGE_DATA=$(cat "$ARTIFACTS_DIR/final-code-coverage.json" | jq -r '.targets[]? | select(.name) | "| \(.name) | \(.lineCoverage? // "N/A")% | \(.functionalCoverage? // "N/A")% |"')
-              echo "$COVERAGE_DATA" >> "$GITHUB_STEP_SUMMARY"
+              cat "$ARTIFACTS_DIR/final-code-coverage.json" | jq -r '.targets[]? | select(.name) | "| \(.name) | \(.lineCoverage? // "N/A")% | \(.functionalCoverage? // "N/A")% |"' >> "$GITHUB_STEP_SUMMARY"
             else
               echo "| KnowYourCore | See detailed report | See detailed report |" >> "$GITHUB_STEP_SUMMARY"
               echo "| KnowYourTeam | See detailed report | See detailed report |" >> "$GITHUB_STEP_SUMMARY"
