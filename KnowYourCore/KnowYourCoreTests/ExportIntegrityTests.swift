@@ -9,7 +9,7 @@ struct ExportIntegrityTests {
             PersonDTO(id: UUID(), firstName: "John", lastName: "Smith", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Manager")
         ]
         let teams = [
-            TeamDTO(id: UUID(), name: "Engineering", colorName: "blue")
+            TeamDTO(id: UUID(), name: "Engineering", color: .blue)
         ]
 
         let export = TeamDataExport(people: people, teams: teams)
@@ -25,7 +25,7 @@ struct ExportIntegrityTests {
             PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
         ]
         let teams = [
-            TeamDTO(id: UUID(), name: "Engineering", colorName: "blue")
+            TeamDTO(id: UUID(), name: "Engineering", color: .blue)
         ]
 
         let export = TeamDataExport(people: people, teams: teams)
