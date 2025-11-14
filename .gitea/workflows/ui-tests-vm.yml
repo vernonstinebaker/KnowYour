@@ -63,10 +63,6 @@ jobs:
           echo "--- Generating code coverage report ---"
           xcrun xccov view --report --json "$ARTIFACTS_DIR/DerivedData/Logs/Test/*.xcresult" > "$ARTIFACTS_DIR/code-coverage.json" || echo "Code coverage JSON generation failed"
           
-          echo "--- Generating code coverage HTML report ---"
-          # Note: xccov doesn't support HTML output directly, using JSON format
-          xcrun xccov view --report --json "$ARTIFACTS_DIR/DerivedData/Logs/Test/*.xcresult" > "$ARTIFACTS_DIR/coverage-report.json" || echo "Code coverage JSON generation failed"
-          
           echo "--- Running KnowYourTeam UI tests with code coverage ---"
           # Clean up any existing xcresult files to prevent xcodebuild conflicts
           rm -rf "$ARTIFACTS_DIR"/*test-results*.xcresult" 2>/dev/null || true
@@ -87,9 +83,7 @@ jobs:
           echo "--- Generating UI test code coverage report ---"
           xcrun xccov view --report --json "$ARTIFACTS_DIR/UIDerivedData/Logs/Test/*.xcresult" > "$ARTIFACTS_DIR/ui-code-coverage.json" || echo "UI test code coverage JSON generation failed"
           
-          echo "--- Generating UI test code coverage HTML report ---"
-          # Note: xccov doesn't support HTML output directly, using JSON format
-          xcrun xccov view --report --json "$ARTIFACTS_DIR/UIDerivedData/Logs/Test/*.xcresult" > "$ARTIFACTS_DIR/ui-coverage-report.json" || echo "UI test code coverage JSON generation failed"
+
           
           echo "--- Merging code coverage reports ---"
           # Ensure merged coverage file does not exist
@@ -106,7 +100,7 @@ jobs:
           if [ -f "$ARTIFACTS_DIR/final-code-coverage.json" ]; then
             echo "## Code Coverage Summary" >> "$GITHUB_STEP_SUMMARY"
             echo "| Target | Line Coverage | Functions Coverage |" >> "$GITHUB_STEP_SUMMARY"
-            echo "|--------|--------------|------------------|" >> "$GITHUB_STEP_SUMMARY
+            echo "|--------|--------------|------------------|" >> "$GITHUB_STEP_SUMMARY"
             
             # Extract coverage percentages using jq if available, otherwise use basic text parsing
             if command -v jq >/dev/null 2>&1; then
