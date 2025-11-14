@@ -7,34 +7,20 @@ public struct TeamDTO: Codable, Identifiable, Sendable {
     public let id: UUID
     public let name: String
     public let teamDescription: String
-    public let color: TeamColor
+    public let colorName: String
     public let memberIds: [UUID]
-
-    private enum CodingKeys: String, CodingKey {
-        case id, name, teamDescription, memberIds
-        case color
-    }
-
-    public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        id = try container.decode(UUID.self, forKey: .id)
-        name = try container.decode(String.self, forKey: .name)
-        teamDescription = try container.decodeIfPresent(String.self, forKey: .teamDescription) ?? ""
-        color = try container.decode(TeamColor.self, forKey: .color)
-        memberIds = try container.decodeIfPresent([UUID].self, forKey: .memberIds) ?? []
-    }
 
     public init(
         id: UUID = UUID(),
         name: String,
         teamDescription: String = "",
-        color: TeamColor,
+        colorName: String,
         memberIds: [UUID] = []
     ) {
         self.id = id
         self.name = name
         self.teamDescription = teamDescription
-        self.color = color
+        self.colorName = colorName
         self.memberIds = memberIds
     }
 
@@ -42,7 +28,7 @@ public struct TeamDTO: Codable, Identifiable, Sendable {
         self.id = model.id
         self.name = model.name
         self.teamDescription = model.teamDescription ?? ""
-        self.color = model.color
+        self.colorName = model.color.rawValue
         self.memberIds = memberIds
     }
 
@@ -50,7 +36,7 @@ public struct TeamDTO: Codable, Identifiable, Sendable {
         let team = Team(
             name: name,
             teamDescription: teamDescription,
-            color: color
+            color: TeamColor(rawValue: colorName) ?? .blue
         )
         team.id = id
         return team
