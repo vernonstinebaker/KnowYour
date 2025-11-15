@@ -48,7 +48,7 @@ public class ReminderService: ObservableObject {
                     let personReminders = try calculateReminders(for: person)
                     reminders.append(contentsOf: personReminders)
                 } catch {
-                    let errorMsg = "Failed to calculate reminders for \(person.displayName): \(error.localizedDescription)"
+                    let errorMsg = "Failed to calculate reminders for \(person.fullName): \(error.localizedDescription)"
                     processingErrors.append(errorMsg)
                     print("ReminderService: \(errorMsg)")
                 }
@@ -98,11 +98,11 @@ public class ReminderService: ObservableObject {
                 let reminder = Reminder(
                     id: "birthday-\(person.id.uuidString)",
                     personId: person.id,
-                    personName: person.displayName,
+                    personName: person.fullName,
                     type: .birthday,
                     date: reminderDate,
                     title: "Birthday Reminder",
-                    body: "\(person.displayName)'s birthday is in \(reminderDays) day\(reminderDays == 1 ? "" : "s")"
+                    body: "\(person.fullName)'s birthday is in \(reminderDays) day\(reminderDays == 1 ? "" : "s")"
                 )
                 reminders.append(reminder)
             }
@@ -118,11 +118,11 @@ public class ReminderService: ObservableObject {
                 let reminder = Reminder(
                     id: "anniversary-\(person.id.uuidString)",
                     personId: person.id,
-                    personName: person.displayName,
+                    personName: person.fullName,
                     type: .workAnniversary,
                     date: reminderDate,
                     title: "Work Anniversary Reminder",
-                    body: "\(person.displayName)'s work anniversary (\(years) year\(years == 1 ? "" : "s")) is in \(reminderDays) day\(reminderDays == 1 ? "" : "s")"
+                    body: "\(person.fullName)'s work anniversary (\(years) year\(years == 1 ? "" : "s")) is in \(reminderDays) day\(reminderDays == 1 ? "" : "s")"
                 )
                 reminders.append(reminder)
             }
@@ -138,11 +138,11 @@ public class ReminderService: ObservableObject {
                     let reminder = Reminder(
                         id: "activity-\(activity.id.uuidString)",
                         personId: person.id,
-                        personName: person.displayName,
+                        personName: person.fullName,
                         type: .customEvent,
                         date: reminderDate,
                         title: "Upcoming Event",
-                        body: "\(activity.notes ?? "Event") for \(person.displayName) in \(reminderDays) day\(reminderDays == 1 ? "" : "s")"
+                        body: "\(activity.notes ?? "Event") for \(person.fullName) in \(reminderDays) day\(reminderDays == 1 ? "" : "s")"
                     )
                     reminders.append(reminder)
                 }
