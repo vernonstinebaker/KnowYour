@@ -6,28 +6,29 @@ import UserNotifications
 @MainActor
 struct ReminderServiceTests {
 
-    var personService: PersonService!
-    var settingsService: SettingsService!
-    var reminderService: ReminderService!
-    var persistenceService: InMemoryPersistenceService!
-
-    init() async throws {
-        persistenceService = InMemoryPersistenceService()
-        personService = PersonService(persistenceService: persistenceService)
-        settingsService = SettingsService(persistenceService: persistenceService)
-        reminderService = ReminderService(
+    @Test func testInitialState() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
             notificationService: NotificationService(),
             personService: personService,
             settingsService: settingsService,
             quietHoursEngine: QuietHoursEngine()
         )
-    }
-
-    @Test func testInitialState() {
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
     @Test func testRefreshRemindersWithDisabledNotifications() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Disable notifications
         try await settingsService.toggleNotificationsEnabled(false)
 
@@ -51,6 +52,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testRefreshRemindersWithEnabledNotifications() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Ensure notifications are enabled
         try await settingsService.toggleNotificationsEnabled(true)
         try await settingsService.updateReminderDays(for: .birthdays, days: 7)
@@ -79,6 +89,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testBirthdayReminderCalculation() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Test birthday reminder calculation through public interface
         let birthday = Calendar.current.date(byAdding: .day, value: 3, to: Date())!
         let person = Person(
@@ -106,6 +125,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testWorkAnniversaryReminderCalculation() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Test work anniversary reminder calculation through public interface
         let onboardDate = Calendar.current.date(byAdding: .year, value: -2, to: Date())!
         let person = Person(
@@ -131,6 +159,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testCustomEventReminderCalculation() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Test custom event reminder calculation through public interface
         let eventDate = Calendar.current.date(byAdding: .day, value: 5, to: Date())!
         let activity = Activity(
@@ -163,6 +200,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testDisabledCategory() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Disable birthday reminders
         try await settingsService.toggleNotificationCategory(.birthdays, isEnabled: false)
 
@@ -186,6 +232,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testPerPersonOverride() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Set per-person override to disable reminders
         let personId = UUID()
         var overrides = settingsService.settings.notificationSettings.perPersonOverrides
@@ -215,6 +270,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testQuietHoursRespectsEnabledRanges() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Enable notifications
         try await settingsService.toggleNotificationsEnabled(true)
         try await settingsService.updateReminderDays(for: .birthdays, days: 1)
@@ -240,6 +304,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testQuietHoursRangeDisabled() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Disable all quiet hours ranges
         var updatedSettings = settingsService.settings.notificationSettings
         updatedSettings.quietHoursRanges = updatedSettings.quietHoursRanges.map { range in
@@ -271,6 +344,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testQuietHoursCustomRange() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Set custom quiet hours range (e.g., lunch time)
         let customRange = QuietHoursRange(
             startHour: 12,
@@ -305,6 +387,15 @@ struct ReminderServiceTests {
     }
 
     @Test func testQuietHoursMidnightCrossing() async throws {
+        let persistenceService = InMemoryPersistenceService()
+        let personService = PersonService(persistenceService: persistenceService)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let reminderService = ReminderService(
+            notificationService: NotificationService(),
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: QuietHoursEngine()
+        )
         // Test midnight-crossing range specifically
         let midnightRange = QuietHoursRange(
             startHour: 23,
