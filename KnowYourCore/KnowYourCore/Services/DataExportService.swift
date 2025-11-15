@@ -53,24 +53,26 @@ public class DataExportService {
 
     /// Creates a temporary file for sharing with improved error handling
     public func createTemporaryFile(data: Data, fileName: String) throws -> URL {
+        // Validate fileName
+        guard !fileName.isEmpty else {
+            throw DataExportError.temporaryFileCreationFailed
+        }
+        
         let tempDir = FileManager.default.temporaryDirectory
         let fileURL = tempDir.appendingPathComponent(fileName)
 
-        // Ensure the temporary directory exists
-        if !FileManager.default.fileExists(atPath: tempDir.path) {
-            try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true, attributes: nil)
-        }
-
-        // Remove existing file if it exists
-        if FileManager.default.fileExists(atPath: fileURL.path) {
-            try FileManager.default.removeItem(at: fileURL)
-        }
-
-        // Write the data with error context
         do {
+            if !FileManager.default.fileExists(atPath: tempDir.path) {
+                try FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true, attributes: nil)
+            }
+
+            if FileManager.default.fileExists(atPath: fileURL.path) {
+                try FileManager.default.removeItem(at: fileURL)
+            }
+
             try data.write(to: fileURL, options: [.atomic])
         } catch {
-            throw DataExportError.exportFailed("Failed to write temporary file: \(error.localizedDescription)")
+            throw DataExportError.temporaryFileCreationFailed
         }
 
         return fileURL
@@ -273,9 +275,9 @@ public class DataExportService {
             try await teamService.saveTeam(team)
         }
 
-        // Associate people with teams
-        if export.teamMemberships.isEmpty {
-            // Legacy fallback: create memberships from team memberIds
+        // Associate people with teams - only if we have modern membership history
+        if !export.teamMemberships.isEmpty {
+            // Modern approach: use teamService.addPersonToTeam for each member
             for teamDTO in export.teams {
                 let team = teams.first { $0.id == teamDTO.id }
                 let members = people.filter { teamDTO.memberIds.contains($0.id) }

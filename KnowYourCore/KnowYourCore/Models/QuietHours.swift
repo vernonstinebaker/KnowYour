@@ -60,11 +60,11 @@ public struct QuietHoursRange: Sendable, Identifiable {
         let endMinutes = endHour * 60 + endMinute
 
         if startMinutes <= endMinutes {
-            // Same day range
-            return currentMinutes >= startMinutes && currentMinutes <= endMinutes
+            // Same day range (end exclusive)
+            return currentMinutes >= startMinutes && currentMinutes < endMinutes
         } else {
-            // Range crosses midnight
-            return currentMinutes >= startMinutes || currentMinutes <= endMinutes
+            // Range crosses midnight (end exclusive)
+            return currentMinutes >= startMinutes || currentMinutes < endMinutes
         }
     }
 }

@@ -90,6 +90,7 @@ public class PersonService: PersonManaging, ObservableObject {
 
             // Remove from local people array (since we filter out deleted)
             people.removeAll { $0.id == id }
+            NotificationCenter.default.post(name: .personDeleted, object: nil, userInfo: ["personId": id])
             isLoading = false
         } catch {
             self.error = error
@@ -270,4 +271,8 @@ public enum PersonServiceError: LocalizedError {
             return "Invalid person data"
         }
     }
+}
+
+extension Notification.Name {
+    static let personDeleted = Notification.Name("plus.agility.knowyourteam.personDeleted")
 }

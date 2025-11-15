@@ -23,12 +23,12 @@ public class SampleDataProvider {
     public static func createSamplePeople() -> [Person] {
         let sampleData: [(String, String, String, String, Int)] = [
             // Engineering Team
-            ("Sarah", "Chen", "Senior Software Engineer", "Software Engineer", 8),
-            ("Michael", "Rodriguez", "DevOps Manager", "DevOps Engineer", 12),
-            ("Emily", "Johnson", "Full Stack Developer", "Junior Developer", 3),
-            ("David", "Kim", "Principal Engineer", "Senior Engineer", 15),
-            ("Rachel", "Thompson", "Frontend Developer", "Developer", 5),
-            ("James", "Wilson", "Backend Developer", "Developer", 6),
+            ("Sarah", "Chen", "Senior Software Engineer", "Software Engineer", 3),
+            ("Michael", "Rodriguez", "DevOps Manager", "DevOps Engineer", 15),
+            ("Emily", "Johnson", "Full Stack Developer", "Junior Developer", 27),
+            ("David", "Kim", "Principal Engineer", "Senior Engineer", 39),
+            ("Rachel", "Thompson", "Frontend Developer", "Developer", 51),
+            ("James", "Wilson", "Backend Developer", "Developer", 63),
 
             // Product Team
             ("Lisa", "Anderson", "Senior Product Manager", "Product Manager", 7),
@@ -146,14 +146,27 @@ public class SampleDataProvider {
     /// Saves sample data export to file
     public static func saveSampleDataToFile(filePath: String, prettyPrinted: Bool = true) throws {
         let jsonData = try exportSampleDataAsJSON(prettyPrinted: prettyPrinted)
-        try jsonData.write(to: URL(fileURLWithPath: filePath))
+        let fileURL = URL(fileURLWithPath: filePath)
+        let directoryURL = fileURL.deletingLastPathComponent()
+        
+        // Create directory if it doesn't exist, ignore if it already exists
+        try FileManager.default.createDirectory(at: directoryURL, withIntermediateDirectories: true, attributes: nil)
+        
+        // Remove existing file if it exists
+        if FileManager.default.fileExists(atPath: fileURL.path) {
+            try FileManager.default.removeItem(at: fileURL)
+        }
+        
+        try jsonData.write(to: fileURL)
     }
 
     #if os(iOS)
     /// Creates a gray square placeholder image with head icon for a person
     public static func createProfilePlaceholder(for person: Person) -> Data? {
         let size = CGSize(width: 120, height: 120)
-        let renderer = UIGraphicsImageRenderer(size: size)
+        let rendererFormat = UIGraphicsImageRendererFormat()
+        rendererFormat.scale = 1
+        let renderer = UIGraphicsImageRenderer(size: size, format: rendererFormat)
 
         let image = renderer.image { context in
             // Draw gray square background

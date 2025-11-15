@@ -35,6 +35,7 @@ public final class TeamMembership: Identifiable {
 
     /// Close the membership record (set end date)
     public func closeMembership() {
+        guard endDate == nil else { return }
         self.endDate = Date()
     }
 }

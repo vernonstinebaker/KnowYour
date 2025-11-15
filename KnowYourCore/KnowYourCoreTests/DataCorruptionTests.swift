@@ -241,7 +241,7 @@ struct DataCorruptionTests {
                     "id": "\(teamId.uuidString)",
                     "name": "Test Team",
                     "description": null,
-                    "color": "blue",
+                    "colorName": "blue",
                     "createdDate": "2024-01-01T00:00:00Z",
                     "isDeleted": false,
                     "deletedDate": null,

@@ -54,7 +54,15 @@ extension TeamDTO {
         self.id = try container.decode(UUID.self, forKey: .id)
         self.name = try container.decode(String.self, forKey: .name)
         self.teamDescription = try container.decodeIfPresent(String.self, forKey: .teamDescription) ?? ""
-        self.colorName = try container.decode(String.self, forKey: .colorName)
+        let decodedColorName = try container.decode(String.self, forKey: .colorName)
+        guard TeamColor(rawValue: decodedColorName) != nil else {
+            throw DecodingError.dataCorruptedError(
+                forKey: .colorName,
+                in: container,
+                debugDescription: "Invalid team color name \(decodedColorName)"
+            )
+        }
+        self.colorName = decodedColorName
         self.memberIds = try container.decodeIfPresent([UUID].self, forKey: .memberIds) ?? []
     }
 }

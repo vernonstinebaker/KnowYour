@@ -913,7 +913,7 @@ public struct DiscardChangesDialog: View {
 
     // MARK: - Change Detection Logic
 
-    private var hasBasicInfoChanges: Bool {
+    internal var hasBasicInfoChanges: Bool {
         session.firstName != originalPerson.firstName ||
         session.middleName != (originalPerson.middleName ?? "") ||
         session.lastName != originalPerson.lastName ||
@@ -927,7 +927,7 @@ public struct DiscardChangesDialog: View {
         session.profileImageData != originalPerson.profileImageData
     }
 
-    private var basicInfoChanges: [String] {
+    internal var basicInfoChanges: [String] {
         var changes: [String] = []
         if session.firstName != originalPerson.firstName { changes.append("First name changed") }
         if session.middleName != (originalPerson.middleName ?? "") { changes.append("Middle name changed") }

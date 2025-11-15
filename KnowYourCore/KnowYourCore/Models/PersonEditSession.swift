@@ -575,15 +575,10 @@ public struct PersonEditSession: Hashable, Sendable {
         }
 
         let cal = Calendar.current
-        func hasTime(_ date: Date) -> Bool {
-            let comps = cal.dateComponents([.hour, .minute, .second], from: date)
-            return (comps.hour ?? 0) != 0 || (comps.minute ?? 0) != 0 || (comps.second ?? 0) != 0
-        }
 
-        // Build lookup of original activity time presence (either start or end has non-midnight components)
-        var originalActivityTime: [UUID: Bool] = [:]
-        for a in person.activities {
-            originalActivityTime[a.id] = hasTime(a.startDate) || (a.endDate.map(hasTime) ?? false)
+        var shouldIgnoreTime: [UUID: Bool] = [:]
+        for draft in activityDrafts where !draft.isDeleted {
+            shouldIgnoreTime[draft.id] = !draft.includesTime
         }
 
         func activityKey(
@@ -591,36 +586,32 @@ public struct PersonEditSession: Hashable, Sendable {
             start: Date,
             end: Date?,
             notes: String,
-            originalHadTime: Bool
+            normalizeDates: Bool
         ) -> String {
-            let cal = Calendar.current
             let s: TimeInterval
             let e: TimeInterval
             
-            if originalHadTime {
-                // When original had time, normalize to midnight for comparison
-                // This matches what disableTimeComponents() does
+            if normalizeDates {
                 s = cal.startOfDay(for: start).timeIntervalSince1970
                 e = end.map { cal.startOfDay(for: $0).timeIntervalSince1970 } ?? -1
             } else {
-                // When original didn't have time, compare exact timestamps
                 s = start.timeIntervalSince1970
                 e = end?.timeIntervalSince1970 ?? -1
             }
             
-            return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
+            return "a:\(id.uuidString)|mode:\(normalizeDates ? "date" : "full")|s:\(s)|e:\(e)|n:\(notes)"
         }
 
         let modelActivitySet = person.activities
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { act in
-                let hadTime = originalActivityTime[act.id] ?? false
+                let normalize = shouldIgnoreTime[act.id] ?? false
                 return activityKey(
                     id: act.id,
                     start: act.startDate,
                     end: act.endDate,
                     notes: act.notes ?? "",
-                    originalHadTime: hadTime
+                    normalizeDates: normalize
                 )
             }
 
@@ -628,13 +619,13 @@ public struct PersonEditSession: Hashable, Sendable {
             .filter { !$0.isDeleted }
             .sorted { $0.id.uuidString < $1.id.uuidString }
             .map { draft in
-                let hadTime = originalActivityTime[draft.id] ?? false
+                let normalize = shouldIgnoreTime[draft.id] ?? false
                 return activityKey(
                     id: draft.id,
                     start: draft.startDate,
                     end: draft.endDate,
                     notes: draft.notes,
-                    originalHadTime: hadTime
+                    normalizeDates: normalize
                 )
             }
 

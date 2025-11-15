@@ -15,6 +15,7 @@ public class TeamService: ObservableObject {
     public let context: ModelContext
     private let isInMemory: Bool
     private let logger = Logger(subsystem: "plus.agility.knowyourteam", category: "TeamService")
+    private var personDeletionObserver: NSObjectProtocol?
 
     public init(container: ModelContainer) {
         self.container = container
@@ -23,6 +24,7 @@ public class TeamService: ObservableObject {
 
         // Load initial data if needed
         loadInitialDataIfNeeded()
+        setupObservers()
     }
 
     // MARK: - Team Management
@@ -144,31 +146,40 @@ public class TeamService: ObservableObject {
             throw TeamServiceError.teamNotFound(teamId)
         }
 
-        // ... (guards and checks) ...
+        guard (try? context.fetch(FetchDescriptor<Person>(predicate: #Predicate { $0.id == personId && $0.isDeleted == false })).first) != nil else {
+            throw TeamServiceError.personNotFound(personId)
+        }
 
-        // Create new membership record
+        let activeMembershipFetch = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.personId == personId && membership.teamId == teamId && membership.endDate == nil
+            }
+        )
+        if (try? context.fetch(activeMembershipFetch).first) != nil {
+            return // Already a member, no new history record needed
+        }
+
         let membership = TeamMembership(
             personId: personId,
             teamId: teamId,
             startDate: Date(),
-            team: team // Set the inverse relationship
+            team: team
         )
-                    context.insert(membership)
+        context.insert(membership)
 
-                    team.updateModifiedDate()
+        team.updateModifiedDate()
 
-                    do {
-                        try context.save() // Explicitly save the context
-                    } catch {
-                        logger.error("Error saving new team membership: \(error)")
-                        throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
-                    }
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error saving new team membership: \(error)")
+            throw TeamServiceError.membershipSaveFailed(error.localizedDescription)
+        }
 
-        // Re-fetch the team to ensure its relationships are fully updated from the context
         team = try context.fetch(FetchDescriptor<Team>(predicate: #Predicate { $0.id == teamId })).first!
 
-        loadTeams() // Refresh published teams so UI updates member list
-        membershipLastChanged = Date() // Notify observers of membership change
+        loadTeams()
+        membershipLastChanged = Date()
     }
 
     /// Remove a person from a team and close membership record.
@@ -247,6 +258,38 @@ public class TeamService: ObservableObject {
             logger.error("Error saving membership closures for team deletion: \(error)")
         }
         membershipLastChanged = Date() // Notify observers of membership change
+    }
+
+    /// Remove all membership records for a team (used when hard deleting)
+    private func removeAllMemberships(forTeamId teamId: UUID) {
+        let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.teamId == teamId
+            }
+        )
+        let memberships = (try? context.fetch(membershipFetchDescriptor)) ?? []
+        for membership in memberships {
+            context.delete(membership)
+        }
+    }
+
+    /// Remove all membership records for a deleted person
+    private func removeAllMemberships(forPersonId personId: UUID) {
+        let membershipFetchDescriptor = FetchDescriptor<TeamMembership>(
+            predicate: #Predicate<TeamMembership> { membership in
+                membership.personId == personId
+            }
+        )
+        let memberships = (try? context.fetch(membershipFetchDescriptor)) ?? []
+        for membership in memberships {
+            context.delete(membership)
+        }
+        do {
+            try saveChanges()
+        } catch {
+            logger.error("Error removing memberships for deleted person: \(error)")
+        }
+        membershipLastChanged = Date()
     }
 
     /// Reopen all membership records for a team when team is restored
@@ -361,7 +404,15 @@ public class TeamService: ObservableObject {
             }
         )
         let memberships = (try? context.fetch(fetchDescriptor)) ?? []
-        return memberships.map { $0.personId }
+        var memberIds: [UUID] = []
+        for membership in memberships {
+            let personId = membership.personId
+            if let person = try? context.fetch(FetchDescriptor<Person>(predicate: #Predicate { $0.id == personId })).first,
+               !person.isDeleted {
+                memberIds.append(personId)
+            }
+        }
+        return memberIds
     }
 
     /// Get all teams containing a specific person
@@ -424,9 +475,27 @@ public class TeamService: ObservableObject {
 
     // MARK: - Persistence
 
+    private func setupObservers() {
+        personDeletionObserver = NotificationCenter.default.addObserver(forName: .personDeleted, object: nil, queue: OperationQueue.main) { [weak self] notification in
+            guard let personId = notification.userInfo?["personId"] as? UUID else { return }
+            self?.handlePersonDeletion(personId: personId)
+        }
+    }
+
+    private func handlePersonDeletion(personId: UUID) {
+        removeAllMemberships(forPersonId: personId)
+        loadTeams()
+    }
+
     private func saveChanges() throws {
         // Always save changes, even for in-memory containers (needed for tests)
         try context.save()
+    }
+
+    deinit {
+        if let observer = personDeletionObserver {
+            NotificationCenter.default.removeObserver(observer)
+        }
     }
 
     public func loadTeams() {

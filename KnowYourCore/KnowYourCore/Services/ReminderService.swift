@@ -112,9 +112,9 @@ public class ReminderService: ObservableObject {
         if settings.enabledCategories.contains(.workAnniversaries) {
             let reminderDays = personOverride?.customReminderDays ??
                                settings.reminderDaysInAdvance[.workAnniversaries] ?? 3
+            let years = Calendar.current.dateComponents([.year], from: person.onboardDate, to: Date()).year ?? 0
 
-            if let reminderDate = calculateReminderDate(for: person.onboardDate, daysInAdvance: reminderDays) {
-                let years = Calendar.current.dateComponents([.year], from: person.onboardDate, to: Date()).year ?? 0
+            if years >= 1, let reminderDate = calculateReminderDate(for: person.onboardDate, daysInAdvance: reminderDays) {
                 let reminder = Reminder(
                     id: "anniversary-\(person.id.uuidString)",
                     personId: person.id,
