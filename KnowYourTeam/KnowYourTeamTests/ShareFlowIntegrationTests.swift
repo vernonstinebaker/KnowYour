@@ -167,10 +167,10 @@ struct ShareFlowIntegrationTests {
         // Import with replace to test settings restoration
         try await exportService.importAndApplyData(importedExport, mergeStrategy: .replace)
 
-        // Verify settings exist after import (DTO excludes notification settings; defaults applied)
+        // Verify settings exist after import (settings should be preserved)
         let restoredSettings = settingsService.settings
         #expect(restoredSettings.notificationSettings.isEnabled == true)
-        #expect(restoredSettings.notificationSettings.reminderDaysInAdvance[.birthdays] == 1)
+        #expect(restoredSettings.notificationSettings.reminderDaysInAdvance[.birthdays] == 14) // Exported value preserved
     }
 
     @Test func testImportErrorHandling() async throws {

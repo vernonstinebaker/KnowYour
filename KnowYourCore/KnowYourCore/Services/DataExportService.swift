@@ -275,9 +275,9 @@ public class DataExportService {
             try await teamService.saveTeam(team)
         }
 
-        // Associate people with teams - only if we have modern membership history
-        if !export.teamMemberships.isEmpty {
-            // Modern approach: use teamService.addPersonToTeam for each member
+        // Associate people with teams - only if we have NO modern membership history (legacy approach)
+        if export.teamMemberships.isEmpty {
+            // Legacy approach: use teamService.addPersonToTeam for each member
             for teamDTO in export.teams {
                 let team = teams.first { $0.id == teamDTO.id }
                 let members = people.filter { teamDTO.memberIds.contains($0.id) }
