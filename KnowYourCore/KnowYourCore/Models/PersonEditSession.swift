@@ -593,15 +593,22 @@ public struct PersonEditSession: Hashable, Sendable {
             notes: String,
             originalHadTime: Bool
         ) -> String {
-            // For now both branches behave the same; they are kept separate to
-            // document intended semantics and allow future divergence.
-            let s = start.timeIntervalSince1970
-            let e = end?.timeIntervalSince1970 ?? -1
+            let cal = Calendar.current
+            let s: TimeInterval
+            let e: TimeInterval
+            
             if originalHadTime {
-                return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
+                // When original had time, normalize to midnight for comparison
+                // This matches what disableTimeComponents() does
+                s = cal.startOfDay(for: start).timeIntervalSince1970
+                e = end.map { cal.startOfDay(for: $0).timeIntervalSince1970 } ?? -1
             } else {
-                return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
+                // When original didn't have time, compare exact timestamps
+                s = start.timeIntervalSince1970
+                e = end?.timeIntervalSince1970 ?? -1
             }
+            
+            return "a:\(id.uuidString)|mode:full|s:\(s)|e:\(e)|n:\(notes)"
         }
 
         let modelActivitySet = person.activities

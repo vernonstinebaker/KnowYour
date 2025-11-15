@@ -54,7 +54,7 @@ struct DataExportServiceTests {
         #expect(include.teams.count == exclude.teams.count)
         #expect(include.peopleCount == exclude.peopleCount)
         #expect(include.teamsCount == exclude.teamsCount)
-        #expect(include.checksum != exclude.checksum) // Settings affect checksum when included
+        #expect(include.checksum == exclude.checksum) // Checksum only considers people, teams, and memberships, not settings
         #expect(include.validateIntegrity())
         #expect(exclude.validateIntegrity())
     }

@@ -227,7 +227,7 @@ public final class Person: Identifiable, Codable, Hashable {
 
                 self.activities = try container.decodeIfPresent([Activity].self, forKey: .activities) ?? []
 
-                self.customFields = try container.decode([String: CustomFieldValue].self, forKey: .customFields)
+                self.customFields = try container.decodeIfPresent([String: CustomFieldValue].self, forKey: .customFields) ?? [:]
 
                 self.createdDate = try container.decode(Date.self, forKey: .createdDate)
 

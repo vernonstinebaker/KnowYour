@@ -32,8 +32,7 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
         // Backward compatibility: these fields may not exist in older exports
         email = try container.decodeIfPresent(String.self, forKey: .email)
         phone = try container.decodeIfPresent(String.self, forKey: .phone)
-
-        customFields = try container.decode([String: String].self, forKey: .customFields)
+        customFields = try container.decodeIfPresent([String: String].self, forKey: .customFields) ?? [:]
 
     }
 

@@ -43,6 +43,22 @@ public struct TeamDTO: Codable, Identifiable, Sendable {
     }
 }
 
+// MARK: - Codable Conformance
+extension TeamDTO {
+    private enum CodingKeys: String, CodingKey {
+        case id, name, teamDescription = "description", colorName, memberIds
+    }
+    
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try container.decode(UUID.self, forKey: .id)
+        self.name = try container.decode(String.self, forKey: .name)
+        self.teamDescription = try container.decodeIfPresent(String.self, forKey: .teamDescription) ?? ""
+        self.colorName = try container.decode(String.self, forKey: .colorName)
+        self.memberIds = try container.decodeIfPresent([UUID].self, forKey: .memberIds) ?? []
+    }
+}
+
 /// Codable data transfer object for TeamMembership to enable import/export functionality
 public struct TeamMembershipDTO: Codable, Identifiable, Sendable {
     public let id: UUID
