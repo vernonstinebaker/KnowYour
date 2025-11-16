@@ -37,7 +37,7 @@ struct TeamTests {
 
     @Test func testTeamDTORoundTrip() async throws {
         let originalTeam = Team(name: "Engineering")
-        let dto = TeamDTO(model: originalTeam, memberIds: [])
+        let dto = TeamDTO(model: originalTeam)
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .iso8601
         let data = try encoder.encode(dto)

@@ -28,28 +28,7 @@ public struct QuietHoursRange: Sendable, Identifiable {
         self.label = label
     }
 
-    /// Create a quiet hours range from a simple hour range (for backward compatibility)
-    public nonisolated static func from(hourRange: ClosedRange<Int>, label: String = "") -> QuietHoursRange {
-        return QuietHoursRange(
-            startHour: hourRange.lowerBound,
-            startMinute: 0,
-            endHour: hourRange.upperBound,
-            endMinute: 0,
-            isEnabled: true,
-            label: label
-        )
-    }
 
-    /// Convert to a simple hour range (for backward compatibility)
-    /// Returns nil for midnight-crossing ranges that cannot be represented as a simple ClosedRange
-    public nonisolated var hourRange: ClosedRange<Int>? {
-        // For backward compatibility, allow endHour = 24 as a sentinel for "end of day"
-        let effectiveEndHour = endHour == 24 ? 24 : endHour
-        guard startMinute == 0 && endMinute == 0 && startHour <= effectiveEndHour else {
-            return nil
-        }
-        return startHour...effectiveEndHour
-    }
 
     /// Check if a given time (hour, minute) falls within this quiet hours range
     public func contains(hour: Int, minute: Int) -> Bool {
@@ -260,57 +239,5 @@ public struct QuietHoursEngine: QuietHoursEvaluating {
     private func minutesSinceMidnight(for date: Date) -> Int {
         let components = calendar.dateComponents([.hour, .minute], from: date)
         return (components.hour ?? 0) * 60 + (components.minute ?? 0)
-    }
-}
-
-// MARK: - Legacy Bridging (to be removed after migration)
-
-extension QuietHoursRange {
-    /// Convert to normalized windows (handles cross-midnight by splitting)
-    public nonisolated var windows: [QuietHoursWindow] {
-        let startMinutes = startHour * 60 + startMinute
-        let endMinutes = endHour * 60 + endMinute
-
-        if startMinutes < endMinutes {
-            // Same day
-            return [QuietHoursWindow(
-                id: id,
-                startMinutes: startMinutes,
-                endMinutes: endMinutes,
-                isEnabled: isEnabled,
-                label: label
-            )]
-        } else {
-            // Cross-midnight: split into two windows
-            var windows = [QuietHoursWindow(
-                id: id,
-                startMinutes: startMinutes,
-                endMinutes: 1440, // End of day
-                isEnabled: isEnabled,
-                label: label + " (Late)"
-            )]
-
-            // Only create the early window if endMinutes > 0
-            if endMinutes > 0 {
-                windows.append(QuietHoursWindow(
-                    id: UUID(), // New ID for second window
-                    startMinutes: 0,
-                    endMinutes: endMinutes,
-                    isEnabled: isEnabled,
-                    label: label + " (Early)"
-                ))
-            }
-
-            return windows
-        }
-    }
-}
-
-extension Array where Element == QuietHoursWindow {
-    /// Attempt to convert back to legacy ranges (for UI compatibility)
-    /// Returns nil if conversion would lose information (e.g., split cross-midnight)
-    public var legacyRanges: [QuietHoursRange]? {
-        // TODO: Implement if needed for UI bridging
-        return nil
     }
 }

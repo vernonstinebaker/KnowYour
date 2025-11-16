@@ -16,8 +16,7 @@ struct ExportIntegrityTests {
 
         #expect(export.peopleCount == 2)
         #expect(export.teamsCount == 1)
-        #expect(export.checksum != nil)
-        #expect(!export.checksum!.isEmpty)
+        #expect(!export.checksum.isEmpty)
     }
 
     @Test @MainActor func testIntegrityValidationPassesForValidExport() async throws {
@@ -47,27 +46,4 @@ struct ExportIntegrityTests {
         #expect(export.checksum != export2.checksum)
     }
 
-    @Test @MainActor func testBackwardCompatibilityWithLegacyExports() async throws {
-        // Simulate legacy export without integrity metadata by decoding from JSON
-        let legacyJSON = """
-        {
-            "exportDate": "2025-10-02T00:00:00Z",
-            "version": "1.0",
-            "people": [],
-            "teams": []
-        }
-        """
-
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-        let data = legacyJSON.data(using: .utf8)!
-
-        let export = try decoder.decode(TeamDataExport.self, from: data)
-
-        // Should validate successfully (backward compat mode)
-        #expect(export.validateIntegrity())
-        #expect(export.peopleCount == 0)
-        #expect(export.teamsCount == 0)
-        #expect(export.checksum == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
-    }
 }

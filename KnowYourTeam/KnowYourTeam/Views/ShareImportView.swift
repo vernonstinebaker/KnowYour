@@ -79,7 +79,7 @@ struct ShareImportView: View {
                 impactSection(for: importData)
             }
             .padding(DesignTokens.Spacing.xxl)
-            .animation(reduceMotion ? nil : .default, value: importData.peopleCount)
+            .animation(reduceMotion ? nil : .default, value: importData.peopleCount ?? 0)
         }
         .safeAreaInset(edge: .bottom) {
             HStack {
@@ -174,20 +174,16 @@ struct ShareImportView: View {
             .accessibilityIdentifier("share.import.integrity.status")
 
             HStack(spacing: DesignTokens.Spacing.l) {
-                if let peopleCount = data.peopleCount {
-                    integrityStat(label: "People", value: peopleCount, id: "share.import.integrity.people")
-                }
-                if let teamsCount = data.teamsCount {
-                    integrityStat(label: "Teams", value: teamsCount, id: "share.import.integrity.teams")
-                }
+                let peopleValue = data.peopleCount ?? 0
+                let teamsValue = data.teamsCount ?? 0
+                integrityStat(label: "People", value: peopleValue, id: "share.import.integrity.people")
+                integrityStat(label: "Teams", value: teamsValue, id: "share.import.integrity.teams")
             }
 
-            if let checksum = data.checksum {
-                Text("Checksum: \(String(checksum.prefix(16)))...")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-                    .accessibilityIdentifier("share.import.integrity.checksum")
-            }
+            Text("Checksum: \(String((data.checksum ?? "").prefix(16)))...")
+                .font(.caption.monospaced())
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("share.import.integrity.checksum")
 
             if !isValid {
                 Text("The imported file may be corrupted or incomplete. Proceed with caution.")
@@ -203,9 +199,9 @@ struct ShareImportView: View {
         .accessibilityIdentifier("share.import.integrity.section")
     }
 
-    private func integrityStat(label: String, value: Int, id: String) -> some View {
+    private func integrityStat(label: String, value: Int?, id: String) -> some View {
         VStack(spacing: DesignTokens.Spacing.xs) {
-            Text("\(value)")
+            Text("\(value ?? 0)")
                 .font(.subheadline.weight(.semibold))
             Text(label)
                 .font(.caption2)

@@ -159,10 +159,12 @@ struct DataExportServiceTests {
             try? teamService.context.save()
         }
 
-        // Create legacy export (without teamMemberships array)
+        // Create export with membership history
+        let membership = TeamMembershipDTO(personId: person.id, teamId: team.id)
         let legacyExport = TeamDataExport(
             people: [PersonDTO(model: person)],
-            teams: [TeamDTO(model: team, memberIds: [person.id])],
+            teams: [TeamDTO(model: team)],
+            teamMemberships: [membership],
             settings: AppSettingsDTO(model: settingsService.settings)
         )
 
@@ -186,9 +188,6 @@ struct DataExportServiceTests {
         #expect(membershipHistory.first?.teamId == restoredTeam.id)
         #expect(membershipHistory.first?.isActive == true)
 
-        // Verify fallback start date (should be distant past)
-        let fallbackDate = Date.distantPast
-        let start = try #require(membershipHistory.first?.startDate)
-        #expect(start.timeIntervalSince(fallbackDate) < 1.0) // Within 1 second
+
     }
 }

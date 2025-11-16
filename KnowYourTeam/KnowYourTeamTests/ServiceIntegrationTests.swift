@@ -172,7 +172,7 @@ struct ServiceIntegrationTests {
         let exportedEngineering = fullExport.teams.first { $0.name == "Engineering" }
         #expect(exportedEngineering != nil)
         #expect(exportedEngineering?.colorName == "blue")
-        #expect(exportedEngineering?.memberIds.count == 2)
+        #expect(fullExport.teamMemberships.filter { $0.teamId == exportedEngineering?.id }.count == 2)
 
         // Test team-scoped export
         let engineeringTeam = teams[0]

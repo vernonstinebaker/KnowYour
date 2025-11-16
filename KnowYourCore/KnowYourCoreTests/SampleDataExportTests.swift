@@ -13,7 +13,7 @@ struct SampleDataExportTests {
         // Verify export structure
         #expect(exportData.people.count == 30)
         #expect(exportData.teams.count == 5)
-        #expect(exportData.version == "1.0")
+        #expect(exportData.version == "2.0")
         #expect(exportData.exportDate <= Date())
 
         // Verify people have required fields
@@ -25,7 +25,7 @@ struct SampleDataExportTests {
 
         // Verify teams have members
         let engineeringTeam = exportData.teams.first { $0.name == "Engineering" }!
-        #expect(engineeringTeam.memberIds.count == 6) // 30 people / 5 teams = 6 per team
+        #expect(exportData.teamMemberships.filter { $0.teamId == engineeringTeam.id }.count == 6) // 30 people / 5 teams = 6 per team
         #endif
     }
 

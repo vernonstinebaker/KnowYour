@@ -15,7 +15,7 @@ enum TestDataFactory {
         let team = Team(name: "Test Team", color: .blue)
 
         let personDTOs = people.map { PersonDTO(model: $0) }
-        let teamDTO = TeamDTO(model: team, memberIds: people.map { $0.id })
+        let teamDTO = TeamDTO(model: team)
 
         return TeamDataExport(people: personDTOs, teams: [teamDTO])
     }

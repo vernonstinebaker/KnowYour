@@ -26,7 +26,7 @@ struct DataImportStrategyTests {
         // Build new export containing different person & team
         let newPerson = PersonFactory.make(first: "New", last: "Person", title: "Designer")
         let newTeam = TeamFactory.make(name: "Beta")
-        let export = TeamDataExport(people: [PersonDTO(model: newPerson)], teams: [TeamDTO(model: newTeam, memberIds: [])], settings: nil)
+        let export = TeamDataExport(people: [PersonDTO(model: newPerson)], teams: [TeamDTO(model: newTeam)], settings: nil)
 
         try await exportService.importAndApplyData(export, mergeStrategy: .replace)
         // After replace, expect only new person & team present (original removed)
@@ -51,7 +51,7 @@ struct DataImportStrategyTests {
         let newTeam = TeamFactory.make(name: "Beta")
         let export = TeamDataExport(
             people: [PersonDTO(model: updatedExisting), PersonDTO(model: newPerson)],
-            teams: [TeamDTO(model: newTeam, memberIds: [])],
+            teams: [TeamDTO(model: newTeam)],
             settings: nil
         )
         try await exportService.importAndApplyData(export, mergeStrategy: .merge)

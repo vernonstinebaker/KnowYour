@@ -84,26 +84,6 @@ public enum RelationshipType: String, CaseIterable, Codable, Sendable {
     case sibling = "Sibling"
     case other = "Other"
 
-    // Legacy raw value still encountered in older exports: "Child" (gender-neutral)
-    // Decoding strategy: map legacy "Child" to .son or .daughter deterministically? We choose to map to .son for stability,
-    // but expose displayName override so future migration could infer or prompt user. Keeping deterministic mapping preserves
-    // snapshot hash stability and avoids adding a hidden enum case. Implementation Note AJ documents rationale.
-    public nonisolated init(from decoder: Decoder) throws {
-        let container = try decoder.singleValueContainer()
-        let raw = try container.decode(String.self)
-        switch raw {
-        case "Child": self = .son
-        case "Spouse": self = .spouse
-        case "Partner": self = .partner
-        case "Son": self = .son
-        case "Daughter": self = .daughter
-        case "Parent": self = .parent
-        case "Sibling": self = .sibling
-        case "Other": self = .other
-        default: self = .other
-        }
-    }
-
     public nonisolated func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
         try container.encode(rawValue)

@@ -111,25 +111,30 @@ public class SampleDataProvider {
 
     /// Creates exportable sample data structure
     public static func createSampleDataExport() -> TeamDataExport {
+        #if DEBUG
         let people = createSamplePeople()
         let teams = createSampleTeams()
 
         // Convert to DTOs
         let personDTOs = people.map { PersonDTO(model: $0) }
-        var teamDTOs: [TeamDTO] = []
-
-        // Distribute people across teams and create team DTOs with member IDs
-        for (teamIndex, team) in teams.enumerated() {
-            let teamMemberIds = people.enumerated().compactMap { (personIndex, person) in
-                personIndex % teams.count == teamIndex ? person.id : nil
-            }
-            teamDTOs.append(TeamDTO(model: team, memberIds: teamMemberIds))
+        let teamDTOs = teams.map { TeamDTO(model: $0) }
+        
+        // Create membership history (distribute people across teams)
+        var memberships: [TeamMembershipDTO] = []
+        for (index, person) in people.enumerated() {
+            let teamIndex = index % teams.count
+            let membership = TeamMembershipDTO(personId: person.id, teamId: teams[teamIndex].id)
+            memberships.append(membership)
         }
 
         return TeamDataExport(
             people: personDTOs,
-            teams: teamDTOs
+            teams: teamDTOs,
+            teamMemberships: memberships
         )
+        #else
+        return TeamDataExport(people: [], teams: [])
+        #endif
     }
 
     /// Exports sample data as JSON

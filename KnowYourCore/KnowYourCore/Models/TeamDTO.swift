@@ -8,28 +8,24 @@ public struct TeamDTO: Codable, Identifiable, Sendable {
     public let name: String
     public let teamDescription: String
     public let colorName: String
-    public let memberIds: [UUID]
 
     public init(
         id: UUID = UUID(),
         name: String,
         teamDescription: String = "",
-        colorName: String,
-        memberIds: [UUID] = []
+        colorName: String
     ) {
         self.id = id
         self.name = name
         self.teamDescription = teamDescription
         self.colorName = colorName
-        self.memberIds = memberIds
     }
 
-    public init(model: Team, memberIds: [UUID] = []) {
+    public init(model: Team) {
         self.id = model.id
         self.name = model.name
         self.teamDescription = model.teamDescription ?? ""
         self.colorName = model.color.rawValue
-        self.memberIds = memberIds
     }
 
     public func toModel() -> Team {
@@ -46,7 +42,7 @@ public struct TeamDTO: Codable, Identifiable, Sendable {
 // MARK: - Codable Conformance
 extension TeamDTO {
     private enum CodingKeys: String, CodingKey {
-        case id, name, teamDescription = "description", colorName, memberIds
+        case id, name, teamDescription = "description", colorName
     }
     
     public init(from decoder: Decoder) throws {
@@ -63,7 +59,6 @@ extension TeamDTO {
             )
         }
         self.colorName = decodedColorName
-        self.memberIds = try container.decodeIfPresent([UUID].self, forKey: .memberIds) ?? []
     }
 }
 
@@ -122,14 +117,13 @@ public struct TeamDataExport: Codable, Sendable, Identifiable {
     public let teamMemberships: [TeamMembershipDTO]
     public let settings: AppSettingsDTO?
 
-    // Integrity metadata (optional for backward compatibility)
-    public let peopleCount: Int?
-    public let teamsCount: Int?
-    public let checksum: String?
+    public let peopleCount: Int
+    public let teamsCount: Int
+    public let checksum: String
 
     public init(
         exportDate: Date = Date(),
-        version: String = "1.0",
+        version: String = "2.0",
         people: [PersonDTO],
         teams: [TeamDTO],
         teamMemberships: [TeamMembershipDTO] = [],
@@ -160,24 +154,19 @@ public struct TeamDataExport: Codable, Sendable, Identifiable {
         case checksum
     }
 
-    // Backward-compatible decoding to support legacy exports missing newer fields
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.exportDate = try container.decodeIfPresent(Date.self, forKey: .exportDate) ?? Date()
-        self.version = try container.decodeIfPresent(String.self, forKey: .version) ?? "1.0"
+        self.exportDate = try container.decode(Date.self, forKey: .exportDate)
+        self.version = try container.decode(String.self, forKey: .version)
         self.people = try container.decode([PersonDTO].self, forKey: .people)
         self.teams = try container.decode([TeamDTO].self, forKey: .teams)
-        self.teamMemberships = try container.decodeIfPresent([TeamMembershipDTO].self, forKey: .teamMemberships) ?? []
+        self.teamMemberships = try container.decode([TeamMembershipDTO].self, forKey: .teamMemberships)
         self.settings = try container.decodeIfPresent(AppSettingsDTO.self, forKey: .settings)
 
-        // Prefer decoded integrity if present, otherwise compute from content
-        let decodedPeopleCount = try container.decodeIfPresent(Int.self, forKey: .peopleCount)
-        let decodedTeamsCount = try container.decodeIfPresent(Int.self, forKey: .teamsCount)
-        let decodedChecksum = try container.decodeIfPresent(String.self, forKey: .checksum)
-
-        self.peopleCount = decodedPeopleCount ?? people.count
-        self.teamsCount = decodedTeamsCount ?? teams.count
-        self.checksum = decodedChecksum ?? Self.computeChecksum(people: people, teams: teams, teamMemberships: teamMemberships)
+        // Compute integrity fields from content
+        self.peopleCount = people.count
+        self.teamsCount = teams.count
+        self.checksum = Self.computeChecksum(people: people, teams: teams, teamMemberships: teamMemberships)
     }
 
     /// Compute SHA256 checksum from sorted IDs for integrity verification
@@ -191,15 +180,7 @@ public struct TeamDataExport: Codable, Sendable, Identifiable {
         return data.sha256Hash
     }
 
-    /// Validate export integrity (returns true if metadata missing for backward compat)
     public func validateIntegrity() -> Bool {
-        guard let peopleCount = peopleCount,
-              let teamsCount = teamsCount,
-              let checksum = checksum else {
-            // No integrity metadata present (old format)
-            return true
-        }
-
         return peopleCount == people.count &&
                teamsCount == teams.count &&
                checksum == Self.computeChecksum(people: people, teams: teams, teamMemberships: teamMemberships)

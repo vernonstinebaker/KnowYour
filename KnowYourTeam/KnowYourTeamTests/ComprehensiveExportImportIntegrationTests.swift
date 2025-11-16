@@ -118,10 +118,10 @@ struct ComprehensiveExportImportIntegrationTests {
 
         // Verify team membership integrity in export
         let engineeringTeamExport = fullExport.teams.first { $0.name == "Engineering" }
-        #expect(engineeringTeamExport?.memberIds.count == 5) // 4 engineers + CTO
+        #expect(fullExport.teamMemberships.filter { $0.teamId == engineeringTeamExport?.id }.count == 5) // 4 engineers + CTO
 
         let productTeamExport = fullExport.teams.first { $0.name == "Product Development" }
-        #expect(productTeamExport?.memberIds.count == 4) // VP + 2 engineers + 1 designer
+        #expect(fullExport.teamMemberships.filter { $0.teamId == productTeamExport?.id }.count == 4) // VP + 2 engineers + 1 designer
 
         // Create JSON export
         let jsonData = try exportService.exportAsJSON(fullExport)
@@ -190,10 +190,11 @@ struct ComprehensiveExportImportIntegrationTests {
         // Verify only engineering team members are included
         let engineeringTeamExport = teamExport.teams.first!
         #expect(engineeringTeamExport.name == "Engineering")
-        #expect(engineeringTeamExport.memberIds.count == 5)
+        #expect(teamExport.teamMemberships.filter { $0.teamId == engineeringTeamExport.id }.count == 5)
 
         // Verify all team members are in the people export
-        for memberId in engineeringTeamExport.memberIds {
+        let memberIds = Set(teamExport.teamMemberships.filter { $0.teamId == engineeringTeamExport.id }.map { $0.personId })
+        for memberId in memberIds {
             let memberInExport = teamExport.people.contains { $0.id == memberId }
             #expect(memberInExport)
         }
@@ -464,8 +465,9 @@ struct ComprehensiveExportImportIntegrationTests {
         for originalTeam in largeExport.teams {
             let importedTeam = try #require(importedExport.teams.first { $0.id == originalTeam.id })
             let importedTeamMembers = teamService.getTeamMembers(teamId: importedTeam.id)
-            #expect(importedTeamMembers.count == originalTeam.memberIds.count)
-            #expect(Set(importedTeamMembers) == Set(originalTeam.memberIds))
+            #expect(importedTeamMembers.count == largeExport.teamMemberships.filter { $0.teamId == originalTeam.id }.count)
+            let expectedMemberIds = Set(largeExport.teamMemberships.filter { $0.teamId == originalTeam.id }.map { $0.personId })
+            #expect(Set(importedTeamMembers) == expectedMemberIds)
         }
     }
 
