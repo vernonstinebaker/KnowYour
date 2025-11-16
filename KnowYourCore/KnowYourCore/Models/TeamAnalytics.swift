@@ -17,21 +17,28 @@ public struct TeamAnalytics {
         Set(membershipHistory.map { $0.membership.personId }).count
     }
 
-    public var averageTenureDescription: String {
-        let completedMemberships = membershipHistory.filter { !$0.membership.isActive }
-        guard !completedMemberships.isEmpty else { return "N/A" }
+public var averageTenureDescription: String {
+    let activeMemberships = membershipHistory.filter { $0.membership.isActive }
+    guard !activeMemberships.isEmpty else { return "N/A" }
 
-        let totalTenure = completedMemberships.reduce(0) { total, item in
-            guard let endDate = item.membership.endDate else { return total }
-            return total + endDate.timeIntervalSince(item.membership.startDate)
-        }
-
-        let averageTenure = totalTenure / Double(completedMemberships.count)
-        let formatter = DateComponentsFormatter()
-        formatter.unitsStyle = .full
-        formatter.allowedUnits = [.day]
-        return formatter.string(from: averageTenure) ?? "N/A"
+    let now = Date()
+    let totalTenureDays = activeMemberships.reduce(0) { total, item in
+        let tenure = Calendar.current.dateComponents([.day], from: item.membership.startDate, to: now)
+        return total + (tenure.day ?? 0)
     }
+
+    let averageDays = Double(totalTenureDays) / Double(activeMemberships.count)
+
+    if averageDays < 30 {
+        return String(format: "%.0f days", averageDays)
+    } else if averageDays < 365 {
+        let months = averageDays / 30.0
+        return String(format: "%.1f months", months)
+    } else {
+        let years = averageDays / 365.0
+        return String(format: "%.1f years", years)
+    }
+}
 
     public var turnoverRateDescription: String {
         guard totalUniqueMembers > 0 else { return "N/A" }

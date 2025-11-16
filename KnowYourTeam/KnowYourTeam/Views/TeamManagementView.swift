@@ -39,17 +39,25 @@ private struct TeamManagementSplitView: View {
     @EnvironmentObject private var personService: PersonService
 
     @State private var searchText = ""
-    @State private var displayedTeams: [Team] = []
-    @State private var selectedTeamId: UUID?
+@State private var displayedTeams: [Team] = []
+@State private var selectedTeamId: UUID?
 
-    @State private var showingAddTeamSheet = false
-    @State private var showingArchivedTeamsView = false
+@State private var showingAddTeamSheet = false
+@State private var showingArchivedTeamsView = false
 
-    var body: some View {
-        NavigationSplitView(sidebar: { sidebar }, detail: { detail })
-            .accessibilityIdentifier("team.management.root")
-            .navigationSplitViewColumnWidth(min: 280, ideal: 320)
-    }
+var body: some View {
+NavigationSplitView(sidebar: { sidebar }, detail: { detail })
+    .accessibilityIdentifier("team.management.root")
+    .navigationSplitViewColumnWidth(min: 280, ideal: 320)
+    .onAppear { updateDisplayedTeams() }
+    .onChange(of: teamService.teams) { updateDisplayedTeams() }
+    .onAppear { updateDisplayedTeams() }
+    .onChange(of: searchText) { updateDisplayedTeams() }
+    .onChange(of: teamService.teams) { updateDisplayedTeams() }
+        .onAppear { updateDisplayedTeams() }
+        .onChange(of: searchText) { updateDisplayedTeams() }
+        .onChange(of: teamService.teams) { updateDisplayedTeams() }
+}
 
     private var sidebar: some View {
         teamList

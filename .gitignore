@@ -140,5 +140,8 @@ KnowYourTeam.iOS.test.json
 KnowYourTeam.iOS.test.log
 *.backup
 
+#Other project files
+
 Test\ Results
 *.log
+.env
