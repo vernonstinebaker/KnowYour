@@ -104,18 +104,27 @@ Your relationship data is personal and important. KnowYourTeam is designed with 
 
 ### Running Tests
 
+**Testing Strategy**: Automated testing is focused on iOS platform only. macOS testing is performed manually to avoid platform-specific accessibility rendering differences.
+
 1. **Unit Tests**:
    - In Xcode, go to Product > Test (or Cmd+U)
    - This runs all unit tests in KnowYourCoreTests and KnowYourTeamTests
+   - Core logic tests run on both iOS and macOS to ensure business logic consistency
 
 2. **UI Tests**:
-   - Ensure a simulator is selected
+   - Ensure an iOS simulator is selected (iPhone 17 Pro Max recommended)
    - Run UI tests from the test navigator or Product > Test
+   - UI tests run exclusively on iOS Simulator
 
 3. **Command Line**:
    ```
-   xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 15'
+   # iOS automated tests (primary)
+   xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0'
    ```
+
+4. **macOS Testing**:
+   - Manual testing performed for macOS-specific features
+   - Focus on platform-specific UI elements (menus, window management, etc.)
 
 For detailed development guidelines, see `AGENTS.md`.
 

@@ -1,6 +1,29 @@
+### 2025-11-17 - iOS-First Testing Strategy
 
+**Strategic Decision**: Automated testing will focus exclusively on iOS platform. macOS testing will be performed manually.
 
+**Rationale**: 
+- SwiftUI accessibility rendering differs significantly between iOS and macOS
+- Platform-specific test logic would require extensive conditional branching
+- Development overhead to maintain cross-platform automated tests outweighs benefits
+- iOS represents the primary usage platform
+- Core business logic in KnowYourCore continues to be tested on both platforms via unit tests
 
+**Implementation**:
+- All UI tests run on iOS Simulator (iPhone 17 Pro Max, iOS 26.0)
+- macOS features tested manually during development and release cycles
+- Cross-platform business logic validated through KnowYourCore unit tests
+- Documentation updated in AGENTS.md and README.md to reflect strategy
+
+**Impact**:
+- Reduced test maintenance overhead
+- Eliminated need for platform-specific test conditionals
+- Maintained test coverage for core functionality
+- Acknowledged practical reality of SwiftUI platform differences
+
+**Files Updated**:
+- AGENTS.md: Updated "Running Tests" section with iOS-first strategy
+- README.md: Updated "Running Tests" section with platform-specific guidance
 
 ### Migration Rules
 1. New UI components MUST use tokens from first commit

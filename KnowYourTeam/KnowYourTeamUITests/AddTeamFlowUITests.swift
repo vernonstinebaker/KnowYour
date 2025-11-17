@@ -13,16 +13,19 @@ final class AddTeamFlowUITests: KnowYourTeamUITestBase {
     }
 
     func testAddAnotherTeamFromPlusMenu() throws {
-        seedInitialTeamIfNeeded()
+        let teamName = createUniqueTestTeam()
+        let uniqueTeamName = generateUniqueTestTeamName()
 
-        // Now use the floating add button to add another team
+        // Use existing team creation logic
         navigate(to: .addTeam)
 
-        // Use the unique naming helper method
-        let teamName = createUniqueTestTeam()
+        let teamNameField = app.textFields[AccessibilityIdentifiers.addTeamNameField]
+        teamNameField.tap()
+        teamNameField.typeText(uniqueTeamName)
 
-        let teamNameField = app.textFields["add.team.name.field"]
-        waitForDisappearance(teamNameField, timeout: 10)
+        let saveButton = app.buttons[AccessibilityIdentifiers.addTeamSaveButton]
+        XCTAssertTrue(saveButton.waitForExistence(timeout: UITestTimeout.standard), "Save button should exist")
+        saveButton.tap()
 
         // Verify the team can be selected from the management screen
         navigate(to: .teamManagement)

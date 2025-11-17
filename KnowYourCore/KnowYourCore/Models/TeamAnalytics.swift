@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 public struct TeamAnalytics {
     public let membershipHistory: [(membership: TeamMembership, person: Person?)]
@@ -17,28 +18,28 @@ public struct TeamAnalytics {
         Set(membershipHistory.map { $0.membership.personId }).count
     }
 
-public var averageTenureDescription: String {
-    let activeMemberships = membershipHistory.filter { $0.membership.isActive }
-    guard !activeMemberships.isEmpty else { return "N/A" }
+    public var averageTenureDescription: String {
+        guard !membershipHistory.isEmpty else { return "N/A" }
 
-    let now = Date()
-    let totalTenureDays = activeMemberships.reduce(0) { total, item in
-        let tenure = Calendar.current.dateComponents([.day], from: item.membership.startDate, to: now)
-        return total + (tenure.day ?? 0)
+        let now = Date()
+        let totalTenureDays = membershipHistory.reduce(0) { total, item in
+            let endDate = item.membership.endDate ?? now
+            let tenure = Calendar.current.dateComponents([.day], from: item.membership.startDate, to: endDate)
+            return total + (tenure.day ?? 0)
+        }
+
+        let averageDays = Double(totalTenureDays) / Double(membershipHistory.count)
+
+        if averageDays <= 30 {
+            return String(format: "%.0f days", averageDays)
+        } else if averageDays < 365 {
+            let months = averageDays / 30.0
+            return String(format: "%.1f months", months)
+        } else {
+            let years = averageDays / 365.0
+            return String(format: "%.1f years", years)
+        }
     }
-
-    let averageDays = Double(totalTenureDays) / Double(activeMemberships.count)
-
-    if averageDays < 30 {
-        return String(format: "%.0f days", averageDays)
-    } else if averageDays < 365 {
-        let months = averageDays / 30.0
-        return String(format: "%.1f months", months)
-    } else {
-        let years = averageDays / 365.0
-        return String(format: "%.1f years", years)
-    }
-}
 
     public var turnoverRateDescription: String {
         guard totalUniqueMembers > 0 else { return "N/A" }

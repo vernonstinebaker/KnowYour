@@ -2,21 +2,6 @@ import SwiftUI
 import KnowYourCore
 import SwiftData
 
-#if os(iOS)
-private struct AXAnchor: UIViewRepresentable {
-    let id: String
-    func makeUIView(context: Context) -> UIView {
-        let v = UIView(frame: .zero)
-        v.isAccessibilityElement = true
-        v.accessibilityIdentifier = id
-        v.isHidden = true
-        v.alpha = 0.01
-        return v
-    }
-    func updateUIView(_ uiView: UIView, context: Context) { uiView.accessibilityIdentifier = id }
-}
-#endif
-
 /// Import preview interface showing data differences and integrity validation
 struct ShareImportView: View {
     @EnvironmentObject private var personService: PersonService
@@ -105,9 +90,6 @@ struct ShareImportView: View {
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("share.import.strategy.picker")
-            #if os(iOS)
-            AXAnchor(id: "share.import.strategy.picker")
-            #endif
 
             Text(strategyDescription)
                 .font(.caption)
@@ -115,9 +97,6 @@ struct ShareImportView: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.strategy.section")
-        #if os(iOS)
-        .background(AXAnchor(id: "share.import.strategy.section"))
-        #endif
     }
 
     private var strategyDescription: String {
@@ -148,9 +127,6 @@ struct ShareImportView: View {
                 }
                 .accessibilityIdentifier("share.import.warning.replace")
             }
-            #if os(iOS)
-            AXAnchor(id: "share.import.preview.section")
-            #endif
         }
         .accessibilityIdentifier("share.import.preview.section")
     }
@@ -191,9 +167,6 @@ struct ShareImportView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("share.import.integrity.warning")
             }
-            #if os(iOS)
-            AXAnchor(id: "share.import.integrity.section")
-            #endif
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.integrity.section")
@@ -256,9 +229,6 @@ struct ShareImportView: View {
                     .foregroundStyle(.secondary)
                     .accessibilityIdentifier("share.import.impact.note")
             }
-            #if os(iOS)
-            AXAnchor(id: "share.import.impact.section")
-            #endif
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("share.import.impact.section")

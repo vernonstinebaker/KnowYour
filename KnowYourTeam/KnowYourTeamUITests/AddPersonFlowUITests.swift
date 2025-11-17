@@ -33,7 +33,7 @@ final class AddPersonFlowUITests: KnowYourTeamUITestBase {
             let emptyStateAddButton = app.buttons["empty.state.add.member.button"]
             emptyStateAddButton.tap()
         }
-
+        
         // Verify the Add Person form appears by checking for the first form field
         let firstNameField = app.textFields["First Name"]
         XCTAssertTrue(firstNameField.waitForExistence(timeout: 3), "First Name field should appear when Add Person form opens")

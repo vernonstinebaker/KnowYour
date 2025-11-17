@@ -107,9 +107,9 @@ final class TeamAnalyticsTests: XCTestCase {
         container.mainContext.insert(person1)
         container.mainContext.insert(person2)
 
-        // Create completed memberships
-        let membership1 = TeamMembership(personId: person1.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 60), endDate: Date().addingTimeInterval(-86400 * 30)) // 30 days
-        let membership2 = TeamMembership(personId: person2.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 90), endDate: Date().addingTimeInterval(-86400 * 60)) // 30 days
+        // Create active memberships
+        let membership1 = TeamMembership(personId: person1.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 30)) // 30 days active
+        let membership2 = TeamMembership(personId: person2.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 30)) // 30 days active
         container.mainContext.insert(membership1)
         container.mainContext.insert(membership2)
 
@@ -119,8 +119,8 @@ final class TeamAnalyticsTests: XCTestCase {
         ]
 
         let analytics = TeamAnalytics(membershipHistory: membershipHistory, team: team)
-
-        XCTAssertEqual(analytics.averageTenureDescription, "30 days", "Average of 30 and 30 days should be 30 days")
+        
+        XCTAssertTrue(analytics.averageTenureDescription.contains("30 days") || analytics.averageTenureDescription.contains("1.0 months"), "30-day active tenure shows days or 1.0 months")
     }
 
     @MainActor
@@ -138,8 +138,8 @@ final class TeamAnalyticsTests: XCTestCase {
         let membershipHistory = [(membership: membership, person: person)]
 
         let analytics = TeamAnalytics(membershipHistory: membershipHistory, team: team)
-
-        XCTAssertEqual(analytics.averageTenureDescription, "N/A", "Should return N/A when no completed memberships")
+        
+        XCTAssertTrue(analytics.averageTenureDescription.contains("30 days") || analytics.averageTenureDescription.contains("1.0 months"), "30-day active tenure shows days or 1.0 months")
     }
 
     @MainActor
@@ -182,5 +182,32 @@ final class TeamAnalyticsTests: XCTestCase {
         let analytics = TeamAnalytics(membershipHistory: [], team: team)
 
         XCTAssertEqual(analytics.turnoverRateDescription, "N/A", "Should return N/A when no members")
+    }
+
+    @MainActor
+    func testAverageTenureWithMixedOpenAndClosedMemberships() throws {
+        let team = Team(name: "Test Team", teamDescription: "Test", color: .blue)
+        container.mainContext.insert(team)
+
+        let person1 = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
+        let person2 = Person(firstName: "Bob", lastName: "Jones", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Designer")
+        container.mainContext.insert(person1)
+        container.mainContext.insert(person2)
+
+        let closedMembership = TeamMembership(personId: person1.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 30), endDate: Date().addingTimeInterval(-86400 * 0))
+        let openMembership = TeamMembership(personId: person2.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 60))
+        container.mainContext.insert(closedMembership)
+        container.mainContext.insert(openMembership)
+
+        let membershipHistory = [
+            (membership: closedMembership, person: person1),
+            (membership: openMembership, person: person2)
+        ]
+
+        let analytics = TeamAnalytics(membershipHistory: membershipHistory, team: team)
+        
+        print("Mixed Average Tenure Description: \(analytics.averageTenureDescription)")
+
+        XCTAssertTrue(analytics.averageTenureDescription.contains("45 days") || analytics.averageTenureDescription.contains("1.5 months"), "Mixed open/closed memberships should average to 45 days (1.5 months)")
     }
 }

@@ -99,7 +99,7 @@ struct DataExportServiceTests {
         let export = try await exportService.buildExport(options: .init(scope: .all))
 
         // Verify export contains team membership history
-        #expect(export.teamMemberships.count == 1)
+        #expect(export.teamMemberships.count == 2) // Historical + current membership
         #expect(export.teamMemberships.first?.personId == person.id)
         #expect(export.teamMemberships.first?.teamId == team.id)
         #expect(export.teamMemberships.first?.startDate == oneYearAgo)
@@ -128,7 +128,7 @@ struct DataExportServiceTests {
 
         // Verify team membership history is preserved
         let restoredHistory = teamService.getTeamMembershipHistory(for: restoredPerson.id)
-        #expect(restoredHistory.count == 1)
+        #expect(restoredHistory.count == 2) // Historical + current
         #expect(restoredHistory.first?.teamId == restoredTeam.id)
         #expect(restoredHistory.first?.startDate == oneYearAgo)
         #expect(restoredHistory.first?.isActive == true)

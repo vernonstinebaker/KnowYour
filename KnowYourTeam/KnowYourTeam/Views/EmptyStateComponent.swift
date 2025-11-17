@@ -49,7 +49,7 @@ public struct EmptyStateComponent: View {
         }
         .padding(configuration.padding)
         .applyCardStyleIfNeeded(configuration.style)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier(configuration.accessibilityIdentifier)
     }
 }

@@ -58,8 +58,11 @@ The KnowYour ecosystem is designed with a modular architecture to support future
 
 **Primary Testing Platform**: iOS Simulator (iPhone 17 Pro Max, iOS 26.0)
 
+**Testing Strategy**: Automated testing is focused on iOS platform only. macOS testing is performed manually to avoid platform-specific accessibility rendering differences that would require extensive conditional test logic.
+
 **Command Line**:
    ```zsh
+   # Run all tests (iOS only)
    xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0'
    
    # Run specific test class
@@ -84,6 +87,11 @@ The KnowYour ecosystem is designed with a modular architecture to support future
 - Consistent timeout and delay constants
 
 **Note**: Do NOT call `app.launch()` directly in individual tests. The base class handles this in `setUpWithError()`. Tests that need specific initial state should use helper methods like `seedMinimumPeople()` or `createUniqueTestPerson()`.
+
+**Platform-Specific Testing**:
+- **iOS**: Full automated test coverage with UI and unit tests
+- **macOS**: Manual testing only due to SwiftUI accessibility rendering differences between platforms
+- **Cross-Platform Core Logic**: Unit tests in KnowYourCore run on both platforms to ensure business logic consistency
 
 ## Definition of Done
 
@@ -139,13 +147,13 @@ KnowYourTeam/
 - Prefix protocols with appropriate descriptors (e.g., `PersonManaging`, `EventProviding`)
 
 ### Testing Strategy
-- Unit tests for all business logic in KnowYourCore
-- UI tests for critical user workflows
-- Integration tests for persistence and sync functionality
-- Mock external dependencies and services
-- Accessibility testing for VoiceOver and Dynamic Type
-- Cross-platform testing (iOS and macOS)
-- Design consistency verification
+- **Unit tests** for all business logic in KnowYourCore (run on both iOS and macOS)
+- **UI tests** for critical user workflows (iOS Simulator only)
+- **Integration tests** for persistence and sync functionality
+- **Mock external dependencies and services**
+- **Accessibility testing** for VoiceOver and Dynamic Type
+- **Design consistency verification**
+- **Platform approach**: iOS-first automated testing with manual macOS testing due to SwiftUI accessibility rendering differences between platforms
 
 ### UI Test Patterns & Best Practices
 - **Automatic Cleanup**: Persons created with shared methods are automatically deleted in `tearDown()` - no manual cleanup required

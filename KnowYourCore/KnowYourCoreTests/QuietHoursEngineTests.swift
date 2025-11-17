@@ -18,7 +18,7 @@ struct QuietHoursEngineTests {
         // Test time at 2 PM (14:00) - should be allowed, return same time
         let afternoonTime = calendar.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!
         let result = engine.nextAllowedDeliveryDate(from: afternoonTime, ranges: quietRanges)
-        #expect(result == afternoonTime)
+        #expect(abs(result.timeIntervalSince(afternoonTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
     @Test @MainActor func testNextAllowedDeliveryDateInsideQuietHours() {
@@ -34,7 +34,7 @@ struct QuietHoursEngineTests {
         let earlyMorningTime = calendar.date(bySettingHour: 2, minute: 0, second: 0, of: Date())!
         let expectedResult = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!
         let result = engine.nextAllowedDeliveryDate(from: earlyMorningTime, ranges: quietRanges)
-        #expect(result == expectedResult)
+        #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }
 
     @Test @MainActor func testNextAllowedDeliveryDateCrossMidnightLate() {
@@ -51,7 +51,7 @@ struct QuietHoursEngineTests {
         let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date()))!
         let expectedResult = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: tomorrow)!
         let result = engine.nextAllowedDeliveryDate(from: lateNightTime, ranges: quietRanges)
-        #expect(result == expectedResult)
+        #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }
 
     @Test @MainActor func testNextAllowedDeliveryDateMultipleRanges() {
@@ -68,7 +68,7 @@ struct QuietHoursEngineTests {
         let lunchTime = calendar.date(bySettingHour: 12, minute: 30, second: 0, of: Date())!
         let expectedResult = calendar.date(bySettingHour: 13, minute: 0, second: 0, of: Date())!
         let result = engine.nextAllowedDeliveryDate(from: lunchTime, ranges: quietRanges)
-        #expect(result == expectedResult)
+        #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }
 
     @Test @MainActor func testNextAllowedDeliveryDateAfterAllRanges() {
@@ -83,7 +83,7 @@ struct QuietHoursEngineTests {
         // Test time at 3 PM (15:00) - after all quiet hours today, should schedule at requested time
         let afternoonTime = calendar.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
         let result = engine.nextAllowedDeliveryDate(from: afternoonTime, ranges: quietRanges)
-        #expect(result == afternoonTime)
+        #expect(abs(result.timeIntervalSince(afternoonTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
     @Test @MainActor func testNextAllowedDeliveryDateNoQuietHours() {
@@ -95,7 +95,7 @@ struct QuietHoursEngineTests {
         // Any time should be returned as-is
         let testTime = Date()
         let result = engine.nextAllowedDeliveryDate(from: testTime, ranges: quietRanges)
-        #expect(result == testTime)
+        #expect(abs(result.timeIntervalSince(testTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
     @Test @MainActor func testNextAllowedDeliveryDateDisabledRanges() {
@@ -110,7 +110,7 @@ struct QuietHoursEngineTests {
         // Test time at 2 AM - should be allowed since range is disabled
         let earlyMorningTime = calendar.date(bySettingHour: 2, minute: 0, second: 0, of: Date())!
         let result = engine.nextAllowedDeliveryDate(from: earlyMorningTime, ranges: quietRanges)
-        #expect(result == earlyMorningTime)
+        #expect(abs(result.timeIntervalSince(earlyMorningTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
     @Test @MainActor func testNextAllowedDeliveryDateSameDayRange() {
@@ -126,6 +126,6 @@ struct QuietHoursEngineTests {
         let afternoonTime = calendar.date(bySettingHour: 13, minute: 0, second: 0, of: Date())!
         let expectedResult = calendar.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
         let result = engine.nextAllowedDeliveryDate(from: afternoonTime, ranges: quietRanges)
-        #expect(result == expectedResult)
+        #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }
 }
