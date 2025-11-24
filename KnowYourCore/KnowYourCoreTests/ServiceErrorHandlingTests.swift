@@ -163,14 +163,9 @@ struct ServiceErrorHandlingTests {
         let export = try await service.buildExport(options: .init(scope: .all))
 
         // Try to create temporary file with invalid path
-        // Test temporary file failure by writing to existing directory (cross-platform)
-        let tempDir = FileManager.default.temporaryDirectory
-        let dirName = "test_dir_\(UUID().uuidString)"
-        let dirURL = tempDir.appendingPathComponent(dirName)
+        // Test temporary file failure by using an invalid file name
         do {
-            try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: false)
-            defer { try? FileManager.default.removeItem(at: dirURL) }
-            _ = try service.createTemporaryFile(data: Data(), fileName: dirName)
+            _ = try service.createTemporaryFile(data: Data(), fileName: "")
             Issue.record("Expected temporary file creation error")
         } catch DataExportError.temporaryFileCreationFailed {
             // Expected

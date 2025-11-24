@@ -64,7 +64,7 @@ struct ShareImportView: View {
                 impactSection(for: importData)
             }
             .padding(DesignTokens.Spacing.xxl)
-            .animation(reduceMotion ? nil : .default, value: importData.peopleCount ?? 0)
+            .animation(reduceMotion ? nil : .default, value: importData.peopleCount)
         }
         .safeAreaInset(edge: .bottom) {
             HStack {
@@ -150,13 +150,13 @@ struct ShareImportView: View {
             .accessibilityIdentifier("share.import.integrity.status")
 
             HStack(spacing: DesignTokens.Spacing.l) {
-                let peopleValue = data.peopleCount ?? 0
-                let teamsValue = data.teamsCount ?? 0
+                let peopleValue = data.peopleCount
+                let teamsValue = data.teamsCount
                 integrityStat(label: "People", value: peopleValue, id: "share.import.integrity.people")
                 integrityStat(label: "Teams", value: teamsValue, id: "share.import.integrity.teams")
             }
 
-            Text("Checksum: \(String((data.checksum ?? "").prefix(16)))...")
+            Text("Checksum: \(String((data.checksum).prefix(16)))...")
                 .font(.caption.monospaced())
                 .foregroundStyle(.secondary)
                 .accessibilityIdentifier("share.import.integrity.checksum")

@@ -113,3 +113,4 @@ struct TeamMembershipTests {
         #expect(invalidMembership.startDate > invalidMembership.endDate!, "startDate should be after endDate in this test")
     }
 }
+
