@@ -137,12 +137,11 @@ The authoritative, maintained feature & accessibility backlog now lives in `AGEN
 - Accessibility: identifiers, VoiceOver audit, transparency & motion fallbacks
 
 Refer to `AGENTS.md` for task status, sequencing rationale, and testing strategy.
-## Support
 
-For questions, feedback, or support, please contact us at [support email].
+## Repository visibility
 
----
+Source for this project is intended to stay private on GitHub until it is ready for a wider release.
 
-*"People don't care how much you know until they know how much you care."* - Theodore Roosevelt
+## License and support
 
-Transform your relationships. Transform your leadership. Start with KnowYourTeam.
+This project is licensed under the MIT License (see LICENSE). The software is provided "as is", without warranty of any kind, including merchantability or fitness for a particular purpose. There is no guarantee of ongoing development, maintenance, or support.
