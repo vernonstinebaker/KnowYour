@@ -1,8 +1,8 @@
 {
   "default-configuration": "Release",
   "configurations": [
-    "Debug",
-    "Release",
+    { "name": "Debug", "file": { "anchor": "Config", "relative-path": "Signing.xcconfig" } },
+    { "name": "Release", "file": { "anchor": "Config", "relative-path": "Signing.xcconfig" } },
   ],
   "localizations": {
     "development": "en",
@@ -11,6 +11,8 @@
     ],
   },
   "files": [
+    { "kind": "folder", "path": "<PROJECT>/../Config" },
+
     { "kind": "folder", "path": "KnowYourCore", "target-membership": [ "KnowYourCore" ] },
     { "kind": "folder", "path": "KnowYourCoreTests", "target-membership": [ "KnowYourCoreTests" ] },
     {
@@ -41,7 +43,6 @@
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEAD_CODE_STRIPPING": "YES",
-        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
         "DYLIB_INSTALL_NAME_BASE": "@rpath",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_HARDENED_RUNTIME": "YES",
@@ -97,7 +98,6 @@
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEAD_CODE_STRIPPING": "YES",
-        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
         "GENERATE_INFOPLIST_FILE": "YES",
         "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
@@ -133,7 +133,6 @@
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "DEAD_CODE_STRIPPING": "YES",
-        "DEVELOPMENT_TEAM": "KM3W5N4WXF",
         "GENERATE_INFOPLIST_FILE": "YES",
         "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
         "MACOSX_DEPLOYMENT_TARGET": "26.0",
@@ -189,7 +188,6 @@
     "DEAD_CODE_STRIPPING": "YES",
     "DEBUG_INFORMATION_FORMAT[config=Debug]": "dwarf",
     "DEBUG_INFORMATION_FORMAT[config=Release]": "dwarf-with-dsym",
-    "DEVELOPMENT_TEAM": "KM3W5N4WXF",
     "ENABLE_NS_ASSERTIONS[config=Release]": "NO",
     "ENABLE_STRICT_OBJC_MSGSEND": "YES",
     "ENABLE_TESTABILITY[config=Debug]": "YES",

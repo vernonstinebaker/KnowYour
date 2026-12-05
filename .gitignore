@@ -145,3 +145,7 @@ KnowYourTeam.iOS.test.log
 Test\ Results
 *.log
 .env
+
+# Local signing overrides (do not commit a team ID)
+Local.xcconfig
+**/Local.xcconfig
