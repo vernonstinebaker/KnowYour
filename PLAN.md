@@ -8,7 +8,7 @@
 | Status | `done` |
 | Current phase | Phase 4: Publishing Complete |
 | Next step | Ready for future feature work (optional UI-test Swift 6 cleanup & interactive macOS capture noted in `NEEDS_HUMAN.md`) |
-| Last verified commit | `8a9e1d3` (final docs & screenshots commit follows) |
+| Last verified commit | `c142756` (Gitea & GitHub push mirror verified matching; portfolio updated at `5cadf86`) |
 | Build/Test gate | `make lint` (0 violations, 0 format diffs); `KnowYourCoreTests` 360/360 (0 warnings); `KnowYourTeamTests` 83/83 (0 non-UI warnings); clean Release builds on Xcode 27.3 & 27.0 (0 warnings, `codesign --verify --deep --strict` OK) |
 | Last verification | 2026-12-29 — 5 remote QA/polish rounds complete (Round 5 zero visual/functional flaws) |
 | Files currently dirty | Final docs & `docs/screenshots/` about to be committed and pushed |
@@ -94,7 +94,7 @@ The original failing tests mentioned in the problem description (`testRelationsh
 - [x] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
 
 ### Phase 4: Visibility-Compliant Publishing
-- [ ] Push `main` to Gitea (`orangepi`) source of truth
-- [ ] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
-- [ ] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
+- [x] Push `main` to Gitea (`orangepi`) source of truth
+- [x] Create/verify public GitHub push mirror (`sync_on_commit: true`, `interval: "8h0m0s"`) and confirm matching HEAD
+- [x] Update `~/Programming/Websites/portfolio` (`index.html`, `projects/`, `assets/`, `data/stats-config.json`, `data/stats.js`) following `portfolio/AGENTS.md` and `portfolio/PLAN.md`
 <!-- FLEET-MODERNIZATION-CHECKLIST-END -->
