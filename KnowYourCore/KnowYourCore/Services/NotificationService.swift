@@ -1,15 +1,17 @@
 import Foundation
+import Observation
 import UserNotifications
-import Combine
 
 /// Service for managing local notifications and reminders
-public class NotificationService: NSObject, ObservableObject {
-    @Published public var authorizationStatus: UNAuthorizationStatus = .notDetermined
-    @Published public var isAuthorized: Bool = false
+@MainActor
+@Observable
+public class NotificationService: NSObject {
+    public var authorizationStatus: UNAuthorizationStatus = .notDetermined
+    public var isAuthorized: Bool = false
 
-    private var notificationCenter: UNUserNotificationCenter?
+    @ObservationIgnored private var notificationCenter: UNUserNotificationCenter?
 
-    override public init() {
+    public override init() {
         super.init()
         let args = ProcessInfo.processInfo.arguments
         let env = ProcessInfo.processInfo.environment
@@ -92,8 +94,9 @@ public class NotificationService: NSObject, ObservableObject {
 }
 
 // MARK: - UNUserNotificationCenterDelegate
+
 extension NotificationService: UNUserNotificationCenterDelegate {
-    public func userNotificationCenter(
+    public nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
         withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
@@ -102,7 +105,7 @@ extension NotificationService: UNUserNotificationCenterDelegate {
         completionHandler([.banner, .sound, .badge])
     }
 
-    public func userNotificationCenter(
+    public nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
@@ -113,13 +116,14 @@ extension NotificationService: UNUserNotificationCenterDelegate {
 }
 
 // MARK: - Error Handling
+
 public enum NotificationError: LocalizedError {
     case notAuthorized
 
     public var errorDescription: String? {
         switch self {
         case .notAuthorized:
-            return "Notification authorization is required to schedule reminders"
+            "Notification authorization is required to schedule reminders"
         }
     }
 }

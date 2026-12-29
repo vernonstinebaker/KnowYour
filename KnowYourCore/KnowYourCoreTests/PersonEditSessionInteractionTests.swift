@@ -1,9 +1,9 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct PersonEditSessionInteractionTests {
-    @Test @MainActor func testValidationBlocksSaveWhenLastNameEmpty() async throws {
+    @Test @MainActor func validationBlocksSaveWhenLastNameEmpty() async {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -24,7 +24,7 @@ struct PersonEditSessionInteractionTests {
         #expect(!session.validate().isEmpty)
     }
 
-    @Test @MainActor func testDirtyDetectionWithNoChanges() async throws {
+    @Test @MainActor func dirtyDetectionWithNoChanges() async {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -38,7 +38,7 @@ struct PersonEditSessionInteractionTests {
         #expect(!session.isDirty(comparedTo: original))
     }
 
-    @Test @MainActor func testDirtyDetectionWithChanges() async throws {
+    @Test @MainActor func dirtyDetectionWithChanges() async {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -53,7 +53,7 @@ struct PersonEditSessionInteractionTests {
         #expect(session.isDirty(comparedTo: original))
     }
 
-    @Test @MainActor func testTrimmingWhitespace() async throws {
+    @Test @MainActor func trimmingWhitespace() async {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",
@@ -72,7 +72,7 @@ struct PersonEditSessionInteractionTests {
         #expect(trimmed.lastName == "Doe")
     }
 
-    @Test @MainActor func testValidationPassesWithValidData() async throws {
+    @Test @MainActor func validationPassesWithValidData() async {
         let original = Person(
             firstName: "Jane",
             lastName: "Doe",

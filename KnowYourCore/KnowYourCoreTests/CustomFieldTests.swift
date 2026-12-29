@@ -1,10 +1,9 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct CustomFieldValueTests {
-
-    @Test func testTextValue() async throws {
+    @Test func textValue() {
         let value = CustomFieldValue.text("Engineering")
 
         #expect(value.displayValue == "Engineering")
@@ -15,7 +14,7 @@ struct CustomFieldValueTests {
         #expect(value.urlValue == nil)
     }
 
-    @Test func testNumberValue() async throws {
+    @Test func testNumberValue() {
         let value = CustomFieldValue.number(42.5)
 
         #expect(value.displayValue == "42.5")
@@ -26,7 +25,7 @@ struct CustomFieldValueTests {
         #expect(value.urlValue == nil)
     }
 
-    @Test func testDateValue() async throws {
+    @Test func testDateValue() {
         let date = Date()
         let value = CustomFieldValue.date(date)
 
@@ -38,7 +37,7 @@ struct CustomFieldValueTests {
         #expect(!value.displayValue.isEmpty) // Should have formatted date string
     }
 
-    @Test func testBooleanValue() async throws {
+    @Test func booleanValue() {
         let trueValue = CustomFieldValue.boolean(true)
         let falseValue = CustomFieldValue.boolean(false)
 
@@ -52,8 +51,8 @@ struct CustomFieldValueTests {
         #expect(trueValue.urlValue == nil)
     }
 
-    @Test func testURLValue() async throws {
-        let url = URL(string: "https://example.com")!
+    @Test func uRLValue() throws {
+        let url = try #require(URL(string: "https://example.com"))
         let value = CustomFieldValue.url(url)
 
         #expect(value.displayValue == "https://example.com")
@@ -66,8 +65,7 @@ struct CustomFieldValueTests {
 }
 
 struct CustomFieldDefinitionTests {
-
-    @Test func testCustomFieldDefinitionInitialization() async throws {
+    @Test func customFieldDefinitionInitialization() {
         let definition = CustomFieldDefinition(
             name: "Department",
             type: .text,
@@ -83,7 +81,7 @@ struct CustomFieldDefinitionTests {
         #expect(definition.isVisibleInBiography == false)
     }
 
-    @Test func testCustomFieldDefinitionDefaults() async throws {
+    @Test func customFieldDefinitionDefaults() {
         let definition = CustomFieldDefinition(
             name: "Employee ID",
             type: .number
@@ -98,8 +96,7 @@ struct CustomFieldDefinitionTests {
 }
 
 struct CustomFieldTypeTests {
-
-    @Test func testCustomFieldTypeDisplayNames() async throws {
+    @Test func customFieldTypeDisplayNames() {
         #expect(CustomFieldType.text.displayName == "Text")
         #expect(CustomFieldType.number.displayName == "Number")
         #expect(CustomFieldType.date.displayName == "Date")
@@ -107,7 +104,7 @@ struct CustomFieldTypeTests {
         #expect(CustomFieldType.url.displayName == "URL")
     }
 
-    @Test func testCustomFieldTypeDefaultValues() async throws {
+    @Test func customFieldTypeDefaultValues() {
         let textDefault = CustomFieldType.text.defaultValue()
         let numberDefault = CustomFieldType.number.defaultValue()
         let dateDefault = CustomFieldType.date.defaultValue()
@@ -121,7 +118,7 @@ struct CustomFieldTypeTests {
         #expect(urlDefault.urlValue?.absoluteString == "https://")
     }
 
-    @Test func testCustomFieldTypeCaseIterable() async throws {
+    @Test func customFieldTypeCaseIterable() {
         let allCases = CustomFieldType.allCases
         #expect(allCases.count == 5)
         #expect(allCases.contains(.text))

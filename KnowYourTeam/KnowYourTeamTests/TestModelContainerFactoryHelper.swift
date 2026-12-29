@@ -1,5 +1,5 @@
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
 
 /// Provides reusable in-memory SwiftData model container for KnowYourTeam tests.
 /// Duplicated from core test target because test targets cannot import each other.
@@ -9,14 +9,14 @@ enum TestModelContainerFactory {
     static func make() throws -> ModelContainer {
         try ModelContainer(
             for: Person.self,
-                  Team.self,
-                  TeamMembership.self,
-                  Relationship.self,
-                  Interest.self,
-                  EmploymentCompany.self,
-                  EmploymentRole.self,
-                  Activity.self,
-                  AppSettings.self,
+            Team.self,
+            TeamMembership.self,
+            Relationship.self,
+            Interest.self,
+            EmploymentCompany.self,
+            EmploymentRole.self,
+            Activity.self,
+            AppSettings.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
     }
@@ -30,7 +30,7 @@ final class TestModelContainerFactoryHelper {
     init() {
         do {
             let container = try TestModelContainerFactory.make()
-            self.context = ModelContext(container)
+            context = ModelContext(container)
         } catch {
             fatalError("Failed to create test container: \(error)")
         }

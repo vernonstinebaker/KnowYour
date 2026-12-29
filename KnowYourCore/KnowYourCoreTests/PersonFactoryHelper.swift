@@ -23,13 +23,18 @@ enum PersonFactory {
     }
 
     static func many(count: Int, title: String = "Engineer") -> [Person] {
-        (1...count).map { idx in
-            make(first: "Person\(idx)", last: "Last\(idx)", title: title, onboard: Date(timeIntervalSince1970: TimeInterval(idx)))
+        (1 ... count).map { idx in
+            make(
+                first: "Person\(idx)",
+                last: "Last\(idx)",
+                title: title,
+                onboard: Date(timeIntervalSince1970: TimeInterval(idx))
+            )
         }
     }
 }
 
-// Backward-compatible helpers for legacy tests referencing PersonFactoryHelper
+/// Backward-compatible helpers for legacy tests referencing PersonFactoryHelper
 enum PersonFactoryHelper {
     static func createPerson(
         firstName: String = "Test",

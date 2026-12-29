@@ -1,12 +1,12 @@
-import SwiftUI
 import KnowYourCore
 import SwiftData
+import SwiftUI
 
 /// Import preview interface showing data differences and integrity validation
 struct ShareImportView: View {
-    @EnvironmentObject private var personService: PersonService
-    @EnvironmentObject private var teamService: TeamService
-    @EnvironmentObject private var settingsService: SettingsService
+    @Environment(PersonService.self) private var personService
+    @Environment(TeamService.self) private var teamService
+    @Environment(SettingsService.self) private var settingsService
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -29,13 +29,18 @@ struct ShareImportView: View {
     var body: some View {
         content
             .confirmationDialog("Import Data", isPresented: $showingConfirmation) {
-                Button("Cancel", role: .cancel) { }
+                Button("Cancel", role: .cancel) {}
                 Button("Import") { performImport() }
                     .disabled(isProcessing)
             } message: {
-                Text("This will \(selectedStrategy == .replace ? "replace all existing data" : "merge") with \(importData.people.count) people and \(importData.teams.count) teams.")
+                Text(
+                    "This will \(selectedStrategy == .replace ? "replace all existing data" : "merge") with \(importData.people.count) people and \(importData.teams.count) teams."
+                )
             }
-            .alert("Import Complete", isPresented: Binding(get: { successMessage != nil }, set: { if !$0 { successMessage = nil } })) {
+            .alert(
+                "Import Complete",
+                isPresented: Binding(get: { successMessage != nil }, set: { if !$0 { successMessage = nil } })
+            ) {
                 Button("OK", role: .cancel) {
                     successMessage = nil
                     dismiss()
@@ -43,14 +48,17 @@ struct ShareImportView: View {
             } message: {
                 Text(successMessage ?? "")
             }
-            .alert("Import Error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            .alert(
+                "Import Error",
+                isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
+            ) {
                 Button("OK", role: .cancel) { errorMessage = nil }
             } message: {
                 Text(errorMessage ?? "Unknown error")
             }
     }
 
-    @ViewBuilder private var content: some View {
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
                 if isProcessing {
@@ -102,9 +110,9 @@ struct ShareImportView: View {
     private var strategyDescription: String {
         switch selectedStrategy {
         case .merge:
-            return "New data will be added to existing people and teams. Existing data will remain unchanged."
+            "New data will be added to existing people and teams. Existing data will remain unchanged."
         case .replace:
-            return "All current data will be deleted and replaced with the imported data. This cannot be undone."
+            "All current data will be deleted and replaced with the imported data. This cannot be undone."
         }
     }
 
@@ -184,10 +192,10 @@ struct ShareImportView: View {
     }
 
     private func impactSection(for data: TeamDataExport) -> some View {
-        let currentPeople = Set(personService.people.map { $0.id })
-        let currentTeams = Set(teamService.teams.map { $0.id })
-        let importPeople = Set(data.people.map { $0.id })
-        let importTeams = Set(data.teams.map { $0.id })
+        let currentPeople = Set(personService.people.map(\.id))
+        let currentTeams = Set(teamService.teams.map(\.id))
+        let importPeople = Set(data.people.map(\.id))
+        let importTeams = Set(data.teams.map(\.id))
 
         let peopleAdds = importPeople.subtracting(currentPeople).count
         let peopleExisting = importPeople.intersection(currentPeople).count
@@ -204,7 +212,11 @@ struct ShareImportView: View {
                         impactStat(label: "Adds", value: peopleAdds, id: "share.import.impact.people.adds")
                         impactStat(label: "Existing", value: peopleExisting, id: "share.import.impact.people.existing")
                     } else {
-                        impactStat(label: "Delete Current", value: currentPeople.count, id: "share.import.impact.people.deletes")
+                        impactStat(
+                            label: "Delete Current",
+                            value: currentPeople.count,
+                            id: "share.import.impact.people.deletes"
+                        )
                         impactStat(label: "Import", value: importPeople.count, id: "share.import.impact.people.imports")
                     }
                 }
@@ -217,13 +229,17 @@ struct ShareImportView: View {
                         impactStat(label: "Adds", value: teamAdds, id: "share.import.impact.teams.adds")
                         impactStat(label: "Existing", value: teamExisting, id: "share.import.impact.teams.existing")
                     } else {
-                        impactStat(label: "Delete Current", value: currentTeams.count, id: "share.import.impact.teams.deletes")
+                        impactStat(
+                            label: "Delete Current",
+                            value: currentTeams.count,
+                            id: "share.import.impact.teams.deletes"
+                        )
                         impactStat(label: "Import", value: importTeams.count, id: "share.import.impact.teams.imports")
                     }
                 }
             }
 
-            if selectedStrategy == .merge && (peopleExisting > 0 || teamExisting > 0) {
+            if selectedStrategy == .merge, peopleExisting > 0 || teamExisting > 0 {
                 Text("Existing items remain unchanged unless IDs match; matching IDs will be updated.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -282,17 +298,31 @@ struct ShareImportView: View {
 }
 
 #Preview {
-    let container = try! ModelContainer(
-        for: Person.self, Team.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self, Activity.self, AppSettings.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-    )
-    let persistence = SwiftDataPersistenceService(container: container)
-    let personService = PersonService(persistenceService: persistence)
-    let teamService = TeamService(container: container)
-    let settingsService = SettingsService(persistenceService: persistence)
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        TeamMembership.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        Activity.self,
+        AppSettings.self
+    ])
+    if let container = try? ModelContainer(
+        for: schema,
+        configurations: [ModelConfiguration(isStoredInMemoryOnly: true)]
+    ) {
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
 
-    ShareImportView(importData: TeamDataExport(people: [], teams: []))
-        .environmentObject(personService)
-        .environmentObject(teamService)
-        .environmentObject(settingsService)
+        ShareImportView(importData: TeamDataExport(people: [], teams: []))
+            .environment(personService)
+            .environment(teamService)
+            .environment(settingsService)
+    } else {
+        Text("Preview unavailable")
+    }
 }

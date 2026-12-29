@@ -1,9 +1,9 @@
-import Testing
 @testable import KnowYourCore
+import Testing
 
 struct QuietHoursInlineNormalizationTests {
     @Test @MainActor
-    func testNonOverlappingWindowsRemainSeparate() async throws {
+    func nonOverlappingWindowsRemainSeparate() {
         let windows = [
             QuietHoursWindow(startMinutes: 60, endMinutes: 120, isEnabled: true, label: "One"),
             QuietHoursWindow(startMinutes: 180, endMinutes: 240, isEnabled: true, label: "Two")
@@ -18,12 +18,17 @@ struct QuietHoursInlineNormalizationTests {
     }
 
     @Test @MainActor
-    func testCrossMidnightRangeWithSeparateMorningWindow() async throws {
+    func crossMidnightRangeWithSeparateMorningWindow() {
         let crossMidnightWindows = [
             QuietHoursWindow(startMinutes: 1320, endMinutes: 1440, isEnabled: true, label: "Do Not Disturb (Late)"),
             QuietHoursWindow(startMinutes: 0, endMinutes: 480, isEnabled: true, label: "Do Not Disturb (Early)")
         ]
-        let extraMorning = QuietHoursWindow(startMinutes: 540, endMinutes: 600, isEnabled: true, label: "Meeting") // 09:00–10:00
+        let extraMorning = QuietHoursWindow(
+            startMinutes: 540,
+            endMinutes: 600,
+            isEnabled: true,
+            label: "Meeting"
+        ) // 09:00–10:00
         let engine = QuietHoursEngine()
         let updated = engine.normalize(windows: crossMidnightWindows + [extraMorning])
         #expect(updated.count == 3)
@@ -35,8 +40,9 @@ struct QuietHoursInlineNormalizationTests {
         #expect(updated[2].startMinutes == 1320)
         #expect(updated[2].endMinutes == 1440)
     }
+
     @Test @MainActor
-    func testCrossMidnightRangeSplitsIntoTwoWindows() async throws {
+    func crossMidnightRangeSplitsIntoTwoWindows() {
         // Given no existing windows and a cross-midnight range 22:00 → 08:00
         let crossMidnightWindows = [
             QuietHoursWindow(startMinutes: 1320, endMinutes: 1440, isEnabled: true, label: "Do Not Disturb (Late)"),
@@ -57,7 +63,7 @@ struct QuietHoursInlineNormalizationTests {
     }
 
     @Test @MainActor
-    func testAdjacentWindowsMergeDuringNormalization() async throws {
+    func adjacentWindowsMergeDuringNormalization() {
         // Given an existing window [0,480) and a new adjacent window [480,540)
         let existing = [QuietHoursWindow(startMinutes: 0, endMinutes: 480, isEnabled: true, label: "Early")]
         let newWindow = QuietHoursWindow(startMinutes: 480, endMinutes: 540, isEnabled: true, label: "Morning")
@@ -75,7 +81,7 @@ struct QuietHoursInlineNormalizationTests {
     }
 
     @Test @MainActor
-    func testOverlappingWindowsMergeDuringNormalization() async throws {
+    func overlappingWindowsMergeDuringNormalization() {
         // Given an existing window [0,480) and a new overlapping window [450,600)
         let existing = [QuietHoursWindow(startMinutes: 0, endMinutes: 480, isEnabled: true, label: "Early")]
         let newWindow = QuietHoursWindow(startMinutes: 450, endMinutes: 600, isEnabled: true, label: "Overlap")

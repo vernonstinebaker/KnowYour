@@ -1,13 +1,12 @@
-import Testing
-import SwiftUI
 import CryptoKit
 @testable import KnowYourCore
+import SwiftUI
+import Testing
 
 /// Lightweight textual snapshot testing for SwiftUI views.
 /// Generates deterministic string representations of view hierarchies for regression testing.
 /// Uses SwiftUI-native APIs to avoid UIKit/AppKit hierarchy manipulation.
-struct SnapshotHelper {
-
+enum SnapshotHelper {
     /// Configuration for snapshot generation
     struct Configuration {
         let includeAccessibilityIdentifiers: Bool
@@ -16,27 +15,25 @@ struct SnapshotHelper {
 
         static let `default` = Configuration(
             includeAccessibilityIdentifiers: true,
-            includeModifiers: false,  // Keep minimal for stability
+            includeModifiers: false, // Keep minimal for stability
             sortAttributes: true
         )
     }
 
     /// Generate a textual snapshot of a SwiftUI view using SwiftUI-native APIs
     @MainActor
-    static func snapshot<V: View>(
-        of view: V,
+    static func snapshot(
+        of view: some View,
         configuration: Configuration = .default,
         file: StaticString = #file,
         line: UInt = #line
     ) -> String {
         // Use SwiftUI-native approach to avoid UIHostingController hierarchy issues
-        let description = generateSwiftUIViewDescription(
+        generateSwiftUIViewDescription(
             for: view,
             configuration: configuration,
             level: 0
         )
-
-        return description
     }
 
     /// Generate SwiftUI view description without accessing UIKit/AppKit internals
@@ -50,7 +47,7 @@ struct SnapshotHelper {
 
         // Extract view information using SwiftUI reflection
         let mirror = Mirror(reflecting: view)
-        
+
         // Add accessibility identifier if present and configured
         if configuration.includeAccessibilityIdentifiers {
             // Try to extract accessibility identifier from the view's properties
@@ -96,18 +93,18 @@ struct SnapshotHelper {
 
     /// Generate SHA256 hash of view snapshot for comparison
     @MainActor
-    static func hash<V: View>(
-        of view: V,
+    static func hash(
+        of view: some View,
         configuration: Configuration = .default
     ) -> String {
-        let snapshot = self.snapshot(of: view, configuration: configuration)
+        let snapshot = snapshot(of: view, configuration: configuration)
         return sha256(snapshot)
     }
 
     /// Assert that a view matches a known hash baseline
     @MainActor
-    static func assertMatches<V: View>(
-        view: V,
+    static func assertMatches(
+        view: some View,
         expectedHash: String,
         configuration: Configuration = .default,
         file: StaticString = #file,
@@ -118,7 +115,12 @@ struct SnapshotHelper {
         #expect(
             actualHash == expectedHash,
             "View snapshot hash mismatch.\nExpected: \(expectedHash)\nActual: \(actualHash)",
-            sourceLocation: SourceLocation(fileID: file.description, filePath: file.description, line: Int(line), column: 0)
+            sourceLocation: SourceLocation(
+                fileID: file.description,
+                filePath: file.description,
+                line: Int(line),
+                column: 0
+            )
         )
     }
 
@@ -133,15 +135,15 @@ struct SnapshotHelper {
 
 // MARK: - Test Infrastructure Extensions
 
+@MainActor
 extension SnapshotHelper {
     /// Generate baseline snapshot for a view (use this to create initial hashes)
-    @MainActor
-    static func generateBaseline<V: View>(
-        for view: V,
+    static func generateBaseline(
+        for view: some View,
         name: String,
         configuration: Configuration = .default
     ) -> String {
-        let hash = self.hash(of: view, configuration: configuration)
+        let hash = hash(of: view, configuration: configuration)
         print("Baseline hash for '\(name)': \(hash)")
         return hash
     }

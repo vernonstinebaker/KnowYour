@@ -1,12 +1,11 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
 import SwiftData
+import Testing
 
 @MainActor
 struct KnowYourCoreTests {
-
-    @Test func testModuleImport() async throws {
+    @Test func moduleImport() throws {
         // This test verifies that the KnowYourCore module can be imported successfully
         // and that all the main types are accessible
 

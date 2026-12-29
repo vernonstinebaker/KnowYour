@@ -1,5 +1,6 @@
-import SwiftUI
 import KnowYourCore
+import SwiftData
+import SwiftUI
 
 /// View for selecting an existing person to add to a team
 struct PersonSelectionView: View {
@@ -8,8 +9,8 @@ struct PersonSelectionView: View {
     var teamId: UUID?
 
     @Environment(\.dismiss) private var dismiss
-    @EnvironmentObject private var personService: PersonService
-    @EnvironmentObject private var teamService: TeamService
+    @Environment(PersonService.self) private var personService
+    @Environment(TeamService.self) private var teamService
 
     @State private var searchText = ""
     @State private var isLoading = false
@@ -18,7 +19,7 @@ struct PersonSelectionView: View {
     private var filteredPeople: [Person] {
         // Exclude existing members if teamId provided
         let base: [Person]
-        if let teamId = teamId {
+        if let teamId {
             let existingIds = Set(teamService.getTeamMembers(teamId: teamId))
             base = people.filter { !existingIds.contains($0.id) }
         } else {
@@ -30,7 +31,7 @@ struct PersonSelectionView: View {
         } else {
             return base.filter { person in
                 person.fullName.localizedCaseInsensitiveContains(searchText) ||
-                person.currentTitle.localizedCaseInsensitiveContains(searchText)
+                    person.currentTitle.localizedCaseInsensitiveContains(searchText)
             }
         }
     }
@@ -49,20 +50,20 @@ struct PersonSelectionView: View {
             }
             .navigationTitle("Select Person")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-#endif
-            .searchable(text: $searchText, prompt: "Search by name or title...")
-            .toolbar {
-#if os(iOS)
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") { dismiss() }
+                .navigationBarTitleDisplayMode(.inline)
+            #endif
+                .searchable(text: $searchText, prompt: "Search by name or title...")
+                .toolbar {
+                    #if os(iOS)
+                        ToolbarItem(placement: .navigationBarLeading) {
+                            Button("Cancel") { dismiss() }
+                        }
+                    #else
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Cancel") { dismiss() }
+                        }
+                    #endif
                 }
-#else
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
-#endif
-            }
         }
         .onAppear {
             loadPeople()
@@ -81,7 +82,7 @@ struct PersonSelectionView: View {
         ScrollView {
             LazyVStack(spacing: DesignTokens.Spacing.s) {
                 ForEach(filteredPeople) { person in
-PersonView(
+                    PersonView(
                         person: person,
                         style: .row,
                         isSelected: false,
@@ -117,8 +118,29 @@ PersonView(
 }
 
 // MARK: - Preview
+
 #Preview {
-    let personService = PersonService(persistenceService: InMemoryPersistenceService())
-    return PersonSelectionView { _ in }
-        .environmentObject(personService)
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        TeamMembership.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        Activity.self
+    ])
+    if let container = try? ModelContainer(
+        for: schema,
+        configurations: [ModelConfiguration(isStoredInMemoryOnly: true)]
+    ) {
+        let personService = PersonService(persistenceService: InMemoryPersistenceService())
+        let teamService = TeamService(container: container)
+        PersonSelectionView { _ in }
+            .environment(personService)
+            .environment(teamService)
+    } else {
+        Text("Preview unavailable")
+    }
 }

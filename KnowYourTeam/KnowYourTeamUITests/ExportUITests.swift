@@ -123,12 +123,13 @@ final class ExportUITests: KnowYourTeamUITestBase {
         dismiss.tap()
     }
 
+    @MainActor
     func testExportShareButton() throws {
         seedMinimumPeople()
         navigate(to: .shareExport)
 
-        addTeardownBlock {
-            let doneButton = self.app.buttons["Done"].firstMatch
+        defer {
+            let doneButton = app.buttons["Done"].firstMatch
             if doneButton.exists {
                 doneButton.tap()
             }

@@ -1,18 +1,20 @@
 import Foundation
-import Combine
+import Observation
 
 /// Service for managing application settings
 @MainActor
-public class SettingsService: ObservableObject {
-    @Published public private(set) var settings: AppSettings
-    @Published public private(set) var isLoading = false
-    @Published public private(set) var error: Error?
+@Observable
+public class SettingsService {
+    public private(set) var settings: AppSettings
+    public private(set) var isLoading = false
+    public private(set) var error: Error?
 
-    private let persistenceService: PersistenceManaging
+    @ObservationIgnored public var onSettingsDidChange: (() -> Void)?
+    @ObservationIgnored private let persistenceService: PersistenceManaging
 
     public init(persistenceService: PersistenceManaging) {
         self.persistenceService = persistenceService
-        self.settings = AppSettings()
+        settings = AppSettings()
     }
 
     /// Load settings from persistence
@@ -38,6 +40,7 @@ public class SettingsService: ObservableObject {
         do {
             try await persistenceService.saveSettings(settings)
             isLoading = false
+            onSettingsDidChange?()
         } catch {
             self.error = error
             isLoading = false
@@ -81,7 +84,6 @@ public class SettingsService: ObservableObject {
             display.showOnboardDate = isVisible
         case .yearsWithCompany:
             display.showYearsWithCompany = isVisible
-
         case .relationships:
             display.showRelationships = isVisible
         case .customFields:
@@ -128,7 +130,7 @@ public class SettingsService: ObservableObject {
     /// Set per-person reminder override
     public func setPersonReminderOverride(personId: UUID, settings: PersonReminderSettings?) async throws {
         var notificationSettings = self.settings.notificationSettings
-        if let settings = settings {
+        if let settings {
             notificationSettings.perPersonOverrides[personId] = settings
         } else {
             notificationSettings.perPersonOverrides.removeValue(forKey: personId)
@@ -189,24 +191,24 @@ public class SettingsService: ObservableObject {
         }
     }
 }
+
 public extension SettingsService {
     /// Get the visible biographical fields in display order
     var visibleBiographicalFields: [BiographicalField] {
         settings.biographicalDisplay.fieldDisplayOrder.filter { field in
             switch field {
             case .birthday:
-                return settings.biographicalDisplay.showBirthday
+                settings.biographicalDisplay.showBirthday
             case .age:
-                return settings.biographicalDisplay.showAge
+                settings.biographicalDisplay.showAge
             case .onboardDate:
-                return settings.biographicalDisplay.showOnboardDate
+                settings.biographicalDisplay.showOnboardDate
             case .yearsWithCompany:
-                return settings.biographicalDisplay.showYearsWithCompany
-
+                settings.biographicalDisplay.showYearsWithCompany
             case .relationships:
-                return settings.biographicalDisplay.showRelationships
+                settings.biographicalDisplay.showRelationships
             case .customFields:
-                return settings.biographicalDisplay.showCustomFields
+                settings.biographicalDisplay.showCustomFields
             }
         }
     }
@@ -219,6 +221,7 @@ public extension SettingsService {
     }
 
     // MARK: - Export / Import
+
     func exportSettings(prettyPrinted: Bool = false) throws -> Data {
         let dto = AppSettingsDTO(model: settings)
         let encoder = JSONEncoder()
@@ -229,6 +232,7 @@ public extension SettingsService {
     func importSettings(from data: Data) throws {
         let decoder = JSONDecoder()
         let dto = try decoder.decode(AppSettingsDTO.self, from: data)
-        self.settings = dto.toModel()
+        settings = dto.toModel()
+        onSettingsDidChange?()
     }
 }

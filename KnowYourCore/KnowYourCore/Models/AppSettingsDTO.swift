@@ -7,7 +7,12 @@ public struct AppSettingsDTO: Codable, Sendable {
     public var customFieldDefinitions: [CustomFieldDefinition]
     public var notificationSettings: NotificationSettings
 
-    public init(id: UUID? = nil, biographicalDisplay: BiographicalDisplaySettings, customFieldDefinitions: [CustomFieldDefinition], notificationSettings: NotificationSettings = NotificationSettings()) {
+    public init(
+        id: UUID? = nil,
+        biographicalDisplay: BiographicalDisplaySettings,
+        customFieldDefinitions: [CustomFieldDefinition],
+        notificationSettings: NotificationSettings = NotificationSettings()
+    ) {
         self.id = id
         self.biographicalDisplay = biographicalDisplay
         self.customFieldDefinitions = customFieldDefinitions
@@ -15,19 +20,26 @@ public struct AppSettingsDTO: Codable, Sendable {
     }
 
     public init(model: AppSettings) {
-        self.id = model.id
-        self.biographicalDisplay = model.biographicalDisplay
-        self.customFieldDefinitions = model.customFieldDefinitions
-        self.notificationSettings = model.notificationSettings
+        id = model.id
+        biographicalDisplay = model.biographicalDisplay
+        customFieldDefinitions = model.customFieldDefinitions
+        notificationSettings = model.notificationSettings
     }
 
-    // Tolerant decoding: default missing arrays; ignore unknown keys
+    /// Tolerant decoding: default missing arrays; ignore unknown keys
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decodeIfPresent(UUID.self, forKey: .id)
-        self.biographicalDisplay = try container.decodeIfPresent(BiographicalDisplaySettings.self, forKey: .biographicalDisplay) ?? BiographicalDisplaySettings()
-        self.customFieldDefinitions = try container.decodeIfPresent([CustomFieldDefinition].self, forKey: .customFieldDefinitions) ?? []
-        self.notificationSettings = try container.decodeIfPresent(NotificationSettings.self, forKey: .notificationSettings) ?? NotificationSettings()
+        id = try container.decodeIfPresent(UUID.self, forKey: .id)
+        biographicalDisplay = try container.decodeIfPresent(
+            BiographicalDisplaySettings.self,
+            forKey: .biographicalDisplay
+        ) ?? BiographicalDisplaySettings()
+        customFieldDefinitions = try container.decodeIfPresent(
+            [CustomFieldDefinition].self,
+            forKey: .customFieldDefinitions
+        ) ?? []
+        notificationSettings = try container
+            .decodeIfPresent(NotificationSettings.self, forKey: .notificationSettings) ?? NotificationSettings()
     }
 
     public func toModel() -> AppSettings {

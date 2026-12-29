@@ -1,8 +1,8 @@
-import Testing
-import SwiftUI
-import SwiftData
-@testable import KnowYourTeam
 @testable import KnowYourCore
+@testable import KnowYourTeam
+import SwiftData
+import SwiftUI
+import Testing
 
 enum PersonFactory {
     static func make(first: String = "John", last: String = "Doe", title: String = "Engineer") -> Person {
@@ -17,23 +17,32 @@ enum PersonFactory {
 }
 
 enum TeamFactory {
-    static func make(name: String = "Team", color: TeamColor = .blue, members: [UUID] = [], description: String? = nil) -> Team {
-        let team = Team(name: name, teamDescription: description, color: color)
-        return team
+    static func make(
+        name: String = "Team",
+        color: TeamColor = .blue,
+        members: [UUID] = [],
+        description: String? = nil
+    ) -> Team {
+        Team(name: name, teamDescription: description, color: color)
     }
 }
 
 @MainActor
 struct ShareFlowIntegrationTests {
-
-    // Helper to create services with test data
-    private func makeServicesWithData() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
+    /// Helper to create services with test data
+    private func makeServicesWithData() async throws
+        -> (PersonService, TeamService, SettingsService, DataExportService)
+    {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         // Seed with test data
         let p1 = PersonFactory.make(first: "Alice", last: "Zephyr")
@@ -56,7 +65,7 @@ struct ShareFlowIntegrationTests {
         return (personService, teamService, settingsService, exportService)
     }
 
-    @Test func testShareExportViewIntegration() async throws {
+    @Test func shareExportViewIntegration() async throws {
         let (personService, teamService, settingsService, _) = try await makeServicesWithData()
 
         // Test ShareExportView initialization and data loading
@@ -72,7 +81,7 @@ struct ShareFlowIntegrationTests {
         #expect(view.settingsService === settingsService)
     }
 
-    @Test func testShareImportViewIntegration() async throws {
+    @Test func shareImportViewIntegration() async throws {
         let (_, _, _, exportService) = try await makeServicesWithData()
 
         // Create export data for import testing
@@ -85,7 +94,7 @@ struct ShareFlowIntegrationTests {
         // Note: Full UI testing would require more complex setup with SwiftUI testing framework
     }
 
-    @Test func testFullExportImportCycleThroughViews() async throws {
+    @Test func fullExportImportCycleThroughViews() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithData()
 
         // Initial state
@@ -122,7 +131,7 @@ struct ShareFlowIntegrationTests {
         #expect(teamService.teams.contains { $0.name == "Engineering" })
     }
 
-    @Test func testTeamScopedExportImportCycle() async throws {
+    @Test func teamScopedExportImportCycle() async throws {
         let (_, teamService, _, exportService) = try await makeServicesWithData()
 
         let engineeringTeam = try #require(teamService.teams.first { $0.name == "Engineering" })
@@ -149,7 +158,7 @@ struct ShareFlowIntegrationTests {
         #expect(teamService.teams.count == 2) // Original teams still there
     }
 
-    @Test func testExportImportWithSettings() async throws {
+    @Test func exportImportWithSettings() async throws {
         let (_, _, settingsService, exportService) = try await makeServicesWithData()
 
         // Modify settings using service APIs
@@ -170,26 +179,27 @@ struct ShareFlowIntegrationTests {
         // Verify settings exist after import (settings should be preserved)
         let restoredSettings = settingsService.settings
         #expect(restoredSettings.notificationSettings.isEnabled == true)
-        #expect(restoredSettings.notificationSettings.reminderDaysInAdvance[.birthdays] == 14) // Exported value preserved
+        #expect(restoredSettings.notificationSettings
+            .reminderDaysInAdvance[.birthdays] == 14) // Exported value preserved
     }
 
-    @Test func testImportErrorHandling() async throws {
+    @Test func importErrorHandling() async throws {
         let (_, _, _, exportService) = try await makeServicesWithData()
 
         // Test importing invalid JSON
-        let invalidJSON = "invalid json".data(using: .utf8)!
+        let invalidJSON = Data("invalid json".utf8)
         await #expect(throws: DecodingError.self) {
             _ = try await exportService.importFromJSON(invalidJSON)
         }
 
         // Test importing corrupted data
-        let corruptedJSON = "{\"corrupted\": \"data\"}".data(using: .utf8)!
+        let corruptedJSON = Data("{\"corrupted\": \"data\"}".utf8)
         await #expect(throws: DecodingError.self) {
             _ = try await exportService.importFromJSON(corruptedJSON)
         }
     }
 
-    @Test func testShareContentIntegrityValidation() async throws {
+    @Test func shareContentIntegrityValidation() async throws {
         let (_, _, _, exportService) = try await makeServicesWithData()
 
         let export = try await exportService.buildExport(options: .init(scope: .all))

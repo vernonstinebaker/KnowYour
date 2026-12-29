@@ -1,10 +1,9 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct BiographicalDisplaySettingsTests {
-
-    @Test func testBiographicalDisplaySettingsDefaults() async throws {
+    @Test func biographicalDisplaySettingsDefaults() {
         let settings = BiographicalDisplaySettings()
 
         #expect(settings.showBirthday == true)
@@ -17,8 +16,8 @@ struct BiographicalDisplaySettingsTests {
         #expect(settings.fieldDisplayOrder == BiographicalField.defaultOrder)
     }
 
-    @Test func testBiographicalDisplaySettingsCustomization() async throws {
-        let customFields: Set<String> = ["Department", "Employee ID"]
+    @Test func biographicalDisplaySettingsCustomization() {
+        let customFields: Set = ["Department", "Employee ID"]
         let customOrder: [BiographicalField] = [.age, .birthday, .onboardDate]
 
         let settings = BiographicalDisplaySettings(
@@ -44,8 +43,7 @@ struct BiographicalDisplaySettingsTests {
 }
 
 struct BiographicalFieldTests {
-
-    @Test func testBiographicalFieldDisplayNames() async throws {
+    @Test func biographicalFieldDisplayNames() {
         #expect(BiographicalField.birthday.displayName == "Birthday")
         #expect(BiographicalField.age.displayName == "Age")
         #expect(BiographicalField.onboardDate.displayName == "Onboard Date")
@@ -54,7 +52,7 @@ struct BiographicalFieldTests {
         #expect(BiographicalField.customFields.displayName == "Custom Fields")
     }
 
-    @Test func testBiographicalFieldDefaultOrder() async throws {
+    @Test func biographicalFieldDefaultOrder() {
         let expectedOrder: [BiographicalField] = [
             .birthday,
             .age,
@@ -67,7 +65,7 @@ struct BiographicalFieldTests {
         #expect(BiographicalField.defaultOrder == expectedOrder)
     }
 
-    @Test func testBiographicalFieldCaseIterable() async throws {
+    @Test func biographicalFieldCaseIterable() {
         let allCases = BiographicalField.allCases
         #expect(allCases.count == 6)
         #expect(allCases.contains(.birthday))
@@ -80,8 +78,7 @@ struct BiographicalFieldTests {
 }
 
 struct AppSettingsTests {
-
-    @Test func testAppSettingsDefaults() async throws {
+    @Test func appSettingsDefaults() {
         let settings = AppSettings()
 
         #expect(settings.customFieldDefinitions.isEmpty)
@@ -89,7 +86,7 @@ struct AppSettingsTests {
         #expect(settings.biographicalDisplay.showAge == true)
     }
 
-    @Test func testAppSettingsCustomization() async throws {
+    @Test func appSettingsCustomization() {
         let customDisplay = BiographicalDisplaySettings(showBirthday: false)
         let customFields = [
             CustomFieldDefinition(name: "Department", type: .text),
@@ -107,8 +104,8 @@ struct AppSettingsTests {
         #expect(settings.customFieldDefinitions[1].name == "Employee ID")
     }
 
-    @Test func testAddCustomFieldDefinition() async throws {
-        var settings = AppSettings()
+    @Test func testAddCustomFieldDefinition() {
+        let settings = AppSettings()
 
         let definition1 = CustomFieldDefinition(name: "Department", type: .text, displayOrder: 2)
         let definition2 = CustomFieldDefinition(name: "Employee ID", type: .number, displayOrder: 1)
@@ -122,8 +119,8 @@ struct AppSettingsTests {
         #expect(settings.customFieldDefinitions[1].name == "Department")
     }
 
-    @Test func testRemoveCustomFieldDefinition() async throws {
-        var settings = AppSettings()
+    @Test func testRemoveCustomFieldDefinition() {
+        let settings = AppSettings()
 
         let definition1 = CustomFieldDefinition(name: "Department", type: .text)
         let definition2 = CustomFieldDefinition(name: "Employee ID", type: .number)
@@ -139,8 +136,8 @@ struct AppSettingsTests {
         #expect(settings.customFieldDefinitions[0].name == "Employee ID")
     }
 
-    @Test func testUpdateCustomFieldDefinition() async throws {
-        var settings = AppSettings()
+    @Test func testUpdateCustomFieldDefinition() {
+        let settings = AppSettings()
 
         let originalDefinition = CustomFieldDefinition(name: "Department", type: .text, displayOrder: 1)
         settings.addCustomFieldDefinition(originalDefinition)
@@ -159,8 +156,8 @@ struct AppSettingsTests {
         #expect(settings.customFieldDefinitions[0].displayOrder == 5)
     }
 
-    @Test func testVisibleCustomFieldDefinitions() async throws {
-        var settings = AppSettings()
+    @Test func testVisibleCustomFieldDefinitions() {
+        let settings = AppSettings()
 
         let visibleDefinition = CustomFieldDefinition(
             name: "Department",
@@ -191,6 +188,6 @@ struct AppSettingsTests {
 
         #expect(visibleFields.count == 2)
         #expect(visibleFields[0].name == "Department") // displayOrder 2
-        #expect(visibleFields[1].name == "Location")   // displayOrder 3
+        #expect(visibleFields[1].name == "Location") // displayOrder 3
     }
 }

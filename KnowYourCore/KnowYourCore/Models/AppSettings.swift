@@ -6,8 +6,8 @@ import SwiftData
 public final class AppSettings {
     /// Stable identity for settings object (export/import & tests depend on this)
     @Attribute(.unique) public var id: UUID
-    // Store biographical display settings as encoded Data to avoid SwiftData transformable ambiguity
-    // This keeps BiographicalDisplaySettings as a plain struct and isolates persistence concerns.
+    /// Store biographical display settings as encoded Data to avoid SwiftData transformable ambiguity
+    /// This keeps BiographicalDisplaySettings as a plain struct and isolates persistence concerns.
     private var biographicalDisplayData: Data
     // Store notification settings as encoded Data following the same pattern
     private var notificationSettingsData: Data
@@ -20,14 +20,17 @@ public final class AppSettings {
         customFieldDefinitions: [CustomFieldDefinition] = []
     ) {
         self.id = id
-        self.biographicalDisplayData = (try? JSONEncoder().encode(biographicalDisplay)) ?? Data()
-        self.notificationSettingsData = (try? JSONEncoder().encode(notificationSettings)) ?? Data()
+        biographicalDisplayData = (try? JSONEncoder().encode(biographicalDisplay)) ?? Data()
+        notificationSettingsData = (try? JSONEncoder().encode(notificationSettings)) ?? Data()
         self.customFieldDefinitions = customFieldDefinitions
     }
 
     public var biographicalDisplay: BiographicalDisplaySettings {
         get {
-            if let decoded = try? JSONDecoder().decode(BiographicalDisplaySettings.self, from: biographicalDisplayData) {
+            if
+                let decoded = try? JSONDecoder()
+                    .decode(BiographicalDisplaySettings.self, from: biographicalDisplayData)
+            {
                 return decoded
             }
             return BiographicalDisplaySettings()
@@ -50,7 +53,7 @@ public final class AppSettings {
     }
 }
 
-/// Settings for configuring biographical information display  
+/// Settings for configuring biographical information display
 public struct BiographicalDisplaySettings: Sendable {
     public var showBirthday: Bool
     public var showAge: Bool
@@ -86,25 +89,26 @@ public struct BiographicalDisplaySettings: Sendable {
 }
 
 // MARK: - Manual Codable Conformance
+
 extension BiographicalDisplaySettings: Codable {
     public nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         // Use tolerant decoding with defaults when keys are missing
         // Defaults mirror the memberwise init defaults above
-        self.showBirthday = try container.decodeIfPresent(Bool.self, forKey: .showBirthday) ?? true
-        self.showAge = try container.decodeIfPresent(Bool.self, forKey: .showAge) ?? true
-        self.showOnboardDate = try container.decodeIfPresent(Bool.self, forKey: .showOnboardDate) ?? true
-        self.showYearsWithCompany = try container.decodeIfPresent(Bool.self, forKey: .showYearsWithCompany) ?? true
+        showBirthday = try container.decodeIfPresent(Bool.self, forKey: .showBirthday) ?? true
+        showAge = try container.decodeIfPresent(Bool.self, forKey: .showAge) ?? true
+        showOnboardDate = try container.decodeIfPresent(Bool.self, forKey: .showOnboardDate) ?? true
+        showYearsWithCompany = try container.decodeIfPresent(Bool.self, forKey: .showYearsWithCompany) ?? true
 
-        self.showRelationships = try container.decodeIfPresent(Bool.self, forKey: .showRelationships) ?? true
-        self.showCustomFields = try container.decodeIfPresent(Bool.self, forKey: .showCustomFields) ?? true
-        self.visibleCustomFields = try container.decodeIfPresent(Set<String>.self, forKey: .visibleCustomFields) ?? []
+        showRelationships = try container.decodeIfPresent(Bool.self, forKey: .showRelationships) ?? true
+        showCustomFields = try container.decodeIfPresent(Bool.self, forKey: .showCustomFields) ?? true
+        visibleCustomFields = try container.decodeIfPresent(Set<String>.self, forKey: .visibleCustomFields) ?? []
         // Decode display order as array of strings (tolerant, case/format insensitive, ignore unknown)
         if let rawOrder = try container.decodeIfPresent([String].self, forKey: .fieldDisplayOrder) {
-            self.fieldDisplayOrder = rawOrder.compactMap { BiographicalField.fromAnyString($0) }
-            if self.fieldDisplayOrder.isEmpty { self.fieldDisplayOrder = BiographicalField.defaultOrder }
+            fieldDisplayOrder = rawOrder.compactMap { BiographicalField.fromAnyString($0) }
+            if fieldDisplayOrder.isEmpty { fieldDisplayOrder = BiographicalField.defaultOrder }
         } else {
-            self.fieldDisplayOrder = BiographicalField.defaultOrder
+            fieldDisplayOrder = BiographicalField.defaultOrder
         }
     }
 
@@ -119,7 +123,7 @@ extension BiographicalDisplaySettings: Codable {
         try container.encode(showCustomFields, forKey: .showCustomFields)
         try container.encode(visibleCustomFields, forKey: .visibleCustomFields)
         // Encode using canonical rawValue ordering
-        try container.encode(fieldDisplayOrder.map { $0.rawValue }, forKey: .fieldDisplayOrder)
+        try container.encode(fieldDisplayOrder.map(\.rawValue), forKey: .fieldDisplayOrder)
     }
 
     private enum CodingKeys: String, CodingKey {
@@ -161,7 +165,6 @@ public enum BiographicalField: String, CaseIterable, Sendable {
         case "age": return .age
         case "onboarddate": return .onboardDate
         case "yearswithcompany": return .yearsWithCompany
-
         case "relationships": return .relationships
         case "customfields": return .customFields
         default: return nil
@@ -176,7 +179,10 @@ extension BiographicalField: Codable {
         if let field = BiographicalField.fromAnyString(value) {
             self = field
         } else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown BiographicalField value: \(value)")
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Unknown BiographicalField value: \(value)"
+            )
         }
     }
 
@@ -187,6 +193,7 @@ extension BiographicalField: Codable {
 }
 
 // MARK: - Settings Management
+
 public extension AppSettings {
     /// Add a new custom field definition
     func addCustomFieldDefinition(_ definition: CustomFieldDefinition) {
@@ -210,8 +217,8 @@ public extension AppSettings {
 
     /// Get custom field definitions that should be visible in biography
     var visibleCustomFieldDefinitions: [CustomFieldDefinition] {
-        return customFieldDefinitions
-            .filter { $0.isVisibleInBiography }
+        customFieldDefinitions
+            .filter(\.isVisibleInBiography)
             .sorted { $0.displayOrder < $1.displayOrder }
     }
 }

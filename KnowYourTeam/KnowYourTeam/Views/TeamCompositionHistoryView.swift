@@ -5,15 +5,15 @@
 //  Created by OpenCode on 2025-10-29.
 //
 
-import SwiftUI
-import SwiftData
 import KnowYourCore
+import SwiftData
+import SwiftUI
 
 /// View showing the historical composition and evolution of a team's membership over time
 struct TeamCompositionHistoryView: View {
     let team: Team
-    @ObservedObject var teamService: TeamService
-    @ObservedObject var personService: PersonService
+    let teamService: TeamService
+    let personService: PersonService
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -27,7 +27,7 @@ struct TeamCompositionHistoryView: View {
         var events: [MembershipEvent] = []
 
         for (membership, person) in membershipHistory {
-            if let person = person {
+            if let person {
                 // Join event
                 events.append(MembershipEvent(
                     date: membership.startDate,
@@ -118,6 +118,7 @@ struct TeamCompositionHistoryView: View {
 
             Text(value)
                 .font(DesignTokens.Typography.title3)
+                .monospacedDigit()
                 .foregroundColor(.primary)
         }
         .padding(DesignTokens.Spacing.m)
@@ -165,15 +166,15 @@ private struct TimelineEventRow: View {
 
     private var eventIcon: String {
         switch event.type {
-        case .joined: return "person.badge.plus"
-        case .left: return "person.badge.minus"
+        case .joined: "person.badge.plus"
+        case .left: "person.badge.minus"
         }
     }
 
     private var eventColor: Color {
         switch event.type {
-        case .joined: return .green
-        case .left: return .red
+        case .joined: .green
+        case .left: .red
         }
     }
 
@@ -203,7 +204,7 @@ private struct TimelineEventRow: View {
                         .font(.system(size: 16))
                 }
 
-                if event.membership.isActive && event.type == .joined {
+                if event.membership.isActive, event.type == .joined {
                     Rectangle()
                         .fill(teamColor.opacity(DesignTokens.Opacity.strokeSecondary))
                         .frame(width: 2)
@@ -241,7 +242,10 @@ private struct TimelineEventRow: View {
 // MARK: - Membership Event
 
 private struct MembershipEvent: Identifiable {
-    let id = UUID()
+    var id: String {
+        "\(membership.id.uuidString)-\(type == .joined ? "join" : "leave")"
+    }
+
     let date: Date
     let type: EventType
     let person: Person
@@ -263,7 +267,7 @@ private struct MembershipEvent: Identifiable {
         if let months = tenure.month, months > 0 {
             parts.append("\(months) month\(months == 1 ? "" : "s")")
         }
-        if let days = tenure.day, days > 0 && parts.isEmpty {
+        if let days = tenure.day, days > 0, parts.isEmpty {
             parts.append("\(days) day\(days == 1 ? "" : "s")")
         }
 
@@ -271,87 +275,64 @@ private struct MembershipEvent: Identifiable {
     }
 }
 
-// MARK: - Team Analytics
-
-private struct TeamAnalytics {
-    let membershipHistory: [(membership: TeamMembership, person: Person?)]
-    let team: Team
-
-    var currentMemberCount: Int {
-        let activeMemberships = membershipHistory.filter { $0.membership.isActive }
-        return Set(activeMemberships.compactMap { $0.membership.personId }).count
-    }
-
-    var totalUniqueMembers: Int {
-        Set(membershipHistory.compactMap { $0.membership.personId }).count
-    }
-
-var averageTenureDescription: String {
-    let activeMemberships = membershipHistory.filter { $0.membership.isActive }
-
-    guard !activeMemberships.isEmpty else {
-        return "N/A"
-    }
-
-    let now = Date()
-    let totalTenureDays = activeMemberships.reduce(0) { total, item in
-        let tenure = Calendar.current.dateComponents([.day], from: item.membership.startDate, to: now)
-        return total + (tenure.day ?? 0)
-    }
-
-    let averageDays = Double(totalTenureDays) / Double(activeMemberships.count)
-
-    if averageDays < 30 {
-        return String(format: "%.0f days", averageDays)
-    } else if averageDays < 365 {
-        let months = averageDays / 30.0
-        return String(format: "%.1f months", months)
-    } else {
-        let years = averageDays / 365.0
-        return String(format: "%.1f years", years)
-    }
-}
-
-    var turnoverRateDescription: String {
-        let totalMembers = totalUniqueMembers
-        guard totalMembers > 0 else { return "N/A" }
-
-        let departedMembers = membershipHistory.filter { !$0.membership.isActive }.count
-        let rate = Double(departedMembers) / Double(totalMembers) * 100
-
-        return String(format: "%.1f%%", rate)
-    }
-}
-
 // MARK: - Preview
 
 #Preview("With History") {
-    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self, TeamMembership.self] as! [any PersistentModel.Type])
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        TeamMembership.self
+    ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: schema, configurations: [configuration])
+    if let container = try? ModelContainer(for: schema, configurations: [configuration]) {
+        let teamService = TeamService(container: container)
+        let personService = PersonService(persistenceService: InMemoryPersistenceService())
 
-    let teamService = TeamService(container: container)
-    let personService = PersonService(persistenceService: InMemoryPersistenceService())
+        let team = Team(name: "Engineering Team", teamDescription: "Development team", color: .blue)
+        let _ = container.mainContext.insert(team)
 
-    // Create sample team
-    let team = Team(name: "Engineering Team", teamDescription: "Development team", color: .blue)
-    container.mainContext.insert(team)
+        let person1 = Person(
+            firstName: "Alice",
+            lastName: "Johnson",
+            currentTitle: "Developer",
+            onboardDate: Date().addingTimeInterval(-86400 * 365),
+            onboardTitle: "Developer"
+        )
+        let person2 = Person(
+            firstName: "Bob",
+            lastName: "Smith",
+            currentTitle: "Designer",
+            onboardDate: Date().addingTimeInterval(-86400 * 200),
+            onboardTitle: "Designer"
+        )
+        let _ = container.mainContext.insert(person1)
+        let _ = container.mainContext.insert(person2)
 
-    // Create sample people and memberships
-    let person1 = Person(firstName: "Alice", lastName: "Johnson", currentTitle: "Developer", onboardDate: Date().addingTimeInterval(-86400 * 365), onboardTitle: "Developer")
-    let person2 = Person(firstName: "Bob", lastName: "Smith", currentTitle: "Designer", onboardDate: Date().addingTimeInterval(-86400 * 200), onboardTitle: "Designer")
-    container.mainContext.insert(person1)
-    container.mainContext.insert(person2)
+        let membership1 = TeamMembership(
+            personId: person1.id,
+            teamId: team.id,
+            startDate: Date().addingTimeInterval(-86400 * 100),
+            endDate: Date().addingTimeInterval(-86400 * 10)
+        )
+        let membership2 = TeamMembership(
+            personId: person2.id,
+            teamId: team.id,
+            startDate: Date().addingTimeInterval(-86400 * 50)
+        )
+        let _ = container.mainContext.insert(membership1)
+        let _ = container.mainContext.insert(membership2)
 
-    // Add memberships
-    let membership1 = TeamMembership(personId: person1.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 100), endDate: Date().addingTimeInterval(-86400 * 10))
-    let membership2 = TeamMembership(personId: person2.id, teamId: team.id, startDate: Date().addingTimeInterval(-86400 * 50))
-    container.mainContext.insert(membership1)
-    container.mainContext.insert(membership2)
-
-    return NavigationStack {
-        TeamCompositionHistoryView(team: team, teamService: teamService, personService: personService)
+        NavigationStack {
+            TeamCompositionHistoryView(team: team, teamService: teamService, personService: personService)
+        }
+        .padding()
+        .backgroundMaterial()
+    } else {
+        Text("Preview unavailable")
     }
-    .padding()
-    .backgroundMaterial()
 }

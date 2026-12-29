@@ -1,20 +1,27 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 @Suite("Service Error Handling Tests")
 struct ServiceErrorHandlingTests {
-
     // MARK: - PersistenceError Tests
 
     @Test("PersistenceError provides correct localized descriptions")
-    func testPersistenceErrorLocalizedDescriptions() async throws {
+    func persistenceErrorLocalizedDescriptions() {
         // Test encoding failed
-        let encodingError = PersistenceError.encodingFailed(NSError(domain: "Test", code: 1, userInfo: [NSLocalizedDescriptionKey: "Test encoding error"]))
+        let encodingError = PersistenceError.encodingFailed(NSError(
+            domain: "Test",
+            code: 1,
+            userInfo: [NSLocalizedDescriptionKey: "Test encoding error"]
+        ))
         #expect(encodingError.errorDescription == "Failed to encode data: Test encoding error")
 
         // Test decoding failed
-        let decodingError = PersistenceError.decodingFailed(NSError(domain: "Test", code: 2, userInfo: [NSLocalizedDescriptionKey: "Test decoding error"]))
+        let decodingError = PersistenceError.decodingFailed(NSError(
+            domain: "Test",
+            code: 2,
+            userInfo: [NSLocalizedDescriptionKey: "Test decoding error"]
+        ))
         #expect(decodingError.errorDescription == "Failed to decode data: Test decoding error")
 
         // Test save failed
@@ -29,7 +36,7 @@ struct ServiceErrorHandlingTests {
     // MARK: - DataExportError Tests
 
     @Test("DataExportError provides correct localized descriptions")
-    func testDataExportErrorLocalizedDescriptions() async throws {
+    func dataExportErrorLocalizedDescriptions() {
         // Test team not found
         let teamNotFoundError = DataExportError.teamNotFound
         #expect(teamNotFoundError.errorDescription == "The selected team could not be found.")
@@ -47,17 +54,25 @@ struct ServiceErrorHandlingTests {
 
         // Test file access denied
         let fileAccessError = DataExportError.fileAccessDenied
-        #expect(fileAccessError.errorDescription == "Unable to access the selected file. Please ensure the app has permission to access this location.")
-        #expect(fileAccessError.recoverySuggestion == "Try selecting a file from your Documents or iCloud Drive folder, or use the Files app to grant access.")
+        #expect(fileAccessError
+            .errorDescription ==
+            "Unable to access the selected file. Please ensure the app has permission to access this location.")
+        #expect(fileAccessError
+            .recoverySuggestion ==
+            "Try selecting a file from your Documents or iCloud Drive folder, or use the Files app to grant access.")
 
         // Test temporary file creation failed
         let tempFileError = DataExportError.temporaryFileCreationFailed
-        #expect(tempFileError.errorDescription == "Unable to create temporary file. Please try using the copy or system share options instead.")
-        #expect(tempFileError.recoverySuggestion == "Use the 'Copy JSON' option to copy the data to your clipboard, or try the 'Share via System' option.")
+        #expect(tempFileError
+            .errorDescription ==
+            "Unable to create temporary file. Please try using the copy or system share options instead.")
+        #expect(tempFileError
+            .recoverySuggestion ==
+            "Use the 'Copy JSON' option to copy the data to your clipboard, or try the 'Share via System' option.")
     }
 
     @Test("DataExportError equality works correctly")
-    func testDataExportErrorEquality() async throws {
+    func dataExportErrorEquality() {
         // Test simple cases
         #expect(DataExportError.teamNotFound == DataExportError.teamNotFound)
         #expect(DataExportError.fileAccessDenied == DataExportError.fileAccessDenied)
@@ -76,7 +91,7 @@ struct ServiceErrorHandlingTests {
     // MARK: - NotificationError Tests
 
     @Test("NotificationError provides correct localized descriptions")
-    func testNotificationErrorLocalizedDescriptions() async throws {
+    func notificationErrorLocalizedDescriptions() {
         let notAuthorizedError = NotificationError.notAuthorized
         #expect(notAuthorizedError.errorDescription == "Notification authorization is required to schedule reminders")
     }
@@ -84,7 +99,7 @@ struct ServiceErrorHandlingTests {
     // MARK: - ProfileImageSelectionError Tests
 
     @Test("ProfileImageSelectionError provides correct localized descriptions")
-    func testProfileImageSelectionErrorLocalizedDescriptions() async throws {
+    func profileImageSelectionErrorLocalizedDescriptions() {
         // Test cancelled error
         let cancelledError = ProfileImageSelectionError.cancelled
         #expect(cancelledError.errorDescription == "Image selection was cancelled")
@@ -102,7 +117,11 @@ struct ServiceErrorHandlingTests {
         #expect(accessDeniedError.errorDescription == "Access to photos was denied")
 
         // Test unknown error
-        let underlyingError = NSError(domain: "TestDomain", code: 123, userInfo: [NSLocalizedDescriptionKey: "Test error"])
+        let underlyingError = NSError(
+            domain: "TestDomain",
+            code: 123,
+            userInfo: [NSLocalizedDescriptionKey: "Test error"]
+        )
         let unknownError = ProfileImageSelectionError.unknownError(underlying: underlyingError)
         #expect(unknownError.errorDescription == "An unexpected error occurred: Test error")
     }
@@ -110,13 +129,17 @@ struct ServiceErrorHandlingTests {
     // MARK: - Service Error Scenarios
 
     @Test("DataExportService handles team not found error") @MainActor
-    func testDataExportServiceTeamNotFound() async throws {
+    func dataExportServiceTeamNotFound() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let service = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         // Try to export a non-existent team
         let nonExistentTeamId = UUID()
@@ -131,36 +154,41 @@ struct ServiceErrorHandlingTests {
     }
 
     @Test("DataExportService handles invalid JSON import") @MainActor
-    func testDataExportServiceInvalidJSONImport() async throws {
+    func dataExportServiceInvalidJSONImport() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let service = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         // Try to import invalid JSON
         let invalidJSON = Data("invalid json".utf8)
 
-        do {
-            _ = try service.createTemporaryFile(data: Data(), fileName: "")
-            Issue.record("Expected temporary file creation error")
-        } catch {
-            // Expected: service handles temporary file creation failure gracefully on all platforms
+        await #expect(throws: DecodingError.self) {
+            try await service.importFromJSON(invalidJSON)
         }
     }
 
     @Test("DataExportService handles temporary file creation failure") @MainActor
-    func testDataExportServiceTemporaryFileFailure() async throws {
+    func dataExportServiceTemporaryFileFailure() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let service = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         // Create export data
-        let export = try await service.buildExport(options: .init(scope: .all))
+        _ = try await service.buildExport(options: .init(scope: .all))
 
         // Try to create temporary file with invalid path
         // Test temporary file failure by using an invalid file name
@@ -175,20 +203,18 @@ struct ServiceErrorHandlingTests {
     }
 
     @Test("NotificationService handles authorization failure") @MainActor
-    func testNotificationServiceAuthorizationFailure() async throws {
+    func notificationServiceAuthorizationFailure() throws {
         // Create a mock notification service that simulates denial
         // Note: In real scenarios, this would require mocking UNUserNotificationCenter
 
-        let service = NotificationService()
-
         // Test that the error type exists and has proper description
         let error = NotificationError.notAuthorized
-        #expect(error.errorDescription != nil)
-        #expect(error.errorDescription!.contains("authorization"))
+        let description = try #require(error.errorDescription)
+        #expect(description.contains("authorization"))
     }
 
     @Test("SwiftDataPersistenceService handles model context errors") @MainActor
-    func testPersistenceServiceModelContextErrors() async throws {
+    func persistenceServiceModelContextErrors() async throws {
         // Create a container with invalid configuration to test error handling
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
@@ -208,14 +234,14 @@ struct ServiceErrorHandlingTests {
             // Verify it was saved
             let fetched = try await persistence.fetchPerson(withId: person.id)
             #expect(fetched != nil)
-            #expect(fetched!.id == person.id)
+            #expect(fetched?.id == person.id)
         } catch {
             Issue.record("Unexpected save error: \(error)")
         }
     }
 
     @Test("SettingsService handles persistence errors") @MainActor
-    func testSettingsServicePersistenceErrors() async throws {
+    func settingsServicePersistenceErrors() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let service = SettingsService(persistenceService: persistence)

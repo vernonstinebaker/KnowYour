@@ -1,12 +1,11 @@
-import Testing
 import Foundation
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @MainActor
 struct SettingsServiceTests {
-
-    @Test func testSettingsServiceInitialization() async throws {
+    @Test func settingsServiceInitialization() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -153,7 +152,7 @@ struct SettingsServiceTests {
         #expect(visibleFields.contains(.customFields))
     }
 
-    @Test func testPersistenceIntegration() async throws {
+    @Test func persistenceIntegration() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService1 = SettingsService(persistenceService: persistenceService)
@@ -178,7 +177,7 @@ struct SettingsServiceTests {
 
     // MARK: - Export/Import Tests
 
-    @Test func testExportSettingsBasic() async throws {
+    @Test func exportSettingsBasic() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -192,7 +191,7 @@ struct SettingsServiceTests {
         #expect(jsonObject is [String: Any])
     }
 
-    @Test func testExportSettingsPrettyPrinted() async throws {
+    @Test func exportSettingsPrettyPrinted() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -210,8 +209,8 @@ struct SettingsServiceTests {
 
         guard
             let normalJson = normalObject as? [String: Any],
-            let prettyJson = prettyObject as? [String: Any]
-        else {
+            let prettyJson = prettyObject as? [String: Any] else
+        {
             #expect(Bool(false), "Exported JSON should be a dictionary")
             return
         }
@@ -220,7 +219,7 @@ struct SettingsServiceTests {
         #expect(Set(normalJson.keys) == Set(prettyJson.keys))
     }
 
-    @Test func testImportSettingsBasic() async throws {
+    @Test func importSettingsBasic() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -242,7 +241,7 @@ struct SettingsServiceTests {
         }
         """
 
-        let testData = testJson.data(using: .utf8)!
+        let testData = try #require(testJson.data(using: .utf8))
 
         // Import the settings
         try settingsService.importSettings(from: testData)
@@ -257,7 +256,7 @@ struct SettingsServiceTests {
         #expect(settingsService.settings.customFieldDefinitions.isEmpty)
     }
 
-    @Test func testImportSettingsWithCustomFields() async throws {
+    @Test func importSettingsWithCustomFields() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -294,7 +293,7 @@ struct SettingsServiceTests {
         }
         """
 
-        let testData = testJson.data(using: .utf8)!
+        let testData = try #require(testJson.data(using: .utf8))
 
         // Import the settings
         try settingsService.importSettings(from: testData)
@@ -304,12 +303,14 @@ struct SettingsServiceTests {
         #expect(settingsService.settings.customFieldDefinitions.contains { $0.name == "Department" })
         #expect(settingsService.settings.customFieldDefinitions.contains { $0.name == "Employee ID" })
 
-        let departmentField = settingsService.settings.customFieldDefinitions.first { $0.name == "Department" }!
+        let departmentField = try #require(settingsService.settings.customFieldDefinitions
+            .first { $0.name == "Department" })
         #expect(departmentField.type == .text)
         #expect(departmentField.isRequired == true)
         #expect(departmentField.displayOrder == 1)
 
-        let employeeIdField = settingsService.settings.customFieldDefinitions.first { $0.name == "Employee ID" }!
+        let employeeIdField = try #require(settingsService.settings.customFieldDefinitions
+            .first { $0.name == "Employee ID" })
         #expect(employeeIdField.type == .number)
         #expect(employeeIdField.isRequired == false)
         #expect(employeeIdField.displayOrder == 2)
@@ -318,7 +319,7 @@ struct SettingsServiceTests {
         #expect(settingsService.settings.biographicalDisplay.visibleCustomFields.contains("Employee ID"))
     }
 
-    @Test func testRoundTripExportImport() async throws {
+    @Test func roundTripExportImport() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -362,14 +363,15 @@ struct SettingsServiceTests {
         #expect(newService.settings.biographicalDisplay.fieldDisplayOrder == [.age, .yearsWithCompany, .customFields])
         #expect(newService.settings.biographicalDisplay.visibleCustomFields == Set(["Department"]))
 
-        let importedDepartmentField = newService.settings.customFieldDefinitions.first { $0.name == "Department" }!
+        let importedDepartmentField = try #require(newService.settings.customFieldDefinitions
+            .first { $0.name == "Department" })
         #expect(importedDepartmentField.id == customField1.id)
         #expect(importedDepartmentField.type == .text)
         #expect(importedDepartmentField.isRequired == true)
         #expect(importedDepartmentField.displayOrder == 1)
     }
 
-    @Test func testImportInvalidJson() async throws {
+    @Test func importInvalidJson() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -386,7 +388,7 @@ struct SettingsServiceTests {
         }
     }
 
-    @Test func testImportIncompleteJson() async throws {
+    @Test func importIncompleteJson() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -410,7 +412,7 @@ struct SettingsServiceTests {
 
     // MARK: - Quiet Hours Tests
 
-    @Test func testDefaultQuietHoursRanges() async throws {
+    @Test func defaultQuietHoursRanges() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -419,7 +421,7 @@ struct SettingsServiceTests {
         let ranges = settingsService.settings.notificationSettings.quietHoursRanges
         #expect(ranges.count == 1)
 
-        let range = ranges.first!
+        let range = try #require(ranges.first)
         #expect(range.label == "Late Night")
         #expect(range.startHour == 22)
         #expect(range.endHour == 8)
@@ -443,7 +445,8 @@ struct SettingsServiceTests {
         try await settingsService.addQuietHoursRange(newRange)
 
         #expect(settingsService.settings.notificationSettings.quietHoursRanges.count == initialCount + 1)
-        let addedRange = settingsService.settings.notificationSettings.quietHoursRanges.first { $0.label == "Lunch Break" }
+        let addedRange = settingsService.settings.notificationSettings.quietHoursRanges
+            .first { $0.label == "Lunch Break" }
         #expect(addedRange != nil)
         #expect(addedRange?.startHour == 12)
         #expect(addedRange?.endHour == 13)
@@ -469,7 +472,8 @@ struct SettingsServiceTests {
         try await settingsService.removeQuietHoursRange(id: rangeToRemove.id)
 
         #expect(settingsService.settings.notificationSettings.quietHoursRanges.count == countAfterAdd - 1)
-        let removedRange = settingsService.settings.notificationSettings.quietHoursRanges.first { $0.id == rangeToRemove.id }
+        let removedRange = settingsService.settings.notificationSettings.quietHoursRanges
+            .first { $0.id == rangeToRemove.id }
         #expect(removedRange == nil)
     }
 
@@ -497,7 +501,8 @@ struct SettingsServiceTests {
         )
         try await settingsService.updateQuietHoursRange(updatedRange)
 
-        let foundRange = settingsService.settings.notificationSettings.quietHoursRanges.first { $0.id == originalRange.id }
+        let foundRange = settingsService.settings.notificationSettings.quietHoursRanges
+            .first { $0.id == originalRange.id }
         #expect(foundRange != nil)
         #expect(foundRange?.startHour == 11)
         #expect(foundRange?.endHour == 14)
@@ -505,11 +510,7 @@ struct SettingsServiceTests {
         #expect(foundRange?.isEnabled == false)
     }
 
-    @Test func testQuietHoursRangeContainsTime() async throws {
-        let container = try TestModelContainerFactory.make()
-        let persistenceService = SwiftDataPersistenceService(container: container)
-        let settingsService = SettingsService(persistenceService: persistenceService)
-
+    @Test func quietHoursRangeContainsTime() {
         // Test same-day range (late night)
         let lateNightRange = QuietHoursRange(startHour: 22, endHour: 24, label: "Late Night")
         #expect(lateNightRange.contains(hour: 22, minute: 0) == true)
@@ -529,7 +530,7 @@ struct SettingsServiceTests {
         #expect(disabledRange.contains(hour: 23, minute: 0) == false)
     }
 
-    @Test func testQuietHoursRangeInitialization() async throws {
+    @Test func quietHoursRangeInitialization() {
         // Test direct initialization of QuietHoursRange
         let quietRange = QuietHoursRange(
             startHour: 22,
@@ -545,7 +546,7 @@ struct SettingsServiceTests {
         #expect(quietRange.isEnabled == true)
     }
 
-    @Test func testQuietHoursRangeCodable() async throws {
+    @Test func quietHoursRangeCodable() throws {
         let originalRange = QuietHoursRange(
             id: UUID(),
             startHour: 22,
@@ -572,5 +573,103 @@ struct SettingsServiceTests {
         #expect(decodedRange.endMinute == originalRange.endMinute)
         #expect(decodedRange.isEnabled == originalRange.isEnabled)
         #expect(decodedRange.label == originalRange.label)
+    }
+
+    @Test func loadSettingsHandlesPersistenceErrorGracefully() async {
+        let failing = FailingPersistenceService()
+        let service = SettingsService(persistenceService: failing)
+
+        await service.loadSettings()
+
+        #expect(service.isLoading == false)
+        #expect(service.error != nil)
+        // Retains default settings when persistence fails
+        #expect(service.settings.biographicalDisplay.showBirthday == true)
+    }
+
+    @Test func saveSettingsPropagatesErrorAndClearsLoading() async {
+        let failing = FailingPersistenceService()
+        let service = SettingsService(persistenceService: failing)
+
+        await #expect(throws: PersistenceError.saveFailed) {
+            try await service.saveSettings()
+        }
+        #expect(service.isLoading == false)
+        #expect(service.error != nil)
+    }
+
+    @Test func updateNotificationSettingsPropagatesPersistenceError() async {
+        let failing = FailingPersistenceService()
+        let service = SettingsService(persistenceService: failing)
+
+        await #expect(throws: PersistenceError.saveFailed) {
+            try await service.toggleNotificationsEnabled(false)
+        }
+        #expect(service.isLoading == false)
+        #expect(service.error != nil)
+    }
+
+    @Test func swiftDataPersistsNotificationSettingsAcrossUpdates() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let writer = SettingsService(persistenceService: persistence)
+        try await writer.saveSettings()
+
+        try await writer.toggleNotificationsEnabled(false)
+        try await writer.updateReminderDays(for: .birthdays, days: 7)
+        try await writer.addQuietHoursRange(QuietHoursRange(startHour: 13, endHour: 14, label: "Focus"))
+
+        let reader = SettingsService(persistenceService: persistence)
+        await reader.loadSettings()
+
+        #expect(reader.settings.notificationSettings.isEnabled == false)
+        #expect(reader.settings.notificationSettings.reminderDaysInAdvance[.birthdays] == 7)
+        #expect(reader.settings.notificationSettings.quietHoursRanges.contains { $0.label == "Focus" })
+    }
+
+    @Test func swiftDataSaveSettingsCopiesNotificationSettingsFromDetachedInstance() async throws {
+        let container = try TestModelContainerFactory.make()
+        let persistence = SwiftDataPersistenceService(container: container)
+        let initial = AppSettings()
+        try await persistence.saveSettings(initial)
+
+        var updatedNotifications = NotificationSettings()
+        updatedNotifications.isEnabled = false
+        updatedNotifications.reminderDaysInAdvance[.birthdays] = 14
+        updatedNotifications.quietHoursRanges = [QuietHoursRange(startHour: 22, endHour: 24, label: "Night")]
+        let detached = AppSettings(notificationSettings: updatedNotifications)
+        try await persistence.saveSettings(detached)
+
+        let loaded = try await persistence.loadSettings()
+        #expect(loaded.notificationSettings.isEnabled == false)
+        #expect(loaded.notificationSettings.reminderDaysInAdvance[.birthdays] == 14)
+        #expect(loaded.notificationSettings.quietHoursRanges.map(\.label) == ["Night"])
+    }
+}
+
+@MainActor
+private final class FailingPersistenceService: PersistenceManaging {
+    func fetchAllPeople() async throws -> [Person] {
+        throw PersistenceError.loadFailed
+    }
+
+    func fetchPerson(withId id: UUID) async throws -> Person? {
+        throw PersistenceError.loadFailed
+    }
+
+    func savePerson(_ person: Person) async throws {
+        throw PersistenceError.saveFailed
+    }
+
+    func deletePerson(withId id: UUID) async throws {
+        throw PersistenceError.saveFailed
+    }
+
+    func saveSettings(_ settings: AppSettings) async throws {
+        throw PersistenceError.saveFailed
+    }
+
+    func loadSettings() async throws -> AppSettings {
+        throw PersistenceError.loadFailed
     }
 }

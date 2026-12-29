@@ -28,11 +28,11 @@ public final class EmploymentRole: Identifiable, Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decode(UUID.self, forKey: .id)
-        self.title = try container.decode(String.self, forKey: .title)
-        self.startDate = try container.decode(Date.self, forKey: .startDate)
-        self.endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
-        self.company = nil
+        id = try container.decode(UUID.self, forKey: .id)
+        title = try container.decode(String.self, forKey: .title)
+        startDate = try container.decode(Date.self, forKey: .startDate)
+        endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
+        company = nil
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -79,13 +79,16 @@ public final class EmploymentCompany: Identifiable, Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decode(UUID.self, forKey: .id)
-        self.companyName = try container.decode(String.self, forKey: .companyName)
-        self.startDate = try container.decode(Date.self, forKey: .startDate)
-        self.endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
-        self.isCurrent = try container.decodeIfPresent(Bool.self, forKey: .isCurrent) ?? (try container.decodeIfPresent(Date.self, forKey: .endDate) == nil)
-        self.roles = try container.decodeIfPresent([EmploymentRole].self, forKey: .roles) ?? []
-        self.person = nil
+        id = try container.decode(UUID.self, forKey: .id)
+        companyName = try container.decode(String.self, forKey: .companyName)
+        startDate = try container.decode(Date.self, forKey: .startDate)
+        endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
+        isCurrent = try container.decodeIfPresent(Bool.self, forKey: .isCurrent) ?? (container.decodeIfPresent(
+            Date.self,
+            forKey: .endDate
+        ) == nil)
+        roles = try container.decodeIfPresent([EmploymentRole].self, forKey: .roles) ?? []
+        person = nil
     }
 
     public func encode(to encoder: Encoder) throws {

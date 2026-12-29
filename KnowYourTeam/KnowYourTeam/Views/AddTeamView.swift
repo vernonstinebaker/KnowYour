@@ -1,5 +1,5 @@
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 
 /// View for adding a new team
 struct AddTeamView: View {
@@ -24,7 +24,7 @@ struct AddTeamView: View {
                         .accessibilityIdentifier("add.team.name.field")
 
                     TextField("Description (Optional)", text: $teamDescription, axis: .vertical)
-                        .lineLimit(3...6)
+                        .lineLimit(3 ... 6)
                 }
 
                 Section("Team Color") {
@@ -37,40 +37,40 @@ struct AddTeamView: View {
             .background(.ultraThinMaterial)
             .navigationTitle("Add Team")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-ToolbarItem(placement: .navigationBarLeading) {
-    Button("Cancel") {
-        dismiss()
-    }
-    .accessibilityIdentifier("add.team.cancel.button")
-}
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button("Cancel") {
+                            dismiss()
+                        }
+                        .accessibilityIdentifier("add.team.cancel.button")
+                    }
 
-ToolbarItem(placement: .navigationBarTrailing) {
-    Button("Save") {
-        saveTeam()
-    }
-    .disabled(!isFormValid)
-    .accessibilityIdentifier("add.team.save.button")
-}
-            }
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("Save") {
+                            saveTeam()
+                        }
+                        .disabled(!isFormValid)
+                        .accessibilityIdentifier("add.team.save.button")
+                    }
+                }
             #else
-            .toolbar {
-ToolbarItem {
-    Button("Cancel") {
-        dismiss()
-    }
-    .accessibilityIdentifier("add.team.cancel.button")
-}
+                .toolbar {
+                    ToolbarItem {
+                        Button("Cancel") {
+                            dismiss()
+                        }
+                        .accessibilityIdentifier("add.team.cancel.button")
+                    }
 
-ToolbarItem {
-    Button("Save") {
-        saveTeam()
-    }
-    .disabled(!isFormValid)
-    .accessibilityIdentifier("add.team.save.button")
-}
-            }
+                    ToolbarItem {
+                        Button("Save") {
+                            saveTeam()
+                        }
+                        .disabled(!isFormValid)
+                        .accessibilityIdentifier("add.team.save.button")
+                    }
+                }
             #endif
         }
         #if os(macOS)
@@ -81,7 +81,8 @@ ToolbarItem {
     private func saveTeam() {
         let team = Team(
             name: name.trimmingCharacters(in: .whitespacesAndNewlines),
-            teamDescription: teamDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : teamDescription.trimmingCharacters(in: .whitespacesAndNewlines),
+            teamDescription: teamDescription.trimmingCharacters(in: .whitespacesAndNewlines)
+                .isEmpty ? nil : teamDescription.trimmingCharacters(in: .whitespacesAndNewlines),
             color: selectedColor
         )
 
@@ -91,6 +92,7 @@ ToolbarItem {
 }
 
 // MARK: - Preview
+
 #Preview {
     AddTeamView { _ in
         // Team added successfully

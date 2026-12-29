@@ -1,5 +1,5 @@
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 
 /// A reusable view for selecting team colors that adapts its layout based on horizontal size class.
 /// Displays colors in two rows on compact devices (iPhone) and one row on regular devices (iPad/macOS).
@@ -20,10 +20,22 @@ public struct TeamColorSelectionView: View {
             // Two rows for iPhone
             VStack(spacing: DesignTokens.Spacing.m) {
                 // First row: Blue, Green, Orange, Red, Purple
-                evenlySpacedColorRow(colors: [TeamColor.blue, TeamColor.green, TeamColor.orange, TeamColor.red, TeamColor.purple])
+                evenlySpacedColorRow(colors: [
+                    TeamColor.blue,
+                    TeamColor.green,
+                    TeamColor.orange,
+                    TeamColor.red,
+                    TeamColor.purple
+                ])
 
                 // Second row: Yellow, Pink, Indigo, Teal, Mint
-                evenlySpacedColorRow(colors: [TeamColor.yellow, TeamColor.pink, TeamColor.indigo, TeamColor.teal, TeamColor.mint])
+                evenlySpacedColorRow(colors: [
+                    TeamColor.yellow,
+                    TeamColor.pink,
+                    TeamColor.indigo,
+                    TeamColor.teal,
+                    TeamColor.mint
+                ])
             }
             .padding(.vertical, DesignTokens.Spacing.xs)
         } else {
@@ -54,6 +66,7 @@ public struct TeamColorSelectionView: View {
 }
 
 // MARK: - Color Selection Component (shared)
+
 private struct ColorSelectionView: View {
     let color: TeamColor
     let isSelected: Bool
@@ -71,7 +84,11 @@ private struct ColorSelectionView: View {
 
                     if isSelected {
                         Image(systemName: "checkmark")
-                            .font(DesignTokens.Typography.scaledSystem(size: 12, weight: .bold, dynamicTypeSize: dynamicTypeSize))
+                            .font(DesignTokens.Typography.scaledSystem(
+                                size: 12,
+                                weight: .bold,
+                                dynamicTypeSize: dynamicTypeSize
+                            ))
                             .foregroundColor(.white)
                     }
                 }

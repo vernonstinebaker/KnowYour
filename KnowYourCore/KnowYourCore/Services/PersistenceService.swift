@@ -37,6 +37,7 @@ public protocol PersistenceManaging: Sendable {
 }
 
 // MARK: - SwiftData Implementation
+
 @MainActor
 public class SwiftDataPersistenceService: PersistenceManaging {
     private let container: ModelContainer
@@ -78,6 +79,7 @@ public class SwiftDataPersistenceService: PersistenceManaging {
         if let existing = try context.fetch(FetchDescriptor<AppSettings>()).first {
             // Preserve existing identity; copy over mutable properties only
             existing.biographicalDisplay = settings.biographicalDisplay
+            existing.notificationSettings = settings.notificationSettings
             existing.customFieldDefinitions = settings.customFieldDefinitions
             try context.save()
         } else {
@@ -96,7 +98,7 @@ public class SwiftDataPersistenceService: PersistenceManaging {
 @MainActor
 public class InMemoryPersistenceService: PersistenceManaging {
     private var people: [UUID: Person] = [:]
-    private var settings: AppSettings = AppSettings()
+    private var settings: AppSettings = .init()
 
     public init() {}
 
@@ -207,7 +209,8 @@ public class UserDefaultsPersistenceService: PersistenceManaging {
 }
 
 // MARK: - Errors
-public enum PersistenceError: LocalizedError {
+
+public enum PersistenceError: LocalizedError, Equatable {
     case encodingFailed(Error)
     case decodingFailed(Error)
     case saveFailed
@@ -215,14 +218,27 @@ public enum PersistenceError: LocalizedError {
 
     public var errorDescription: String? {
         switch self {
-        case .encodingFailed(let error):
-            return "Failed to encode data: \(error.localizedDescription)"
-        case .decodingFailed(let error):
-            return "Failed to decode data: \(error.localizedDescription)"
+        case let .encodingFailed(error):
+            "Failed to encode data: \(error.localizedDescription)"
+        case let .decodingFailed(error):
+            "Failed to decode data: \(error.localizedDescription)"
         case .saveFailed:
-            return "Failed to save data"
+            "Failed to save data"
         case .loadFailed:
-            return "Failed to load data"
+            "Failed to load data"
+        }
+    }
+
+    public static func == (lhs: PersistenceError, rhs: PersistenceError) -> Bool {
+        switch (lhs, rhs) {
+        case (.saveFailed, .saveFailed), (.loadFailed, .loadFailed):
+            true
+        case let (.encodingFailed(l), .encodingFailed(r)):
+            l.localizedDescription == r.localizedDescription
+        case let (.decodingFailed(l), .decodingFailed(r)):
+            l.localizedDescription == r.localizedDescription
+        default:
+            false
         }
     }
 }

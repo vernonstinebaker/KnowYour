@@ -1,6 +1,6 @@
-import SwiftUI
 import KnowYourCore
 import os.log
+import SwiftUI
 
 // MARK: - Selection Management Component
 

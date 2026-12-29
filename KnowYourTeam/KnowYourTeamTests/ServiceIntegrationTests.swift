@@ -1,15 +1,14 @@
-import Testing
-import SwiftUI
-import SwiftData
-@testable import KnowYourTeam
 @testable import KnowYourCore
+@testable import KnowYourTeam
+import SwiftData
+import SwiftUI
+import Testing
 
 @MainActor
 struct ServiceIntegrationTests {
-
     // MARK: - PersonService + TeamService Integration
 
-    @Test func testPersonServiceTeamServiceMembershipIntegration() async throws {
+    @Test func personServiceTeamServiceMembershipIntegration() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -71,7 +70,7 @@ struct ServiceIntegrationTests {
         // if that functionality is implemented in the services
     }
 
-    @Test func testMultipleTeamMembership() async throws {
+    @Test func multipleTeamMembership() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -118,7 +117,7 @@ struct ServiceIntegrationTests {
 
     // MARK: - Service + DataExportService Integration
 
-    @Test func testPersonTeamDataExportServiceIntegration() async throws {
+    @Test func personTeamDataExportServiceIntegration() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -193,7 +192,7 @@ struct ServiceIntegrationTests {
 
     // MARK: - Concurrent Operations Integration
 
-    @Test func testConcurrentServiceOperations() async throws {
+    @Test func concurrentServiceOperations() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -201,9 +200,9 @@ struct ServiceIntegrationTests {
 
         // Create multiple teams concurrently (return IDs to avoid non-Sendable models)
         let createdTeamIDs = try await withThrowingTaskGroup(of: UUID.self) { group in
-            for index in 1...5 {
+            for index in 1 ... 5 {
                 group.addTask { () async -> UUID in
-                    return await MainActor.run {
+                    await MainActor.run {
                         let team = TeamFactory.make(name: "Team \(index)", color: .blue)
                         _ = teamService.addTeam(team)
                         return team.id
@@ -222,11 +221,9 @@ struct ServiceIntegrationTests {
 
         // Create multiple people concurrently (return IDs to avoid non-Sendable models)
         let createdPeopleIDs = try await withThrowingTaskGroup(of: UUID.self) { group in
-            for index in 1...10 {
+            for index in 1 ... 10 {
                 group.addTask {
-                    let person = PersonFactory.make(first: "Person", last: "\(index)", title: "Role \(index)")
-                    try await personService.savePerson(person)
-                    return person.id
+                    try await createAndSavePerson(index: index, using: personService)
                 }
             }
             var ids: [UUID] = []
@@ -263,7 +260,7 @@ struct ServiceIntegrationTests {
 
     // MARK: - Error Handling Integration
 
-    @Test func testServiceErrorHandlingIntegration() async throws {
+    @Test func serviceErrorHandlingIntegration() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -309,7 +306,7 @@ struct ServiceIntegrationTests {
 
     // MARK: - State Synchronization Integration
 
-    @Test func testServiceStateSynchronization() async throws {
+    @Test func serviceStateSynchronization() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -351,5 +348,11 @@ struct ServiceIntegrationTests {
         // Verify person was actually updated
         let updatedPerson = personService.people.first { $0.id == person.id }
         #expect(updatedPerson?.currentTitle == "Senior Engineer")
+    }
+
+    private func createAndSavePerson(index: Int, using personService: PersonService) async throws -> UUID {
+        let person = PersonFactory.make(first: "Person", last: "\(index)", title: "Role \(index)")
+        try await personService.savePerson(person)
+        return person.id
     }
 }

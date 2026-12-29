@@ -1,7 +1,7 @@
 import Foundation
-import Testing
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @MainActor
 struct PersonServiceImageTests {
@@ -11,7 +11,7 @@ struct PersonServiceImageTests {
         return PersonService(persistenceService: persistence)
     }
 
-    @Test func testUpdatePersonImageSuccess() async throws {
+    @Test func updatePersonImageSuccess() async throws {
         let service = try makeService()
         let person = PersonFactory.make(first: "Image", last: "Target", title: "Engineer")
         try await service.savePerson(person)
@@ -22,7 +22,7 @@ struct PersonServiceImageTests {
         #expect(retrieved?.profileImageData == sampleData)
     }
 
-    @Test func testUpdatePersonImagePersonNotFound() async throws {
+    @Test func updatePersonImagePersonNotFound() async throws {
         let service = try makeService()
         let randomId = UUID()
         await #expect(throws: PersonServiceError.personNotFound) {

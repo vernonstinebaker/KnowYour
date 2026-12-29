@@ -1,22 +1,38 @@
-import Testing
 import Foundation
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @MainActor
 struct DataExportServiceOptionsTests {
-    @Test func testTeamScopeFiltersPeopleAndTeams() async throws {
+    @Test func teamScopeFiltersPeopleAndTeams() async throws {
         // Setup services: use SwiftData for both people and teams to maintain consistency
         let container = try await TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let settingsService = await SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         // Create two people
-        let alice = Person(firstName: "Alice", lastName: "Anderson", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
-        let bob = Person(firstName: "Bob", lastName: "Baker", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Designer")
+        let alice = Person(
+            firstName: "Alice",
+            lastName: "Anderson",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Engineer"
+        )
+        let bob = Person(
+            firstName: "Bob",
+            lastName: "Baker",
+            currentTitle: "Designer",
+            onboardDate: Date(),
+            onboardTitle: "Designer"
+        )
         try await personService.savePerson(alice)
         try await personService.savePerson(bob)
 
@@ -45,13 +61,17 @@ struct DataExportServiceOptionsTests {
         #expect(export.validateIntegrity())
     }
 
-    @Test func testAllScopeIncludesAllPeopleAndTeams() async throws {
+    @Test func allScopeIncludesAllPeopleAndTeams() async throws {
         let container = try await TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let settingsService = await SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         let p1 = Person(firstName: "A", lastName: "A", currentTitle: "One", onboardDate: Date(), onboardTitle: "One")
         let p2 = Person(firstName: "B", lastName: "B", currentTitle: "Two", onboardDate: Date(), onboardTitle: "Two")
@@ -71,13 +91,17 @@ struct DataExportServiceOptionsTests {
         #expect(export.validateIntegrity())
     }
 
-    @Test func testIncludeSettingsFalseOmitsSettingsPreservesIntegrity() async throws {
+    @Test func includeSettingsFalseOmitsSettingsPreservesIntegrity() async throws {
         let container = try await TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let settingsService = await SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         let p = Person(firstName: "C", lastName: "D", currentTitle: "X", onboardDate: Date(), onboardTitle: "X")
         try await personService.savePerson(p)

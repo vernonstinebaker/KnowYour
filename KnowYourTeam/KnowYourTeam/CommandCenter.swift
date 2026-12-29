@@ -1,12 +1,13 @@
+import Observation
 import SwiftUI
-import Combine
 
 /// Central hub for handling imperative navigation commands from external sources
 /// (menu bar, notifications, etc.) using a type-safe observable pattern.
 @MainActor
-final class CommandCenter: ObservableObject {
+@Observable
+final class CommandCenter {
     /// The latest command to be processed. Set this to trigger navigation.
-    @Published var latestCommand: AppCommand?
+    var latestCommand: AppCommand?
 
     /// Process a command by setting it as the latest command.
     func send(_ command: AppCommand) {

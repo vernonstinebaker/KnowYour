@@ -5,14 +5,14 @@
 //  Created by OpenCode on 2025-10-10.
 //
 
-import SwiftUI
-import SwiftData
 import KnowYourCore
+import SwiftData
+import SwiftUI
 
 /// Timeline visualization of a person's team membership history
 struct TeamHistoryView: View {
     let personId: UUID
-    @ObservedObject var teamService: TeamService
+    let teamService: TeamService
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,8 +30,8 @@ struct TeamHistoryView: View {
 
         // Get teams from active memberships
         let teamsFromActiveMemberships = enrichedHistory
-            .filter { $0.membership.isActive }
-            .compactMap { $0.team }
+            .filter(\.membership.isActive)
+            .compactMap(\.team)
 
         return teamsFromActiveMemberships.map { team in
             let membership = enrichedHistory.first { $0.membership.isActive && $0.team?.id == team.id }?.membership
@@ -130,7 +130,7 @@ private struct TeamHistoryRow: View {
     // MARK: - Cross-Platform Background Colors
 
     private var durationText: String {
-        guard let membership = membership else {
+        guard let membership else {
             return "Current"
         }
         let formatter = DateFormatter()
@@ -147,13 +147,15 @@ private struct TeamHistoryRow: View {
     }
 
     private var tenureText: String {
-        guard let membership = membership else {
+        guard let membership else {
             return "Current member"
         }
         let endDate = membership.endDate ?? Date()
-        let tenure = Calendar.current.dateComponents([.year, .month],
-                                                    from: membership.startDate,
-                                                    to: endDate)
+        let tenure = Calendar.current.dateComponents(
+            [.year, .month],
+            from: membership.startDate,
+            to: endDate
+        )
 
         var parts: [String] = []
         if let years = tenure.year, years > 0 {
@@ -199,7 +201,11 @@ private struct TeamHistoryRow: View {
 
                     if isCurrent {
                         Text("ACTIVE")
-                            .font(DesignTokens.Typography.scaledSystem(size: 10, weight: .semibold, dynamicTypeSize: dynamicTypeSize))
+                            .font(DesignTokens.Typography.scaledSystem(
+                                size: 10,
+                                weight: .semibold,
+                                dynamicTypeSize: dynamicTypeSize
+                            ))
                             .foregroundColor(.white)
                             .padding(.horizontal, DesignTokens.Spacing.xs)
                             .padding(.vertical, 2)
@@ -231,32 +237,53 @@ private struct TeamHistoryRow: View {
 // MARK: - Preview
 
 #Preview {
-    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        TeamMembership.self
+    ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: schema, configurations: [configuration])
-    let teamService = TeamService(container: container)
-
-    let samplePerson = Person(
-        firstName: "Alice",
-        lastName: "Johnson",
-        currentTitle: "Senior Developer",
-        onboardDate: Date().addingTimeInterval(-86400 * 365),
-        onboardTitle: "Developer"
-    )
-    container.mainContext.insert(samplePerson)
-
-    return TeamHistoryView(personId: samplePerson.id, teamService: teamService)
-        .padding()
-        .backgroundMaterial()
+    if let container = try? ModelContainer(for: schema, configurations: [configuration]) {
+        let teamService = TeamService(container: container)
+        let samplePerson = Person(
+            firstName: "Alice",
+            lastName: "Johnson",
+            currentTitle: "Senior Developer",
+            onboardDate: Date().addingTimeInterval(-86400 * 365),
+            onboardTitle: "Developer"
+        )
+        let _ = container.mainContext.insert(samplePerson)
+        TeamHistoryView(personId: samplePerson.id, teamService: teamService)
+            .padding()
+            .backgroundMaterial()
+    } else {
+        Text("Preview unavailable")
+    }
 }
 
 #Preview("Empty State") {
-    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        TeamMembership.self
+    ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: schema, configurations: [configuration])
-    let teamService = TeamService(container: container)
-
-    return TeamHistoryView(personId: UUID(), teamService: teamService)
-        .padding()
-        .backgroundMaterial()
+    if let container = try? ModelContainer(for: schema, configurations: [configuration]) {
+        let teamService = TeamService(container: container)
+        TeamHistoryView(personId: UUID(), teamService: teamService)
+            .padding()
+            .backgroundMaterial()
+    } else {
+        Text("Preview unavailable")
+    }
 }

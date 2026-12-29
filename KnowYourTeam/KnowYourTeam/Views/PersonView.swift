@@ -1,7 +1,7 @@
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 #if canImport(UIKit)
-import UIKit
+    import UIKit
 #endif
 
 /// Unified view for displaying person information in various layouts
@@ -16,7 +16,7 @@ public struct PersonView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     #if os(macOS)
-    @State private var isHovered = false
+        @State private var isHovered = false
     #endif
 
     public init(
@@ -34,29 +34,27 @@ public struct PersonView: View {
     }
 
     public var body: some View {
-        Group {
-            switch style.buttonStyleType {
-            case .card:
-                Button(action: onTap) {
-                    content
-                }
-                .accessibilityLabel(accessibilityLabel)
-                .accessibilityValue(accessibilityValue)
-                .accessibilityHint(accessibilityHint)
-                .accessibilityAddTraits(accessibilityTraits)
-                .accessibilityIdentifier(person.fullName)
-                .buttonStyle(PersonCardButtonStyle())
-            case .plain:
-                Button(action: onTap) {
-                    content
-                        .accessibilityLabel(accessibilityLabel)
-                        .accessibilityValue(accessibilityValue)
-                        .accessibilityHint(accessibilityHint)
-                        .accessibilityAddTraits(accessibilityTraits)
-                }
-                .accessibilityIdentifier(person.fullName)
-                .buttonStyle(PlainButtonStyle())
+        switch style.buttonStyleType {
+        case .card:
+            Button(action: onTap) {
+                content
             }
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityValue(accessibilityValue)
+            .accessibilityHint(accessibilityHint)
+            .accessibilityAddTraits(accessibilityTraits)
+            .accessibilityIdentifier(person.fullName)
+            .buttonStyle(PersonCardButtonStyle())
+        case .plain:
+            Button(action: onTap) {
+                content
+                    .accessibilityLabel(accessibilityLabel)
+                    .accessibilityValue(accessibilityValue)
+                    .accessibilityHint(accessibilityHint)
+                    .accessibilityAddTraits(accessibilityTraits)
+            }
+            .accessibilityIdentifier(person.fullName)
+            .buttonStyle(PlainButtonStyle())
         }
     }
 
@@ -73,6 +71,7 @@ public struct PersonView: View {
     }
 
     // MARK: - Card Style
+
     private var cardContent: some View {
         ZStack {
             profileImageView
@@ -83,7 +82,7 @@ public struct PersonView: View {
 
             textContentView
 
-            if showSelectionIndicator && isSelected {
+            if showSelectionIndicator, isSelected {
                 selectionIndicator
             }
         }
@@ -92,22 +91,26 @@ public struct PersonView: View {
         .cardShadows()
         .cardBorder()
         #if os(macOS)
-        .scaleEffect(isHovered ? 1.02 : 1.0)
-        .animation(
-            reduceMotion ? nil : DesignTokens.Animation.springGentle,
-            value: isHovered
-        )
-        .onHover { hovering in
-            isHovered = hovering
-        }
-        .overlay(
-            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                .stroke(isHovered ? DesignTokens.Gradients.cardStrokeHover : DesignTokens.Gradients.cardStroke, lineWidth: isHovered ? 1.2 : 0.8)
-        )
+            .scaleEffect(isHovered ? 1.02 : 1.0)
+            .animation(
+                reduceMotion ? nil : DesignTokens.Animation.springGentle,
+                value: isHovered
+            )
+            .onHover { hovering in
+                isHovered = hovering
+            }
+            .overlay(
+                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                    .stroke(
+                        isHovered ? DesignTokens.Gradients.cardStrokeHover : DesignTokens.Gradients.cardStroke,
+                        lineWidth: isHovered ? 1.2 : 0.8
+                    )
+            )
         #endif
     }
 
     // MARK: - Row Style
+
     private var rowContent: some View {
         HStack(spacing: DesignTokens.Spacing.s) {
             profileImageView
@@ -140,12 +143,13 @@ public struct PersonView: View {
         .padding(.horizontal, DesignTokens.Spacing.m)
         .background(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                .fill(isSelected && showSelectionIndicator ? Color.accentColor.opacity(DesignTokens.Opacity.cardTextOverlay) : Color.clear)
+                .fill(isSelected && showSelectionIndicator ? Color.accentColor.opacity(0.18) : Color.clear)
         )
         .contentShape(Rectangle())
     }
 
     // MARK: - Compact Style
+
     private var compactContent: some View {
         HStack {
             profileImageView
@@ -161,32 +165,39 @@ public struct PersonView: View {
     }
 
     // MARK: - Shared Components
+
     @ViewBuilder
     private var profileImageView: some View {
         if let profileImage = person.profileImage {
             profileImage
                 .resizable()
-                .aspectRatio(contentMode: .fill)
+                .scaledToFill()
         } else {
             placeholderView
         }
     }
 
+    @ViewBuilder
     private var placeholderView: some View {
-        Group {
-            switch style {
-            case .card:
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
-                    .background(Color.secondary)
-                    .overlay(
-                        Image.safeSystemName("person.fill")
-                            .font(DesignTokens.Typography.scaledSystem(size: style.iconSize, weight: .regular, dynamicTypeSize: dynamicTypeSize))
-                            .foregroundColor(.secondary)
+        switch style {
+        case .card:
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
+                .fill(
+                    LinearGradient(
+                        colors: [Color.accentColor.opacity(0.75), Color.accentColor.opacity(0.45)],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
                     )
-            case .row, .compact:
-                Image.safeSystemName("person.circle.fill")
-                    .resizable()
-            }
+                )
+                .overlay(
+                    Text(person.initials)
+                        .font(.system(size: style.iconSize * 0.72, weight: .semibold, design: .rounded))
+                        .foregroundStyle(.white.opacity(0.95))
+                )
+        case .row, .compact:
+            Image.safeSystemName("person.circle.fill")
+                .resizable()
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -231,7 +242,11 @@ public struct PersonView: View {
             HStack {
                 Spacer()
                 Image.safeSystemName("checkmark.circle.fill")
-                    .font(DesignTokens.Typography.scaledSystem(size: 20, weight: .regular, dynamicTypeSize: dynamicTypeSize))
+                    .font(DesignTokens.Typography.scaledSystem(
+                        size: 20,
+                        weight: .regular,
+                        dynamicTypeSize: dynamicTypeSize
+                    ))
                     .foregroundColor(.green)
                     .background(Color.white, in: Circle())
                     .padding(.trailing, 6)
@@ -251,11 +266,16 @@ public struct PersonView: View {
                     .foregroundColor(.secondary)
             }
         }
-        .font(DesignTokens.Typography.scaledSystem(size: DesignTokens.IconSize.small, weight: .regular, dynamicTypeSize: dynamicTypeSize))
+        .font(DesignTokens.Typography.scaledSystem(
+            size: DesignTokens.IconSize.small,
+            weight: .regular,
+            dynamicTypeSize: dynamicTypeSize
+        ))
         .transition(.scale.combined(with: .opacity))
     }
 
     // MARK: - Accessibility
+
     private var accessibilityLabel: String {
         "\(person.fullName)\(!person.currentTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? ", \(person.currentTitle)" : "")"
     }
@@ -274,57 +294,57 @@ public struct PersonView: View {
 }
 
 // MARK: - Style Definition
-extension PersonView {
-    public enum Style {
+
+public extension PersonView {
+    enum Style {
         case card(cardSize: CGSize? = nil)
         case row
         case compact
 
         var cardSize: CGSize {
             switch self {
-            case .card(let size):
-                return size ?? defaultCardSize
-            case .row, .compact: return .zero
+            case let .card(size):
+                size ?? defaultCardSize
+            case .row, .compact: .zero
             }
         }
 
         private var defaultCardSize: CGSize {
             #if os(iOS)
-            return CGSize(width: 110, height: 145) // iPhone default, will be overridden in TeamGridView for iPad
+                CGSize(width: 110, height: 145) // iPhone default, will be overridden in TeamGridView for iPad
             #else
-            return CGSize(width: 180, height: 220) // macOS
+                CGSize(width: 180, height: 220) // macOS
             #endif
         }
 
         var iconSize: CGFloat {
             switch self {
-            case .card: return 40
-            case .row, .compact: return DesignTokens.IconSize.medium
+            case .card: 40
+            case .row, .compact: DesignTokens.IconSize.medium
             }
         }
 
-        var buttonStyleType: ButtonStyleType {
+        var buttonStyleType: PersonButtonStyleType {
             switch self {
-            case .card: return .card
-            case .row: return .plain
-            case .compact: return .plain
+            case .card: .card
+            case .row: .plain
+            case .compact: .plain
             }
-        }
-
-        enum ButtonStyleType {
-            case card
-            case plain
         }
     }
 }
 
+enum PersonButtonStyleType {
+    case card
+    case plain
+}
+
 // MARK: - View Extensions
+
 private extension View {
-    @ViewBuilder
     func cardShadows() -> some View {
         #if os(iOS)
-        self
-            .shadow(
+            shadow(
                 color: DesignTokens.Shadows.cardSecondary.color,
                 radius: DesignTokens.Shadows.cardSecondary.radius,
                 x: DesignTokens.Shadows.cardSecondary.x,
@@ -337,8 +357,7 @@ private extension View {
                 y: DesignTokens.Shadows.card.y
             )
         #else
-        self
-            .shadow(
+            shadow(
                 color: DesignTokens.Shadows.card.color,
                 radius: 3,
                 x: 0,
@@ -347,17 +366,14 @@ private extension View {
         #endif
     }
 
-    @ViewBuilder
     func cardBorder() -> some View {
         #if os(iOS)
-        self
-            .overlay(
+            overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                     .stroke(DesignTokens.Gradients.cardStroke, lineWidth: 0.5)
             )
         #else
-        self
-            .overlay(
+            overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card)
                     .stroke(DesignTokens.Gradients.cardStroke, lineWidth: 0.8)
             )
@@ -366,18 +382,19 @@ private extension View {
 }
 
 // MARK: - Button Style
+
 struct PersonCardButtonStyle: ButtonStyle {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            #if os(iOS)
+        #if os(iOS)
             .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
             .animation(
                 reduceMotion ? nil : DesignTokens.Animation.springStandard,
                 value: configuration.isPressed
             )
-            #else
+        #else
             // Enhanced macOS button style with smooth spring animation
             .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
             .opacity(configuration.isPressed ? 0.9 : 1.0)
@@ -385,6 +402,6 @@ struct PersonCardButtonStyle: ButtonStyle {
                 reduceMotion ? nil : DesignTokens.Animation.springQuick,
                 value: configuration.isPressed
             )
-            #endif
+        #endif
     }
 }

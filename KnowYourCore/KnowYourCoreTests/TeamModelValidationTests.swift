@@ -1,12 +1,11 @@
-import Testing
 import KnowYourCore
+import Testing
 
 /// Unit tests for Team model validation logic
 /// Moved from UI tests to unit tests as this tests model data, not UI
 @MainActor
 @Suite(.serialized)
 struct TeamModelValidationTests {
-
     private var sampleTeam: Team {
         Team(name: "Engineering", color: .blue)
     }
@@ -19,7 +18,7 @@ struct TeamModelValidationTests {
         Team(name: "Marketing", color: .red)
     }
 
-    @Test func testTeamDataValidation() {
+    @Test func teamDataValidation() {
         // Test team data structure validation
         let team = sampleTeam
 
@@ -28,7 +27,7 @@ struct TeamModelValidationTests {
         #expect(team.id != nil)
     }
 
-    @Test func testTeamColorHandling() {
+    @Test func teamColorHandling() {
         // Test different team colors without UI rendering
         let blueTeam = sampleTeam
         let greenTeam = sampleTeamGreen
@@ -43,7 +42,7 @@ struct TeamModelValidationTests {
         #expect(redTeam.name == "Marketing")
     }
 
-    @Test func testTeamNameHandling() {
+    @Test func teamNameHandling() {
         // Test team name validation and processing
         let normalTeam = sampleTeam
         let longNameTeam = Team(name: "Really Long Team Name That Should Truncate", color: .purple)

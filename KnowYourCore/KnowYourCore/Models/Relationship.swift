@@ -34,13 +34,13 @@ public final class Relationship: Identifiable, Codable, Hashable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decode(UUID.self, forKey: .id)
-        self.type = try container.decode(RelationshipType.self, forKey: .type)
-        self.name = try container.decode(String.self, forKey: .name)
-        self.customLabel = try container.decodeIfPresent(String.self, forKey: .customLabel)
-        self.birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
-        self.anniversary = try container.decodeIfPresent(Date.self, forKey: .anniversary)
-        self.person = nil
+        id = try container.decode(UUID.self, forKey: .id)
+        type = try container.decode(RelationshipType.self, forKey: .type)
+        name = try container.decode(String.self, forKey: .name)
+        customLabel = try container.decodeIfPresent(String.self, forKey: .customLabel)
+        birthday = try container.decodeIfPresent(Date.self, forKey: .birthday)
+        anniversary = try container.decodeIfPresent(Date.self, forKey: .anniversary)
+        person = nil
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -54,22 +54,30 @@ public final class Relationship: Identifiable, Codable, Hashable {
     }
 
     // MARK: - Computed
+
     public var age: Int? {
-        guard let birthday = birthday else { return nil }
+        guard let birthday else { return nil }
         return Calendar.current.dateComponents([.year], from: birthday, to: Date()).year
     }
 
     public var yearsTogether: Int? {
-        guard let anniversary = anniversary else { return nil }
+        guard let anniversary else { return nil }
         return Calendar.current.dateComponents([.year], from: anniversary, to: Date()).year
     }
 
-    public var displayLabel: String { customLabel?.isEmpty == false ? customLabel! : type.displayName }
+    public var displayLabel: String {
+        if let customLabel, !customLabel.isEmpty {
+            return customLabel
+        }
+        return type.displayName
+    }
 
     public var description: String {
         var components = [displayLabel, name]
-        if let age = age { components.append("(age \(age))") }
-        if let years = yearsTogether, years > 0 { components.append("- \(years) year\(years == 1 ? "" : "s") together") }
+        if let age { components.append("(age \(age))") }
+        if
+            let years = yearsTogether,
+            years > 0 { components.append("- \(years) year\(years == 1 ? "" : "s") together") }
         return components.joined(separator: " ")
     }
 }
@@ -89,6 +97,6 @@ public enum RelationshipType: String, CaseIterable, Codable, Sendable {
         try container.encode(rawValue)
     }
 
-    public var displayName: String { rawValue }
-    public var supportsAnniversary: Bool { self == .spouse || self == .partner }
+    public nonisolated var displayName: String { rawValue }
+    public nonisolated var supportsAnniversary: Bool { self == .spouse || self == .partner }
 }

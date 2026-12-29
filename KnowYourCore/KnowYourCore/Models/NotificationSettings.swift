@@ -56,26 +56,35 @@ public struct PersonReminderSettings: Sendable, Codable {
 }
 
 // MARK: - Codable Conformance
+
 extension NotificationSettings: Codable {
     public nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
-        self.reminderDaysInAdvance = try container.decodeIfPresent([NotificationCategory: Int].self, forKey: .reminderDaysInAdvance) ?? [
+        isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+        reminderDaysInAdvance = try container.decodeIfPresent(
+            [NotificationCategory: Int].self,
+            forKey: .reminderDaysInAdvance
+        ) ?? [
             .birthdays: 1,
             .workAnniversaries: 3,
             .customEvents: 1
         ]
-        self.enabledCategories = try container.decodeIfPresent(Set<NotificationCategory>.self, forKey: .enabledCategories) ?? Set(NotificationCategory.allCases)
+        enabledCategories = try container
+            .decodeIfPresent(Set<NotificationCategory>.self, forKey: .enabledCategories) ??
+            Set(NotificationCategory.allCases)
 
         if let quietHoursRanges = try container.decodeIfPresent([QuietHoursRange].self, forKey: .quietHoursRanges) {
             self.quietHoursRanges = quietHoursRanges
         } else {
-            self.quietHoursRanges = [
+            quietHoursRanges = [
                 QuietHoursRange(startHour: 22, endHour: 8, label: "Late Night")
             ]
         }
 
-        self.perPersonOverrides = try container.decodeIfPresent([UUID: PersonReminderSettings].self, forKey: .perPersonOverrides) ?? [:]
+        perPersonOverrides = try container.decodeIfPresent(
+            [UUID: PersonReminderSettings].self,
+            forKey: .perPersonOverrides
+        ) ?? [:]
     }
 
     public nonisolated func encode(to encoder: Encoder) throws {
@@ -101,7 +110,10 @@ extension NotificationCategory: Codable {
         if let category = NotificationCategory(rawValue: value) {
             self = category
         } else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Unknown NotificationCategory value: \(value)")
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Unknown NotificationCategory value: \(value)"
+            )
         }
     }
 

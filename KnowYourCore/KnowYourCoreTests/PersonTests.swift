@@ -1,10 +1,9 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct PersonTests {
-
-    @Test func testPersonInitialization() async throws {
+    @Test func personInitialization() {
         let person = Person(
             firstName: "John",
             lastName: "Doe",
@@ -21,10 +20,9 @@ struct PersonTests {
         #expect(person.fullName == "John Doe")
         #expect(person.relationships.isEmpty)
         #expect(person.customFields.isEmpty)
-
     }
 
-    @Test func testPersonWithPreferredName() async throws {
+    @Test func personWithPreferredName() {
         let person = Person(
             firstName: "Jonathan",
             lastName: "Smith",
@@ -38,7 +36,7 @@ struct PersonTests {
         #expect(person.fullName == "Jonathan Smith")
     }
 
-    @Test func testPersonWithMiddleName() async throws {
+    @Test func personWithMiddleName() {
         let person = Person(
             firstName: "John",
             middleName: "Michael",
@@ -51,9 +49,9 @@ struct PersonTests {
         #expect(person.fullName == "John Michael Doe")
     }
 
-    @Test func testPersonAge() async throws {
+    @Test func personAge() throws {
         let calendar = Calendar.current
-        let birthDate = calendar.date(byAdding: .year, value: -30, to: Date())!
+        let birthDate = try #require(calendar.date(byAdding: .year, value: -30, to: Date()))
 
         let person = Person(
             firstName: "Jane",
@@ -67,9 +65,9 @@ struct PersonTests {
         #expect(person.age == 30)
     }
 
-    @Test func testPersonYearsWithCompany() async throws {
+    @Test func personYearsWithCompany() throws {
         let calendar = Calendar.current
-        let onboardDate = calendar.date(byAdding: .year, value: -3, to: Date())!
+        let onboardDate = try #require(calendar.date(byAdding: .year, value: -3, to: Date()))
 
         let person = Person(
             firstName: "Bob",
@@ -82,8 +80,8 @@ struct PersonTests {
         #expect(person.yearsWithCompany == 3)
     }
 
-    @Test func testCustomFields() async throws {
-        var person = Person(
+    @Test func testCustomFields() {
+        let person = Person(
             firstName: "Charlie",
             lastName: "Wilson",
             currentTitle: "Product Manager",
@@ -105,8 +103,8 @@ struct PersonTests {
         #expect(person.customFields["Department"] == nil)
     }
 
-    @Test func testRelationships() async throws {
-        var person = Person(
+    @Test func testRelationships() {
+        let person = Person(
             firstName: "David",
             lastName: "Miller",
             currentTitle: "Director",

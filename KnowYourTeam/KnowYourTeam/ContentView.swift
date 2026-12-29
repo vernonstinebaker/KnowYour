@@ -1,113 +1,107 @@
-import SwiftUI
-import SwiftData
 import KnowYourCore
 import os.log
+import SwiftData
+import SwiftUI
 
-public
-
-struct ContentView: View {
-    @EnvironmentObject private var reminderService: ReminderService
-    @EnvironmentObject private var notificationService: NotificationService
-    @EnvironmentObject private var settingsService: SettingsService
-    @EnvironmentObject private var personService: PersonService
-    @EnvironmentObject private var teamService: TeamService
-    @EnvironmentObject private var router: Router
-    @EnvironmentObject private var commandCenter: CommandCenter
+public struct ContentView: View {
+    @Environment(ReminderService.self) private var reminderService
+    @Environment(NotificationService.self) private var notificationService
+    @Environment(SettingsService.self) private var settingsService
+    @Environment(PersonService.self) private var personService
+    @Environment(TeamService.self) private var teamService
+    @Environment(Router.self) private var router
+    @Environment(CommandCenter.self) private var commandCenter
     @Environment(\.openURL) private var openURL
 
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "ContentView")
 
+    public init() {}
+
     public var body: some View {
+        @Bindable var router = router
         NavigationStack(path: $router.path) {
             TeamGridView(personService: personService, teamService: teamService, settingsService: settingsService)
                 .navigationDestination(for: Route.self) { route in
-                    let _ = logger.info("Navigation destination triggered for route: \(route.description)")
                     switch route {
                     case .manageTeams:
                         TeamManagementView()
-                            .environmentObject(teamService)
-                            .environmentObject(personService)
                         #if os(iOS)
                             .navigationBarTitleDisplayMode(.inline)
                         #endif
-                     case .personProfile(let personId):
-                         PersonProfileDestination(personId: personId)
+                    case let .personProfile(personId):
+                        PersonProfileDestination(personId: personId)
                     case .settings:
                         SettingsView()
                     }
                 }
         }
         .sheet(item: $router.presentedSheet) { sheet in
-             switch sheet {
-             case .addPerson(let teamId):
-                 AddPersonView { person in
-                     Task {
-                         // Person is already persisted by AddPersonView via PersonService.addPerson
-                         if let teamId {
-                             try? teamService.addPersonToTeam(personId: person.id, teamId: teamId)
-                             teamService.selectTeam(id: teamId)
-                         }
-                     }
-                     router.presentedSheet = nil
-                 }
-             case .addTeam:
-
+            switch sheet {
+            case let .addPerson(teamId):
+                AddPersonView { person in
+                    Task {
+                        if let teamId {
+                            do {
+                                try teamService.addPersonToTeam(personId: person.id, teamId: teamId)
+                                teamService.selectTeam(id: teamId)
+                            } catch {
+                                logger.error("Failed to assign new person to team: \(error.localizedDescription)")
+                            }
+                        }
+                    }
+                    router.presentedSheet = nil
+                }
+            case .addTeam:
                 AddTeamView { team in
-                    Task { try await teamService.saveTeam(team) }
+                    Task {
+                        do {
+                            try await teamService.saveTeam(team)
+                        } catch {
+                            logger.error("Failed to save new team: \(error.localizedDescription)")
+                        }
+                    }
                     router.presentedSheet = nil
                 }
             }
         }
         .onOpenURL { url in
-            logger.info("🔗 Received openURL: \(url)")
-            if router.handleDeepLink(url) {
-                logger.info("✅ Deep link handled successfully")
-            } else {
-                logger.warning("❌ Failed to handle deep link: \(url)")
-                // Fall back to default behavior
+            if !router.handleDeepLink(url) {
+                logger.warning("Failed to handle deep link: \(url)")
                 openURL(url)
             }
         }
-        .onReceive(commandCenter.$latestCommand) { command in
-            guard let command = command else { return }
+        .onChange(of: commandCenter.latestCommand) { _, command in
+            guard let command else { return }
             Task { @MainActor in
                 switch command {
-                case .openPerson(let id):
+                case let .openPerson(id):
                     if let person = try? await personService.getPerson(withId: id) {
                         router.showPersonProfile(person)
                     }
+                case .addPerson:
+                    router.showAddPerson(for: teamService.selectedTeamId)
+                case .addTeam:
+                    router.showAddTeam()
                 case .manageTeams:
                     router.showTeamManagement()
                 case .settings:
                     router.showSettings()
-                default:
-                    break
                 }
-                // Clear the command after processing to prevent re-triggering
-                commandCenter.latestCommand = nil
+                commandCenter.clear()
             }
         }
-        .onAppear {
-            logger.info("👁️ ContentView appeared")
-            if let url = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first {
-                print("Database is stored at: \(url.path)")
-            }
-            // Don't await handleAppLaunch to avoid blocking UI rendering
-            Task {
-                await handleAppLaunch()
-            }
+        .task {
+            await handleAppLaunch()
         }
     }
 
-    /// Async destination view for person profile that loads the person
     private struct PersonProfileDestination: View {
         let personId: Person.ID
-        @EnvironmentObject private var personService: PersonService
-
+        @Environment(PersonService.self) private var personService
         @State private var person: Person?
 
         var body: some View {
-            if let person = person {
+            if let person {
                 PersonProfileView(person: person)
             } else {
                 ProgressView("Loading person...")
@@ -118,47 +112,59 @@ struct ContentView: View {
         }
     }
 
-    /// Handle app launch tasks including first-launch permission request
     private func handleAppLaunch() async {
-        // Refresh reminders on every launch
         await reminderService.refreshReminders()
 
-        // Request notification permission on first launch if notifications are enabled
         let isFirstLaunch = !UserDefaults.standard.bool(forKey: "hasLaunchedBefore")
-        if isFirstLaunch && settingsService.settings.notificationSettings.isEnabled {
-            logger.info("📱 First launch detected, requesting notification permission")
+        let env = ProcessInfo.processInfo.environment
+        let isAutomatedRun = env["XCTestConfigurationFilePath"] != nil
+            || env["XCTestBundlePath"] != nil
+            || ProcessInfo.processInfo.arguments.contains("-UITesting")
+            || ProcessInfo.processInfo.arguments.contains(GoldenFixtureSeeder.launchArgument)
+        if isFirstLaunch, !isAutomatedRun, settingsService.settings.notificationSettings.isEnabled {
             do {
-                let granted = try await notificationService.ensureAuthorization()
-                logger.info("📱 Notification permission request result: \(granted)")
+                _ = try await notificationService.ensureAuthorization()
             } catch {
-                logger.error("📱 Failed to request notification permission: \(error.localizedDescription)")
+                logger.error("Failed to request notification permission: \(error.localizedDescription)")
             }
         }
-
-        // Mark as launched
         UserDefaults.standard.set(true, forKey: "hasLaunchedBefore")
     }
 }
 
 #Preview {
-    // Create preview container
-    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        TeamMembership.self
+    ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: schema, configurations: [configuration])
-
-    // Create persistence service and services
-    let persistenceService = InMemoryPersistenceService()
-
-    ContentView()
-        .environmentObject(PersonService(persistenceService: persistenceService))
-        .environmentObject(TeamService(container: container))
-        .environmentObject(SettingsService(persistenceService: persistenceService))
-        .environmentObject(NotificationService())
-        .environmentObject(ReminderService(
-            notificationService: NotificationService(),
-            personService: PersonService(persistenceService: persistenceService),
-            settingsService: SettingsService(persistenceService: persistenceService),
-            quietHoursEngine: QuietHoursEngine()
-        ))
-        .environmentObject(Router())
+    if let container = try? ModelContainer(for: schema, configurations: [configuration]) {
+        let persistenceService = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistenceService)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistenceService)
+        let notificationService = NotificationService()
+        let commandCenter = CommandCenter()
+        ContentView()
+            .environment(personService)
+            .environment(teamService)
+            .environment(settingsService)
+            .environment(notificationService)
+            .environment(ReminderService(
+                notificationService: notificationService,
+                personService: personService,
+                settingsService: settingsService,
+                quietHoursEngine: QuietHoursEngine()
+            ))
+            .environment(Router(commandCenter: commandCenter))
+            .environment(commandCenter)
+    } else {
+        Text("Preview unavailable")
+    }
 }

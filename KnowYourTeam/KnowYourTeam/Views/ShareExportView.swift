@@ -1,6 +1,6 @@
-import SwiftUI
 import KnowYourCore
 import SwiftData
+import SwiftUI
 
 typealias ExportScope = DataExportService.ExportScope
 typealias ExportResult = TeamDataExport
@@ -24,7 +24,14 @@ struct ShareExportView: View {
     let teamService: TeamService
     let settingsService: SettingsService
 
-    init(personService: PersonService, teamService: TeamService, settingsService: SettingsService, onDismiss: @escaping () -> Void = {}, initialScope: ExportScope = .all, preloadedExport: TeamDataExport? = nil) {
+    init(
+        personService: PersonService,
+        teamService: TeamService,
+        settingsService: SettingsService,
+        onDismiss: @escaping () -> Void = {},
+        initialScope: ExportScope = .all,
+        preloadedExport: TeamDataExport? = nil
+    ) {
         self.personService = personService
         self.teamService = teamService
         self.settingsService = settingsService
@@ -39,100 +46,101 @@ struct ShareExportView: View {
         DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
     }
 
-    @ViewBuilder
     private var mainView: some View {
-#if os(iOS)
-        NavigationView {
-            ScrollView {
-                content
-            }
-            .navigationTitle("Share Export")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") {
-                        onDismiss()
+        #if os(iOS)
+            NavigationStack {
+                ScrollView {
+                    content
+                }
+                .navigationTitle("Share Export")
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("Done") {
+                            onDismiss()
+                        }
                     }
                 }
             }
-        }
-#else
-        NavigationStack {
-            ZStack {
-                LiquidGlassSheetBackground()
+        #else
+            NavigationStack {
+                ZStack {
+                    LiquidGlassSheetBackground()
 
-                Form {
-                    Section {
-                        scopePills
-                    } header: {
-                        Text("Scope")
-                    }
+                    Form {
+                        Section {
+                            scopePills
+                        } header: {
+                            Text("Scope")
+                        }
 
-                    Section {
-                        settingsSection
-                    } header: {
-                        Text("Settings")
-                    }
+                        Section {
+                            settingsSection
+                        } header: {
+                            Text("Settings")
+                        }
 
-                    Section {
-                        integritySection
-                    } header: {
-                        Text("Integrity")
+                        Section {
+                            integritySection
+                        } header: {
+                            Text("Integrity")
+                        }
+                    }
+                    .formStyle(.grouped)
+                    .scrollContentBackground(.hidden)
+                }
+                .navigationTitle("Share Export")
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button("Done") {
+                            onDismiss()
+                        }
+                    }
+                    ToolbarItem(placement: .primaryAction) {
+                        if let shareContent, let url = shareContent.fileURL {
+                            ShareLink(
+                                item: url,
+                                subject: Text("KnowYourTeam Data Export"),
+                                message: Text(shareContent.text),
+                                preview: SharePreview("KnowYourTeam Export", icon: Image(systemName: "doc.text"))
+                            ) {
+                                Label("Share", systemImage: "square.and.arrow.up")
+                            }
+                            .disabled(export == nil || isBuilding)
+                            .accessibilityIdentifier("share.export.share.button")
+                        } else if export != nil, !isBuilding {
+                            Button("Share") { Task { await share() } }
+                                .accessibilityIdentifier("share.export.share.button")
+                        } else {
+                            Button("Share") {}
+                                .disabled(true)
+                                .accessibilityIdentifier("share.export.share.button")
+                        }
                     }
                 }
-                .formStyle(.grouped)
-                .scrollContentBackground(.hidden)
             }
-            .navigationTitle("Share Export")
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Done") {
-                        onDismiss()
-                    }
-                }
-                ToolbarItem(placement: .primaryAction) {
-                    if let shareContent = shareContent, let url = shareContent.fileURL {
-                         ShareLink(
-                             item: url,
-                             subject: Text("KnowYourTeam Data Export"),
-                             message: Text(shareContent.text),
-                             preview: SharePreview("KnowYourTeam Export", icon: Image(systemName: "doc.text"))
-                         ) {
-                             Label("Share", systemImage: "square.and.arrow.up")
-                         }
-                         .disabled(export == nil || isBuilding)
-                         .accessibilityIdentifier("share.export.share.button")
-                     } else if export != nil, !isBuilding {
-                         Button("Share") { Task { await share() } }
-                             .accessibilityIdentifier("share.export.share.button")
-                     } else {
-                         Button("Share") { }
-                             .disabled(true)
-                             .accessibilityIdentifier("share.export.share.button")
-                     }
-                }
-            }
-        }
-        .frame(minWidth: 480, minHeight: 580)
-#endif
+            .frame(minWidth: 480, minHeight: 580)
+        #endif
     }
 
     var body: some View {
         mainView
             .accessibilityIdentifier("share.export.root")
-#if os(iOS)
+        #if os(iOS)
             .presentationDetents([.medium, .large])
             .presentationDragIndicator(.visible)
-#endif
+        #endif
             .task(id: selectedScope) { await buildExport(force: true) }
             .onChange(of: includeSettings) { _, _ in Task { await buildExport(force: true) } }
             .onChange(of: prettyPrint) { _, _ in Task { await buildExport(force: true) } }
-            .alert("Export Error", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+            .alert(
+                "Export Error",
+                isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
+            ) {
                 Button("OK", role: .cancel) { errorMessage = nil }
             } message: { Text(errorMessage ?? "Unknown error") }
     }
 
-    @ViewBuilder
     private var content: some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             scopePills
@@ -179,10 +187,9 @@ struct ShareExportView: View {
         .accessibilityIdentifier("share.export.settings.section")
     }
 
-    @ViewBuilder
     private var integritySection: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if let export = export {
+            if let export {
                 HStack(spacing: 16) {
                     statBlock(label: "People", value: export.peopleCount, id: "people")
                     statBlock(label: "Teams", value: export.teamsCount, id: "teams")
@@ -215,10 +222,10 @@ struct ShareExportView: View {
         }
     }
 
-     private var shareButton: some View {
+    private var shareButton: some View {
         HStack {
             Spacer()
-            if let shareContent = shareContent {
+            if let shareContent {
                 if let url = shareContent.fileURL {
                     ShareLink(
                         item: url,
@@ -258,15 +265,14 @@ struct ShareExportView: View {
     }
 
     private func buildExport(force: Bool = false) async {
-        if export != nil && !force { return }
+        if export != nil, !force { return }
         isBuilding = true
         defer { isBuilding = false }
         do {
-            let options: DataExportService.ExportOptions
-            switch selectedScope {
-            case .all: options = .init(scope: .all, includeSettings: includeSettings, prettyPrint: prettyPrint)
-            case .team(let t): options = .init(scope: .team(t), includeSettings: includeSettings, prettyPrint: prettyPrint)
-            case .person(let p): options = .init(scope: .person(p), includeSettings: includeSettings, prettyPrint: prettyPrint)
+            let options: DataExportService.ExportOptions = switch selectedScope {
+            case .all: .init(scope: .all, includeSettings: includeSettings, prettyPrint: prettyPrint)
+            case let .team(t): .init(scope: .team(t), includeSettings: includeSettings, prettyPrint: prettyPrint)
+            case let .person(p): .init(scope: .person(p), includeSettings: includeSettings, prettyPrint: prettyPrint)
             }
             let built = try await dataExportService.buildExport(options: options)
             export = built
@@ -279,7 +285,11 @@ struct ShareExportView: View {
     private func share() async {
         guard let export else { return }
         do {
-            let content = try dataExportService.createShareContent(export: export, useTemporaryFile: true, prettyPrinted: prettyPrint)
+            let content = try dataExportService.createShareContent(
+                export: export,
+                useTemporaryFile: true,
+                prettyPrinted: prettyPrint
+            )
             await MainActor.run {
                 shareContent = content
             }
@@ -289,17 +299,35 @@ struct ShareExportView: View {
             }
         }
     }
-
 }
 
 #Preview {
-    let container = try! ModelContainer(
-        for: Person.self, Team.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self, Activity.self, AppSettings.self,
-        configurations: ModelConfiguration(isStoredInMemoryOnly: true)
-    )
-    let persistence = SwiftDataPersistenceService(container: container)
-    let personService = PersonService(persistenceService: persistence)
-    let teamService = TeamService(container: container)
-    let settingsService = SettingsService(persistenceService: persistence)
-    ShareExportView(personService: personService, teamService: teamService, settingsService: settingsService, onDismiss: {})
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        TeamMembership.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        Activity.self,
+        AppSettings.self
+    ])
+    if let container = try? ModelContainer(
+        for: schema,
+        configurations: [ModelConfiguration(isStoredInMemoryOnly: true)]
+    ) {
+        let persistence = SwiftDataPersistenceService(container: container)
+        let personService = PersonService(persistenceService: persistence)
+        let teamService = TeamService(container: container)
+        let settingsService = SettingsService(persistenceService: persistence)
+        ShareExportView(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService,
+            onDismiss: {}
+        )
+    } else {
+        Text("Preview unavailable")
+    }
 }

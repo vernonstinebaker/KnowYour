@@ -1,12 +1,26 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct ExportIntegrityTests {
-    @Test @MainActor func testExportIncludesIntegrityMetadata() async throws {
+    @Test @MainActor func exportIncludesIntegrityMetadata() {
         let people = [
-            PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer"),
-            PersonDTO(id: UUID(), firstName: "John", lastName: "Smith", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Manager")
+            PersonDTO(
+                id: UUID(),
+                firstName: "Jane",
+                lastName: "Doe",
+                currentTitle: "Engineer",
+                onboardDate: Date(),
+                onboardTitle: "Engineer"
+            ),
+            PersonDTO(
+                id: UUID(),
+                firstName: "John",
+                lastName: "Smith",
+                currentTitle: "Manager",
+                onboardDate: Date(),
+                onboardTitle: "Manager"
+            )
         ]
         let teams = [
             TeamDTO(id: UUID(), name: "Engineering", colorName: "blue")
@@ -19,9 +33,16 @@ struct ExportIntegrityTests {
         #expect(!export.checksum.isEmpty)
     }
 
-    @Test @MainActor func testIntegrityValidationPassesForValidExport() async throws {
+    @Test @MainActor func integrityValidationPassesForValidExport() {
         let people = [
-            PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
+            PersonDTO(
+                id: UUID(),
+                firstName: "Jane",
+                lastName: "Doe",
+                currentTitle: "Engineer",
+                onboardDate: Date(),
+                onboardTitle: "Engineer"
+            )
         ]
         let teams = [
             TeamDTO(id: UUID(), name: "Engineering", colorName: "blue")
@@ -31,9 +52,23 @@ struct ExportIntegrityTests {
         #expect(export.validateIntegrity())
     }
 
-    @Test @MainActor func testIntegrityValidationDetectsModifiedPeople() async throws {
-        let person1 = PersonDTO(id: UUID(), firstName: "Jane", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Engineer")
-        let person2 = PersonDTO(id: UUID(), firstName: "John", lastName: "Smith", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Manager")
+    @Test @MainActor func integrityValidationDetectsModifiedPeople() {
+        let person1 = PersonDTO(
+            id: UUID(),
+            firstName: "Jane",
+            lastName: "Doe",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Engineer"
+        )
+        let person2 = PersonDTO(
+            id: UUID(),
+            firstName: "John",
+            lastName: "Smith",
+            currentTitle: "Manager",
+            onboardDate: Date(),
+            onboardTitle: "Manager"
+        )
 
         let export = TeamDataExport(people: [person1], teams: [])
 
@@ -45,5 +80,4 @@ struct ExportIntegrityTests {
         let export2 = TeamDataExport(people: [person1, person2], teams: [])
         #expect(export.checksum != export2.checksum)
     }
-
 }

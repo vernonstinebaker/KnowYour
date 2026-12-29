@@ -1,5 +1,5 @@
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 
 struct AddToTeamSheet: View {
     let selectedPeople: [UUID]
@@ -58,17 +58,17 @@ struct AddToTeamSheet: View {
             // Provide a predictable, scroll-friendly size on macOS
             .frame(minWidth: 420, idealWidth: 480, maxWidth: 520, minHeight: 380, idealHeight: 480, maxHeight: 640)
             #endif
-            }
-            .navigationTitle("Add to Team")
-            #if os(iOS)
+        }
+        .navigationTitle("Add to Team")
+        #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #endif
+        #endif
             .toolbar {
                 ToolbarItem(placement: {
                     #if os(iOS)
-                    .navigationBarTrailing
+                        .navigationBarTrailing
                     #else
-                    .primaryAction
+                        .primaryAction
                     #endif
                 }()) {
                     Button("Cancel") {
@@ -76,8 +76,8 @@ struct AddToTeamSheet: View {
                     }
                 }
             }
-        }
     }
+}
 
 private struct AssignTeamRowView: View {
     let team: Team

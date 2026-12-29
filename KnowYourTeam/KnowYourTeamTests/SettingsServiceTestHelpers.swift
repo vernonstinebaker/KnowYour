@@ -1,17 +1,16 @@
 import Foundation
-import Testing
 @testable import KnowYourCore
+import Testing
 
 /// Test utilities for SettingsService testing
 /// Moved from UI tests to unit tests as these are model/service level helpers
 enum SettingsServiceTestHelpers {
-
     /// Creates a SettingsService with mocked persistence service containing specific quiet hours ranges
     @MainActor
     static func makeSettingsService(withRanges ranges: [QuietHoursRange]) -> SettingsService {
         class MockPersistenceService: PersistenceManaging {
             let testRanges: [QuietHoursRange]
-            init(ranges: [QuietHoursRange]) { self.testRanges = ranges }
+            init(ranges: [QuietHoursRange]) { testRanges = ranges }
 
             func loadSettings() async throws -> AppSettings {
                 let settings = AppSettings()
@@ -28,5 +27,4 @@ enum SettingsServiceTestHelpers {
         }
         return SettingsService(persistenceService: MockPersistenceService(ranges: ranges))
     }
-
 }

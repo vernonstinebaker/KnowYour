@@ -33,7 +33,6 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
         email = try container.decodeIfPresent(String.self, forKey: .email)
         phone = try container.decodeIfPresent(String.self, forKey: .phone)
         customFields = try container.decodeIfPresent([String: String].self, forKey: .customFields) ?? [:]
-
     }
 
     public init(
@@ -58,21 +57,19 @@ public struct PersonDTO: Codable, Identifiable, Sendable {
         self.email = email
         self.phone = phone
         self.customFields = customFields
-
     }
 
     public init(model: Person) {
-        self.id = model.id
-        self.firstName = model.firstName
-        self.lastName = model.lastName
-        self.currentTitle = model.currentTitle
-        self.onboardDate = model.onboardDate
-        self.onboardTitle = model.onboardTitle
-        self.profileImageBase64 = model.profileImageData?.base64EncodedString()
-        self.email = model.email
-        self.phone = model.phone
-        self.customFields = model.customFields.mapValues { $0.displayValue }
-
+        id = model.id
+        firstName = model.firstName
+        lastName = model.lastName
+        currentTitle = model.currentTitle
+        onboardDate = model.onboardDate
+        onboardTitle = model.onboardTitle
+        profileImageBase64 = model.profileImageData?.base64EncodedString()
+        email = model.email
+        phone = model.phone
+        customFields = model.customFields.mapValues { $0.displayValue }
     }
 
     public func toModel() -> Person {

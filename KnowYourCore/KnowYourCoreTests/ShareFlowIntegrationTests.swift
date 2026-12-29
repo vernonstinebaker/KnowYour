@@ -1,18 +1,24 @@
 import Foundation
-import Testing
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @MainActor
 struct ShareFlowIntegrationTests {
-    // Helper to build service graph with seeded data
-    private func makeServicesWithData() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
+    /// Helper to build service graph with seeded data
+    private func makeServicesWithData() async throws
+        -> (PersonService, TeamService, SettingsService, DataExportService)
+    {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
 
         // Seed with test data
         let person1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
@@ -34,7 +40,7 @@ struct ShareFlowIntegrationTests {
         return (personService, teamService, settingsService, exportService)
     }
 
-    @Test func testFullExportImportRoundTripMerge() async throws {
+    @Test func fullExportImportRoundTripMerge() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithData()
 
         // Initial state
@@ -64,7 +70,7 @@ struct ShareFlowIntegrationTests {
         #expect(teamService.teams.count == 2) // Same teams
     }
 
-    @Test func testFullExportImportRoundTripReplace() async throws {
+    @Test func fullExportImportRoundTripReplace() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithData()
 
         // Initial state
@@ -93,7 +99,7 @@ struct ShareFlowIntegrationTests {
         #expect(teamService.teams.contains { $0.name == "Engineering" })
     }
 
-    @Test func testTeamExportImportRoundTrip() async throws {
+    @Test func teamExportImportRoundTrip() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithData()
 
         let engineeringTeam = try #require(teamService.teams.first { $0.name == "Engineering" })
@@ -121,7 +127,7 @@ struct ShareFlowIntegrationTests {
         #expect(teamService.teams.count == 2) // Original teams still there
     }
 
-    @Test func testShareContentIntegrityValidation() async throws {
+    @Test func shareContentIntegrityValidation() async throws {
         let (_, _, _, exportService) = try await makeServicesWithData()
 
         let export = try await exportService.buildExport(options: .init(scope: .all))
@@ -141,7 +147,7 @@ struct ShareFlowIntegrationTests {
         #expect(parsedExport.checksum == export.checksum)
     }
 
-    @Test func testCrossPlatformJSONCompatibility() async throws {
+    @Test func crossPlatformJSONCompatibility() async throws {
         let (_, _, _, exportService) = try await makeServicesWithData()
 
         let export = try await exportService.buildExport(options: .init(scope: .all))
@@ -161,11 +167,11 @@ struct ShareFlowIntegrationTests {
         #expect(prettyImport.teamsCount == compactImport.teamsCount)
     }
 
-    @Test func testImportWithSettingsIncluded() async throws {
+    @Test func importWithSettingsIncluded() async throws {
         let (_, _, settingsService, exportService) = try await makeServicesWithData()
 
         // Modify settings
-        var settings = settingsService.settings
+        let settings = settingsService.settings
         settings.notificationSettings.isEnabled = true
         try await settingsService.saveSettings()
 

@@ -1,11 +1,13 @@
 import Foundation
 
 #if os(iOS)
-import UIKit
-public typealias PlatformImage = UIImage
+    import UIKit
+
+    public typealias PlatformImage = UIImage
 #elseif os(macOS)
-import AppKit
-public typealias PlatformImage = NSImage
+    import AppKit
+
+    public typealias PlatformImage = NSImage
 #endif
 
 /// Protocol for abstracting profile image selection across platforms
@@ -32,15 +34,15 @@ public enum ProfileImageSelectionError: Error, LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .cancelled:
-            return "Image selection was cancelled"
+            "Image selection was cancelled"
         case .unsupportedOperation:
-            return "This operation is not supported on this platform"
+            "This operation is not supported on this platform"
         case .invalidImageData:
-            return "The selected image could not be processed"
+            "The selected image could not be processed"
         case .accessDenied:
-            return "Access to photos was denied"
-        case .unknownError(let error):
-            return "An unexpected error occurred: \(error.localizedDescription)"
+            "Access to photos was denied"
+        case let .unknownError(error):
+            "An unexpected error occurred: \(error.localizedDescription)"
         }
     }
 }
@@ -61,20 +63,21 @@ public enum ImageProcessing {
     /// Convert platform image to optimized JPEG data
     public static func imageToJPEGData(_ image: PlatformImage, compressionQuality: CGFloat = 0.8) -> Data? {
         #if os(iOS)
-        return image.jpegData(compressionQuality: compressionQuality)
+            return image.jpegData(compressionQuality: compressionQuality)
         #elseif os(macOS)
-        guard let tiffData = image.tiffRepresentation,
-              let bitmap = NSBitmapImageRep(data: tiffData) else { return nil }
-        return bitmap.representation(using: .jpeg, properties: [.compressionFactor: compressionQuality])
+            guard
+                let tiffData = image.tiffRepresentation,
+                let bitmap = NSBitmapImageRep(data: tiffData) else { return nil }
+            return bitmap.representation(using: .jpeg, properties: [.compressionFactor: compressionQuality])
         #endif
     }
 
     /// Create platform image from data
     public static func imageFromData(_ data: Data) -> PlatformImage? {
         #if os(iOS)
-        return UIImage(data: data)
+            return UIImage(data: data)
         #elseif os(macOS)
-        return NSImage(data: data)
+            return NSImage(data: data)
         #endif
     }
 
@@ -83,30 +86,29 @@ public enum ImageProcessing {
         let size = image.size
         let aspectRatio = size.width / size.height
 
-        var newSize: CGSize
-        if size.width > size.height {
-            newSize = CGSize(width: maxSize, height: maxSize / aspectRatio)
+        var newSize = if size.width > size.height {
+            CGSize(width: maxSize, height: maxSize / aspectRatio)
         } else {
-            newSize = CGSize(width: maxSize * aspectRatio, height: maxSize)
+            CGSize(width: maxSize * aspectRatio, height: maxSize)
         }
 
         // Only resize if actually larger
-        if size.width <= newSize.width && size.height <= newSize.height {
+        if size.width <= newSize.width, size.height <= newSize.height {
             return image
         }
 
         #if os(iOS)
-        UIGraphicsBeginImageContextWithOptions(newSize, false, 0.0)
-        image.draw(in: CGRect(origin: .zero, size: newSize))
-        let resizedImage = UIGraphicsGetImageFromCurrentImageContext()
-        UIGraphicsEndImageContext()
-        return resizedImage
+            UIGraphicsBeginImageContextWithOptions(newSize, false, 0.0)
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+            let resizedImage = UIGraphicsGetImageFromCurrentImageContext()
+            UIGraphicsEndImageContext()
+            return resizedImage
         #elseif os(macOS)
-        let resizedImage = NSImage(size: newSize)
-        resizedImage.lockFocus()
-        image.draw(in: CGRect(origin: .zero, size: newSize))
-        resizedImage.unlockFocus()
-        return resizedImage
+            let resizedImage = NSImage(size: newSize)
+            resizedImage.lockFocus()
+            image.draw(in: CGRect(origin: .zero, size: newSize))
+            resizedImage.unlockFocus()
+            return resizedImage
         #endif
     }
 }

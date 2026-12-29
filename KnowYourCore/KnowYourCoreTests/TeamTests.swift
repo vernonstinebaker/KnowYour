@@ -1,12 +1,11 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct TeamTests {
-
     // MARK: - Team Model Tests
 
-    @Test func testTeamInitialization() async throws {
+    @Test func teamInitialization() {
         let team = Team(name: "Engineering")
 
         #expect(team.name == "Engineering")
@@ -15,7 +14,7 @@ struct TeamTests {
         #expect(team.modifiedDate >= team.createdDate)
     }
 
-    @Test func testTeamEquality() async throws {
+    @Test func teamEquality() {
         let team1 = Team(name: "Engineering")
         let team2 = Team(name: "Engineering")
 
@@ -27,7 +26,7 @@ struct TeamTests {
         #expect(team1 == team1)
     }
 
-    @Test func testTeamHashable() async throws {
+    @Test func teamHashable() {
         let team = Team(name: "Engineering")
         let set: Set<Team> = [team]
 
@@ -35,7 +34,7 @@ struct TeamTests {
         #expect(set.count == 1)
     }
 
-    @Test func testTeamDTORoundTrip() async throws {
+    @Test func teamDTORoundTrip() throws {
         let originalTeam = Team(name: "Engineering")
         let dto = TeamDTO(model: originalTeam)
         let encoder = JSONEncoder()
@@ -50,14 +49,14 @@ struct TeamTests {
         #expect(rebuilt.name == originalTeam.name)
     }
 
-    @Test func testTeamDisplayName() async throws {
+    @Test func teamDisplayName() {
         let team = Team(name: "Engineering Team")
         #expect(team.name == "Engineering Team")
         let emptyNameTeam = Team(name: "")
         #expect(emptyNameTeam.name == "")
     }
 
-    @Test func testTeamValidation() async throws {
+    @Test func teamValidation() {
         // Test valid team
         let validTeam = Team(name: "Engineering")
         #expect(validTeam.name.trimmingCharacters(in: .whitespacesAndNewlines) == "Engineering")
@@ -72,7 +71,7 @@ struct TeamTests {
         #expect(longNameTeam.name.count == 1000)
     }
 
-    @Test func testTeamDateUpdates() async throws {
+    @Test func teamDateUpdates() {
         let team = Team(name: "Engineering")
         let originalCreatedDate = team.createdDate
         let originalModifiedDate = team.modifiedDate

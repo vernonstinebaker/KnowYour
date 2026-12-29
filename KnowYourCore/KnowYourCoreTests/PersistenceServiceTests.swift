@@ -1,17 +1,28 @@
-import Testing
 import Foundation
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @MainActor
 struct SwiftDataPersistenceServiceTests {
-
-    @Test func testSaveAndFetchPeople() async throws {
+    @Test func saveAndFetchPeople() async throws {
         let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
 
-        let person1 = Person(firstName: "John", lastName: "Doe", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior Engineer")
-        let person2 = Person(firstName: "Jane", lastName: "Smith", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Associate Manager")
+        let person1 = Person(
+            firstName: "John",
+            lastName: "Doe",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Junior Engineer"
+        )
+        let person2 = Person(
+            firstName: "Jane",
+            lastName: "Smith",
+            currentTitle: "Manager",
+            onboardDate: Date(),
+            onboardTitle: "Associate Manager"
+        )
 
         try await service.savePerson(person1)
         try await service.savePerson(person2)
@@ -22,7 +33,7 @@ struct SwiftDataPersistenceServiceTests {
         #expect(loadedPeople.contains { $0.firstName == "Jane" })
     }
 
-    @Test func testSaveAndLoadSettings() async throws {
+    @Test func saveAndLoadSettings() async throws {
         let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
 
@@ -39,7 +50,7 @@ struct SwiftDataPersistenceServiceTests {
         #expect(loadedSettings.customFieldDefinitions.first?.name == "Department")
     }
 
-    @Test func testFetchEmptyPeople() async throws {
+    @Test func fetchEmptyPeople() async throws {
         let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
 
@@ -47,7 +58,7 @@ struct SwiftDataPersistenceServiceTests {
         #expect(people.isEmpty)
     }
 
-    @Test func testLoadDefaultSettings() async throws {
+    @Test func loadDefaultSettings() async throws {
         let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
 
@@ -57,11 +68,17 @@ struct SwiftDataPersistenceServiceTests {
         #expect(settings.customFieldDefinitions.isEmpty)
     }
 
-    @Test func testUpdatePerson() async throws {
+    @Test func updatePerson() async throws {
         let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
 
-        let person = Person(firstName: "Alice", lastName: "Johnson", currentTitle: "Developer", onboardDate: Date(), onboardTitle: "Junior")
+        let person = Person(
+            firstName: "Alice",
+            lastName: "Johnson",
+            currentTitle: "Developer",
+            onboardDate: Date(),
+            onboardTitle: "Junior"
+        )
         try await service.savePerson(person)
 
         let loadedInitial = try await service.fetchAllPeople()
@@ -76,7 +93,7 @@ struct SwiftDataPersistenceServiceTests {
         #expect(loadedUpdated.first?.firstName == "Alicia")
     }
 
-    @Test func testUpdateSettings() async throws {
+    @Test func updateSettings() async throws {
         let container = try TestModelContainerFactory.make()
         let service = SwiftDataPersistenceService(container: container)
 
@@ -86,7 +103,10 @@ struct SwiftDataPersistenceServiceTests {
         let loadedInitial = try await service.loadSettings()
         #expect(loadedInitial.biographicalDisplay.showBirthday == false)
 
-        let newSettings = AppSettings(biographicalDisplay: BiographicalDisplaySettings(showBirthday: true, showAge: false))
+        let newSettings = AppSettings(biographicalDisplay: BiographicalDisplaySettings(
+            showBirthday: true,
+            showAge: false
+        ))
         try await service.saveSettings(newSettings)
 
         let loadedNew = try await service.loadSettings()

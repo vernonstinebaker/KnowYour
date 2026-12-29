@@ -1,16 +1,16 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 @MainActor
-@Suite struct PersonEditSessionImageTests {
+struct PersonEditSessionImageTests {
     private func makeService() throws -> PersonService {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         return PersonService(persistenceService: persistence)
     }
 
-    @Test func testImageAdditionPersistsAndMarksDirty() async throws {
+    @Test func imageAdditionPersistsAndMarksDirty() async throws {
         let service = try makeService()
         let person = PersonFactory.make(first: "Image", last: "Add", title: "Engineer")
         try await service.savePerson(person)
@@ -23,11 +23,11 @@ import Foundation
         let fetched = try await service.getPerson(withId: person.id)
         #expect(fetched?.profileImageData == data)
         // Fresh session from updated model should no longer be dirty
-        let fresh = PersonEditSession(person: fetched!)
-        #expect(!fresh.isDirty(comparedTo: fetched!))
+        let fresh = try PersonEditSession(person: #require(fetched))
+        #expect(try !fresh.isDirty(comparedTo: #require(fetched)))
     }
 
-    @Test func testImageRemovalPersistsAndMarksDirty() async throws {
+    @Test func imageRemovalPersistsAndMarksDirty() async throws {
         let service = try makeService()
         let initialData = Data([0x01])
         let person = PersonFactory.make(first: "Image", last: "Remove", title: "Engineer", imageData: initialData)
@@ -39,11 +39,11 @@ import Foundation
         try await service.updatePerson(from: session)
         let fetched = try await service.getPerson(withId: person.id)
         #expect(fetched?.profileImageData == nil)
-        let fresh = PersonEditSession(person: fetched!)
-        #expect(!fresh.isDirty(comparedTo: fetched!))
+        let fresh = try PersonEditSession(person: #require(fetched))
+        #expect(try !fresh.isDirty(comparedTo: #require(fetched)))
     }
 
-    @Test func testImageToggledBackClearsDirty() async throws {
+    @Test func imageToggledBackClearsDirty() async throws {
         let service = try makeService()
         let person = PersonFactory.make(first: "Image", last: "Toggle", title: "Engineer")
         try await service.savePerson(person)

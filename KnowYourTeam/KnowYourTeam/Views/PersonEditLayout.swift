@@ -5,7 +5,7 @@ import SwiftUI
 /// divergence (previous drift: 25%/220 vs 30%/280 + varying min sizes).
 /// If future UX work adjusts these numbers they should be changed here
 /// with a corresponding Implementation Note entry in AGENTS.md.
-struct PersonEditLayout {
+enum PersonEditLayout {
     static let sidebarMinWidth: CGFloat = 280
     static let detailMinWidth: CGFloat = 520
     static let detailMinHeight: CGFloat = 640

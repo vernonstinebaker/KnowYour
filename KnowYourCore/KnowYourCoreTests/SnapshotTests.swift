@@ -1,13 +1,12 @@
-import Testing
-import SwiftUI
 @testable import KnowYourCore
+import SwiftUI
+import Testing
 
 @Suite("Snapshot Tests - Lightweight UI Regression Detection")
 struct SnapshotTests {
-
     @Test("Snapshot helper generates consistent hashes")
     @MainActor
-    func snapshotHelperConsistency() async {
+    func snapshotHelperConsistency() {
         let testView = Text("Hello World")
             .accessibilityIdentifier("test.label")
 
@@ -20,7 +19,7 @@ struct SnapshotTests {
 
     @Test("Structurally different views generate different hashes")
     @MainActor
-    func structurallyDifferentViewsGenerateDifferentHashes() async {
+    func structurallyDifferentViewsGenerateDifferentHashes() {
         // These views have different structures, not just content
         let view1 = Text("Hello").font(.title)
         let view2 = VStack {
@@ -36,8 +35,8 @@ struct SnapshotTests {
 
     @Test("Glass capsule style baseline snapshot")
     @MainActor
-    func glassCapsuleStyleBaseline() async {
-        // Test the core design token implementation  
+    func glassCapsuleStyleBaseline() {
+        // Test the core design token implementation
         let testButton = Button("Test") {}
             .modifier(GlassCapsuleStyle())
             .accessibilityIdentifier("test.glass.button")
@@ -53,7 +52,7 @@ struct SnapshotTests {
 
     @Test("Team avatar view baseline snapshot")
     @MainActor
-    func teamAvatarViewBaseline() async {
+    func teamAvatarViewBaseline() {
         // Test the team avatar component with different sizes
         let team = Team(name: "Engineering", color: .blue)
 

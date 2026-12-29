@@ -1,5 +1,5 @@
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 
 public enum SortField {
     case firstName
@@ -10,8 +10,8 @@ struct OptionsToolbar: View {
     @Binding var showingSettings: Bool
     @Binding var sortField: SortField
     @Binding var sortAscending: Bool
-    @EnvironmentObject private var settingsService: SettingsService
-    @EnvironmentObject private var router: Router
+    @Environment(SettingsService.self) private var settingsService
+    @Environment(Router.self) private var router
     let openShareExport: () -> Void
     let showImportDialog: () -> Void
 
@@ -36,34 +36,33 @@ struct OptionsToolbar: View {
             .menuStyle(.borderlessButton)
             .accessibilityLabel("More actions menu")
             .accessibilityIdentifier("more.actions.menu")
-#if os(iOS)
-            .accessibilityAddTraits(.isButton)
-#endif
+            #if os(iOS)
+                .accessibilityAddTraits(.isButton)
+            #endif
 
             Button {
                 showingSettings = true
             } label: {
-#if os(macOS)
-                Image(systemName: "gearshape.fill")
-                    .accessibilityLabel(Text("Settings"))
-#else
-                Image(systemName: "gearshape")
-                    .accessibilityLabel(Text("Settings"))
-#endif
+                #if os(macOS)
+                    Image(systemName: "gearshape.fill")
+                        .accessibilityLabel(Text("Settings"))
+                #else
+                    Image(systemName: "gearshape")
+                        .accessibilityLabel(Text("Settings"))
+                #endif
             }
             .accessibilityIdentifier("settings.button")
-#if os(iOS)
-            .buttonStyle(.plain)
-#endif
-#if os(macOS)
+            #if os(iOS)
+                .buttonStyle(.plain)
+            #endif
+            #if os(macOS)
             .buttonStyle(.borderless)
             .padding(.horizontal, 4)
             .help("Settings")
-#endif
+            #endif
         }
-#if os(iOS)
+        #if os(iOS)
         .padding(.leading, DesignTokens.Spacing.s)
-#endif
-
+        #endif
     }
 }

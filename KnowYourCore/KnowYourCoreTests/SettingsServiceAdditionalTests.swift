@@ -1,10 +1,10 @@
 import Foundation
-import Testing
 @testable import KnowYourCore
+import Testing
 
 @MainActor
 struct SettingsServiceAdditionalTests {
-    @Test func testSettingsPersistenceRoundTrip() async throws {
+    @Test func settingsPersistenceRoundTrip() async throws {
         let persistence = InMemoryPersistenceService()
         let service = SettingsService(persistenceService: persistence)
         let initial = service.settings

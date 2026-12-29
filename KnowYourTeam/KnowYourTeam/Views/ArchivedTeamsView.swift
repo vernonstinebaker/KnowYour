@@ -1,10 +1,10 @@
-import SwiftUI
-import SwiftData
 import KnowYourCore
+import SwiftData
+import SwiftUI
 
 /// View for restoring archived (soft deleted) teams
 struct ArchivedTeamsView: View {
-    @EnvironmentObject private var teamService: TeamService
+    @Environment(TeamService.self) private var teamService
     @Environment(\.dismiss) private var dismiss
 
     // Accessibility and layout environments
@@ -33,36 +33,40 @@ struct ArchivedTeamsView: View {
             }
             .navigationTitle("Archived Teams")
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
+                .navigationBarTitleDisplayMode(.large)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
-                }
-            }
-            .onAppear {
-                loadArchivedTeams()
-            }
-            .alert("Restore Team", isPresented: $showingRestoreAlert) {
-                Button("Cancel", role: .cancel) { }
-                Button("Restore") {
-                    if let team = selectedTeam {
-                        restoreTeam(team)
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { dismiss() }
                     }
                 }
-            } message: {
-                Text("Are you sure you want to restore this team? It will become active again and you can add members back to it.")
-            }
-            .alert("Permanently Delete Team", isPresented: $showingPermanentDeleteAlert) {
-                Button("Cancel", role: .cancel) { }
-                Button("Delete Forever", role: .destructive) {
-                    if let team = selectedTeam {
-                        permanentlyDeleteTeam(team)
-                    }
+                .onAppear {
+                    loadArchivedTeams()
                 }
-            } message: {
-                Text("Are you sure you want to permanently delete this team? This action cannot be undone and all team history will be lost.")
-            }
+                .alert("Restore Team", isPresented: $showingRestoreAlert) {
+                    Button("Cancel", role: .cancel) {}
+                    Button("Restore") {
+                        if let team = selectedTeam {
+                            restoreTeam(team)
+                        }
+                    }
+                } message: {
+                    Text(
+                        "Are you sure you want to restore this team? It will become active again and you can add members back to it."
+                    )
+                }
+                .alert("Permanently Delete Team", isPresented: $showingPermanentDeleteAlert) {
+                    Button("Cancel", role: .cancel) {}
+                    Button("Delete Forever", role: .destructive) {
+                        if let team = selectedTeam {
+                            permanentlyDeleteTeam(team)
+                        }
+                    }
+                } message: {
+                    Text(
+                        "Are you sure you want to permanently delete this team? This action cannot be undone and all team history will be lost."
+                    )
+                }
         }
         .accessibilityIdentifier("archived.teams.root")
     }
@@ -207,20 +211,35 @@ private struct ArchivedTeamRowView: View {
     }
 }
 
-#Preview {
-    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
+@MainActor
+private func makeArchivedTeamsPreview() -> some View {
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        TeamMembership.self
+    ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: schema, configurations: [configuration])
+    guard let container = try? ModelContainer(for: schema, configurations: [configuration]) else {
+        return AnyView(Text("Preview unavailable"))
+    }
     let teamService = TeamService(container: container)
-
-    // Create sample archived team
     let archivedTeam = Team(name: "Old Marketing Team", color: .orange)
     archivedTeam.isDeleted = true
-    archivedTeam.deletedDate = Date().addingTimeInterval(-86400 * 7) // 7 days ago
+    archivedTeam.deletedDate = Date().addingTimeInterval(-86400 * 7)
     archivedTeam.teamDescription = "Previous marketing team that was restructured"
     container.mainContext.insert(archivedTeam)
+    return AnyView(
+        ArchivedTeamsView()
+            .environment(teamService)
+            .modelContainer(container)
+    )
+}
 
-    return ArchivedTeamsView()
-        .environmentObject(teamService)
-        .modelContainer(container)
+#Preview {
+    makeArchivedTeamsPreview()
 }

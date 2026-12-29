@@ -5,7 +5,8 @@ import SwiftUI
 public enum DesignTokens {
     /// Opacity tokens centralizing translucency values across glass components.
     public enum Opacity {
-        public static let toolbarUltraThin: Double = 0.25   // Apple Photos-style translucent toolbar (increased for contrast)
+        public static let toolbarUltraThin: Double =
+            0.25 // Apple Photos-style translucent toolbar (increased for contrast)
         public static let backgroundUltraThin: Double = 0.05 // Main background elements
         // Thin material overlays used for small interactive surfaces (buttons, cards)
         public static let thinOverlay: Double = 0.12
@@ -24,9 +25,9 @@ public enum DesignTokens {
         // Aligned to design guideline cap (<= 0.30) per AGENTS.md
         public static let glassStroke: Double = 0.3
         public static let glassShadowBase: Double = 0.1
-         // Accent color tint for subtle overlays
-         public static let accentTint: Double = 0.03
-         public static let accentTintProminent: Double = 0.8
+        // Accent color tint for subtle overlays
+        public static let accentTint: Double = 0.03
+        public static let accentTintProminent: Double = 0.8
         // Card text overlay opacity for readability over images
         public static let cardTextOverlay: Double = 0.7
         // Secondary text opacity for hierarchy
@@ -36,34 +37,35 @@ public enum DesignTokens {
         public static let hoverShadowCyanInactive: Double = 0.03
         public static let hoverShadowBlack: Double = 0.25
         public static let hoverShadowBlackInactive: Double = 0.15
-         // Validation and error styling opacities
-         public static let errorBorder: Double = 0.5
-         public static let secondaryTextMuted: Double = 0.7
-         public static let backgroundSubtle: Double = 0.1
-         // Button interaction opacities
-         public static let buttonPressed: Double = 0.9
-         // Shadow opacities for different elevations
-         public static let shadowSubtle: Double = 0.05
-         public static let shadowBase: Double = 0.1
-         public static let shadowStrong: Double = 0.3
-          public static let gradientHighlightTop: Double = 0.25
-          public static let gradientHighlightBottom: Double = 0.1
-          public static let gradientShadow: Double = 0.04
-         public static let colorTintSubtle: Double = 0.03
-         public static let strokePrimary: Double = 0.18
-         public static let strokeSecondary: Double = 0.15
-          // Placeholder opacities
-          public static let placeholderBackground: Double = 0.2
-          // Divider opacities
-          public static let divider: Double = 0.1
-         // Glass effect opacities
-         public static let glassHighlightTop: Double = 0.4
-         public static let glassHighlightMid: Double = 0.2
-         public static let glassShadow: Double = 0.1
-         // Selection specific opacities (strokes must remain <= 0.30)
-         public static let selectionStroke: Double = 0.28
-         public static let selectionGlow: Double = 0.15
+        // Validation and error styling opacities
+        public static let errorBorder: Double = 0.5
+        public static let secondaryTextMuted: Double = 0.7
+        public static let backgroundSubtle: Double = 0.1
+        // Button interaction opacities
+        public static let buttonPressed: Double = 0.9
+        // Shadow opacities for different elevations
+        public static let shadowSubtle: Double = 0.05
+        public static let shadowBase: Double = 0.1
+        public static let shadowStrong: Double = 0.3
+        public static let gradientHighlightTop: Double = 0.25
+        public static let gradientHighlightBottom: Double = 0.1
+        public static let gradientShadow: Double = 0.04
+        public static let colorTintSubtle: Double = 0.03
+        public static let strokePrimary: Double = 0.18
+        public static let strokeSecondary: Double = 0.15
+        // Placeholder opacities
+        public static let placeholderBackground: Double = 0.2
+        // Divider opacities
+        public static let divider: Double = 0.1
+        // Glass effect opacities
+        public static let glassHighlightTop: Double = 0.4
+        public static let glassHighlightMid: Double = 0.2
+        public static let glassShadow: Double = 0.1
+        // Selection specific opacities (strokes must remain <= 0.30)
+        public static let selectionStroke: Double = 0.28
+        public static let selectionGlow: Double = 0.15
     }
+
     /// Layout spacing, sizing, and padding tokens ensuring consistency across devices.
     public enum Layout {
         public static let pillBarHeight: CGFloat = 60
@@ -75,23 +77,41 @@ public enum DesignTokens {
         public static let pillHorizontalSpacing: CGFloat = 12
         public static let pillHorizontalPadding: CGFloat = 16
         public static let pillVerticalPadding: CGFloat = 6 // Adjusted to match current pill sizing
-        // Top inset for profile grid to clear pill bar overlay
+        /// Top inset for profile grid to clear pill bar overlay
         public static var gridTopInsetForPillBar: CGFloat { pillBarHeight * 0.7 }
     }
+
     /// Stroke opacity tokens (cap at 0.3 per design guidelines for subtle glass edges).
     public enum Stroke {
         public static let standardStrokeOpacity: Double = 0.3
         public static let maxStrokeOpacity: Double = 0.3
     }
+
     /// Shadow colors for elevation; keep subtle to preserve glass effect.
     public enum Shadows {
         public static let floatingButton = Color.black.opacity(0.1)
         public static let card = (color: Color.black.opacity(0.08), radius: CGFloat(8), x: CGFloat(0), y: CGFloat(4))
-        public static let cardSecondary = (color: Color.black.opacity(0.12), radius: CGFloat(6), x: CGFloat(0), y: CGFloat(3))
-        public static let floating = (color: Color.black.opacity(0.1), radius: CGFloat(12), x: CGFloat(0), y: CGFloat(6))
-        public static let elevated = (color: Color.black.opacity(0.2), radius: CGFloat(16), x: CGFloat(0), y: CGFloat(8))
+        public static let cardSecondary = (
+            color: Color.black.opacity(0.12),
+            radius: CGFloat(6),
+            x: CGFloat(0),
+            y: CGFloat(3)
+        )
+        public static let floating = (
+            color: Color.black.opacity(0.1),
+            radius: CGFloat(12),
+            x: CGFloat(0),
+            y: CGFloat(6)
+        )
+        public static let elevated = (
+            color: Color.black.opacity(0.2),
+            radius: CGFloat(16),
+            x: CGFloat(0),
+            y: CGFloat(8)
+        )
         public static let profile = (color: Color.black.opacity(0.2), radius: CGFloat(12), x: CGFloat(0), y: CGFloat(6))
     }
+
     /// Semantic colors for consistent theming across components.
     public enum Colors {
         // Semantic colors for consistent theming
@@ -105,6 +125,7 @@ public enum DesignTokens {
         public static let glassShadow = Color.black
         public static let glassAccent = Color.accentColor
     }
+
     /// Animation tokens for consistent motion design.
     public enum Animation {
         public static let quick: SwiftUI.Animation = .easeInOut(duration: 0.2)
@@ -117,6 +138,7 @@ public enum DesignTokens {
         public static let springGentle: SwiftUI.Animation = .spring(response: 0.4, dampingFraction: 0.8)
         public static let springBouncy: SwiftUI.Animation = .spring(response: 0.4, dampingFraction: 0.85)
     }
+
     /// Error and validation styling tokens for consistent error presentation.
     public enum Validation {
         public static let errorBackgroundOpacity: Double = 0.15
@@ -126,6 +148,7 @@ public enum DesignTokens {
         public static let warningBorderOpacity: Double = 0.2
         public static let warningTextOpacity: Double = 0.85
     }
+
     /// Gradient definitions for layered glass lighting effects (highlight → mid → clear → shadow).
     public enum Gradients {
         public static let pillSelectedGlass = LinearGradient(
@@ -175,7 +198,7 @@ public enum DesignTokens {
             startRadius: 6,
             endRadius: 35
         )
-        // Common card background gradient used across ShareViews, SelectionComponents
+        /// Common card background gradient used across ShareViews, SelectionComponents
         public static let cardBackground = LinearGradient(
             colors: [
                 DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.thinOverlay),
@@ -186,7 +209,7 @@ public enum DesignTokens {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-        // Button pressed state gradient used in TeamGridView
+        /// Button pressed state gradient used in TeamGridView
         public static let buttonPressed = LinearGradient(
             colors: [
                 DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.backgroundUltraThin),
@@ -196,7 +219,7 @@ public enum DesignTokens {
             startPoint: .top,
             endPoint: .bottom
         )
-        // Share button gradient used in ShareViews ShareButtonStyle
+        /// Share button gradient used in ShareViews ShareButtonStyle
         public static let shareButtonGlass = LinearGradient(
             colors: [
                 DesignTokens.Colors.glassHighlight.opacity(DesignTokens.Opacity.thinOverlay),
@@ -207,7 +230,7 @@ public enum DesignTokens {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-        // Card stroke gradient for subtle glass edges
+        /// Card stroke gradient for subtle glass edges
         public static let cardStroke = LinearGradient(
             colors: [
                 DesignTokens.Colors.glassHighlight.opacity(0.25),
@@ -217,7 +240,7 @@ public enum DesignTokens {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-        // Card stroke gradient for macOS hover state
+        /// Card stroke gradient for macOS hover state
         public static let cardStrokeHover = LinearGradient(
             colors: [
                 DesignTokens.Colors.glassHighlight.opacity(0.5),
@@ -227,7 +250,7 @@ public enum DesignTokens {
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
-        // Profile view hero gradient
+        /// Profile view hero gradient
         public static let profileHero = LinearGradient(
             colors: [
                 DesignTokens.Colors.glassHighlight.opacity(0.1),
@@ -239,7 +262,8 @@ public enum DesignTokens {
             endPoint: .bottom
         )
     }
-    // Spacing, corner radius, and typography tokens
+
+    /// Spacing, corner radius, and typography tokens
     public enum Spacing {
         public static let xs: CGFloat = 4
         public static let s: CGFloat = 8
@@ -276,34 +300,33 @@ public enum DesignTokens {
         public static let caption: Font = .caption
         public static let caption2: Font = .caption2
 
-        // Scaled helper for explicit sizes when needed
+        /// Scaled helper for explicit sizes when needed
         public static func scaledSystem(
             size base: CGFloat,
             weight: Font.Weight = .regular,
             design: Font.Design = .default,
             dynamicTypeSize: DynamicTypeSize
         ) -> Font {
-            let scaledSize: CGFloat
-            switch dynamicTypeSize {
-            case .xSmall: scaledSize = base * 0.8
-            case .small: scaledSize = base * 0.9
-            case .medium: scaledSize = base
-            case .large: scaledSize = base * 1.1
-            case .xLarge: scaledSize = base * 1.2
-            case .xxLarge: scaledSize = base * 1.3
-            case .xxxLarge: scaledSize = base * 1.4
-            case .accessibility1: scaledSize = base * 1.6
-            case .accessibility2: scaledSize = base * 1.8
-            case .accessibility3: scaledSize = base * 2.0
-            case .accessibility4: scaledSize = base * 2.2
-            case .accessibility5: scaledSize = base * 2.4
-            @unknown default: scaledSize = base
+            let scaledSize: CGFloat = switch dynamicTypeSize {
+            case .xSmall: base * 0.8
+            case .small: base * 0.9
+            case .medium: base
+            case .large: base * 1.1
+            case .xLarge: base * 1.2
+            case .xxLarge: base * 1.3
+            case .xxxLarge: base * 1.4
+            case .accessibility1: base * 1.6
+            case .accessibility2: base * 1.8
+            case .accessibility3: base * 2.0
+            case .accessibility4: base * 2.2
+            case .accessibility5: base * 2.4
+            @unknown default: base
             }
             return .system(size: scaledSize, weight: weight, design: design)
         }
     }
 
-    // Icon size tokens for consistent symbol/image sizing
+    /// Icon size tokens for consistent symbol/image sizing
     public enum IconSize {
         public static let small: CGFloat = 16
         public static let medium: CGFloat = 32
@@ -312,7 +335,7 @@ public enum DesignTokens {
         public static let hero: CGFloat = 96
     }
 
-    // Responsive layout breakpoints (content width based, not device class)
+    /// Responsive layout breakpoints (content width based, not device class)
     public enum Breakpoints {
         public static let sm: CGFloat = 576
         public static let md: CGFloat = 768
@@ -320,7 +343,7 @@ public enum DesignTokens {
         public static let xl: CGFloat = 1200
     }
 
-    // Presence / status semantic colors (future real-time integration)
+    /// Presence / status semantic colors (future real-time integration)
     public enum StatusColors {
         public static let online = Color.green
         public static let away = Color.orange
@@ -328,7 +351,7 @@ public enum DesignTokens {
         public static let unknown = Color.secondary
     }
 
-    // Dashboard / management specific gradients (scaffold for future polish)
+    /// Dashboard / management specific gradients (scaffold for future polish)
     public enum DashboardGradients {
         public static let backgroundBlobPrimary = RadialGradient(
             gradient: Gradient(colors: [
@@ -361,6 +384,7 @@ public enum DesignTokens {
 }
 
 // MARK: - Glass Capsule Style (Promoted from KnowYourTeam)
+
 public struct GlassCapsuleStyle: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -413,6 +437,7 @@ public extension View {
 }
 
 // MARK: - Liquid Glass Sheet Background (Promoted from KnowYourTeam)
+
 public struct LiquidGlassSheetBackground: View {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -460,6 +485,7 @@ public struct LiquidGlassSheetBackground: View {
 }
 
 // MARK: - Semantic Material Helpers
+
 // Provides consistent material usage with accessibility fallbacks
 
 public extension View {
@@ -562,13 +588,17 @@ public struct ValidationWarningModifier: ViewModifier {
         content
             .overlay(
                 RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.small)
-                    .stroke(DesignTokens.Colors.warning.opacity(DesignTokens.Validation.warningBorderOpacity), lineWidth: 1.5)
+                    .stroke(
+                        DesignTokens.Colors.warning.opacity(DesignTokens.Validation.warningBorderOpacity),
+                        lineWidth: 1.5
+                    )
             )
     }
 }
 
 // MARK: - Team Avatar View
-// Provides a consistent avatar representation for a Team using its color & initial.
+
+/// Provides a consistent avatar representation for a Team using its color & initial.
 public struct TeamAvatarView: View {
     private let team: Team
     private let size: CGFloat
@@ -600,6 +630,7 @@ public struct TeamAvatarView: View {
 }
 
 // MARK: - Validation Banner
+
 /// Contextual validation feedback component with Liquid Glass styling.
 /// Displays errors or warnings in a non-blocking manner within form sections.
 public struct ValidationBanner: View {
@@ -617,43 +648,43 @@ public struct ValidationBanner: View {
 
         var color: Color {
             switch self {
-            case .error: return .red
-            case .warning: return .orange
+            case .error: .red
+            case .warning: .orange
             }
         }
 
         var backgroundOpacity: Double {
             switch self {
-            case .error: return DesignTokens.Validation.errorBackgroundOpacity
-            case .warning: return DesignTokens.Validation.warningBackgroundOpacity
+            case .error: DesignTokens.Validation.errorBackgroundOpacity
+            case .warning: DesignTokens.Validation.warningBackgroundOpacity
             }
         }
 
         var borderOpacity: Double {
             switch self {
-            case .error: return DesignTokens.Validation.errorBorderOpacity
-            case .warning: return DesignTokens.Validation.warningBorderOpacity
+            case .error: DesignTokens.Validation.errorBorderOpacity
+            case .warning: DesignTokens.Validation.warningBorderOpacity
             }
         }
 
         var textOpacity: Double {
             switch self {
-            case .error: return DesignTokens.Validation.errorTextOpacity
-            case .warning: return DesignTokens.Validation.warningTextOpacity
+            case .error: DesignTokens.Validation.errorTextOpacity
+            case .warning: DesignTokens.Validation.warningTextOpacity
             }
         }
 
         var iconName: String {
             switch self {
-            case .error: return "exclamationmark.triangle.fill"
-            case .warning: return "exclamationmark.circle.fill"
+            case .error: "exclamationmark.triangle.fill"
+            case .warning: "exclamationmark.circle.fill"
             }
         }
 
         var defaultTitle: String {
             switch self {
-            case .error: return "Please fix the following issues:"
-            case .warning: return "Please review the following:"
+            case .error: "Please fix the following issues:"
+            case .warning: "Please review the following:"
             }
         }
     }
@@ -676,11 +707,15 @@ public struct ValidationBanner: View {
         HStack(alignment: .top, spacing: 12) {
             Image.safeSystemName(severity.iconName)
                 .foregroundColor(severity.color.opacity(severity.textOpacity))
-                .font(DesignTokens.Typography.scaledSystem(size: scaledIconSize, weight: .semibold, dynamicTypeSize: dynamicTypeSize))
+                .font(DesignTokens.Typography.scaledSystem(
+                    size: scaledIconSize,
+                    weight: .semibold,
+                    dynamicTypeSize: dynamicTypeSize
+                ))
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 8) {
-                if let title = title {
+                if let title {
                     Text(title)
                         .font(scaledTitleFont())
                         .foregroundColor(severity.color.opacity(severity.textOpacity))
@@ -708,21 +743,19 @@ public struct ValidationBanner: View {
         .accessibilityHint(accessibilityHint)
     }
 
+    @ViewBuilder
     private var validationBackground: some View {
-        Group {
-            if reduceTransparency {
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                    .fill(severity.color.opacity(severity.backgroundOpacity * 2))
-            } else {
-                RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                    .fill(AnyShapeStyle(.regularMaterial))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
-                            .fill(severity.color.opacity(severity.backgroundOpacity))
-                    )
-            }
-            }
-
+        if reduceTransparency {
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
+                .fill(severity.color.opacity(severity.backgroundOpacity * 2))
+        } else {
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
+                .fill(AnyShapeStyle(.regularMaterial))
+                .overlay(
+                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard)
+                        .fill(severity.color.opacity(severity.backgroundOpacity))
+                )
+        }
     }
 
     private var validationBorder: some View {
@@ -735,18 +768,18 @@ public struct ValidationBanner: View {
 
     private var scaledIconSize: CGFloat {
         switch dynamicTypeSize {
-        case .xSmall, .small: return 16
-        case .medium: return 18
-        case .large: return 20
-        case .xLarge: return 22
-        case .xxLarge: return 24
-        case .xxxLarge: return 26
-        case .accessibility1: return 28
-        case .accessibility2: return 30
-        case .accessibility3: return 32
-        case .accessibility4: return 34
-        case .accessibility5: return 36
-        @unknown default: return 18
+        case .xSmall, .small: 16
+        case .medium: 18
+        case .large: 20
+        case .xLarge: 22
+        case .xxLarge: 24
+        case .xxxLarge: 26
+        case .accessibility1: 28
+        case .accessibility2: 30
+        case .accessibility3: 32
+        case .accessibility4: 34
+        case .accessibility5: 36
+        @unknown default: 18
         }
     }
 
@@ -764,19 +797,19 @@ public struct ValidationBanner: View {
 
     private func scaledFontSize(_ baseSize: CGFloat) -> CGFloat {
         switch dynamicTypeSize {
-        case .xSmall: return baseSize * 0.8
-        case .small: return baseSize * 0.9
-        case .medium: return baseSize
-        case .large: return baseSize * 1.1
-        case .xLarge: return baseSize * 1.2
-        case .xxLarge: return baseSize * 1.3
-        case .xxxLarge: return baseSize * 1.4
-        case .accessibility1: return baseSize * 1.6
-        case .accessibility2: return baseSize * 1.8
-        case .accessibility3: return baseSize * 2.0
-        case .accessibility4: return baseSize * 2.2
-        case .accessibility5: return baseSize * 2.4
-        @unknown default: return baseSize
+        case .xSmall: baseSize * 0.8
+        case .small: baseSize * 0.9
+        case .medium: baseSize
+        case .large: baseSize * 1.1
+        case .xLarge: baseSize * 1.2
+        case .xxLarge: baseSize * 1.3
+        case .xxxLarge: baseSize * 1.4
+        case .accessibility1: baseSize * 1.6
+        case .accessibility2: baseSize * 1.8
+        case .accessibility3: baseSize * 2.0
+        case .accessibility4: baseSize * 2.2
+        case .accessibility5: baseSize * 2.4
+        @unknown default: baseSize
         }
     }
 
@@ -795,14 +828,16 @@ public struct ValidationBanner: View {
 }
 
 // MARK: - Safe SF Symbol Extensions
-extension Image {
+
+public extension Image {
     /// Creates an image with a system symbol name, with fallback for empty names
-    public static func safeSystemName(_ systemName: String) -> Image {
+    static func safeSystemName(_ systemName: String) -> Image {
         let trimmedName = systemName.trimmingCharacters(in: .whitespacesAndNewlines)
         let safeName = trimmedName.isEmpty ? "questionmark.circle" : trimmedName
         return Image(systemName: safeName)
     }
 }
+
 /// Enhanced discard confirmation dialog with detailed change summary.
 /// Shows specific fields and sections that have been modified.
 public struct DiscardChangesDialog: View {
@@ -813,7 +848,12 @@ public struct DiscardChangesDialog: View {
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-    public init(session: PersonEditSession, originalPerson: Person, onDiscard: @escaping () -> Void, onCancel: @escaping () -> Void) {
+    public init(
+        session: PersonEditSession,
+        originalPerson: Person,
+        onDiscard: @escaping () -> Void,
+        onCancel: @escaping () -> Void
+    ) {
         self.session = session
         self.originalPerson = originalPerson
         self.onDiscard = onDiscard
@@ -825,7 +865,11 @@ public struct DiscardChangesDialog: View {
             // Header
             VStack(spacing: DesignTokens.Spacing.s) {
                 Image(systemName: "arrow.uturn.backward")
-                    .font(DesignTokens.Typography.scaledSystem(size: 32, weight: .light, dynamicTypeSize: dynamicTypeSize))
+                    .font(DesignTokens.Typography.scaledSystem(
+                        size: 32,
+                        weight: .light,
+                        dynamicTypeSize: dynamicTypeSize
+                    ))
                     .foregroundColor(.secondary)
                     .accessibilityHidden(true)
 
@@ -913,21 +957,21 @@ public struct DiscardChangesDialog: View {
 
     // MARK: - Change Detection Logic
 
-    internal var hasBasicInfoChanges: Bool {
+    var hasBasicInfoChanges: Bool {
         session.firstName != originalPerson.firstName ||
-        session.middleName != (originalPerson.middleName ?? "") ||
-        session.lastName != originalPerson.lastName ||
-        session.preferredName != (originalPerson.preferredName ?? "") ||
-        session.currentTitle != originalPerson.currentTitle ||
-        session.onboardDate != originalPerson.onboardDate ||
-        session.onboardTitle != originalPerson.onboardTitle ||
-        session.birthday != originalPerson.birthday ||
-        session.email != (originalPerson.email ?? "") ||
-        session.phone != (originalPerson.phone ?? "") ||
-        session.profileImageData != originalPerson.profileImageData
+            session.middleName != (originalPerson.middleName ?? "") ||
+            session.lastName != originalPerson.lastName ||
+            session.preferredName != (originalPerson.preferredName ?? "") ||
+            session.currentTitle != originalPerson.currentTitle ||
+            session.onboardDate != originalPerson.onboardDate ||
+            session.onboardTitle != originalPerson.onboardTitle ||
+            session.birthday != originalPerson.birthday ||
+            session.email != (originalPerson.email ?? "") ||
+            session.phone != (originalPerson.phone ?? "") ||
+            session.profileImageData != originalPerson.profileImageData
     }
 
-    internal var basicInfoChanges: [String] {
+    var basicInfoChanges: [String] {
         var changes: [String] = []
         if session.firstName != originalPerson.firstName { changes.append("First name changed") }
         if session.middleName != (originalPerson.middleName ?? "") { changes.append("Middle name changed") }
@@ -943,17 +987,20 @@ public struct DiscardChangesDialog: View {
         return changes
     }
 
-    private var hasRelationshipChanges: Bool {
-        let originalIds = Set(originalPerson.relationships.map { $0.id })
-        let draftIds = Set(session.relationshipDrafts.filter { !$0.isDeleted }.map { $0.id })
-        return originalIds != draftIds || session.relationshipDrafts.contains { $0.isNew || $0.isDeleted }
+    var hasRelationshipChanges: Bool {
+        let originalIds = Set(originalPerson.relationships.map(\.id))
+        let draftIds = Set(session.relationshipDrafts.filter { !$0.isDeleted }.map(\.id))
+        if originalIds != draftIds || session.relationshipDrafts.contains(where: { $0.isNew || $0.isDeleted }) {
+            return true
+        }
+        return modifiedRelationshipCount > 0
     }
 
-    private var relationshipChanges: [String] {
+    var relationshipChanges: [String] {
         var changes: [String] = []
         let added = session.relationshipDrafts.filter { $0.isNew && !$0.isDeleted }.count
-        let deleted = session.relationshipDrafts.filter { $0.isDeleted }.count
-        let modified = session.relationshipDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.relationships.count
+        let deleted = session.relationshipDrafts.filter(\.isDeleted).count
+        let modified = modifiedRelationshipCount
 
         if added > 0 { changes.append("\(added) relationship\(added == 1 ? "" : "s") added") }
         if deleted > 0 { changes.append("\(deleted) relationship\(deleted == 1 ? "" : "s") removed") }
@@ -962,17 +1009,38 @@ public struct DiscardChangesDialog: View {
         return changes
     }
 
-    private var hasEmploymentChanges: Bool {
-        let originalIds = Set(originalPerson.employmentHistory.map { $0.id })
-        let draftIds = Set(session.employmentDrafts.filter { !$0.isDeleted }.map { $0.id })
-        return originalIds != draftIds || session.employmentDrafts.contains { $0.isNew || $0.isDeleted }
+    private var modifiedRelationshipCount: Int {
+        let originalById = Dictionary(uniqueKeysWithValues: originalPerson.relationships.map { ($0.id, $0) })
+        var count = 0
+        for draft in session.relationshipDrafts where !draft.isNew && !draft.isDeleted {
+            if
+                let original = originalById[draft.id],
+                original.type != draft.type
+                || original.name != draft.name
+                || (original.customLabel ?? "") != draft.customLabel
+                || original.birthday != draft.birthday
+                || original.anniversary != draft.anniversary
+            {
+                count += 1
+            }
+        }
+        return count
     }
 
-    private var employmentChanges: [String] {
+    var hasEmploymentChanges: Bool {
+        let originalIds = Set(originalPerson.employmentHistory.map(\.id))
+        let draftIds = Set(session.employmentDrafts.filter { !$0.isDeleted }.map(\.id))
+        if originalIds != draftIds || session.employmentDrafts.contains(where: { $0.isNew || $0.isDeleted }) {
+            return true
+        }
+        return modifiedEmploymentCount > 0
+    }
+
+    var employmentChanges: [String] {
         var changes: [String] = []
         let added = session.employmentDrafts.filter { $0.isNew && !$0.isDeleted }.count
-        let deleted = session.employmentDrafts.filter { $0.isDeleted }.count
-        let modified = session.employmentDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.employmentHistory.count
+        let deleted = session.employmentDrafts.filter(\.isDeleted).count
+        let modified = modifiedEmploymentCount
 
         if added > 0 { changes.append("\(added) employment\(added == 1 ? "" : "s") added") }
         if deleted > 0 { changes.append("\(deleted) employment\(deleted == 1 ? "" : "s") removed") }
@@ -981,17 +1049,45 @@ public struct DiscardChangesDialog: View {
         return changes
     }
 
-    private var hasInterestChanges: Bool {
-        let originalIds = Set(originalPerson.interests.map { $0.id })
-        let draftIds = Set(session.interestDrafts.filter { !$0.isDeleted }.map { $0.id })
-        return originalIds != draftIds || session.interestDrafts.contains { $0.isNew || $0.isDeleted }
+    private var modifiedEmploymentCount: Int {
+        let originalById = Dictionary(uniqueKeysWithValues: originalPerson.employmentHistory.map { ($0.id, $0) })
+        var count = 0
+        for draft in session.employmentDrafts where !draft.isNew && !draft.isDeleted {
+            guard let original = originalById[draft.id] else { continue }
+            let fieldsChanged = original.companyName != draft.companyName
+                || original.startDate != draft.startDate
+                || original.endDate != draft.endDate
+                || original.isCurrent != draft.isCurrent
+            let origRoleIds = Set(original.roles.map(\.id))
+            let draftRoleIds = Set(draft.roles.filter { !$0.isDeleted }.map(\.id))
+            let rolesChanged = origRoleIds != draftRoleIds || draft.roles.contains { roleDraft in
+                if roleDraft.isNew || roleDraft.isDeleted { return true }
+                guard let origRole = original.roles.first(where: { $0.id == roleDraft.id }) else { return false }
+                return origRole.title != roleDraft.title
+                    || origRole.startDate != roleDraft.startDate
+                    || origRole.endDate != roleDraft.endDate
+            }
+            if fieldsChanged || rolesChanged {
+                count += 1
+            }
+        }
+        return count
     }
 
-    private var interestChanges: [String] {
+    var hasInterestChanges: Bool {
+        let originalIds = Set(originalPerson.interests.map(\.id))
+        let draftIds = Set(session.interestDrafts.filter { !$0.isDeleted }.map(\.id))
+        if originalIds != draftIds || session.interestDrafts.contains(where: { $0.isNew || $0.isDeleted }) {
+            return true
+        }
+        return modifiedInterestCount > 0
+    }
+
+    var interestChanges: [String] {
         var changes: [String] = []
         let added = session.interestDrafts.filter { $0.isNew && !$0.isDeleted }.count
-        let deleted = session.interestDrafts.filter { $0.isDeleted }.count
-        let modified = session.interestDrafts.filter { !$0.isNew && !$0.isDeleted }.count - originalPerson.interests.count
+        let deleted = session.interestDrafts.filter(\.isDeleted).count
+        let modified = modifiedInterestCount
 
         if added > 0 { changes.append("\(added) interest\(added == 1 ? "" : "s") added") }
         if deleted > 0 { changes.append("\(deleted) interest\(deleted == 1 ? "" : "s") removed") }
@@ -1000,9 +1096,23 @@ public struct DiscardChangesDialog: View {
         return changes
     }
 
+    private var modifiedInterestCount: Int {
+        let originalById = Dictionary(uniqueKeysWithValues: originalPerson.interests.map { ($0.id, $0) })
+        var count = 0
+        for draft in session.interestDrafts where !draft.isNew && !draft.isDeleted {
+            if
+                let original = originalById[draft.id],
+                original.name != draft.name || (original.detail ?? "") != draft.detail
+            {
+                count += 1
+            }
+        }
+        return count
+    }
+
     private var hasActivityChanges: Bool {
-        let originalIds = Set(originalPerson.activities.map { $0.id })
-        let draftIds = Set(session.activityDrafts.filter { !$0.isDeleted }.map { $0.id })
+        let originalIds = Set(originalPerson.activities.map(\.id))
+        let draftIds = Set(session.activityDrafts.filter { !$0.isDeleted }.map(\.id))
         if originalIds != draftIds || session.activityDrafts.contains(where: { $0.isNew || $0.isDeleted }) {
             return true
         }
@@ -1010,7 +1120,10 @@ public struct DiscardChangesDialog: View {
         let originalById = Dictionary(uniqueKeysWithValues: originalPerson.activities.map { ($0.id, $0) })
         for draft in session.activityDrafts where !draft.isNew && !draft.isDeleted {
             if let original = originalById[draft.id] {
-                if original.startDate != draft.startDate || original.endDate != draft.endDate || (original.notes ?? "") != draft.notes {
+                if
+                    original.startDate != draft.startDate || original.endDate != draft
+                        .endDate || (original.notes ?? "") != draft.notes
+                {
                     return true
                 }
             }
@@ -1021,7 +1134,7 @@ public struct DiscardChangesDialog: View {
     private var activityChanges: [String] {
         var changes: [String] = []
         let added = session.activityDrafts.filter { $0.isNew && !$0.isDeleted }.count
-        let deleted = session.activityDrafts.filter { $0.isDeleted }.count
+        let deleted = session.activityDrafts.filter(\.isDeleted).count
 
         if added > 0 { changes.append("\(added) activit\(added == 1 ? "y" : "ies") added") }
         if deleted > 0 { changes.append("\(deleted) activit\(deleted == 1 ? "y" : "ies") removed") }
@@ -1030,10 +1143,12 @@ public struct DiscardChangesDialog: View {
         let originalById = Dictionary(uniqueKeysWithValues: originalPerson.activities.map { ($0.id, $0) })
         var modifiedCount = 0
         for draft in session.activityDrafts where !draft.isNew && !draft.isDeleted {
-            if let original = originalById[draft.id] {
-                if original.startDate != draft.startDate || original.endDate != draft.endDate || (original.notes ?? "") != draft.notes {
-                    modifiedCount += 1
-                }
+            if
+                let original = originalById[draft.id],
+                original.startDate != draft.startDate || original.endDate != draft
+                    .endDate || (original.notes ?? "") != draft.notes
+            {
+                modifiedCount += 1
             }
         }
         if modifiedCount > 0 {
@@ -1050,7 +1165,7 @@ public struct DiscardChangesDialog: View {
             hasEmploymentChanges ? "Employment" : nil,
             hasInterestChanges ? "Interests" : nil,
             hasActivityChanges ? "Activity" : nil
-        ].compactMap { $0 }
+        ].compactMap(\.self)
 
         if sections.isEmpty {
             return "No changes detected"

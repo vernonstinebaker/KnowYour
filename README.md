@@ -4,144 +4,82 @@ Transform yourself from being a good manager/friend to a **great** manager/frien
 
 ## Overview
 
-KnowYourTeam is a multiplatform application (macOS, iOS, iPadOS) designed to help you memorize and recognize the people in your life. Whether you're a team leader, manager, or simply someone who wants to be a better friend, KnowYourTeam empowers you to remember the details that matter most.
+KnowYourTeam is a multiplatform SwiftUI application (macOS, iOS, iPadOS) designed to help you remember the details that matter about the people in your life — teammates, collaborators, and friends.
 
-## Why KnowYourTeam?
+## Features
 
-Great leaders and friends don't just remember names—they remember what makes each person unique. KnowYourTeam helps you capture, organize, and act on the personal details that strengthen relationships and build trust.
+- **People Grid & Recognition:** Adaptive grid of team members with team filter pills, instant search by name or title, sorting (first/last name, ascending/descending), multi-select actions, and clean gradient-initial placeholders when no photo is set.
+- **Rich Profiles:** Adaptive two-column layout on macOS and iPad (single column on iPhone) covering Overview, Team History, Relationships, Employment History (companies and roles), and Activity timelines with full edit/validation/discard-summary flows.
+- **Team Management & History:** Create, edit, archive (soft-delete), and restore teams while preserving historical `TeamMembership` records and analytics (current members, total unique members, average tenure, turnover rate).
+- **Reminders & Quiet Hours:** Local `UNUserNotificationCenter` reminders for birthdays, work anniversaries, and upcoming activities with configurable lead times, per-person overrides, and midnight-crossing quiet hours windows.
+- **Import & Export:** Scoped JSON exports (all data, single team, or single person) with SHA-256 checksum validation and Merge/Replace import preview.
+- **macOS Menu Bar Extra & Shortcuts:** Quick access to recent people, Add Person (`⌘N`), Add Team (`⇧⌘N`), Manage Teams (`⇧⌘T`), and Settings.
+- **Fleet Versioning:** Date-based version stamping via conditional `Inject Git Version` build phase (`YYYY.M.D (YYYYMMDDNN, shortHash)`), displayed in Settings → About.
 
-## Key Features
+## Privacy & Storage
 
-### 🧠 **People Recognition & Memory**
-- Store photos and key details about team members, friends, and colleagues
-- Quick lookup and recognition tools
-- Visual memory aids to help you remember faces and names
-
-### 📅 **Important Dates & Events**
-Never miss another important moment:
-- **Work anniversaries** - Celebrate career milestones
-- **Personal birthdays** - Remember the day that matters most to them
-- **Wedding anniversaries** - Honor their special relationships
-- **Relationship birthdays** - Remember their partner's, children's, or family members' birthdays
-- **Custom events** - Track any date that's meaningful to them
-
-### 🎯 **Personal Interests & Preferences**
-- Hobbies and passions
-- Favorite foods, drinks, or restaurants
-- Career goals and aspirations
-- Family details and relationships
-- Personal achievements and milestones
-
-### 🔔 **Smart Reminders**
-- Proactive notifications for upcoming important dates
-- Suggested actions and conversation starters
-- Customizable reminder timing (days or weeks in advance)
-
-### 💬 **Relationship Building Tools**
-- Send congratulations messages
-- Recognition suggestions for achievements
-- Conversation starter ideas based on their interests
-- Gift and gesture recommendations
-
-## Platforms
-
-- **macOS** - Full-featured desktop experience
-- **iOS** - On-the-go access and quick updates
-- **iPadOS** - Perfect balance of portability and functionality
-
-## Getting Started
-
-1. **Add People** - Start by adding the important people in your life
-2. **Capture Details** - Record birthdays, anniversaries, interests, and preferences
-3. **Set Reminders** - Configure notifications for important dates
-4. **Take Action** - Use the app's suggestions to strengthen your relationships
-
-## The Impact
-
-By remembering and acting on the details that matter to others, you'll:
-- Build stronger, more meaningful relationships
-- Increase trust and loyalty within your team
-- Demonstrate genuine care and attention
-- Stand out as a leader who truly values people
-- Create a more positive and connected environment
-
-## Privacy & Security
-
-Your relationship data is personal and important. KnowYourTeam is designed with privacy in mind:
-- All data is stored locally on your devices
-- Sync across your devices using your personal iCloud account
-- No third-party data sharing
-- You maintain complete control over your information
+- All relationship data is stored **locally on-device** using SwiftData.
+- No analytics SDKs, no telemetry, no third-party data sharing.
+- Launch with `-GoldenFixtures` to inspect the app with 100% synthetic, in-memory fixture data and programmatic avatars (never touches your persisted store).
 
 ## Requirements
 
-- **macOS**: macOS 14.0 or later
-- **iOS**: iOS 16.0 or later
-- **iPadOS**: iPadOS 16.0 or later
+- **macOS:** macOS 26.0 or later
+- **iOS / iPadOS:** iOS 26.0 or later
+- **Build tools:** Xcode 27.x (uses the Xcode 27.2 JSON `project.xcproj` format), Swift 6 strict concurrency
 
-## Development
+## Getting Started
 
-### Building the Project
-
-1. **Prerequisites**:
-   - Xcode 15.0 or later
-   - macOS 14.0 or later for development
-   - iOS 16.0 or later for testing
-
-2. **Clone the Repository**:
-   ```
-   git clone <repo-url>
+1. Clone the repository:
+   ```sh
+   git clone https://github.com/vernonstinebaker/KnowYour.git
    cd KnowYour
    ```
-
-3. **Open in Xcode**:
-   - Open `KnowYourTeam.xcworkspace` in Xcode
-   - Select the appropriate scheme (KnowYourTeam for iOS/macOS)
-
-4. **Build**:
-   - Select target device/simulator
-   - Press Cmd+B to build
-
-### Running Tests
-
-**Testing Strategy**: Automated testing is focused on iOS platform only. macOS testing is performed manually to avoid platform-specific accessibility rendering differences.
-
-1. **Unit Tests**:
-   - In Xcode, go to Product > Test (or Cmd+U)
-   - This runs all unit tests in KnowYourCoreTests and KnowYourTeamTests
-   - Core logic tests run on both iOS and macOS to ensure business logic consistency
-
-2. **UI Tests**:
-   - Ensure an iOS simulator is selected (iPhone 17 Pro Max recommended)
-   - Run UI tests from the test navigator or Product > Test
-   - UI tests run exclusively on iOS Simulator
-
-3. **Command Line**:
+2. Optional local signing setup (never commit `DEVELOPMENT_TEAM`):
+   ```sh
+   cp Config/Local.xcconfig.example Config/Local.xcconfig
+   # Edit Config/Local.xcconfig with your Apple Development Team ID
    ```
-   # iOS automated tests (primary)
-   xcodebuild test -workspace KnowYourTeam.xcworkspace -scheme KnowYourTeam -destination 'platform=iOS Simulator,name=iPhone 17 Pro Max,OS=26.0'
-   ```
+3. Open `KnowYourTeam.xcworkspace` in Xcode, select the `KnowYourTeam` scheme, and run.
 
-4. **macOS Testing**:
-   - Manual testing performed for macOS-specific features
-   - Focus on platform-specific UI elements (menus, window management, etc.)
+### Quality Gates & Tests
 
-For detailed development guidelines, see `AGENTS.md`.
+Use the `Makefile` targets or run `xcodebuild` directly:
 
-The authoritative, maintained feature & accessibility backlog now lives in `AGENTS.md` under "Feature Backlog (Canonical)". This README provides only a high‑level snapshot.
+```sh
+make lint          # swiftlint --strict + swiftformat --lint
+make build-mac     # macOS build
+make build-ios-sim # iOS Simulator build (no signing)
+make test-core     # KnowYourCore Swift Testing suite (macOS)
+make test-team     # KnowYourTeam Swift Testing suite (macOS, skips UI tests)
+```
 
-### Snapshot (See AGENTS.md for full detail)
-- Core Active: macOS photo selection, share data flow redesign, profile edit mode
-- UI Active: responsive headshot grid, selection UX refinement, adaptive profile layout
-- Data Model: upcoming `BioField` extensible biographical entries, notifications & reminders system
-- Accessibility: identifiers, VoiceOver audit, transparency & motion fallbacks
+For synthetic fixture screenshots and interactive testing:
+- Pass `-GoldenFixtures` to seed deterministic fictional teams, people, and histories in memory.
+- Run XCUIAutomation UI tests (`KnowYourTeamUITests`) only on an iOS Simulator (e.g., `make test-ui IOS_SIM="iPhone 17 Pro Max"`).
 
-Refer to `AGENTS.md` for task status, sequencing rationale, and testing strategy.
+## Honest Strengths & Current Limitations
 
-## Repository visibility
+**Strengths**
+- Clean modular split between `KnowYourCore` (SwiftData models, services, analytics, export/import, version metadata) and `KnowYourTeam` (adaptive SwiftUI UI across macOS, iOS, iPadOS).
+- Swift 6 strict concurrency with `@MainActor @Observable` state management (zero `ObservableObject`/Combine dependencies) and Swift Testing unit/integration suites.
+- Custom App Icon (Light, Dark, Tinted), macOS Settings sidebar shell, Liquid Glass materials with Reduce Transparency and Reduce Motion support.
 
-Source for this project is intended to stay private on GitHub until it is ready for a wider release.
+**Limitations**
+- CloudKit / cross-device sync is not yet wired; persistence is local SwiftData + manual JSON export/import.
+- Real notification banner delivery, camera capture, and App Store Connect distribution require physical device testing and developer credentials (tracked in `NEEDS_HUMAN.md`).
+- Some large view files (e.g., `PersonProfileView.swift`, `TeamManagementView.swift`) are candidates for future decomposition into smaller subviews.
 
-## License and support
+## Documentation
 
-This project is licensed under the MIT License (see LICENSE). The software is provided "as is", without warranty of any kind, including merchantability or fitness for a particular purpose. There is no guarantee of ongoing development, maintenance, or support.
+- [`AGENTS.md`](./AGENTS.md) — development guidelines and fleet conventions
+- [`PLAN.md`](./PLAN.md) — modernization roadmap and session recovery ledger
+- [`DESIGN.md`](./DESIGN.md) — visual identity, contrast, typography, and layout specs
+- [`DECISIONS.md`](./DECISIONS.md) — architectural decisions
+- [`ISSUES.md`](./ISSUES.md) — audited issues and fix tracking
+- [`PROGRESS.md`](./PROGRESS.md) — milestone progress log
+- [`NEEDS_HUMAN.md`](./NEEDS_HUMAN.md) — human-gated physical device / distribution items
+
+## License and Support
+
+This project is licensed under the MIT License (see [LICENSE](./LICENSE)). The software is provided "as is", without warranty of any kind, including merchantability or fitness for a particular purpose. There is no guarantee of ongoing development, maintenance, or support.

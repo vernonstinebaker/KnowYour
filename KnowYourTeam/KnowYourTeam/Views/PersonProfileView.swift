@@ -1,8 +1,9 @@
+import KnowYourCore
+import os.log
+import SwiftData
+
 // NOTE 2025-10-03 (W): Employment tab & UI integration complete (see AGENTS.md Implementation Note W).
 import SwiftUI
-import KnowYourCore
-import SwiftData
-import os.log
 
 /// Enhanced profile view with improved visual hierarchy and additional functionality.
 /// Features dynamic hero section, tabbed navigation, and enhanced visual design.
@@ -32,9 +33,10 @@ struct PersonProfileView: View {
     private func scaledCaptionFont(weight: Font.Weight = .regular) -> Font {
         DesignTokens.Typography.caption.weight(weight)
     }
-    @EnvironmentObject private var personService: PersonService
-    @EnvironmentObject private var teamService: TeamService
-    @EnvironmentObject private var settingsService: SettingsService
+
+    @Environment(PersonService.self) private var personService
+    @Environment(TeamService.self) private var teamService
+    @Environment(SettingsService.self) private var settingsService
 
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "PersonProfileView")
 
@@ -47,14 +49,15 @@ struct PersonProfileView: View {
     @State private var previousValidationErrorCount = 0
     @State private var submitAttempted = false
     @State private var touchedRelationshipDrafts: Set<UUID> = []
+    @State private var notificationTokens: [NSObjectProtocol] = []
 
-    // Share State
+    /// Share State
     @State private var showingShareExport = false
 
-    // Tab Navigation
+    /// Tab Navigation
     @State private var selectedTab: ProfileTab = .overview
 
-    // Focus / scrolling
+    /// Focus / scrolling
     @FocusState private var focusedField: Field?
 
     private enum Field: Hashable {
@@ -71,100 +74,131 @@ struct PersonProfileView: View {
     }
 
     // MARK: - Accessibility-Aware Materials
+
     private var accessibleUltraThinMaterial: AnyShapeStyle {
         if reduceTransparency {
             #if os(iOS)
-            return AnyShapeStyle(Color(.systemBackground))
+                AnyShapeStyle(Color(.systemBackground))
             #else
-            return AnyShapeStyle(Color(NSColor.controlBackgroundColor))
+                AnyShapeStyle(Color(NSColor.controlBackgroundColor))
             #endif
         } else {
-            return AnyShapeStyle(.ultraThinMaterial)
+            AnyShapeStyle(.ultraThinMaterial)
         }
     }
 
     private var accessibleRegularMaterial: AnyShapeStyle {
         if reduceTransparency {
             #if os(iOS)
-            return AnyShapeStyle(Color(.secondarySystemBackground))
+                AnyShapeStyle(Color(.secondarySystemBackground))
             #else
-            return AnyShapeStyle(Color(NSColor.controlColor))
+                AnyShapeStyle(Color(NSColor.controlColor))
             #endif
         } else {
-            return AnyShapeStyle(.regularMaterial)
+            AnyShapeStyle(.regularMaterial)
         }
     }
 
     // MARK: - Body
-    var body: some View {
-        ZStack {
-            #if os(iOS)
-            Rectangle().fill(.ultraThinMaterial).ignoresSafeArea()
-            #else
-            macOSBackground
-            #endif
 
-            if sizeClass == .regular {
-                twoColumnLayout(availableWidth: 800)
-            } else {
-                singleColumnLayout(availableWidth: 400)
-            }
-        }
-        .onChange(of: session) { _, _ in
-            announceValidationErrorsIfNeeded()
-        }
-        .onAppear {
-            // Listen for menubar actions
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("FinishProfileEditing"), object: nil, queue: .main) { _ in
-                if isEditing {
-                    performSave()
-                }
-            }
-            NotificationCenter.default.addObserver(forName: NSNotification.Name("CancelProfileEditing"), object: nil, queue: .main) { _ in
-                if isEditing {
-                    cancelEdits(discardConfirmed: false)
+    var body: some View {
+        GeometryReader { proxy in
+            ZStack {
+                #if os(iOS)
+                    Color(.systemGroupedBackground).ignoresSafeArea()
+                #else
+                    macOSBackground
+                #endif
+
+                if sizeClass == .regular || proxy.size.width >= 760 {
+                    twoColumnLayout(availableWidth: proxy.size.width)
+                } else {
+                    singleColumnLayout(availableWidth: proxy.size.width)
                 }
             }
         }
-        .alert("Save Failed", isPresented: $showSaveErrorAlert) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("An unexpected error occurred while saving. Please try again.")
-        }
-        .sheet(isPresented: $showDiscardDialog) {
-            if let session {
-                DiscardChangesDialog(
-                    session: session,
-                    originalPerson: person,
-                    onDiscard: {
-                        showDiscardDialog = false
-                        cancelEdits(discardConfirmed: true)
-                    },
-                    onCancel: {
-                        showDiscardDialog = false
+        .navigationTitle(person.fullName)
+        #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+        #endif
+            .onChange(of: session) { _, _ in
+                announceValidationErrorsIfNeeded()
+            }
+            .onAppear {
+                guard notificationTokens.isEmpty else { return }
+                let finishToken = NotificationCenter.default.addObserver(
+                    forName: NSNotification.Name("FinishProfileEditing"),
+                    object: nil,
+                    queue: .main
+                ) { _ in
+                    MainActor.assumeIsolated {
+                        if isEditing {
+                            performSave()
+                        }
                     }
-                )
-            } else {
-                // Safety: if session vanished, just close dialog
-                Button("Close") { showDiscardDialog = false }
+                }
+                let cancelToken = NotificationCenter.default.addObserver(
+                    forName: NSNotification.Name("CancelProfileEditing"),
+                    object: nil,
+                    queue: .main
+                ) { _ in
+                    MainActor.assumeIsolated {
+                        if isEditing {
+                            cancelEdits(discardConfirmed: false)
+                        }
+                    }
+                }
+                notificationTokens = [finishToken, cancelToken]
             }
-        }
-        .sheet(isPresented: $showingShareExport) {
-            ShareExportView(
-                personService: personService,
-                teamService: teamService,
-                settingsService: settingsService,
-                onDismiss: { showingShareExport = false },
-                initialScope: .person(person.id)
-            )
-        }
-        .toolbar { toolbarContent }
+            .onDisappear {
+                for token in notificationTokens {
+                    NotificationCenter.default.removeObserver(token)
+                }
+                notificationTokens.removeAll()
+            }
+            .alert("Save Failed", isPresented: $showSaveErrorAlert) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("An unexpected error occurred while saving. Please try again.")
+            }
+            .sheet(isPresented: $showDiscardDialog) {
+                if let session {
+                    DiscardChangesDialog(
+                        session: session,
+                        originalPerson: person,
+                        onDiscard: {
+                            showDiscardDialog = false
+                            cancelEdits(discardConfirmed: true)
+                        },
+                        onCancel: {
+                            showDiscardDialog = false
+                        }
+                    )
+                } else {
+                    // Safety: if session vanished, just close dialog
+                    Button("Close") { showDiscardDialog = false }
+                }
+            }
+            .sheet(isPresented: $showingShareExport) {
+                ShareExportView(
+                    personService: personService,
+                    teamService: teamService,
+                    settingsService: settingsService,
+                    onDismiss: { showingShareExport = false },
+                    initialScope: .person(person.id)
+                )
+            }
+            .toolbar { toolbarContent }
         #if os(macOS)
-        .frame(minWidth: max(400, PersonEditLayout.detailMinWidth), minHeight: max(300, PersonEditLayout.detailMinHeight))
+            .frame(
+                minWidth: max(400, PersonEditLayout.detailMinWidth),
+                minHeight: max(300, PersonEditLayout.detailMinHeight)
+            )
         #endif
     }
 
     // MARK: - Two Column Layout (macOS & iPad)
+
     private func twoColumnLayout(availableWidth: CGFloat) -> some View {
         let sidebarWidth = max(PersonEditLayout.sidebarMinWidth, min(400, availableWidth * 0.35))
 
@@ -172,10 +206,10 @@ struct PersonProfileView: View {
             // Sidebar Column
             sidebarColumn
                 .frame(width: sidebarWidth)
-        .overlay(
-            Rectangle()
-                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-        )
+                .overlay(
+                    Rectangle()
+                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                )
 
             // Main Content Column
             mainContentColumn(availableWidth: max(0, availableWidth - sidebarWidth))
@@ -183,6 +217,7 @@ struct PersonProfileView: View {
     }
 
     // MARK: - Single Column Layout (iPhone)
+
     private func singleColumnLayout(availableWidth: CGFloat) -> some View {
         VStack(spacing: 0) {
             // Enhanced Hero Section
@@ -197,53 +232,54 @@ struct PersonProfileView: View {
     }
 
     // MARK: - Sidebar Column
+
     private var sidebarColumn: some View {
         VStack(spacing: 0) {
             // Profile Header
             VStack(spacing: DesignTokens.Spacing.xxl) {
-                     profileImageView(size: 120)
-                         .accessibilityIdentifier("profile.image.display")
-                .floatingShadow()
+                profileImageView(size: 120)
+                    .accessibilityIdentifier("profile.image.display")
+                    .floatingShadow()
 
                 VStack(spacing: DesignTokens.Spacing.s) {
-                     Text(person.fullName)
-                         .font(scaledTitleFont())
-                         .foregroundColor(.primary)
-                         .multilineTextAlignment(.center)
+                    Text(person.fullName)
+                        .font(scaledTitleFont())
+                        .foregroundColor(.primary)
+                        .multilineTextAlignment(.center)
 
-                     if !person.currentTitle.isEmpty {
-                         Text(person.currentTitle)
-                             .font(scaledBodyFont())
-                             .foregroundColor(.secondary)
-                             .multilineTextAlignment(.center)
-                     }
-                 }
-
-                     // Inline Team List + Quick Stats (tenure)
-                     VStack(spacing: DesignTokens.Spacing.s) {
-                         HStack(spacing: DesignTokens.Spacing.xxxl) {
-                            tenureStat
-                        }
+                    if !person.currentTitle.isEmpty {
+                        Text(person.currentTitle)
+                            .font(scaledBodyFont())
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
                     }
-                    .padding(.top, DesignTokens.Spacing.s)
+                }
+
+                // Inline Team List + Quick Stats (tenure)
+                VStack(spacing: DesignTokens.Spacing.s) {
+                    HStack(spacing: DesignTokens.Spacing.xxxl) {
+                        tenureStat
+                    }
+                }
+                .padding(.top, DesignTokens.Spacing.s)
             }
             .padding(.horizontal, DesignTokens.Spacing.xxl)
             .padding(.top, DesignTokens.Spacing.profileTopPadding)
             .padding(.bottom, DesignTokens.Spacing.xxxl)
 
-             Divider()
+            Divider()
 
-              // Quick Actions
-              VStack(spacing: DesignTokens.Spacing.l) {
-             }
-             .padding(.horizontal, DesignTokens.Spacing.xxl)
-             .padding(.vertical, DesignTokens.Spacing.xxl)
+            // Quick Actions
+            VStack(spacing: DesignTokens.Spacing.l) {}
+                .padding(.horizontal, DesignTokens.Spacing.xxl)
+                .padding(.vertical, DesignTokens.Spacing.xxl)
 
-Spacer()
+            Spacer()
         }
     }
 
     // MARK: - Main Content Column
+
     private func mainContentColumn(availableWidth: CGFloat) -> some View {
         VStack(spacing: 0) {
             // Tab Navigation
@@ -255,6 +291,7 @@ Spacer()
     }
 
     // MARK: - macOS Background
+
     private var macOSBackground: some View {
         Rectangle()
             .fill(.background)
@@ -262,74 +299,56 @@ Spacer()
     }
 
     // MARK: - Enhanced Hero Section
+
     private func enhancedHeroSection(availableWidth: CGFloat) -> some View {
-        let imageSize: CGFloat = {
-            #if os(iOS)
-            return 120
-            #else
-            return 160
-            #endif
-        }()
+        let imageSize: CGFloat = availableWidth < 400 ? 96 : 112
 
-        return VStack(spacing: 0) {
-            ZStack(alignment: .top) {
-                VStack(spacing: DesignTokens.Spacing.l) {
-                    HStack(alignment: .top, spacing: 24) {
-                         // Profile Image
-                         profileImageView(size: imageSize)
-                             .accessibilityIdentifier("profile.image.display")
-                             .floatingShadow()
+        return HStack(alignment: .center, spacing: DesignTokens.Spacing.l) {
+            profileImageView(size: imageSize)
+                .accessibilityIdentifier("profile.image.display")
+                .floatingShadow()
 
-                         // Name & Info
-                          VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
-                             Text(person.fullName)
-                                 .font(scaledTitleFont())
-                                 .foregroundColor(.primary)
-                                 .accessibilityIdentifier("profile.hero.name")
+            VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                Text(person.fullName)
+                    .font(scaledTitleFont())
+                    .foregroundStyle(.primary)
+                    .accessibilityIdentifier("profile.hero.name")
 
-                             if !person.currentTitle.isEmpty {
-                                 Text(person.currentTitle)
-                                     .font(scaledBodyFont())
-                                     .foregroundColor(.secondary)
-                             }
-
-                            // Quick Stats
-                    HStack(alignment: .top, spacing: DesignTokens.Spacing.l) {
-    tenureStat
-                    }
-                    .padding(.top, DesignTokens.Spacing.s)
-                    .padding(.horizontal, DesignTokens.Spacing.xxxl)
-                    .padding(.top, DesignTokens.Spacing.profileHeroPadding)
-                    .padding(.bottom, DesignTokens.Spacing.xxl)
+                if !person.currentTitle.isEmpty {
+                    Text(person.currentTitle)
+                        .font(scaledBodyFont())
+                        .foregroundStyle(.secondary)
                 }
+
+                tenureStat
+                    .padding(.top, DesignTokens.Spacing.xs)
             }
-            .frame(height: max(200, imageSize + 120))
+            Spacer(minLength: 0)
         }
-            }
-            .frame(height: max(200, imageSize + 120))
-        }
+        .padding(.horizontal, DesignTokens.Spacing.l)
+        .padding(.vertical, DesignTokens.Spacing.l)
     }
 
     private func statItem(count: Int, label: String) -> some View {
-        VStack(spacing: 4) {
-        Text(label.uppercased())
-            .font(DesignTokens.Typography.title3.weight(.semibold))
-            .foregroundColor(.secondary)
-        Text("\(count)")
-            .font(DesignTokens.Typography.title3.weight(.semibold))
-            .foregroundColor(.primary)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased())
+                .font(.caption2.weight(.semibold))
+                .tracking(0.5)
+                .foregroundStyle(.secondary)
+            Text("\(count)")
+                .font(DesignTokens.Typography.title3.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(.primary)
         }
     }
 
     private var tenureStat: some View {
         let now = Date()
-        let result: TenureDisplay = {
-            if isEditing {
-                return TenureFormatter.topLevelTenure(for: person, session: session, now: now)
-            } else {
-                return TenureFormatter.topLevelTenure(for: person, now: now)
-            }
-        }()
+        let result: TenureDisplay = if isEditing {
+            TenureFormatter.topLevelTenure(for: person, session: session, now: now)
+        } else {
+            TenureFormatter.topLevelTenure(for: person, now: now)
+        }
         let accessibilityValue: String = {
             if result.years >= 1 { return "\(result.years) \(result.years == 1 ? "Year" : "Years")" }
             if result.isLessThanOneMonth { return "Less than 1 Month" }
@@ -405,57 +424,64 @@ Spacer()
     }
 
     // MARK: - Tenure Formatting Helpers
+
     struct TenureDisplay {
         let years: Int
         let months: Int
         let isLessThanOneMonth: Bool
     }
 
-        struct TenureFormatter {
-            static func topLevelTenure(for person: Person, now: Date) -> TenureDisplay {
-                // Selection order simplified (Implementation Note AE): current company start -> onboardDate -> now safeguard
-                let currentCompany = person.employmentHistory.first { $0.isCurrent }
-                let preferredStart = currentCompany?.startDate ?? person.onboardDate
-                var effective = preferredStart
-                if effective > now { // future date protection
-                    if person.onboardDate <= now {
-                        effective = person.onboardDate
-                    } else {
-                        effective = now
-                    }
+    enum TenureFormatter {
+        static func topLevelTenure(for person: Person, now: Date) -> TenureDisplay {
+            // Selection order simplified (Implementation Note AE): current company start -> onboardDate -> now
+            // safeguard
+            let currentCompany = person.employmentHistory.first { $0.isCurrent }
+            let preferredStart = currentCompany?.startDate ?? person.onboardDate
+            var effective = preferredStart
+            if effective > now { // future date protection
+                if person.onboardDate <= now {
+                    effective = person.onboardDate
+                } else {
+                    effective = now
                 }
-                return components(from: effective, to: now)
             }
-            static func topLevelTenure(for person: Person, session: PersonEditSession?, now: Date) -> TenureDisplay {
-                // Draft-aware: consider current draft company if editing, else fallback to persisted logic
-                if let session {
-                    if let currentDraft = session.employmentDrafts.first(where: { $0.isCurrent && !$0.isDeleted }) {
-                        let start = currentDraft.startDate
-                        let effectiveStart = start > now ? (session.onboardDate <= now ? session.onboardDate : now) : start
-                        return components(from: effectiveStart, to: now)
-                    } else {
-                        let start = session.onboardDate
-                        let effectiveStart = start > now ? now : start
-                        return components(from: effectiveStart, to: now)
-                    }
-                }
-                return topLevelTenure(for: person, now: now)
-            }
-            static func companyTenure(_ company: EmploymentCompany, now: Date) -> TenureDisplay {
-                let end = company.endDate ?? now
-                let start = min(company.startDate, end) // prevent negative
-                return components(from: start, to: end)
-            }
-            private static func components(from start: Date, to end: Date) -> TenureDisplay {
-                let comps = Calendar.current.dateComponents([.year, .month], from: start, to: end)
-                let years = max(0, comps.year ?? 0)
-                let months = max(0, comps.month ?? 0)
-                let lt1 = years == 0 && months == 0 && start <= end // Treat same-day start as <1 month (future fallback or first day)
-                return TenureDisplay(years: years, months: months, isLessThanOneMonth: lt1)
-            }
+            return components(from: effective, to: now)
         }
 
+        static func topLevelTenure(for person: Person, session: PersonEditSession?, now: Date) -> TenureDisplay {
+            // Draft-aware: consider current draft company if editing, else fallback to persisted logic
+            if let session {
+                if let currentDraft = session.employmentDrafts.first(where: { $0.isCurrent && !$0.isDeleted }) {
+                    let start = currentDraft.startDate
+                    let effectiveStart = start > now ? (session.onboardDate <= now ? session.onboardDate : now) : start
+                    return components(from: effectiveStart, to: now)
+                } else {
+                    let start = session.onboardDate
+                    let effectiveStart = start > now ? now : start
+                    return components(from: effectiveStart, to: now)
+                }
+            }
+            return topLevelTenure(for: person, now: now)
+        }
+
+        static func companyTenure(_ company: EmploymentCompany, now: Date) -> TenureDisplay {
+            let end = company.endDate ?? now
+            let start = min(company.startDate, end) // prevent negative
+            return components(from: start, to: end)
+        }
+
+        private static func components(from start: Date, to end: Date) -> TenureDisplay {
+            let comps = Calendar.current.dateComponents([.year, .month], from: start, to: end)
+            let years = max(0, comps.year ?? 0)
+            let months = max(0, comps.month ?? 0)
+            let lt1 = years == 0 && months == 0 && start <=
+                end // Treat same-day start as <1 month (future fallback or first day)
+            return TenureDisplay(years: years, months: months, isLessThanOneMonth: lt1)
+        }
+    }
+
     // MARK: - Tab Navigation Bar
+
     private var tabNavigationBar: some View {
         Picker("", selection: $selectedTab) {
             ForEach(ProfileTab.allCases, id: \.self) { tab in
@@ -467,6 +493,7 @@ Spacer()
     }
 
     // MARK: - Tab Content
+
     private func tabContentView(availableWidth: CGFloat) -> some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -485,13 +512,14 @@ Spacer()
 
                 Spacer(minLength: 100)
             }
-        .padding(.horizontal, DesignTokens.Spacing.xxxl)
+            .padding(.horizontal, DesignTokens.Spacing.xxxl)
             .padding(.top, 32)
             .padding(.bottom, 48)
         }
     }
 
     // MARK: - Overview Tab
+
     private func overviewTabContent(availableWidth: CGFloat) -> some View {
         VStack(spacing: DesignTokens.Spacing.xxxl) {
             if isEditing, let session {
@@ -512,6 +540,7 @@ Spacer()
     }
 
     // MARK: - Relationships Tab
+
     private func relationshipsTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 32) {
             sectionHeader("Relationships")
@@ -536,6 +565,7 @@ Spacer()
     }
 
     // MARK: - Employment Tab
+
     private func employmentTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxxl) {
             sectionHeader("Employment History")
@@ -560,6 +590,7 @@ Spacer()
     }
 
     // MARK: - Teams Tab
+
     private func teamsTabContent(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
             sectionHeader("Team History")
@@ -569,276 +600,282 @@ Spacer()
         .accessibilityIdentifier("profile.section.teams")
     }
 
-      // MARK: - Activity Tab
-      private func activityTabContent(availableWidth: CGFloat) -> some View {
-          VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
-              sectionHeader("Recent Activity")
-              if isEditing, let session {
-                  let errors = session.errorsForSection(.activity)
-                  if !errors.isEmpty {
-                      ValidationBanner(
-                          messages: errors.map(PersonEditSession.message(for:)),
-                          severity: .error,
-                          title: "Please fix the following issues:"
-                      )
-                      .accessibilityIdentifier("profile.validation.activity")
-                  }
-              }
-              if isEditing {
-                  activityDraftsEditor
-              } else {
-                  activityReadView
-              }
-          }
-      }
+    // MARK: - Activity Tab
 
-     // MARK: - Activity (Read Mode)
-     private var activityReadView: some View {
-          Group {
-              if person.activities.isEmpty {
-                  EmptyStateComponent(configuration: .personActivityEmpty())
-              } else {
-                  infoCard {
-                      VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
-                        let activities = person.activities.sorted { $0.startDate < $1.startDate }
-                        ForEach(activities) { act in
-                            activityDisplayRow(act)
-                            if act != activities.last { Divider() }
-                        }
+    private func activityTabContent(availableWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.xxl) {
+            sectionHeader("Recent Activity")
+            if isEditing, let session {
+                let errors = session.errorsForSection(.activity)
+                if !errors.isEmpty {
+                    ValidationBanner(
+                        messages: errors.map(PersonEditSession.message(for:)),
+                        severity: .error,
+                        title: "Please fix the following issues:"
+                    )
+                    .accessibilityIdentifier("profile.validation.activity")
+                }
+            }
+            if isEditing {
+                activityDraftsEditor
+            } else {
+                activityReadView
+            }
+        }
+    }
+
+    // MARK: - Activity (Read Mode)
+
+    @ViewBuilder
+    private var activityReadView: some View {
+        if person.activities.isEmpty {
+            EmptyStateComponent(configuration: .personActivityEmpty())
+        } else {
+            infoCard {
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
+                    let activities = person.activities.sorted { $0.startDate < $1.startDate }
+                    ForEach(activities) { act in
+                        activityDisplayRow(act)
+                        if act != activities.last { Divider() }
                     }
-                 }
-             }
-         }
-     }
+                }
+            }
+        }
+    }
 
-      private func activityDisplayRow(_ activity: Activity) -> some View {
-          VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
-             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                 Text(dateRangeString(start: activity.startDate, end: activity.endDate))
-                     .font(.caption.weight(.semibold))
-                 Spacer()
-             }
-             if let notes = activity.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                 Text(notes)
-                     .font(.body)
-                     .foregroundColor(.primary)
-             }
-         }
-         .accessibilityIdentifier("profile.activity.display.\(activity.id.uuidString)")
-     }
+    private func activityDisplayRow(_ activity: Activity) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
+            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                Text(dateRangeString(start: activity.startDate, end: activity.endDate))
+                    .font(.caption.weight(.semibold))
+                Spacer()
+            }
+            if let notes = activity.notes, !notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                Text(notes)
+                    .font(.body)
+                    .foregroundColor(.primary)
+            }
+        }
+        .accessibilityIdentifier("profile.activity.display.\(activity.id.uuidString)")
+    }
 
-      // MARK: - Activity (Edit Mode)
-      private var activityDraftsEditor: some View {
-          VStack(spacing: DesignTokens.Spacing.l) {
-             if let drafts = session?.activityDrafts {
-                 ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
-                     if let binding = bindingForActivityDraft(at: idx), !binding.wrappedValue.isDeleted {
-                         activityEditRow(draft: binding)
-                     }
-                 }
+    // MARK: - Activity (Edit Mode)
 
-                 Button(action: addActivityDraft) {
-                     Label("Add Activity", systemImage: "plus")
-                         .labelStyle(.titleAndIcon)
-                 }
-                 .buttonStyle(.borderedProminent)
-                 .accessibilityIdentifier("profile.activity.add")
-             }
+    private var activityDraftsEditor: some View {
+        VStack(spacing: DesignTokens.Spacing.l) {
+            if let drafts = session?.activityDrafts {
+                ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
+                    if let binding = bindingForActivityDraft(at: idx), !binding.wrappedValue.isDeleted {
+                        activityEditRow(draft: binding)
+                    }
+                }
+
+                Button(action: addActivityDraft) {
+                    Label("Add Activity", systemImage: "plus")
+                        .labelStyle(.titleAndIcon)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("profile.activity.add")
+            }
         }
         .padding(DesignTokens.Spacing.l)
         .cardMaterial()
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
-     }
+    }
 
-      private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
-          VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
-              // Row 0: Include time + delete
-              HStack(spacing: DesignTokens.Spacing.s) {
-                  Text("Include time")
-                      .font(DesignTokens.Typography.caption)
-                      .foregroundColor(.secondary)
+    private func activityEditRow(draft: Binding<PersonEditSession.ActivityDraft>) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+            // Row 0: Include time + delete
+            HStack(spacing: DesignTokens.Spacing.s) {
+                Text("Include time")
+                    .font(DesignTokens.Typography.caption)
+                    .foregroundColor(.secondary)
 
-                  Toggle("", isOn: Binding(
-                      get: { draft.wrappedValue.includesTime },
-                      set: { newValue in
-                          var value = draft.wrappedValue
-                          if newValue {
-                              value.enableTimeComponents()
-                          } else {
-                              value.disableTimeComponents()
-                          }
-                          draft.wrappedValue = value
-                      }
-                  ))
-                  .labelsHidden()
-                  .toggleStyle(.switch)
-                  .accessibilityLabel("Include time")
-                  .accessibilityIdentifier("profile.activity.time.toggle.\(draft.wrappedValue.id.uuidString)")
+                Toggle("", isOn: Binding(
+                    get: { draft.wrappedValue.includesTime },
+                    set: { newValue in
+                        var value = draft.wrappedValue
+                        if newValue {
+                            value.enableTimeComponents()
+                        } else {
+                            value.disableTimeComponents()
+                        }
+                        draft.wrappedValue = value
+                    }
+                ))
+                .labelsHidden()
+                .toggleStyle(.switch)
+                .accessibilityLabel("Include time")
+                .accessibilityIdentifier("profile.activity.time.toggle.\(draft.wrappedValue.id.uuidString)")
 
-                  Spacer()
+                Spacer()
 
-                  Button(role: .destructive) {
-                      draft.wrappedValue.isDeleted = true
-                  } label: {
-                      Image(systemName: "trash")
-                  }
-                  .buttonStyle(.borderless)
-                  .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
-              }
+                Button(role: .destructive) {
+                    draft.wrappedValue.isDeleted = true
+                } label: {
+                    Image(systemName: "trash")
+                }
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier("profile.activity.delete.\(draft.wrappedValue.id.uuidString)")
+            }
 
-               // Row 1+2: Responsive Start/End layout.
-               // On wide layouts, show start/end/clear in a single row.
-               // On narrow layouts, gracefully stack.
-               ViewThatFits {
-                   // Horizontal layout (preferred when space allows)
-                   HStack(spacing: DesignTokens.Spacing.m) {
-                       DatePicker(
-                           "Start",
-                           selection: draft.startDate,
-                           displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
-                       )
-                       .labelsHidden()
-                       .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
+            // Row 1+2: Responsive Start/End layout.
+            // On wide layouts, show start/end/clear in a single row.
+            // On narrow layouts, gracefully stack.
+            ViewThatFits {
+                // Horizontal layout (preferred when space allows)
+                HStack(spacing: DesignTokens.Spacing.m) {
+                    DatePicker(
+                        "Start",
+                        selection: draft.startDate,
+                        displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                    )
+                    .labelsHidden()
+                    .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
 
-                       if let end = draft.endDate.wrappedValue {
-                           DatePicker(
-                               "End",
-                               selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
-                               displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
-                           )
-                           .labelsHidden()
-                           .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
+                    if let end = draft.endDate.wrappedValue {
+                        DatePicker(
+                            "End",
+                            selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
+                            displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                        )
+                        .labelsHidden()
+                        .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
 
-                           Button(role: .destructive) {
-                               draft.endDate.wrappedValue = nil
-                           } label: {
-                               Image(systemName: "xmark.circle")
-                           }
-                           .buttonStyle(.borderless)
-                           .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
-                       } else {
-                           Button("Set End") {
-                               draft.endDate.wrappedValue = Date()
-                           }
-                           .buttonStyle(.bordered)
-                           .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
-                       }
+                        Button(role: .destructive) {
+                            draft.endDate.wrappedValue = nil
+                        } label: {
+                            Image(systemName: "xmark.circle")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
+                    } else {
+                        Button("Set End") {
+                            draft.endDate.wrappedValue = Date()
+                        }
+                        .buttonStyle(.bordered)
+                        .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
+                    }
 
-                       Spacer(minLength: 0)
-                   }
+                    Spacer(minLength: 0)
+                }
 
-                   // Vertical fallback when horizontal doesn’t fit
-                   VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
-                       HStack(spacing: DesignTokens.Spacing.m) {
-                           DatePicker(
-                               "Start",
-                               selection: draft.startDate,
-                               displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
-                           )
-                           .labelsHidden()
-                           .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
+                // Vertical fallback when horizontal doesn’t fit
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+                    HStack(spacing: DesignTokens.Spacing.m) {
+                        DatePicker(
+                            "Start",
+                            selection: draft.startDate,
+                            displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                        )
+                        .labelsHidden()
+                        .accessibilityIdentifier("profile.activity.start.\(draft.wrappedValue.id.uuidString)")
 
-                           Spacer(minLength: 0)
-                       }
+                        Spacer(minLength: 0)
+                    }
 
-                       HStack(spacing: DesignTokens.Spacing.m) {
-                           if let end = draft.endDate.wrappedValue {
-                               DatePicker(
-                                   "End",
-                                   selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
-                                   displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
-                               )
-                               .labelsHidden()
-                               .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
+                    HStack(spacing: DesignTokens.Spacing.m) {
+                        if let end = draft.endDate.wrappedValue {
+                            DatePicker(
+                                "End",
+                                selection: Binding(get: { end }, set: { draft.endDate.wrappedValue = $0 }),
+                                displayedComponents: draft.wrappedValue.includesTime ? [.date, .hourAndMinute] : [.date]
+                            )
+                            .labelsHidden()
+                            .accessibilityIdentifier("profile.activity.end.\(draft.wrappedValue.id.uuidString)")
 
-                               Button(role: .destructive) {
-                                   draft.endDate.wrappedValue = nil
-                               } label: {
-                                   Image(systemName: "xmark.circle")
-                               }
-                               .buttonStyle(.borderless)
-                               .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
-                           } else {
-                               Button("Set End") {
-                                   draft.endDate.wrappedValue = Date()
-                               }
-                               .buttonStyle(.bordered)
-                               .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
-                           }
+                            Button(role: .destructive) {
+                                draft.endDate.wrappedValue = nil
+                            } label: {
+                                Image(systemName: "xmark.circle")
+                            }
+                            .buttonStyle(.borderless)
+                            .accessibilityIdentifier("profile.activity.end.clear.\(draft.wrappedValue.id.uuidString)")
+                        } else {
+                            Button("Set End") {
+                                draft.endDate.wrappedValue = Date()
+                            }
+                            .buttonStyle(.bordered)
+                            .accessibilityIdentifier("profile.activity.end.set.\(draft.wrappedValue.id.uuidString)")
+                        }
 
-                           Spacer(minLength: 0)
-                       }
-                   }
-               }
+                        Spacer(minLength: 0)
+                    }
+                }
+            }
 
-              // Row 3: Notes
-              TextField("Notes (optional)", text: draft.notes, axis: .vertical)
-                  .textFieldStyle(.roundedBorder)
-                  .lineLimit(3, reservesSpace: true)
-                  .accessibilityIdentifier("profile.activity.notes.\(draft.wrappedValue.id.uuidString)")
-          }
-          .padding(DesignTokens.Spacing.m)
-          .background(.ultraThinMaterial)
-          .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
-          .overlay(
-              RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
-                  .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-          )
-          .overlay(alignment: .topTrailing) {
-              if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
-                  Text("Date order invalid")
-                      .font(.caption2.weight(.semibold))
-                      .foregroundColor(.red)
-                      .padding(DesignTokens.Spacing.xs)
-                      .background(Color.red.opacity(0.1))
-                      .clipShape(Capsule(style: .continuous))
-                      .padding(DesignTokens.Spacing.xs)
-              }
-          }
-     }
+            // Row 3: Notes
+            TextField("Notes (optional)", text: draft.notes, axis: .vertical)
+                .textFieldStyle(.roundedBorder)
+                .lineLimit(3, reservesSpace: true)
+                .accessibilityIdentifier("profile.activity.notes.\(draft.wrappedValue.id.uuidString)")
+        }
+        .padding(DesignTokens.Spacing.m)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
+                .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+        )
+        .overlay(alignment: .topTrailing) {
+            if validationContainsActivityDateInversion(id: draft.wrappedValue.id) {
+                Text("Date order invalid")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundColor(.red)
+                    .padding(DesignTokens.Spacing.xs)
+                    .background(Color.red.opacity(0.1))
+                    .clipShape(Capsule(style: .continuous))
+                    .padding(DesignTokens.Spacing.xs)
+            }
+        }
+    }
 
-     private func validationContainsActivityDateInversion(id: UUID) -> Bool {
-         guard let session else { return false }
-         return session.validate().contains { error in
-             if case .activityDateInversion(let errorId) = error { return errorId == id }
-             return false
-         }
-     }
+    private func validationContainsActivityDateInversion(id: UUID) -> Bool {
+        guard let session else { return false }
+        return session.validate().contains { error in
+            if case let .activityDateInversion(errorId) = error { return errorId == id }
+            return false
+        }
+    }
 
-     private func addActivityDraft() {
-         guard var s = session else { return }
-         s.activityDrafts.append(.init(startDate: Date(), isNew: true))
-         session = s
-     }
+    private func addActivityDraft() {
+        guard var s = session else { return }
+        s.activityDrafts.append(.init(startDate: Date(), isNew: true))
+        session = s
+    }
 
-     private func bindingForActivityDraft(at index: Int) -> Binding<PersonEditSession.ActivityDraft>? {
-         guard let current = session, current.activityDrafts.indices.contains(index) else { return nil }
-         return Binding<PersonEditSession.ActivityDraft>(
-             get: {
-                 guard let s = session, s.activityDrafts.indices.contains(index) else {
-                     return PersonEditSession.ActivityDraft(id: UUID(), startDate: Date(), isNew: false, isDeleted: true)
-                 }
-                 return s.activityDrafts[index]
-             },
-             set: { newValue in
-                 guard var s = session, s.activityDrafts.indices.contains(index) else { return }
-                 s.activityDrafts[index] = newValue
-                 session = s
-             }
-         )
-     }
+    private func bindingForActivityDraft(at index: Int) -> Binding<PersonEditSession.ActivityDraft>? {
+        guard let current = session, current.activityDrafts.indices.contains(index) else { return nil }
+        return Binding<PersonEditSession.ActivityDraft>(
+            get: {
+                guard let s = session, s.activityDrafts.indices.contains(index) else {
+                    return PersonEditSession.ActivityDraft(id: UUID(), startDate: Date(), isNew: false, isDeleted: true)
+                }
+                return s.activityDrafts[index]
+            },
+            set: { newValue in
+                guard var s = session, s.activityDrafts.indices.contains(index) else { return }
+                s.activityDrafts[index] = newValue
+                session = s
+            }
+        )
+    }
 
     // MARK: - Basic Info Section
+
     private func basicInfoSection(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             sectionHeader("Basic Information")
 
-             if isEditing {
-                 VStack(spacing: DesignTokens.Spacing.l) {
-                     HStack(spacing: DesignTokens.Spacing.l) {
-                         editableTextField(
+            if isEditing {
+                VStack(spacing: DesignTokens.Spacing.l) {
+                    HStack(spacing: DesignTokens.Spacing.l) {
+                        editableTextField(
                             label: "First Name",
-                            value: Binding(get: { session?.firstName ?? person.firstName }, set: { session?.firstName = $0 }),
+                            value: Binding(
+                                get: { session?.firstName ?? person.firstName },
+                                set: { session?.firstName = $0 }
+                            ),
                             id: "firstName"
                         )
                         .focused($focusedField, equals: .firstName)
@@ -846,21 +883,27 @@ Spacer()
 
                         editableTextField(
                             label: "Middle Name",
-                            value: Binding(get: { session?.middleName ?? (person.middleName ?? "") }, set: { session?.middleName = $0 }),
+                            value: Binding(
+                                get: { session?.middleName ?? (person.middleName ?? "") },
+                                set: { session?.middleName = $0 }
+                            ),
                             id: "middleName"
                         )
                         .focused($focusedField, equals: .middleName)
                         .id(Field.middleName)
                     }
 
-                     HStack(spacing: DesignTokens.Spacing.l) {
-                         lastNameField
+                    HStack(spacing: DesignTokens.Spacing.l) {
+                        lastNameField
                             .focused($focusedField, equals: .lastName)
                             .id(Field.lastName)
 
                         editableTextField(
                             label: "Preferred Name",
-                            value: Binding(get: { session?.preferredName ?? (person.preferredName ?? "") }, set: { session?.preferredName = $0 }),
+                            value: Binding(
+                                get: { session?.preferredName ?? (person.preferredName ?? "") },
+                                set: { session?.preferredName = $0 }
+                            ),
                             id: "preferredName"
                         )
                         .focused($focusedField, equals: .preferredName)
@@ -869,15 +912,18 @@ Spacer()
 
                     editableTextField(
                         label: "Job Title",
-                        value: Binding(get: { session?.currentTitle ?? person.currentTitle }, set: { session?.currentTitle = $0 }),
+                        value: Binding(
+                            get: { session?.currentTitle ?? person.currentTitle },
+                            set: { session?.currentTitle = $0 }
+                        ),
                         id: "currentTitle"
                     )
                     .focused($focusedField, equals: .currentTitle)
                     .id(Field.currentTitle)
                 }
-             } else {
-                 infoCard {
-                     VStack(spacing: DesignTokens.Spacing.l) {
+            } else {
+                infoCard {
+                    VStack(spacing: DesignTokens.Spacing.l) {
                         HStack {
                             infoRow(label: "First Name", value: person.firstName)
                             Divider().frame(height: 40)
@@ -903,6 +949,7 @@ Spacer()
     }
 
     // MARK: - Dates Section
+
     private func datesSection(availableWidth: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.l) {
             sectionHeader("Important Dates")
@@ -911,7 +958,10 @@ Spacer()
                 VStack(spacing: DesignTokens.Spacing.l) {
                     DatePicker(
                         "Onboard Date",
-                        selection: Binding(get: { session?.onboardDate ?? person.onboardDate }, set: { session?.onboardDate = $0 }),
+                        selection: Binding(
+                            get: { session?.onboardDate ?? person.onboardDate },
+                            set: { session?.onboardDate = $0 }
+                        ),
                         displayedComponents: .date
                     )
                     .accessibilityIdentifier("profile.field.onboardDate")
@@ -932,8 +982,8 @@ Spacer()
                             Text("Birthday")
                                 .foregroundColor(.secondary)
                             Spacer()
-                              Text("Not Set")
-                                  .foregroundColor(Color.secondary.opacity(DesignTokens.Opacity.secondaryTextMuted))
+                            Text("Not Set")
+                                .foregroundColor(Color.secondary.opacity(DesignTokens.Opacity.secondaryTextMuted))
                         }
 
                         Button(session?.birthday == nil ? "Set" : "Clear") {
@@ -947,22 +997,30 @@ Spacer()
                         .accessibilityIdentifier("profile.field.birthday.toggle")
                     }
                 }
-                 .padding(DesignTokens.Spacing.xl)
-                 .background(.ultraThinMaterial)
-                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+                .padding(DesignTokens.Spacing.xl)
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 infoCard {
                     VStack(spacing: DesignTokens.Spacing.l) {
                         infoRow(
                             label: "Onboard Date",
-                            value: DateFormatter.localizedString(from: person.onboardDate, dateStyle: .medium, timeStyle: .none)
+                            value: DateFormatter.localizedString(
+                                from: person.onboardDate,
+                                dateStyle: .medium,
+                                timeStyle: .none
+                            )
                         )
 
                         if let birthday = person.birthday {
                             Divider()
                             infoRow(
                                 label: "Birthday",
-                                value: DateFormatter.localizedString(from: birthday, dateStyle: .medium, timeStyle: .none)
+                                value: DateFormatter.localizedString(
+                                    from: birthday,
+                                    dateStyle: .medium,
+                                    timeStyle: .none
+                                )
                             )
                         }
                     }
@@ -982,7 +1040,8 @@ Spacer()
                 set: { session?.lastName = $0 }
             )
 
-            let hasError = isEditing && (session?.lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
+            let hasError = isEditing &&
+                (session?.lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true)
 
             TextField("Last Name", text: binding)
                 .textFieldStyle(.roundedBorder)
@@ -992,11 +1051,12 @@ Spacer()
     }
 
     // MARK: - Interests Section
+
     private var interestsSection: some View {
         VStack(alignment: .leading, spacing: 20) {
             sectionHeader("Interests")
             if isEditing {
-                 VStack(spacing: DesignTokens.Spacing.m) {
+                VStack(spacing: DesignTokens.Spacing.m) {
                     if let drafts = session?.interestDrafts {
                         ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
                             if let binding = bindingForInterestDraft(at: idx), !binding.wrappedValue.isDeleted {
@@ -1007,30 +1067,36 @@ Spacer()
                             Label("Add Interest", systemImage: "plus")
                                 .labelStyle(.titleAndIcon)
                         }
-                         .accessibilityIdentifier("profile.interests.add")
-                         .buttonStyle(.borderedProminent)
-                     }
-                 }
-            .padding(DesignTokens.Spacing.l)
-                 .background(.ultraThinMaterial)
-                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+                        .accessibilityIdentifier("profile.interests.add")
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+                .padding(DesignTokens.Spacing.l)
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
             } else {
                 if person.interests.isEmpty {
                     EmptyStateComponent(configuration: .personInterestsEmpty())
                 } else {
                     infoCard {
-                         let columns = [GridItem(.adaptive(minimum: 80), spacing: DesignTokens.Spacing.s)]
+                        let columns = [GridItem(.adaptive(minimum: 80), spacing: DesignTokens.Spacing.s)]
                         LazyVGrid(columns: columns, alignment: .leading, spacing: DesignTokens.Spacing.s) {
-                            ForEach(person.interests.sorted { $0.name.lowercased() < $1.name.lowercased() }) { interest in
+                            ForEach(
+                                person.interests
+                                    .sorted { $0.name.lowercased() < $1.name.lowercased() }
+                            ) { interest in
                                 Text(interest.name)
                                     .font(.caption)
-                                     .padding(.horizontal, DesignTokens.Spacing.m)
-                                     .padding(.vertical, DesignTokens.Spacing.xs)
-                                     .background(.ultraThinMaterial)
-                                     .clipShape(Capsule(style: .continuous))
+                                    .padding(.horizontal, DesignTokens.Spacing.m)
+                                    .padding(.vertical, DesignTokens.Spacing.xs)
+                                    .background(.ultraThinMaterial)
+                                    .clipShape(Capsule(style: .continuous))
                                     .overlay(
                                         Capsule(style: .continuous)
-                                            .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
+                                            .stroke(
+                                                Color.white.opacity(DesignTokens.Opacity.glassStroke),
+                                                lineWidth: 0.5
+                                            )
                                     )
                                     .accessibilityIdentifier("profile.interest.display.\(interest.id.uuidString)")
                             }
@@ -1078,6 +1144,7 @@ Spacer()
     }
 
     // MARK: - Relationships (Edit Mode)
+
     private var relationshipDraftsEditor: some View {
         VStack(spacing: 16) {
             // Show existing drafts if there are any
@@ -1098,9 +1165,9 @@ Spacer()
             .accessibilityIdentifier("profile.section.relationships")
             .buttonStyle(.borderedProminent)
         }
-            .padding(DesignTokens.Spacing.l)
-                 .background(.ultraThinMaterial)
-                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+        .padding(DesignTokens.Spacing.l)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
     }
 
     private func relationshipEditRow(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
@@ -1116,7 +1183,8 @@ Spacer()
                     .accessibilityIdentifier("profile.relationship.type.\(draft.wrappedValue.id.uuidString)")
 
                     let isNameEmpty = draft.wrappedValue.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                    let hasError = isNameEmpty && (submitAttempted || touchedRelationshipDrafts.contains(draft.wrappedValue.id))
+                    let hasError = isNameEmpty &&
+                        (submitAttempted || touchedRelationshipDrafts.contains(draft.wrappedValue.id))
                     TextField("Name", text: draft.name)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.relationship.name.\(draft.wrappedValue.id.uuidString)")
@@ -1126,7 +1194,9 @@ Spacer()
                     if draft.wrappedValue.type == .other {
                         TextField("Custom Label", text: draft.customLabel)
                             .textFieldStyle(.roundedBorder)
-                            .accessibilityIdentifier("profile.relationship.customLabel.\(draft.wrappedValue.id.uuidString)")
+                            .accessibilityIdentifier(
+                                "profile.relationship.customLabel.\(draft.wrappedValue.id.uuidString)"
+                            )
                     }
 
                     // Dates (Birthday / Anniversary)
@@ -1151,7 +1221,7 @@ Spacer()
         )
     }
 
-    @ViewBuilder private func disclosureDateEditors(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
+    private func disclosureDateEditors(draft: Binding<PersonEditSession.RelationshipDraft>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             // Birthday editor
             if let birthday = draft.birthday.wrappedValue {
@@ -1181,11 +1251,15 @@ Spacer()
                     .accessibilityIdentifier("profile.relationship.anniversary.\(draft.wrappedValue.id.uuidString)")
                     Button("Clear Anniversary") { draft.anniversary.wrappedValue = nil }
                         .buttonStyle(.bordered)
-                        .accessibilityIdentifier("profile.relationship.anniversary.clear.\(draft.wrappedValue.id.uuidString)")
+                        .accessibilityIdentifier(
+                            "profile.relationship.anniversary.clear.\(draft.wrappedValue.id.uuidString)"
+                        )
                 } else {
                     Button("Set Anniversary") { draft.anniversary.wrappedValue = Date() }
                         .buttonStyle(.bordered)
-                        .accessibilityIdentifier("profile.relationship.anniversary.set.\(draft.wrappedValue.id.uuidString)")
+                        .accessibilityIdentifier(
+                            "profile.relationship.anniversary.set.\(draft.wrappedValue.id.uuidString)"
+                        )
                 }
             }
         }
@@ -1193,11 +1267,16 @@ Spacer()
     }
 
     // MARK: - Interest Editing Row
-    private func employmentCompanyEditRow(draft: Binding<PersonEditSession.EmploymentCompanyDraft>, index: Int) -> some View {
+
+    private func employmentCompanyEditRow(
+        draft: Binding<PersonEditSession.EmploymentCompanyDraft>,
+        index: Int
+    ) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    let hasError = draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    let hasError = draft.wrappedValue.companyName.trimmingCharacters(in: .whitespacesAndNewlines)
+                        .isEmpty
                     TextField("Company Name", text: draft.companyName)
                         .textFieldStyle(.roundedBorder)
                         .accessibilityIdentifier("profile.employment.company.name.\(draft.wrappedValue.id.uuidString)")
@@ -1217,14 +1296,20 @@ Spacer()
                                 displayedComponents: .date
                             )
                             .labelsHidden()
-                            .accessibilityIdentifier("profile.employment.company.end.\(draft.wrappedValue.id.uuidString)")
+                            .accessibilityIdentifier(
+                                "profile.employment.company.end.\(draft.wrappedValue.id.uuidString)"
+                            )
                             Button("Clear") { draft.endDate.wrappedValue = nil }
                                 .buttonStyle(.bordered)
-                                .accessibilityIdentifier("profile.employment.company.end.clear.\(draft.wrappedValue.id.uuidString)")
+                                .accessibilityIdentifier(
+                                    "profile.employment.company.end.clear.\(draft.wrappedValue.id.uuidString)"
+                                )
                         } else {
                             Button("Set End") { draft.endDate.wrappedValue = Date() }
                                 .buttonStyle(.bordered)
-                                .accessibilityIdentifier("profile.employment.company.end.set.\(draft.wrappedValue.id.uuidString)")
+                                .accessibilityIdentifier(
+                                    "profile.employment.company.end.set.\(draft.wrappedValue.id.uuidString)"
+                                )
                         }
                         Toggle("Current", isOn: Binding(
                             get: { draft.isCurrent.wrappedValue },
@@ -1232,15 +1317,19 @@ Spacer()
                                 draft.isCurrent.wrappedValue = newValue
                                 if newValue {
                                     guard var s = session else { return }
-                                    for i in s.employmentDrafts.indices where s.employmentDrafts[i].id != draft.wrappedValue.id {
+                                    for i in s.employmentDrafts.indices
+                                        where s.employmentDrafts[i].id != draft.wrappedValue.id
+                                    {
                                         s.employmentDrafts[i].isCurrent = false
                                     }
                                     session = s
                                 }
                             }
                         ))
-                            .toggleStyle(.switch)
-                            .accessibilityIdentifier("profile.employment.company.current.\(draft.wrappedValue.id.uuidString)")
+                        .toggleStyle(.switch)
+                        .accessibilityIdentifier(
+                            "profile.employment.company.current.\(draft.wrappedValue.id.uuidString)"
+                        )
                     }
                 }
                 Button(role: .destructive) { draft.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
@@ -1254,10 +1343,15 @@ Spacer()
                     Text("No roles added")
                         .font(.caption)
                         .foregroundColor(.secondary)
-                        .accessibilityIdentifier("profile.employment.company.roles.empty.\(draft.wrappedValue.id.uuidString)")
+                        .accessibilityIdentifier(
+                            "profile.employment.company.roles.empty.\(draft.wrappedValue.id.uuidString)"
+                        )
                 } else {
-                     ForEach(Array(draft.roles.wrappedValue.enumerated()), id: \.element.id) { rIndex, role in
-                        if !role.isDeleted, let roleBinding = bindingForEmploymentRoleDraft(companyIndex: index, roleIndex: rIndex) {
+                    ForEach(Array(draft.roles.wrappedValue.enumerated()), id: \.element.id) { rIndex, role in
+                        if !role.isDeleted, let roleBinding = bindingForEmploymentRoleDraft(
+                            companyIndex: index,
+                            roleIndex: rIndex
+                        ) {
                             employmentRoleEditRow(role: roleBinding, companyId: draft.wrappedValue.id)
                         }
                     }
@@ -1280,18 +1374,25 @@ Spacer()
         .accessibilityIdentifier("profile.employment.company.container.\(draft.wrappedValue.id.uuidString)")
     }
 
-    private func employmentRoleEditRow(role: Binding<PersonEditSession.EmploymentRoleDraft>, companyId: UUID) -> some View {
+    private func employmentRoleEditRow(
+        role: Binding<PersonEditSession.EmploymentRoleDraft>,
+        companyId: UUID
+    ) -> some View {
         HStack(alignment: .top, spacing: 8) {
             VStack(alignment: .leading, spacing: 6) {
                 let hasError = role.wrappedValue.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
                 TextField("Role Title", text: role.title)
                     .textFieldStyle(.roundedBorder)
-                    .accessibilityIdentifier("profile.employment.role.title.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                    .accessibilityIdentifier(
+                        "profile.employment.role.title.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)"
+                    )
                     .modifier(validationModifier(hasError))
                 HStack(spacing: 12) {
                     DatePicker("Start", selection: role.startDate, displayedComponents: .date)
                         .labelsHidden()
-                        .accessibilityIdentifier("profile.employment.role.start.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                        .accessibilityIdentifier(
+                            "profile.employment.role.start.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)"
+                        )
                     if let end = role.endDate.wrappedValue {
                         DatePicker(
                             "End",
@@ -1299,29 +1400,39 @@ Spacer()
                             displayedComponents: .date
                         )
                         .labelsHidden()
-                        .accessibilityIdentifier("profile.employment.role.end.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                        .accessibilityIdentifier(
+                            "profile.employment.role.end.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)"
+                        )
                         Button("Clear") { role.endDate.wrappedValue = nil }
                             .buttonStyle(.bordered)
-                            .accessibilityIdentifier("profile.employment.role.end.clear.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                            .accessibilityIdentifier(
+                                "profile.employment.role.end.clear.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)"
+                            )
                     } else {
                         Button("Set End") { role.endDate.wrappedValue = Date() }
                             .buttonStyle(.bordered)
-                            .accessibilityIdentifier("profile.employment.role.end.set.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+                            .accessibilityIdentifier(
+                                "profile.employment.role.end.set.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)"
+                            )
                     }
                 }
             }
             Button(role: .destructive) { role.wrappedValue.isDeleted = true } label: { Image(systemName: "trash") }
-             .buttonStyle(.borderless)
-             .accessibilityIdentifier("profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
-         }
-         .padding(DesignTokens.Spacing.s)
-         .background(.ultraThinMaterial)
-         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
+                .buttonStyle(.borderless)
+                .accessibilityIdentifier(
+                    "profile.employment.role.delete.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)"
+                )
+        }
+        .padding(DesignTokens.Spacing.s)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
         )
-        .accessibilityIdentifier("profile.employment.role.container.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)")
+        .accessibilityIdentifier(
+            "profile.employment.role.container.\(companyId.uuidString).\(role.wrappedValue.id.uuidString)"
+        )
     }
 
     private func dateRangeString(start: Date, end: Date?) -> String {
@@ -1335,21 +1446,20 @@ Spacer()
         formatter.dateStyle = .medium
         if includeTime { formatter.timeStyle = .short } else { formatter.timeStyle = .none }
         let startString = formatter.string(from: start)
-        if let end = end { return "\(startString) – \(formatter.string(from: end))" }
+        if let end { return "\(startString) – \(formatter.string(from: end))" }
         return "\(startString) – Present"
     }
 
+    @ViewBuilder
     private var employmentReadView: some View {
-        Group {
-            if person.employmentHistory.isEmpty {
-                EmptyStateComponent(configuration: .personEmploymentEmpty())
-            } else {
-                infoCard {
-                    VStack(alignment: .leading, spacing: 16) {
-                        ForEach(person.orderedEmploymentHistory) { company in
-                            employmentCompanyReadRow(company)
-                            if company != person.orderedEmploymentHistory.last { Divider() }
-                        }
+        if person.employmentHistory.isEmpty {
+            EmptyStateComponent(configuration: .personEmploymentEmpty())
+        } else {
+            infoCard {
+                VStack(alignment: .leading, spacing: 16) {
+                    ForEach(person.orderedEmploymentHistory) { company in
+                        employmentCompanyReadRow(company)
+                        if company != person.orderedEmploymentHistory.last { Divider() }
                     }
                 }
             }
@@ -1384,7 +1494,7 @@ Spacer()
             if !company.roles.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(company.roles.sorted { $0.startDate > $1.startDate }) { role in
-                             HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.s) {
+                        HStack(alignment: .firstTextBaseline, spacing: DesignTokens.Spacing.s) {
                             Text(role.title)
                                 .font(.body)
                             Spacer()
@@ -1392,7 +1502,9 @@ Spacer()
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
-                        .accessibilityIdentifier("profile.employment.role.display.\(company.id.uuidString).\(role.id.uuidString)")
+                        .accessibilityIdentifier(
+                            "profile.employment.role.display.\(company.id.uuidString).\(role.id.uuidString)"
+                        )
                     }
                 }
                 .padding(.leading, 8)
@@ -1404,7 +1516,7 @@ Spacer()
     private var employmentDraftsEditor: some View {
         VStack(spacing: 16) {
             if let drafts = session?.employmentDrafts {
-                 ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
+                ForEach(Array(drafts.enumerated()), id: \.element.id) { idx, _ in
                     if let binding = bindingForEmploymentCompanyDraft(at: idx), !binding.wrappedValue.isDeleted {
                         employmentCompanyEditRow(draft: binding, index: idx)
                     }
@@ -1413,13 +1525,13 @@ Spacer()
                     Label("Add Company", systemImage: "plus")
                         .labelStyle(.titleAndIcon)
                 }
-                         .buttonStyle(.borderedProminent)
-                         .accessibilityIdentifier("profile.interests.add")
-                     }
-                 }
-             .padding(DesignTokens.Spacing.l)
-                 .background(.ultraThinMaterial)
-                 .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("profile.employment.add")
+            }
+        }
+        .padding(DesignTokens.Spacing.l)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
         .accessibilityIdentifier("profile.employment.editor")
     }
 
@@ -1440,12 +1552,12 @@ Spacer()
             } label: {
                 Image(systemName: "trash")
             }
-             .buttonStyle(.borderless)
-             .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
-         }
-         .padding(DesignTokens.Spacing.s)
-         .background(.ultraThinMaterial)
-         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
+            .buttonStyle(.borderless)
+            .accessibilityIdentifier("profile.interest.delete.\(draft.wrappedValue.id.uuidString)")
+        }
+        .padding(DesignTokens.Spacing.s)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.standard, style: .continuous)
                 .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
@@ -1460,14 +1572,18 @@ Spacer()
 
     private func addEmploymentCompanyDraft() {
         guard var s = session else { return }
-        let newCompany = PersonEditSession.EmploymentCompanyDraft(companyName: "", startDate: Date(), isCurrent: s.employmentDrafts.contains { $0.isCurrent } ? false : true, isNew: true)
+        let newCompany = PersonEditSession.EmploymentCompanyDraft(
+            companyName: "",
+            startDate: Date(),
+            isCurrent: s.employmentDrafts.contains { $0.isCurrent } ? false : true,
+            isNew: true
+        )
         s.employmentDrafts.append(newCompany)
         session = s
     }
 
     private func addEmploymentRoleDraft(companyIndex: Int) {
-        guard var s = session else { return }
-        guard s.employmentDrafts.indices.contains(companyIndex) else { return }
+        guard var s = session, s.employmentDrafts.indices.contains(companyIndex) else { return }
         let newRole = PersonEditSession.EmploymentRoleDraft(title: "", startDate: Date(), isNew: true)
         s.employmentDrafts[companyIndex].roles.append(newRole)
         session = s
@@ -1484,7 +1600,13 @@ Spacer()
         return Binding<PersonEditSession.InterestDraft>(
             get: {
                 guard let s = session, s.interestDrafts.indices.contains(index) else {
-                    return PersonEditSession.InterestDraft(id: UUID(), name: "", detail: "", isNew: false, isDeleted: true)
+                    return PersonEditSession.InterestDraft(
+                        id: UUID(),
+                        name: "",
+                        detail: "",
+                        isNew: false,
+                        isDeleted: true
+                    )
                 }
                 return s.interestDrafts[index]
             },
@@ -1501,7 +1623,15 @@ Spacer()
         return Binding<PersonEditSession.EmploymentCompanyDraft>(
             get: {
                 guard let s = session, s.employmentDrafts.indices.contains(index) else {
-                    return PersonEditSession.EmploymentCompanyDraft(id: UUID(), companyName: "", startDate: Date(), isCurrent: false, roles: [], isNew: false, isDeleted: true)
+                    return PersonEditSession.EmploymentCompanyDraft(
+                        id: UUID(),
+                        companyName: "",
+                        startDate: Date(),
+                        isCurrent: false,
+                        roles: [],
+                        isNew: false,
+                        isDeleted: true
+                    )
                 }
                 return s.employmentDrafts[index]
             },
@@ -1513,23 +1643,37 @@ Spacer()
         )
     }
 
-    private func bindingForEmploymentRoleDraft(companyIndex: Int, roleIndex: Int) -> Binding<PersonEditSession.EmploymentRoleDraft>? {
-        guard let current = session,
-              current.employmentDrafts.indices.contains(companyIndex),
-              current.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else { return nil }
+    private func bindingForEmploymentRoleDraft(
+        companyIndex: Int,
+        roleIndex: Int
+    ) -> Binding<PersonEditSession.EmploymentRoleDraft>? {
+        guard
+            let current = session,
+            current.employmentDrafts.indices.contains(companyIndex),
+            current.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else { return nil }
         return Binding<PersonEditSession.EmploymentRoleDraft>(
             get: {
-                guard let s = session,
-                      s.employmentDrafts.indices.contains(companyIndex),
-                      s.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else {
-                    return PersonEditSession.EmploymentRoleDraft(id: UUID(), title: "", startDate: Date(), endDate: nil, isNew: false, isDeleted: true)
+                guard
+                    let s = session,
+                    s.employmentDrafts.indices.contains(companyIndex),
+                    s.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else
+                {
+                    return PersonEditSession.EmploymentRoleDraft(
+                        id: UUID(),
+                        title: "",
+                        startDate: Date(),
+                        endDate: nil,
+                        isNew: false,
+                        isDeleted: true
+                    )
                 }
                 return s.employmentDrafts[companyIndex].roles[roleIndex]
             },
             set: { newValue in
-                guard var s = session,
-                      s.employmentDrafts.indices.contains(companyIndex),
-                      s.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else { return }
+                guard
+                    var s = session,
+                    s.employmentDrafts.indices.contains(companyIndex),
+                    s.employmentDrafts[companyIndex].roles.indices.contains(roleIndex) else { return }
                 s.employmentDrafts[companyIndex].roles[roleIndex] = newValue
                 session = s
             }
@@ -1541,7 +1685,16 @@ Spacer()
         return Binding<PersonEditSession.RelationshipDraft>(
             get: {
                 guard let s = session, s.relationshipDrafts.indices.contains(index) else {
-                    return PersonEditSession.RelationshipDraft(id: UUID(), type: .spouse, name: "", customLabel: "", birthday: nil, anniversary: nil, isNew: false, isDeleted: true)
+                    return PersonEditSession.RelationshipDraft(
+                        id: UUID(),
+                        type: .spouse,
+                        name: "",
+                        customLabel: "",
+                        birthday: nil,
+                        anniversary: nil,
+                        isNew: false,
+                        isDeleted: true
+                    )
                 }
                 return s.relationshipDrafts[index]
             },
@@ -1554,6 +1707,7 @@ Spacer()
     }
 
     // MARK: - Helpers
+
     private func editableTextField(label: String, value: Binding<String>, id: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label.uppercased())
@@ -1593,7 +1747,7 @@ Spacer()
         }
     }
 
-    private func infoCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+    private func infoCard(@ViewBuilder content: () -> some View) -> some View {
         content()
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DesignTokens.Spacing.xxl)
@@ -1640,26 +1794,30 @@ Spacer()
             let platformImage = displayData.flatMap { ImageProcessing.imageFromData($0) }
             Group {
                 if let img = platformImage {
-#if os(iOS)
-                    Image(uiImage: img)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-#else
-                    Image(nsImage: img)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-#endif
+                    #if os(iOS)
+                        Image(uiImage: img)
+                            .resizable()
+                            .scaledToFill()
+                    #else
+                        Image(nsImage: img)
+                            .resizable()
+                            .scaledToFill()
+                    #endif
                 } else if let existing = person.profileImage { // fallback legacy path
                     existing
                         .resizable()
-                        .aspectRatio(contentMode: .fill)
+                        .scaledToFill()
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.profile, style: .continuous)
-                            .background(.ultraThinMaterial)
-                     Image(systemName: "person.fill")
-                          .font(DesignTokens.Typography.scaledSystem(size: size * 0.4, weight: .regular, dynamicTypeSize: dynamicTypeSize))
-                         .foregroundColor(.secondary)
+                            .fill(.ultraThinMaterial)
+                        Image(systemName: "person.fill")
+                            .font(DesignTokens.Typography.scaledSystem(
+                                size: size * 0.4,
+                                weight: .regular,
+                                dynamicTypeSize: dynamicTypeSize
+                            ))
+                            .foregroundStyle(.secondary)
                     }
                 }
             }
@@ -1678,11 +1836,11 @@ Spacer()
                         Button {
                             Task { await selectProfileImage() }
                         } label: {
-                             Image(systemName: "pencil")
-                                 .font(.caption.weight(.bold))
-                                 .padding(6)
-                                 .background(.ultraThinMaterial)
-                                 .clipShape(Capsule())
+                            Image(systemName: "pencil")
+                                .font(.caption.weight(.bold))
+                                .padding(6)
+                                .background(.ultraThinMaterial)
+                                .clipShape(Capsule())
                         }
                         .buttonStyle(.plain)
                         .accessibilityIdentifier("profile.image.edit.button")
@@ -1690,11 +1848,11 @@ Spacer()
                             Button(role: .destructive) {
                                 session?.profileImageData = nil
                             } label: {
-                             Image(systemName: "trash")
-                                 .font(.caption.weight(.bold))
-                                 .padding(6)
-                                 .background(.ultraThinMaterial)
-                                 .clipShape(Capsule())
+                                Image(systemName: "trash")
+                                    .font(.caption.weight(.bold))
+                                    .padding(6)
+                                    .background(.ultraThinMaterial)
+                                    .clipShape(Capsule())
                             }
                             .buttonStyle(.plain)
                             .accessibilityIdentifier("profile.image.remove.button")
@@ -1719,24 +1877,20 @@ Spacer()
     }
 
     // MARK: - Toolbar
+
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
-        ToolbarItemGroup(placement: .confirmationAction) {
-            if isEditing {
-                saveButton
-                    .accessibilityAddTraits(.isButton)
-            } else {
-                shareButton
-                    .accessibilityAddTraits(.isButton)
-            }
-        }
-        ToolbarItemGroup(placement: .cancellationAction) {
-            if isEditing {
+        if isEditing {
+            ToolbarItem(placement: .cancellationAction) {
                 cancelButton
-                    .accessibilityAddTraits(.isButton)
-            } else {
+            }
+            ToolbarItem(placement: .confirmationAction) {
+                saveButton
+            }
+        } else {
+            ToolbarItemGroup(placement: .primaryAction) {
+                shareButton
                 editButton
-                    .accessibilityAddTraits(.isButton)
             }
         }
     }
@@ -1784,12 +1938,14 @@ Spacer()
     }
 
     // MARK: - Validation & Save Logic
+
     private var canSave: Bool {
         guard let session else { return false }
         return session.isDirty(comparedTo: person) && !session.hasBlockingErrors() && !isSaving
     }
 
     // MARK: - Editing Actions
+
     private func beginEditing() {
         session = PersonEditSession(person: person)
         isEditing = true
@@ -1798,9 +1954,10 @@ Spacer()
         // Notify menubar that editing started
         NotificationCenter.default.post(name: NSNotification.Name("ProfileEditingStarted"), object: nil)
         #if os(iOS)
-        UIAccessibility.post(notification: .announcement, argument: "Editing profile")
+            UIAccessibility.post(notification: .announcement, argument: "Editing profile")
         #endif
     }
+
     private func cancelEdits(discardConfirmed: Bool) {
         if discardConfirmed || !(session?.isDirty(comparedTo: person) ?? false) {
             session = nil
@@ -1817,6 +1974,7 @@ Spacer()
     }
 
     // MARK: - Accessibility Helpers
+
     private func announceValidationErrorsIfNeeded() {
         guard isEditing, let session, submitAttempted else { return }
         let currentErrorCount = session.blockingErrors().count
@@ -1825,19 +1983,19 @@ Spacer()
             // New errors appeared
             let newErrorCount = currentErrorCount - previousValidationErrorCount
             #if os(iOS)
-            let announcement = newErrorCount == 1
-                ? "Validation error found"
-                : "\(newErrorCount) validation errors found"
-            UIAccessibility.post(notification: .announcement, argument: announcement)
+                let announcement = newErrorCount == 1
+                    ? "Validation error found"
+                    : "\(newErrorCount) validation errors found"
+                UIAccessibility.post(notification: .announcement, argument: announcement)
             #endif
         } else if currentErrorCount < previousValidationErrorCount {
             // Errors were resolved
             let resolvedCount = previousValidationErrorCount - currentErrorCount
             #if os(iOS)
-            let announcement = resolvedCount == 1
-                ? "Validation error resolved"
-                : "\(resolvedCount) validation errors resolved"
-            UIAccessibility.post(notification: .announcement, argument: announcement)
+                let announcement = resolvedCount == 1
+                    ? "Validation error resolved"
+                    : "\(resolvedCount) validation errors resolved"
+                UIAccessibility.post(notification: .announcement, argument: announcement)
             #endif
         }
 
@@ -1845,6 +2003,7 @@ Spacer()
     }
 
     // MARK: - Quick Actions
+
     private func shareProfile() {
         showingShareExport = true
     }
@@ -1892,36 +2051,44 @@ Spacer()
             isSaving = false
         }
     }
-
 }
 
 // MARK: - Preview
+
 #Preview {
-    let samplePerson = Person(
-        firstName: "Jane",
-        lastName: "Smith",
-        currentTitle: "Product Manager",
-        onboardDate: Date().addingTimeInterval(-86400 * 400),
-        onboardTitle: "Product Manager"
-    )
-    // Seed a sample activity
-    let sampleActivity = Activity(startDate: Date().addingTimeInterval(-86400 * 5), endDate: nil, notes: "Met with stakeholder about Q4 roadmap", person: samplePerson)
-    samplePerson.activities.append(sampleActivity)
-    return PersonProfileView(person: samplePerson)
-        .environmentObject(PersonService(persistenceService: InMemoryPersistenceService()))
-        .environmentObject(TeamService(container: {
-            let schema = Schema([
-                Person.self,
-                Team.self,
-                AppSettings.self,
-                Relationship.self,
-                Interest.self,
-                EmploymentCompany.self,
-                EmploymentRole.self,
-                Activity.self
-            ]  )
-            let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-            let container = try! ModelContainer(for: schema, configurations: [configuration])
-            return container
-        }()))
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        Activity.self,
+        TeamMembership.self
+    ])
+    let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
+    if let container = try? ModelContainer(for: schema, configurations: [configuration]) {
+        let samplePerson = Person(
+            firstName: "Jane",
+            lastName: "Smith",
+            currentTitle: "Product Manager",
+            onboardDate: Date().addingTimeInterval(-86400 * 400),
+            onboardTitle: "Product Manager"
+        )
+        let sampleActivity = Activity(
+            startDate: Date().addingTimeInterval(-86400 * 5),
+            endDate: nil,
+            notes: "Met with stakeholder about Q4 roadmap",
+            person: samplePerson
+        )
+        let _ = samplePerson.activities.append(sampleActivity)
+        let persistence = SwiftDataPersistenceService(container: container)
+        PersonProfileView(person: samplePerson)
+            .environment(PersonService(persistenceService: persistence))
+            .environment(TeamService(container: container))
+            .environment(SettingsService(persistenceService: persistence))
+    } else {
+        Text("Preview unavailable")
+    }
 }

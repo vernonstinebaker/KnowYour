@@ -1,11 +1,10 @@
 import Foundation
-import Testing
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @Suite("Service Failure Tests")
 struct ServiceFailureTests {
-
     // MARK: - Helper Methods
 
     @MainActor
@@ -15,14 +14,18 @@ struct ServiceFailureTests {
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
         return (personService, teamService, settingsService, exportService)
     }
 
     // MARK: - PersonService Graceful Degradation
 
     @Test("PersonService handles persistence service failures gracefully") @MainActor
-    func testPersonServicePersistenceFailure() async throws {
+    func personServicePersistenceFailure() async throws {
         let (personService, _, _, _) = try await makeServices()
 
         // Test with valid person data
@@ -44,7 +47,7 @@ struct ServiceFailureTests {
     }
 
     @Test("PersonService handles concurrent modifications") @MainActor
-    func testPersonServiceConcurrentModifications() async throws {
+    func personServiceConcurrentModifications() async throws {
         let (personService, _, _, _) = try await makeServices()
 
         let person = Person(
@@ -71,12 +74,12 @@ struct ServiceFailureTests {
     }
 
     @Test("PersonService handles invalid person data gracefully") @MainActor
-    func testPersonServiceInvalidData() async throws {
+    func personServiceInvalidData() async throws {
         let (personService, _, _, _) = try await makeServices()
 
         // Test with minimal valid person (required fields only)
         let minimalPerson = Person(
-            firstName: "",  // Edge case: empty first name
+            firstName: "", // Edge case: empty first name
             lastName: "User",
             currentTitle: "Developer",
             onboardDate: Date(),
@@ -91,7 +94,7 @@ struct ServiceFailureTests {
     // MARK: - TeamService Graceful Degradation
 
     @Test("TeamService handles invalid team operations") @MainActor
-    func testTeamServiceInvalidOperations() async throws {
+    func teamServiceInvalidOperations() async throws {
         let (_, teamService, _, _) = try await makeServices()
 
         // Test adding team with invalid member IDs
@@ -101,7 +104,7 @@ struct ServiceFailureTests {
         )
 
         // Should add team even with invalid member IDs
-        teamService.addTeam(invalidTeam)
+        _ = teamService.addTeam(invalidTeam)
         #expect(teamService.teams.contains { $0.id == invalidTeam.id })
 
         // Test removing non-existent team
@@ -111,15 +114,15 @@ struct ServiceFailureTests {
     }
 
     @Test("TeamService handles concurrent team operations") @MainActor
-    func testTeamServiceConcurrentOperations() async throws {
+    func teamServiceConcurrentOperations() async throws {
         let (_, teamService, _, _) = try await makeServices()
 
         let team1 = Team(name: "Team A", color: .red)
         let team2 = Team(name: "Team B", color: .blue)
 
         // Add teams concurrently (simulated)
-        teamService.addTeam(team1)
-        teamService.addTeam(team2)
+        _ = teamService.addTeam(team1)
+        _ = teamService.addTeam(team2)
 
         #expect(teamService.teams.count == 2)
 
@@ -137,7 +140,7 @@ struct ServiceFailureTests {
     }
 
     @Test("TeamService handles membership edge cases") @MainActor
-    func testTeamServiceMembershipEdgeCases() async throws {
+    func teamServiceMembershipEdgeCases() async throws {
         let (personService, teamService, _, _) = try await makeServices()
 
         // Create person
@@ -152,9 +155,9 @@ struct ServiceFailureTests {
 
         // Create team with person as member
         let team = Team(name: "Test Team", color: .green)
-teamService.addTeam(team)
+        _ = teamService.addTeam(team)
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
- 
+
         // Test getting team members
         let members = teamService.getTeamMembers(teamId: team.id)
         #expect(members.count == 1)
@@ -170,7 +173,7 @@ teamService.addTeam(team)
     // MARK: - SettingsService Graceful Degradation
 
     @Test("SettingsService handles corrupted settings") @MainActor
-    func testSettingsServiceCorruptedSettings() async throws {
+    func settingsServiceCorruptedSettings() async throws {
         let (_, _, settingsService, _) = try await makeServices()
 
         // Test loading settings (should provide defaults if none exist)
@@ -193,11 +196,11 @@ teamService.addTeam(team)
     }
 
     @Test("SettingsService handles persistence failures") @MainActor
-    func testSettingsServicePersistenceFailures() async throws {
+    func settingsServicePersistenceFailures() async throws {
         let (_, _, settingsService, _) = try await makeServices()
 
         // Test multiple rapid updates
-        for i in 0..<10 {
+        for i in 0 ..< 10 {
             var biographical = BiographicalDisplaySettings()
             biographical.showBirthday = (i % 2 == 0)
             biographical.showAge = !biographical.showBirthday
@@ -215,8 +218,8 @@ teamService.addTeam(team)
     // MARK: - DataExportService Graceful Degradation
 
     @Test("DataExportService handles service unavailability") @MainActor
-    func testDataExportServiceUnavailability() async throws {
-        let (personService, teamService, settingsService, exportService) = try await makeServices()
+    func dataExportServiceUnavailability() async throws {
+        let (_, _, _, exportService) = try await makeServices()
 
         // Test export when services have no data
         let emptyExport = try await exportService.buildExport(options: .init(scope: .all))
@@ -235,12 +238,12 @@ teamService.addTeam(team)
     }
 
     @Test("DataExportService handles large dataset gracefully") @MainActor
-    func testDataExportServiceLargeDataset() async throws {
-        let (personService, teamService, settingsService, exportService) = try await makeServices()
+    func dataExportServiceLargeDataset() async throws {
+        let (personService, teamService, _, exportService) = try await makeServices()
 
         // Create a moderate dataset (not too large to slow down tests)
         var people: [Person] = []
-        for i in 0..<50 {
+        for i in 0 ..< 50 {
             let person = Person(
                 firstName: "Person\(i)",
                 lastName: "Last\(i)",
@@ -253,10 +256,10 @@ teamService.addTeam(team)
         }
 
         // Create teams with some members
-        for i in 0..<10 {
+        for i in 0 ..< 10 {
             let team = Team(name: "Team\(i)", color: .blue)
-            teamService.addTeam(team)
-            let memberIds = Array(people.prefix(5)).map { $0.id }
+            _ = teamService.addTeam(team)
+            let memberIds = Array(people.prefix(5)).map(\.id)
             for memberId in memberIds {
                 try teamService.addPersonToTeam(personId: memberId, teamId: team.id)
             }
@@ -283,7 +286,7 @@ teamService.addTeam(team)
     // MARK: - NotificationService Graceful Degradation
 
     @Test("NotificationService handles authorization failures") @MainActor
-    func testNotificationServiceAuthorizationFailures() async throws {
+    func notificationServiceAuthorizationFailures() async throws {
         let notificationService = NotificationService()
 
         // Test requesting authorization (may fail in test environment)
@@ -298,7 +301,7 @@ teamService.addTeam(team)
     }
 
     @Test("NotificationService handles invalid notification data") @MainActor
-    func testNotificationServiceInvalidData() async throws {
+    func notificationServiceInvalidData() async throws {
         let notificationService = NotificationService()
 
         // Test scheduling notification with minimal data
@@ -328,11 +331,16 @@ teamService.addTeam(team)
     // MARK: - ReminderService Graceful Degradation
 
     @Test("ReminderService handles initialization gracefully") @MainActor
-    func testReminderServiceInitialization() async throws {
-        let (personService, teamService, settingsService, _) = try await makeServices()
+    func reminderServiceInitialization() async throws {
+        let (personService, _, settingsService, _) = try await makeServices()
         let notificationService = NotificationService()
         let quietHoursEngine = QuietHoursEngine()
-        let reminderService = ReminderService(notificationService: notificationService, personService: personService, settingsService: settingsService, quietHoursEngine: quietHoursEngine)
+        let reminderService = ReminderService(
+            notificationService: notificationService,
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: quietHoursEngine
+        )
 
         // Test that service initializes without error
         await reminderService.refreshReminders()
@@ -342,14 +350,19 @@ teamService.addTeam(team)
     }
 
     @Test("ReminderService handles multiple refresh calls") @MainActor
-    func testReminderServiceMultipleRefresh() async throws {
-        let (personService, teamService, settingsService, _) = try await makeServices()
+    func reminderServiceMultipleRefresh() async throws {
+        let (personService, _, settingsService, _) = try await makeServices()
         let notificationService = NotificationService()
         let quietHoursEngine = QuietHoursEngine()
-        let reminderService = ReminderService(notificationService: notificationService, personService: personService, settingsService: settingsService, quietHoursEngine: quietHoursEngine)
+        let reminderService = ReminderService(
+            notificationService: notificationService,
+            personService: personService,
+            settingsService: settingsService,
+            quietHoursEngine: quietHoursEngine
+        )
 
         // Test multiple refresh calls in succession
-        for _ in 0..<5 {
+        for _ in 0 ..< 5 {
             await reminderService.refreshReminders()
         }
 
@@ -360,8 +373,8 @@ teamService.addTeam(team)
     // MARK: - Integration Failure Scenarios
 
     @Test("Services handle cascading failures gracefully") @MainActor
-    func testServicesCascadingFailures() async throws {
-        let (personService, teamService, settingsService, exportService) = try await makeServices()
+    func servicesCascadingFailures() async throws {
+        let (personService, teamService, _, exportService) = try await makeServices()
 
         // Create interconnected data
         let person = Person(
@@ -374,7 +387,7 @@ teamService.addTeam(team)
         try await personService.savePerson(person)
 
         let team = Team(name: "Connected Team", color: .purple)
-        teamService.addTeam(team)
+        _ = teamService.addTeam(team)
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
         // Test export with interconnected data
@@ -392,12 +405,12 @@ teamService.addTeam(team)
     }
 
     @Test("Services handle memory pressure gracefully") @MainActor
-    func testServicesMemoryPressure() async throws {
-        let (personService, teamService, settingsService, exportService) = try await makeServices()
+    func servicesMemoryPressure() async throws {
+        let (personService, teamService, _, exportService) = try await makeServices()
 
         // Create substantial dataset
         var people: [Person] = []
-        for i in 0..<100 {
+        for i in 0 ..< 100 {
             let person = Person(
                 firstName: "MemTest\(i)",
                 lastName: "Person\(i)",
@@ -410,10 +423,10 @@ teamService.addTeam(team)
         }
 
         // Create many teams
-        for i in 0..<20 {
+        for i in 0 ..< 20 {
             let team = Team(name: "MemTeam\(i)", color: .blue)
-            teamService.addTeam(team)
-            let memberIds = Array(people.prefix(10)).map { $0.id }
+            _ = teamService.addTeam(team)
+            let memberIds = Array(people.prefix(10)).map(\.id)
             for memberId in memberIds {
                 try teamService.addPersonToTeam(personId: memberId, teamId: team.id)
             }

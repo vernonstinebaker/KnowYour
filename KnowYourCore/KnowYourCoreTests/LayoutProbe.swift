@@ -10,7 +10,7 @@ public struct LayoutProbe {
     public init(size: CGSize, origin: CGPoint) {
         self.size = size
         self.origin = origin
-        self.frame = CGRect(origin: origin, size: size)
+        frame = CGRect(origin: origin, size: size)
     }
 }
 

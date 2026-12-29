@@ -1,11 +1,10 @@
-import Testing
-import SwiftUI
-@testable import KnowYourTeam
 @testable import KnowYourCore
+@testable import KnowYourTeam
+import SwiftUI
+import Testing
 
 struct KnowYourTeamTests {
-
-    @Test func testPersonModelCreation() async throws {
+    @Test func personModelCreation() {
         let person = Person(
             firstName: "John",
             lastName: "Doe",
@@ -22,7 +21,7 @@ struct KnowYourTeamTests {
         #expect(person.profileImageData == nil)
     }
 
-    @Test func testPersonModelMutability() async throws {
+    @Test func personModelMutability() {
         let person = Person(
             firstName: "Jane",
             lastName: "Smith",
@@ -43,7 +42,7 @@ struct KnowYourTeamTests {
         #expect(person.fullName == "Janet Johnson")
     }
 
-    @Test @MainActor func testPersonViewCreation() async throws {
+    @Test @MainActor func personViewCreation() {
         let person = Person(
             firstName: "Alice",
             lastName: "Brown",
@@ -61,7 +60,7 @@ struct KnowYourTeamTests {
         // but we can verify the closure is stored
     }
 
-    @Test @MainActor func testTeamGridViewCreation() async throws {
+    @Test @MainActor func teamGridViewCreation() throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -78,7 +77,7 @@ struct KnowYourTeamTests {
         _ = teamGridView
     }
 
-    @Test @MainActor func testPersonProfileViewCreation() async throws {
+    @Test @MainActor func personProfileViewCreation() {
         let person = Person(
             firstName: "Bob",
             lastName: "Wilson",
@@ -93,7 +92,7 @@ struct KnowYourTeamTests {
         _ = profileView
     }
 
-    @Test @MainActor func testAddPersonViewCreation() async throws {
+    @Test @MainActor func addPersonViewCreation() {
         var savedPerson: Person?
 
         let addPersonView = AddPersonView { person in
@@ -107,14 +106,14 @@ struct KnowYourTeamTests {
         #expect(savedPerson == nil) // Should be nil initially
     }
 
-    @Test @MainActor func testSettingsViewCreation() async throws {
+    @Test @MainActor func settingsViewCreation() {
         let settingsView = SettingsView()
 
         // Test that the view can be created without crashing
         _ = settingsView
     }
 
-    @Test @MainActor func testPersonProfileEditModeInitialization() async throws {
+    @Test @MainActor func personProfileEditModeInitialization() {
         let person = Person(
             firstName: "Charlie",
             lastName: "Davis",
@@ -128,20 +127,20 @@ struct KnowYourTeamTests {
         _ = view
     }
 
-    @Test @MainActor func testContentViewCreation() async throws {
+    @Test @MainActor func contentViewCreation() {
         let contentView = ContentView()
 
         // Test that the main content view can be created without crashing
         _ = contentView
     }
 
-    @Test @MainActor func testTeamManagementViewCreation() async throws {
+    @Test @MainActor func teamManagementViewCreation() {
         // Ensure new unified TeamManagementView can be created
         let view = TeamManagementView()
         _ = view
     }
 
-    @Test @MainActor func testAddTeamViewCreation() async throws {
+    @Test @MainActor func addTeamViewCreation() {
         var savedTeam: Team?
         let addTeamView = AddTeamView { team in
             savedTeam = team
@@ -152,7 +151,7 @@ struct KnowYourTeamTests {
         #expect(savedTeam == nil) // Should be nil initially
     }
 
-    @Test @MainActor func testAddToTeamSheetCreation() async throws {
+    @Test @MainActor func addToTeamSheetCreation() {
         let teams: [Team] = []
         let teamMemberCounts: [UUID: Int] = [:]
         let sheet = AddToTeamSheet(
@@ -166,7 +165,7 @@ struct KnowYourTeamTests {
         _ = sheet
     }
 
-    @Test @MainActor func testTeamEditingStateManagement() async throws {
+    @Test @MainActor func teamEditingStateManagement() {
         let team1 = Team(name: "Team 1", color: .blue)
         let team2 = Team(name: "Team 2", color: .red)
 

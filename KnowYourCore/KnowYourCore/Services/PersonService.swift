@@ -1,5 +1,5 @@
 import Foundation
-import Combine
+import Observation
 
 /// Protocol defining the interface for person management
 public protocol PersonManaging {
@@ -15,12 +15,13 @@ public protocol PersonManaging {
 
 /// Service for managing person data
 @MainActor
-public class PersonService: PersonManaging, ObservableObject {
-    @Published public private(set) var people: [Person] = []
-    @Published public private(set) var isLoading = false
-    @Published public private(set) var error: Error?
+@Observable
+public class PersonService: PersonManaging {
+    public private(set) var people: [Person] = []
+    public private(set) var isLoading = false
+    public private(set) var error: Error?
 
-    private let persistenceService: PersistenceManaging
+    @ObservationIgnored private let persistenceService: PersistenceManaging
 
     public init(persistenceService: PersistenceManaging) {
         self.persistenceService = persistenceService
@@ -42,7 +43,7 @@ public class PersonService: PersonManaging, ObservableObject {
     }
 
     public func getPerson(withId id: UUID) async throws -> Person? {
-        return try await persistenceService.fetchPerson(withId: id)
+        try await persistenceService.fetchPerson(withId: id)
     }
 
     public func savePerson(_ person: Person) async throws {
@@ -107,9 +108,9 @@ public class PersonService: PersonManaging, ObservableObject {
         let lowercasedQuery = query.lowercased()
         return people.filter { person in
             person.firstName.lowercased().contains(lowercasedQuery) ||
-            person.lastName.lowercased().contains(lowercasedQuery) ||
-            person.currentTitle.lowercased().contains(lowercasedQuery) ||
-            (person.preferredName?.lowercased().contains(lowercasedQuery) ?? false)
+                person.lastName.lowercased().contains(lowercasedQuery) ||
+                person.currentTitle.lowercased().contains(lowercasedQuery) ||
+                (person.preferredName?.lowercased().contains(lowercasedQuery) ?? false)
         }
     }
 
@@ -178,7 +179,7 @@ public class PersonService: PersonManaging, ObservableObject {
         // Apply relationship drafts (add/update/delete)
         let relDrafts = trimmed.relationshipDrafts
         // Delete removed
-        let draftRelIds = Set(relDrafts.filter { !$0.isDeleted }.map { $0.id })
+        let draftRelIds = Set(relDrafts.filter { !$0.isDeleted }.map(\.id))
         person.relationships.removeAll { existing in !draftRelIds.contains(existing.id) }
         // Update or add
         for draft in relDrafts where !draft.isDeleted {
@@ -189,29 +190,39 @@ public class PersonService: PersonManaging, ObservableObject {
                 existing.birthday = draft.birthday
                 existing.anniversary = draft.anniversary
             } else {
-                let rel = Relationship(id: draft.id, type: draft.type, name: draft.name,
-                        customLabel: draft.customLabel.isEmpty ? nil : draft.customLabel, birthday: draft.birthday,
-                        anniversary: draft.anniversary, person: person)
+                let rel = Relationship(
+                    id: draft.id,
+                    type: draft.type,
+                    name: draft.name,
+                    customLabel: draft.customLabel.isEmpty ? nil : draft.customLabel,
+                    birthday: draft.birthday,
+                    anniversary: draft.anniversary,
+                    person: person
+                )
                 person.relationships.append(rel)
             }
         }
         // Apply interest drafts
         let interestDrafts = trimmed.interestDrafts
-        let draftInterestIds = Set(interestDrafts.filter { !$0.isDeleted }.map { $0.id })
+        let draftInterestIds = Set(interestDrafts.filter { !$0.isDeleted }.map(\.id))
         person.interests.removeAll { existing in !draftInterestIds.contains(existing.id) }
         for draft in interestDrafts where !draft.isDeleted {
             if let existing = person.interests.first(where: { $0.id == draft.id }) {
                 existing.updateName(draft.name)
                 existing.updateDetail(draft.detail.isEmpty ? nil : draft.detail)
             } else {
-                let interest = Interest(id: draft.id, name: draft.name,
-                    detail: draft.detail.isEmpty ? nil : draft.detail, person: person)
+                let interest = Interest(
+                    id: draft.id,
+                    name: draft.name,
+                    detail: draft.detail.isEmpty ? nil : draft.detail,
+                    person: person
+                )
                 person.interests.append(interest)
             }
         }
         // Apply employment drafts (companies + roles)
         let companyDrafts = trimmed.employmentDrafts
-        let draftCompanyIds = Set(companyDrafts.filter { !$0.isDeleted }.map { $0.id })
+        let draftCompanyIds = Set(companyDrafts.filter { !$0.isDeleted }.map(\.id))
         person.employmentHistory.removeAll { company in !draftCompanyIds.contains(company.id) }
         for companyDraft in companyDrafts where !companyDraft.isDeleted {
             let company: EmploymentCompany
@@ -222,12 +233,20 @@ public class PersonService: PersonManaging, ObservableObject {
                 company.endDate = companyDraft.endDate
                 company.isCurrent = companyDraft.isCurrent
             } else {
-                company = EmploymentCompany(id: companyDraft.id, companyName: companyDraft.companyName, startDate: companyDraft.startDate, endDate: companyDraft.endDate, isCurrent: companyDraft.isCurrent, roles: [], person: person)
+                company = EmploymentCompany(
+                    id: companyDraft.id,
+                    companyName: companyDraft.companyName,
+                    startDate: companyDraft.startDate,
+                    endDate: companyDraft.endDate,
+                    isCurrent: companyDraft.isCurrent,
+                    roles: [],
+                    person: person
+                )
                 person.employmentHistory.append(company)
             }
             // Roles
             let roleDrafts = companyDraft.roles
-            let draftRoleIds = Set(roleDrafts.filter { !$0.isDeleted }.map { $0.id })
+            let draftRoleIds = Set(roleDrafts.filter { !$0.isDeleted }.map(\.id))
             company.roles.removeAll { role in !draftRoleIds.contains(role.id) }
             for roleDraft in roleDrafts where !roleDraft.isDeleted {
                 if let existingRole = company.roles.first(where: { $0.id == roleDraft.id }) {
@@ -235,14 +254,20 @@ public class PersonService: PersonManaging, ObservableObject {
                     existingRole.startDate = roleDraft.startDate
                     existingRole.endDate = roleDraft.endDate
                 } else {
-                    let newRole = EmploymentRole(id: roleDraft.id, title: roleDraft.title, startDate: roleDraft.startDate, endDate: roleDraft.endDate, company: company)
+                    let newRole = EmploymentRole(
+                        id: roleDraft.id,
+                        title: roleDraft.title,
+                        startDate: roleDraft.startDate,
+                        endDate: roleDraft.endDate,
+                        company: company
+                    )
                     company.roles.append(newRole)
                 }
             }
         }
         // Apply activity drafts (add/update/delete)
         let activityDrafts = trimmed.activityDrafts
-        let draftActivityIds = Set(activityDrafts.filter { !$0.isDeleted }.map { $0.id })
+        let draftActivityIds = Set(activityDrafts.filter { !$0.isDeleted }.map(\.id))
         person.activities.removeAll { existing in !draftActivityIds.contains(existing.id) }
         for draft in activityDrafts where !draft.isDeleted {
             if let existing = person.activities.first(where: { $0.id == draft.id }) {
@@ -250,7 +275,13 @@ public class PersonService: PersonManaging, ObservableObject {
                 existing.endDate = draft.endDate
                 existing.notes = draft.notes.isEmpty ? nil : draft.notes
             } else {
-                let activity = Activity(id: draft.id, startDate: draft.startDate, endDate: draft.endDate, notes: draft.notes.isEmpty ? nil : draft.notes, person: person)
+                let activity = Activity(
+                    id: draft.id,
+                    startDate: draft.startDate,
+                    endDate: draft.endDate,
+                    notes: draft.notes.isEmpty ? nil : draft.notes,
+                    person: person
+                )
                 person.activities.append(activity)
             }
         }
@@ -259,6 +290,7 @@ public class PersonService: PersonManaging, ObservableObject {
 }
 
 // MARK: - Errors
+
 public enum PersonServiceError: LocalizedError {
     case personNotFound
     case invalidData
@@ -266,9 +298,9 @@ public enum PersonServiceError: LocalizedError {
     public var errorDescription: String? {
         switch self {
         case .personNotFound:
-            return "Person not found"
+            "Person not found"
         case .invalidData:
-            return "Invalid person data"
+            "Invalid person data"
         }
     }
 }

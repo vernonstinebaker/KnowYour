@@ -1,19 +1,20 @@
-import Combine
-import SwiftUI
 import KnowYourCore
+import Observation
+import SwiftUI
 import UniformTypeIdentifiers
 
 @MainActor
-class ImportCoordinator: ObservableObject {
-    @Published var showingImportPicker = false
-    @Published var loadedImportData: TeamDataExport?
-    @Published var importErrorMessage: String?
+@Observable
+final class ImportCoordinator {
+    var showingImportPicker = false
+    var loadedImportData: TeamDataExport?
+    var importErrorMessage: String?
 
-    private let personService: PersonService
-    private let teamService: TeamService
-    private let settingsService: SettingsService
+    @ObservationIgnored private let personService: PersonService
+    @ObservationIgnored private let teamService: TeamService
+    @ObservationIgnored private let settingsService: SettingsService
 
-    private var isFileAccessing: URL?
+    @ObservationIgnored private var isFileAccessing: URL?
 
     init(personService: PersonService, teamService: TeamService, settingsService: SettingsService) {
         self.personService = personService
@@ -27,14 +28,13 @@ class ImportCoordinator: ObservableObject {
 
     func handleImportSelection(_ result: Result<URL, Error>) {
         switch result {
-        case .success(let url):
+        case let .success(url):
             loadImportData(from: url)
-        case .failure(let error):
+        case let .failure(error):
             if let cocoaError = error as? CocoaError, cocoaError.code == .userCancelled {
-                // no-op on cancel
-            } else {
-                importErrorMessage = "File selection failed: \(error.localizedDescription)"
+                return
             }
+            importErrorMessage = "File selection failed: \(error.localizedDescription)"
         }
     }
 
@@ -45,10 +45,14 @@ class ImportCoordinator: ObservableObject {
                     importErrorMessage = "Failed to access selected file"
                     return
                 }
-                self.isFileAccessing = url
+                isFileAccessing = url
 
                 let jsonData = try Data(contentsOf: url)
-                let service = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+                let service = DataExportService(
+                    personService: personService,
+                    teamService: teamService,
+                    settingsService: settingsService
+                )
                 let export = try await service.importFromJSON(jsonData)
 
                 loadedImportData = export

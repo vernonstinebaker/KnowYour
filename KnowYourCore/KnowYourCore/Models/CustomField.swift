@@ -10,63 +10,63 @@ public enum CustomFieldValue: Codable, Hashable, Sendable {
 
     public var displayValue: String {
         switch self {
-        case .text(let value):
-            return value
-        case .number(let value):
-            return String(value)
-        case .date(let value):
-            return DateFormatter.medium.string(from: value)
-        case .boolean(let value):
-            return value ? "Yes" : "No"
-        case .url(let value):
-            return value.absoluteString
+        case let .text(value):
+            value
+        case let .number(value):
+            String(value)
+        case let .date(value):
+            DateFormatter.medium.string(from: value)
+        case let .boolean(value):
+            value ? "Yes" : "No"
+        case let .url(value):
+            value.absoluteString
         }
     }
 
     public var stringValue: String? {
         switch self {
-        case .text(let value):
-            return value
-        case .url(let value):
-            return value.absoluteString
+        case let .text(value):
+            value
+        case let .url(value):
+            value.absoluteString
         default:
-            return nil
+            nil
         }
     }
 
     public var numberValue: Double? {
         switch self {
-        case .number(let value):
-            return value
+        case let .number(value):
+            value
         default:
-            return nil
+            nil
         }
     }
 
     public var dateValue: Date? {
         switch self {
-        case .date(let value):
-            return value
+        case let .date(value):
+            value
         default:
-            return nil
+            nil
         }
     }
 
     public var boolValue: Bool? {
         switch self {
-        case .boolean(let value):
-            return value
+        case let .boolean(value):
+            value
         default:
-            return nil
+            nil
         }
     }
 
     public var urlValue: URL? {
         switch self {
-        case .url(let value):
-            return value
+        case let .url(value):
+            value
         default:
-            return nil
+            nil
         }
     }
 }
@@ -102,13 +102,13 @@ public struct CustomFieldDefinition: Identifiable, Codable, Hashable, Sendable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
-        self.name = try container.decode(String.self, forKey: .name)
-        self.type = try container.decode(CustomFieldType.self, forKey: .type)
-        self.isRequired = try container.decodeIfPresent(Bool.self, forKey: .isRequired) ?? false
-        self.displayOrder = try container.decodeIfPresent(Int.self, forKey: .displayOrder) ?? 0
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        name = try container.decode(String.self, forKey: .name)
+        type = try container.decode(CustomFieldType.self, forKey: .type)
+        isRequired = try container.decodeIfPresent(Bool.self, forKey: .isRequired) ?? false
+        displayOrder = try container.decodeIfPresent(Int.self, forKey: .displayOrder) ?? 0
         // Default visibility to true if missing to maintain backward compatibility
-        self.isVisibleInBiography = try container.decodeIfPresent(Bool.self, forKey: .isVisibleInBiography) ?? true
+        isVisibleInBiography = try container.decodeIfPresent(Bool.self, forKey: .isVisibleInBiography) ?? true
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -137,7 +137,7 @@ public enum CustomFieldType: String, CaseIterable, Sendable { // Custom Codable 
 
     /// Human-readable display name for the field type
     public var displayName: String {
-        return rawValue
+        rawValue
     }
 
     /// Creates a sensible default value for this field type
@@ -145,19 +145,19 @@ public enum CustomFieldType: String, CaseIterable, Sendable { // Custom Codable 
     public func defaultValue() -> CustomFieldValue {
         switch self {
         case .text:
-            return .text("")
+            .text("")
         case .number:
-            return .number(0)
+            .number(0)
         case .date:
-            return .date(Date())
+            .date(Date())
         case .boolean:
-            return .boolean(false)
+            .boolean(false)
         case .url:
-            return .url(URL(string: "https://")!)
+            .url(URL(string: "https://")!)
         }
     }
 
-    // Tolerant mapping from loose serialized forms
+    /// Tolerant mapping from loose serialized forms
     public static func fromAnyString(_ raw: String) -> CustomFieldType? {
         let normalized = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         switch normalized {
@@ -178,17 +178,21 @@ extension CustomFieldType: Codable {
         if let value = CustomFieldType.fromAnyString(raw) {
             self = value
         } else {
-            throw DecodingError.dataCorruptedError(in: container, debugDescription: "Cannot initialize CustomFieldType from invalid String value \(raw)")
+            throw DecodingError.dataCorruptedError(
+                in: container,
+                debugDescription: "Cannot initialize CustomFieldType from invalid String value \(raw)"
+            )
         }
     }
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.singleValueContainer()
-        try container.encode(self.rawValue)
+        try container.encode(rawValue)
     }
 }
 
 // MARK: - DateFormatter Extension
+
 private extension DateFormatter {
     static let medium: DateFormatter = {
         let formatter = DateFormatter()

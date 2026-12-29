@@ -1,14 +1,14 @@
-import XCTest
+import Foundation
 @testable import KnowYourCore
 import SwiftData
+import Testing
 
-class TeamServiceMembershipTests: XCTestCase {
+@MainActor
+struct TeamServiceMembershipTests {
+    private let container: ModelContainer
+    private let teamService: TeamService
 
-    var container: ModelContainer!
-    var teamService: TeamService!
-
-    @MainActor
-    override func setUpWithError() throws {
+    init() throws {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
         container = try ModelContainer(
             for: Team.self,
@@ -19,9 +19,7 @@ class TeamServiceMembershipTests: XCTestCase {
         teamService = TeamService(container: container)
     }
 
-    @MainActor
-    func testRemovePersonFromTeam_ClosesMembership() throws {
-        // 1. Create a person and a team
+    @Test func removePersonFromTeamClosesMembership() throws {
         let person = Person(
             firstName: "Test",
             lastName: "User",
@@ -34,22 +32,18 @@ class TeamServiceMembershipTests: XCTestCase {
         container.mainContext.insert(person)
         container.mainContext.insert(team)
 
-        // 2. Add the person to the team
         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
 
-        // 3. Verify that an active membership exists
         var history = teamService.getTeamMembershipHistory(for: person.id)
-        XCTAssertEqual(history.count, 1)
-        XCTAssertTrue(history[0].isActive)
-        XCTAssertNil(history[0].endDate)
+        #expect(history.count == 1)
+        #expect(history[0].isActive)
+        #expect(history[0].endDate == nil)
 
-        // 4. Remove the person from the team
         try teamService.removePersonFromTeam(personId: person.id, teamId: team.id)
 
-        // 5. Verify that the membership is now inactive
         history = teamService.getTeamMembershipHistory(for: person.id)
-        XCTAssertEqual(history.count, 1)
-        XCTAssertFalse(history[0].isActive)
-        XCTAssertNotNil(history[0].endDate)
+        #expect(history.count == 1)
+        #expect(!history[0].isActive)
+        #expect(history[0].endDate != nil)
     }
 }

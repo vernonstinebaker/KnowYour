@@ -1,12 +1,10 @@
+import KnowYourCore
 import SwiftUI
 #if os(iOS)
-import PhotosUI
+    import PhotosUI
 #else
-import AppKit
+    import AppKit
 #endif
-import KnowYourCore
-
-
 
 /// View for adding a new team member
 struct AddPersonView: View {
@@ -22,36 +20,38 @@ struct AddPersonView: View {
     @State private var isSelectingImage = false
 
     // Platform-specific UI state
-#if os(iOS)
-    @State private var selectedPhotoItem: PhotosPickerItem?
+    #if os(iOS)
+        @State private var selectedPhotoItem: PhotosPickerItem?
 
-#endif
+    #endif
 
     var isFormValid: Bool {
         !firstName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
-        !currentTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            !lastName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty &&
+            !currentTitle.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     @ViewBuilder
     private var profileImagePreview: some View {
-        if let imageData = profileImageData,
-            let platformImage = ImageProcessing.imageFromData(imageData) {
-#if os(iOS)
-            Image(uiImage: platformImage)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 80, height: 80)
-                .clipShape(Circle())
-                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-#else
-            Image(nsImage: platformImage)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: 80, height: 80)
-                .clipShape(Circle())
-                .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
-#endif
+        if
+            let imageData = profileImageData,
+            let platformImage = ImageProcessing.imageFromData(imageData)
+        {
+            #if os(iOS)
+                Image(uiImage: platformImage)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 80, height: 80)
+                    .clipShape(Circle())
+                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+            #else
+                Image(nsImage: platformImage)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: 80, height: 80)
+                    .clipShape(Circle())
+                    .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
+            #endif
         } else {
             ZStack {
                 Circle()
@@ -60,7 +60,11 @@ struct AddPersonView: View {
                     .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
 
                 Image(systemName: "person.fill")
-                    .font(DesignTokens.Typography.scaledSystem(size: 30, weight: .regular, dynamicTypeSize: dynamicTypeSize))
+                    .font(DesignTokens.Typography.scaledSystem(
+                        size: 30,
+                        weight: .regular,
+                        dynamicTypeSize: dynamicTypeSize
+                    ))
                     .foregroundColor(.secondary)
             }
         }
@@ -76,37 +80,37 @@ struct AddPersonView: View {
 
                         // Photo selection buttons
                         VStack(alignment: .leading, spacing: 8) {
-#if os(iOS)
-                            if imageSelector.supportsCameraCapture {
-                                Button("Take Photo") {
+                            #if os(iOS)
+                                if imageSelector.supportsCameraCapture {
+                                    Button("Take Photo") {
+                                        Task {
+                                            await capturePhoto()
+                                        }
+                                    }
+                                    .buttonStyle(.bordered)
+                                }
+
+                                PhotosPicker(
+                                    selection: $selectedPhotoItem,
+                                    matching: .images,
+                                    photoLibrary: .shared()
+                                ) {
+                                    Text("Choose from Library")
+                                }
+                                .buttonStyle(.bordered)
+                                .onChange(of: selectedPhotoItem) { _, newItem in
                                     Task {
-                                        await capturePhoto()
+                                        await handlePhotoSelection(newItem)
+                                    }
+                                }
+                            #else
+                                Button("Choose Image...") {
+                                    Task {
+                                        await selectPhoto()
                                     }
                                 }
                                 .buttonStyle(.bordered)
-                            }
-
-                            PhotosPicker(
-                                selection: $selectedPhotoItem,
-                                matching: .images,
-                                photoLibrary: .shared()
-                            ) {
-                                Text("Choose from Library")
-                            }
-                            .buttonStyle(.bordered)
-                            .onChange(of: selectedPhotoItem) { _, newItem in
-                                Task {
-                                    await handlePhotoSelection(newItem)
-                                }
-                            }
-#else
-                            Button("Choose Image...") {
-                                Task {
-                                    await selectPhoto()
-                                }
-                            }
-                            .buttonStyle(.bordered)
-#endif
+                            #endif
 
                             if profileImageData != nil {
                                 Button("Remove Photo") {
@@ -117,9 +121,9 @@ struct AddPersonView: View {
                             }
                         }
                     }
-                     .padding(.vertical, 8)
-                     .disabled(isSelectingImage)
-                 }
+                    .padding(.vertical, 8)
+                    .disabled(isSelectingImage)
+                }
 
                 Section("Basic Information") {
                     TextField("First Name", text: $firstName)
@@ -130,44 +134,44 @@ struct AddPersonView: View {
 
                     TextField("Job Title", text: $currentTitle)
                         .textContentType(.jobTitle)
-                 }
-              }
-               .padding(DesignTokens.Spacing.xxl)
-                .background(.ultraThinMaterial)
+                }
+            }
+            .padding(DesignTokens.Spacing.xxl)
+            .background(.ultraThinMaterial)
             .navigationTitle("Add Team Member")
-#if os(iOS)
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .navigationBarLeading) {
-                    Button("Cancel") {
-                        dismiss()
+            #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                .toolbar {
+                    ToolbarItem(placement: .navigationBarLeading) {
+                        Button("Cancel") {
+                            dismiss()
+                        }
                     }
-                }
 
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Save") {
-                        savePerson()
-                    }
-                    .disabled(!isFormValid)
-                }
-            }
-#else
-            .toolbar {
-                ToolbarItem {
-                    Button("Cancel") {
-                        dismiss()
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("Save") {
+                            savePerson()
+                        }
+                        .disabled(!isFormValid)
                     }
                 }
+            #else
+                .toolbar {
+                    ToolbarItem {
+                        Button("Cancel") {
+                            dismiss()
+                        }
+                    }
 
-                ToolbarItem {
-                    Button("Save") {
-                        savePerson()
+                    ToolbarItem {
+                        Button("Save") {
+                            savePerson()
+                        }
+                        .disabled(!isFormValid)
                     }
-                    .disabled(!isFormValid)
                 }
-            }
-#endif
-#if os(iOS)
+            #endif
+            #if os(iOS)
             // Use the sheet driven by the shared image selector service
             .sheet(isPresented: Binding(
                 get: { (imageSelector as? IOSProfileImageSelector)?.showingCamera ?? false },
@@ -178,10 +182,10 @@ struct AddPersonView: View {
                         .ignoresSafeArea()
                 }
             }
-#endif
+            #endif
         }
         .overlay(alignment: .bottom) {
-            if let saveError = saveError {
+            if let saveError {
                 Text(saveError)
                     .font(.footnote)
                     .foregroundColor(.red)
@@ -196,7 +200,7 @@ struct AddPersonView: View {
         #endif
     }
 
-    @EnvironmentObject private var personService: PersonService
+    @Environment(PersonService.self) private var personService
     @State private var isSaving = false
     @State private var saveError: String?
 
@@ -250,36 +254,36 @@ struct AddPersonView: View {
         }
     }
 
-#if os(iOS)
-    private func handlePhotoSelection(_ item: PhotosPickerItem?) async {
-        guard let item = item else { return }
+    #if os(iOS)
+        private func handlePhotoSelection(_ item: PhotosPickerItem?) async {
+            guard let item else { return }
 
-        isSelectingImage = true
-        defer { isSelectingImage = false }
+            isSelectingImage = true
+            defer { isSelectingImage = false }
 
-        do {
-            guard let data = try await item.loadTransferable(type: Data.self) else {
-                saveError = "Failed to load image data"
-                return
+            do {
+                guard let data = try await item.loadTransferable(type: Data.self) else {
+                    saveError = "Failed to load image data"
+                    return
+                }
+
+                // Validate it's actually image data
+                guard ImageProcessing.imageFromData(data) != nil else {
+                    saveError = "Invalid image data"
+                    return
+                }
+
+                profileImageData = data
+            } catch {
+                saveError = error.localizedDescription
             }
-
-            // Validate it's actually image data
-            guard ImageProcessing.imageFromData(data) != nil else {
-                saveError = "Invalid image data"
-                return
-            }
-
-            profileImageData = data
-        } catch {
-            saveError = error.localizedDescription
         }
-    }
 
-
-#endif
+    #endif
 }
 
 // MARK: - Preview
+
 #Preview {
     AddPersonView { _ in
         // Person added successfully

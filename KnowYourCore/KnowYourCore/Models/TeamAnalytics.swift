@@ -11,11 +11,11 @@ public struct TeamAnalytics {
     }
 
     public var currentMemberCount: Int {
-        membershipHistory.filter { $0.membership.isActive }.count
+        membershipHistory.filter(\.membership.isActive).count
     }
 
     public var totalUniqueMembers: Int {
-        Set(membershipHistory.map { $0.membership.personId }).count
+        Set(membershipHistory.map(\.membership.personId)).count
     }
 
     public var averageTenureDescription: String {

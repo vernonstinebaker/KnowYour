@@ -16,6 +16,7 @@ public struct PersonEditSession: Hashable, Sendable {
     public var profileImageData: Data?
 
     // MARK: - Draft Nested Types
+
     public struct RelationshipDraft: Hashable, Sendable {
         public var id: UUID
         public var type: RelationshipType
@@ -197,21 +198,21 @@ public struct PersonEditSession: Hashable, Sendable {
     public var activityDrafts: [ActivityDraft] = []
 
     public init(person: Person) {
-        self.id = person.id
-        self.firstName = person.firstName
-        self.middleName = person.middleName ?? ""
-        self.lastName = person.lastName
-        self.preferredName = person.preferredName ?? ""
-        self.currentTitle = person.currentTitle
-        self.onboardDate = person.onboardDate
-        self.onboardTitle = person.onboardTitle
-        self.birthday = person.birthday
-        self.email = person.email ?? ""
-        self.phone = person.phone ?? ""
-        self.profileImageData = person.profileImageData
+        id = person.id
+        firstName = person.firstName
+        middleName = person.middleName ?? ""
+        lastName = person.lastName
+        preferredName = person.preferredName ?? ""
+        currentTitle = person.currentTitle
+        onboardDate = person.onboardDate
+        onboardTitle = person.onboardTitle
+        birthday = person.birthday
+        email = person.email ?? ""
+        phone = person.phone ?? ""
+        profileImageData = person.profileImageData
 
         // Map existing model collections into draft arrays
-        self.relationshipDrafts = person.relationships.map { rel in
+        relationshipDrafts = person.relationships.map { rel in
             RelationshipDraft(
                 id: rel.id,
                 type: rel.type,
@@ -221,14 +222,14 @@ public struct PersonEditSession: Hashable, Sendable {
                 anniversary: rel.anniversary
             )
         }
-        self.interestDrafts = person.interests.map { interest in
+        interestDrafts = person.interests.map { interest in
             InterestDraft(
                 id: interest.id,
                 name: interest.name,
                 detail: interest.detail ?? ""
             )
         }
-        self.employmentDrafts = person.employmentHistory.map { company in
+        employmentDrafts = person.employmentHistory.map { company in
             EmploymentCompanyDraft(
                 id: company.id,
                 companyName: company.companyName,
@@ -245,7 +246,7 @@ public struct PersonEditSession: Hashable, Sendable {
                 }
             )
         }
-        self.activityDrafts = person.activities
+        activityDrafts = person.activities
             .sorted { $0.startDate < $1.startDate }
             .map { activity in
                 ActivityDraft(
@@ -356,16 +357,16 @@ public struct PersonEditSession: Hashable, Sendable {
             case .overview:
                 switch error {
                 case .emptyLastName, .interestEmptyName:
-                    return true
+                    true
                 default:
-                    return false
+                    false
                 }
             case .relationships:
                 switch error {
                 case .relationshipEmptyName:
-                    return true
+                    true
                 default:
-                    return false
+                    false
                 }
             case .employment:
                 switch error {
@@ -374,16 +375,16 @@ public struct PersonEditSession: Hashable, Sendable {
                      .employmentRoleEmptyTitle,
                      .employmentRoleDateInversion,
                      .multipleCurrentCompanies:
-                    return true
+                    true
                 default:
-                    return false
+                    false
                 }
             case .activity:
                 switch error {
                 case .activityDateInversion:
-                    return true
+                    true
                 default:
-                    return false
+                    false
                 }
             }
         }
@@ -410,32 +411,33 @@ public struct PersonEditSession: Hashable, Sendable {
     }
 
     /// Returns a user-friendly message for a validation error.
-    public static nonisolated func message(for error: ValidationError) -> String {
+    public nonisolated static func message(for error: ValidationError) -> String {
         switch error {
         case .emptyLastName:
-            return "Last name cannot be empty"
+            "Last name cannot be empty"
         case .interestEmptyName:
-            return "Interest name cannot be empty"
+            "Interest name cannot be empty"
         case .relationshipEmptyName:
-            return "Relationship name cannot be empty"
+            "Relationship name cannot be empty"
         case .employmentCompanyEmptyName:
-            return "Company name cannot be empty"
+            "Company name cannot be empty"
         case .employmentCompanyDateInversion:
-            return "Company end date must be after start"
+            "Company end date must be after start"
         case .employmentRoleEmptyTitle:
-            return "Role title cannot be empty"
+            "Role title cannot be empty"
         case .employmentRoleDateInversion:
-            return "Role end date must be after start"
+            "Role end date must be after start"
         case .multipleCurrentCompanies:
-            return "Only one current company allowed"
+            "Only one current company allowed"
         case .activityDateInversion:
-            return "Activity end date must be after start"
+            "Activity end date must be after start"
         }
     }
 
     /// Whether the draft differs from the original person (basic scalar comparison for now).
     public func isDirty(comparedTo person: Person) -> Bool {
-        if person.firstName != firstName ||
+        if
+            person.firstName != firstName ||
             (person.middleName ?? "") != middleName ||
             person.lastName != lastName ||
             (person.preferredName ?? "") != preferredName ||
@@ -445,7 +447,8 @@ public struct PersonEditSession: Hashable, Sendable {
             person.birthday != birthday ||
             (person.email ?? "") != email ||
             (person.phone ?? "") != phone ||
-            person.profileImageData != profileImageData {
+            person.profileImageData != profileImageData
+        {
             return true
         }
 
@@ -590,7 +593,7 @@ public struct PersonEditSession: Hashable, Sendable {
         ) -> String {
             let s: TimeInterval
             let e: TimeInterval
-            
+
             if normalizeDates {
                 s = cal.startOfDay(for: start).timeIntervalSince1970
                 e = end.map { cal.startOfDay(for: $0).timeIntervalSince1970 } ?? -1
@@ -598,7 +601,7 @@ public struct PersonEditSession: Hashable, Sendable {
                 s = start.timeIntervalSince1970
                 e = end?.timeIntervalSince1970 ?? -1
             }
-            
+
             return "a:\(id.uuidString)|mode:\(normalizeDates ? "date" : "full")|s:\(s)|e:\(e)|n:\(notes)"
         }
 

@@ -1,86 +1,88 @@
 #if os(macOS)
-import SwiftUI
-import AppKit
-import UniformTypeIdentifiers
-import KnowYourCore
+    import AppKit
+    import KnowYourCore
+    import SwiftUI
+    import UniformTypeIdentifiers
 
-/// macOS implementation of ProfileImageSelecting using NSOpenPanel
-@MainActor
-public final class MacOSProfileImageSelector: ProfileImageSelecting {
+    /// macOS implementation of ProfileImageSelecting using NSOpenPanel
+    @MainActor
+    public final class MacOSProfileImageSelector: ProfileImageSelecting {
+        public init() {}
 
-    public init() {}
+        public var supportsCameraCapture: Bool {
+            false // macOS doesn't typically have built-in cameras we can access via standard APIs
+        }
 
-    public var supportsCameraCapture: Bool {
-        false // macOS doesn't typically have built-in cameras we can access via standard APIs
-    }
+        public func selectImage() async throws -> Data? {
+            try await withCheckedThrowingContinuation { continuation in
+                let panel = NSOpenPanel()
 
-    public func selectImage() async throws -> Data? {
-        return try await withCheckedThrowingContinuation { continuation in
-            let panel = NSOpenPanel()
+                // Configure panel for image selection
+                panel.allowsMultipleSelection = false
+                panel.canChooseDirectories = false
+                panel.canCreateDirectories = false
+                panel.canChooseFiles = true
+                panel.allowedContentTypes = [
+                    .image,
+                    .jpeg,
+                    .png,
+                    .heic,
+                    .tiff,
+                    .gif,
+                    .bmp
+                ]
+                panel.title = "Select Profile Image"
+                panel.prompt = "Choose"
 
-            // Configure panel for image selection
-            panel.allowsMultipleSelection = false
-            panel.canChooseDirectories = false
-            panel.canCreateDirectories = false
-            panel.canChooseFiles = true
-            panel.allowedContentTypes = [
-                .image,
-                .jpeg,
-                .png,
-                .heic,
-                .tiff,
-                .gif,
-                .bmp
-            ]
-            panel.title = "Select Profile Image"
-            panel.prompt = "Choose"
-
-            // Present the panel
-            panel.begin { response in
-                switch response {
-                case .OK:
-                    guard let url = panel.url else {
-                        continuation.resume(returning: nil)
-                        return
-                    }
-
-                    do {
-                        let data = try Data(contentsOf: url)
-
-                        // Validate it's actually image data by trying to create NSImage
-                        guard NSImage(data: data) != nil else {
-                            continuation.resume(throwing: ProfileImageSelectionError.invalidImageData)
+                // Present the panel
+                panel.begin { response in
+                    switch response {
+                    case .OK:
+                        guard let url = panel.url else {
+                            continuation.resume(returning: nil)
                             return
                         }
 
-                        // Optionally resize large images to reasonable size
-                        if let image = NSImage(data: data),
-                           let resizedImage = ImageProcessing.resizeImage(image, maxSize: 1024),
-                           let optimizedData = ImageProcessing.imageToJPEGData(resizedImage, compressionQuality: 0.8) {
-                            continuation.resume(returning: optimizedData)
-                        } else {
-                            continuation.resume(returning: data)
+                        do {
+                            let data = try Data(contentsOf: url)
+
+                            // Validate it's actually image data by trying to create NSImage
+                            guard NSImage(data: data) != nil else {
+                                continuation.resume(throwing: ProfileImageSelectionError.invalidImageData)
+                                return
+                            }
+
+                            // Optionally resize large images to reasonable size
+                            if
+                                let image = NSImage(data: data),
+                                let resizedImage = ImageProcessing.resizeImage(image, maxSize: 1024),
+                                let optimizedData = ImageProcessing.imageToJPEGData(
+                                    resizedImage,
+                                    compressionQuality: 0.8
+                                )
+                            {
+                                continuation.resume(returning: optimizedData)
+                            } else {
+                                continuation.resume(returning: data)
+                            }
+
+                        } catch {
+                            continuation.resume(throwing: ProfileImageSelectionError.unknownError(underlying: error))
                         }
 
-                    } catch {
-                        continuation.resume(throwing: ProfileImageSelectionError.unknownError(underlying: error))
+                    case .cancel:
+                        continuation.resume(returning: nil)
+
+                    default:
+                        continuation.resume(returning: nil)
                     }
-
-                case .cancel:
-                    continuation.resume(returning: nil)
-
-                default:
-                    continuation.resume(returning: nil)
                 }
             }
         }
+
+        public func captureImage() async throws -> Data? {
+            throw ProfileImageSelectionError.unsupportedOperation
+        }
     }
-
-    public func captureImage() async throws -> Data? {
-        throw ProfileImageSelectionError.unsupportedOperation
-    }
-}
-
-
 
 #endif

@@ -28,8 +28,6 @@ public struct QuietHoursRange: Sendable, Identifiable {
         self.label = label
     }
 
-
-
     /// Check if a given time (hour, minute) falls within this quiet hours range
     public func contains(hour: Int, minute: Int) -> Bool {
         guard isEnabled else { return false }
@@ -51,13 +49,13 @@ public struct QuietHoursRange: Sendable, Identifiable {
 extension QuietHoursRange: Codable {
     public nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
-        self.startHour = try container.decode(Int.self, forKey: .startHour)
-        self.startMinute = try container.decodeIfPresent(Int.self, forKey: .startMinute) ?? 0
-        self.endHour = try container.decode(Int.self, forKey: .endHour)
-        self.endMinute = try container.decodeIfPresent(Int.self, forKey: .endMinute) ?? 0
-        self.isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
-        self.label = try container.decodeIfPresent(String.self, forKey: .label) ?? ""
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        startHour = try container.decode(Int.self, forKey: .startHour)
+        startMinute = try container.decodeIfPresent(Int.self, forKey: .startMinute) ?? 0
+        endHour = try container.decode(Int.self, forKey: .endHour)
+        endMinute = try container.decodeIfPresent(Int.self, forKey: .endMinute) ?? 0
+        isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+        label = try container.decodeIfPresent(String.self, forKey: .label) ?? ""
     }
 
     public nonisolated func encode(to encoder: Encoder) throws {
@@ -93,8 +91,10 @@ public struct QuietHoursWindow: Sendable, Identifiable, Hashable {
         isEnabled: Bool = true,
         label: String = ""
     ) {
-        precondition(0 <= startMinutes && startMinutes < endMinutes && endMinutes <= 1440,
-                    "Invalid quiet hours window: start=\(startMinutes), end=\(endMinutes)")
+        precondition(
+            startMinutes >= 0 && startMinutes < endMinutes && endMinutes <= 1440,
+            "Invalid quiet hours window: start=\(startMinutes), end=\(endMinutes)"
+        )
         self.id = id
         self.startMinutes = startMinutes
         self.endMinutes = endMinutes
@@ -117,14 +117,16 @@ public struct QuietHoursWindow: Sendable, Identifiable, Hashable {
 extension QuietHoursWindow: Codable {
     public nonisolated init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
-        self.startMinutes = try container.decode(Int.self, forKey: .startMinutes)
-        self.endMinutes = try container.decode(Int.self, forKey: .endMinutes)
-        self.isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
-        self.label = try container.decodeIfPresent(String.self, forKey: .label) ?? ""
+        id = try container.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        startMinutes = try container.decode(Int.self, forKey: .startMinutes)
+        endMinutes = try container.decode(Int.self, forKey: .endMinutes)
+        isEnabled = try container.decodeIfPresent(Bool.self, forKey: .isEnabled) ?? true
+        label = try container.decodeIfPresent(String.self, forKey: .label) ?? ""
         // Validate invariants post-decode
-        precondition(0 <= startMinutes && startMinutes < endMinutes && endMinutes <= 1440,
-                    "Decoded invalid quiet hours window")
+        precondition(
+            startMinutes >= 0 && startMinutes < endMinutes && endMinutes <= 1440,
+            "Decoded invalid quiet hours window"
+        )
     }
 
     public nonisolated func encode(to encoder: Encoder) throws {
@@ -170,11 +172,14 @@ public struct QuietHoursEngine: QuietHoursEvaluating {
     }
 
     public func nextAllowedDeliveryDate(from date: Date, ranges: [QuietHoursRange]) -> Date {
-        let enabledRanges = ranges.filter { $0.isEnabled }
+        let enabledRanges = ranges.filter(\.isEnabled)
         guard !enabledRanges.isEmpty else { return date }
 
         // If the requested time is not during quiet hours, deliver immediately
-        for range in enabledRanges where range.contains(hour: calendar.component(.hour, from: date), minute: calendar.component(.minute, from: date)) {
+        for range in enabledRanges where range.contains(
+            hour: calendar.component(.hour, from: date),
+            minute: calendar.component(.minute, from: date)
+        ) {
             // Time is during quiet hours, find the next allowed time
             let dayStart = calendar.startOfDay(for: date)
             let currentMinutes = calendar.component(.hour, from: date) * 60 + calendar.component(.minute, from: date)
@@ -192,7 +197,7 @@ public struct QuietHoursEngine: QuietHoursEvaluating {
                 // Cross-midnight range
                 if currentMinutes >= startMinutes {
                     // In late portion (after midnight crossing), move to end of early portion tomorrow
-                    let tomorrow = calendar.date(byAdding: .day, value: 1, to: dayStart)!
+                    guard let tomorrow = calendar.date(byAdding: .day, value: 1, to: dayStart) else { return date }
                     return calendar.date(byAdding: .minute, value: endMinutes, to: tomorrow) ?? date
                 } else if currentMinutes <= endMinutes {
                     // In early portion, move to end of early portion today
@@ -207,7 +212,7 @@ public struct QuietHoursEngine: QuietHoursEvaluating {
     }
 
     public func normalize(windows: [QuietHoursWindow]) -> [QuietHoursWindow] {
-        let enabled = windows.filter { $0.isEnabled }
+        let enabled = windows.filter(\.isEnabled)
         guard !enabled.isEmpty else { return [] }
 
         // Sort by start time

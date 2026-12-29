@@ -1,13 +1,13 @@
-import Testing
-import SwiftUI
-import SwiftData
 @testable import KnowYourCore
 @testable import KnowYourTeam
+import SwiftData
+import SwiftUI
+import Testing
 
 @MainActor
 struct AddPersonToTeamSelectionTests {
     @Test
-    func testAddPersonFromSelectedTeamAssignsMembership() async throws {
+    func addPersonFromSelectedTeamAssignsMembership() async throws {
         // Arrange services
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
@@ -23,7 +23,7 @@ struct AddPersonToTeamSelectionTests {
 
         // Act: simulate AddPerson sheet opened with selected team
         router.showAddPerson(for: teamService.selectedTeamId)
-        guard case .addPerson(let teamId)? = router.presentedSheet else {
+        guard case let .addPerson(teamId)? = router.presentedSheet else {
             Issue.record("Expected addPerson sheet with team context")
             return
         }
@@ -49,7 +49,7 @@ struct AddPersonToTeamSelectionTests {
     }
 
     @Test
-    func testAddPersonWithNoSelectedTeamDoesNotAssignMembership() async throws {
+    func addPersonWithNoSelectedTeamDoesNotAssignMembership() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let teamService = TeamService(container: container)
@@ -61,7 +61,7 @@ struct AddPersonToTeamSelectionTests {
 
         // Open AddPerson without team
         router.showAddPerson(for: nil)
-        guard case .addPerson(let teamId)? = router.presentedSheet else {
+        guard case let .addPerson(teamId)? = router.presentedSheet else {
             Issue.record("Expected addPerson sheet without team context")
             return
         }

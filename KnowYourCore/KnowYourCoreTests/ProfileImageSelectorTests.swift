@@ -1,13 +1,12 @@
-import Testing
 import Foundation
-import SwiftUI
 @testable import KnowYourCore
+import SwiftUI
+import Testing
 
 struct ProfileImageSelectorTests {
-
     // MARK: - ProfileImageSelectionError Tests
 
-    @Test func testProfileImageSelectionErrorLocalizedDescriptions() async throws {
+    @Test func profileImageSelectionErrorLocalizedDescriptions() {
         // Test cancelled error
         let cancelledError = ProfileImageSelectionError.cancelled
         #expect(cancelledError.errorDescription == "Image selection was cancelled")
@@ -25,21 +24,25 @@ struct ProfileImageSelectorTests {
         #expect(accessDeniedError.errorDescription == "Access to photos was denied")
 
         // Test unknown error
-        let underlyingError = NSError(domain: "TestDomain", code: 123, userInfo: [NSLocalizedDescriptionKey: "Test error"])
+        let underlyingError = NSError(
+            domain: "TestDomain",
+            code: 123,
+            userInfo: [NSLocalizedDescriptionKey: "Test error"]
+        )
         let unknownError = ProfileImageSelectionError.unknownError(underlying: underlyingError)
         #expect(unknownError.errorDescription == "An unexpected error occurred: Test error")
     }
 
     // MARK: - ImageSelectionResult Tests
 
-    @Test func testImageSelectionResultInitialization() async throws {
+    @Test func imageSelectionResultInitialization() throws {
         // Create test data
         let testData = Data([1, 2, 3, 4, 5])
 
         #if os(iOS)
-        let testImage = try #require(PlatformImage(systemName: "person.fill"))
+            let testImage = try #require(PlatformImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let testImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
+            let testImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
         #endif
 
         let result = ImageSelectionResult(imageData: testData, platformImage: testImage)
@@ -50,11 +53,11 @@ struct ProfileImageSelectorTests {
 
     // MARK: - ImageProcessing Tests
 
-    @Test func testImageProcessingJPEGConversion() async throws {
+    @Test func imageProcessingJPEGConversion() throws {
         #if os(iOS)
-        let testImage = try #require(UIImage(systemName: "person.fill"))
+            let testImage = try #require(UIImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let testImage = try #require(NSImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
+            let testImage = try #require(NSImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
         #endif
 
         let jpegData = ImageProcessing.imageToJPEGData(testImage, compressionQuality: 0.8)
@@ -66,13 +69,16 @@ struct ProfileImageSelectorTests {
         #expect(recreatedImage != nil)
     }
 
-    @Test func testImageProcessingImageFromData() async throws {
+    @Test func imageProcessingImageFromData() throws {
         #if os(iOS)
-        let originalImage = try #require(PlatformImage(systemName: "person.fill"))
-        let imageData = try #require(originalImage.pngData())
+            let originalImage = try #require(PlatformImage(systemName: "person.fill"))
+            let imageData = try #require(originalImage.pngData())
         #elseif os(macOS)
-        let originalImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
-        let imageData = try #require(originalImage.tiffRepresentation)
+            let originalImage = try #require(PlatformImage(
+                systemSymbolName: "person.fill",
+                accessibilityDescription: nil
+            ))
+            let imageData = try #require(originalImage.tiffRepresentation)
         #endif
 
         let recreatedImage = ImageProcessing.imageFromData(imageData)
@@ -80,11 +86,14 @@ struct ProfileImageSelectorTests {
         #expect(nonNilImage.size.width > 0)
     }
 
-    @Test func testImageProcessingResizeImage() async throws {
+    @Test func imageProcessingResizeImage() throws {
         #if os(iOS)
-        let originalImage = try #require(PlatformImage(systemName: "person.fill"))
+            let originalImage = try #require(PlatformImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let originalImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
+            let originalImage = try #require(PlatformImage(
+                systemSymbolName: "person.fill",
+                accessibilityDescription: nil
+            ))
         #endif
 
         let maxSize: CGFloat = 50.0
@@ -96,16 +105,16 @@ struct ProfileImageSelectorTests {
 
         // If the original was smaller, it should not have been resized
         let originalSize = originalImage.size
-        if originalSize.width <= maxSize && originalSize.height <= maxSize {
+        if originalSize.width <= maxSize, originalSize.height <= maxSize {
             #expect(size == originalSize)
         }
     }
 
-    @Test func testImageProcessingResizeImageNoChangeNeeded() async throws {
+    @Test func imageProcessingResizeImageNoChangeNeeded() throws {
         #if os(iOS)
-        let smallImage = try #require(PlatformImage(systemName: "person.fill"))
+            let smallImage = try #require(PlatformImage(systemName: "person.fill"))
         #elseif os(macOS)
-        let smallImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
+            let smallImage = try #require(PlatformImage(systemSymbolName: "person.fill", accessibilityDescription: nil))
         #endif
 
         // Use a very large max size so no resizing occurs
@@ -118,7 +127,7 @@ struct ProfileImageSelectorTests {
 
     // MARK: - MockProfileImageSelector Tests
 
-    @Test @MainActor func testMockProfileImageSelectorDefaultBehavior() async throws {
+    @Test @MainActor func mockProfileImageSelectorDefaultBehavior() async throws {
         let selector = MockProfileImageSelector()
 
         // Test default properties
@@ -140,7 +149,7 @@ struct ProfileImageSelectorTests {
         }
     }
 
-    @Test @MainActor func testMockProfileImageSelectorWithMockData() async throws {
+    @Test @MainActor func mockProfileImageSelectorWithMockData() async throws {
         let selector = MockProfileImageSelector()
         let testData = Data([1, 2, 3, 4, 5])
         selector.mockImageData = testData
@@ -150,7 +159,7 @@ struct ProfileImageSelectorTests {
         #expect(result == testData)
     }
 
-    @Test @MainActor func testMockProfileImageSelectorCameraSupport() async throws {
+    @Test @MainActor func mockProfileImageSelectorCameraSupport() async throws {
         let selector = MockProfileImageSelector()
         selector.supportsCameraCapture = true
 
@@ -170,16 +179,17 @@ struct ProfileImageSelectorTests {
 
     // MARK: - Environment Key Tests
 
-    @Test @MainActor func testProfileImageSelectorEnvironmentKey() async throws {
-        let key = ProfileImageSelectorKey.self
-        let defaultValue = key.defaultValue
+    @Test @MainActor func profileImageSelectorEnvironmentKey() {
+        let defaultValue = EnvironmentValues().profileImageSelector
+        let secondDefaultValue = EnvironmentValues().profileImageSelector
 
-        // Default value should be a MockProfileImageSelector
+        // Default value should be a stable shared MockProfileImageSelector instance
         #expect(defaultValue is MockProfileImageSelector)
         #expect(!defaultValue.supportsCameraCapture)
+        #expect(defaultValue === secondDefaultValue)
     }
 
-    @Test @MainActor func testEnvironmentValuesExtension() async throws {
+    @Test @MainActor func environmentValuesExtension() {
         // Test that we can get and set the environment value
         var environment = EnvironmentValues()
 

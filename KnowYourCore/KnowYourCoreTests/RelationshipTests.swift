@@ -1,10 +1,9 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct RelationshipTests {
-
-    @Test func testRelationshipInitialization() async throws {
+    @Test func relationshipInitialization() {
         let relationship = Relationship(
             type: .spouse,
             name: "Jane Doe"
@@ -16,7 +15,7 @@ struct RelationshipTests {
         #expect(relationship.anniversary == nil)
     }
 
-    @Test func testRelationshipWithBirthday() async throws {
+    @Test func relationshipWithBirthday() {
         let birthday = Date()
         let relationship = Relationship(
             type: .son,
@@ -28,7 +27,7 @@ struct RelationshipTests {
         #expect(relationship.anniversary == nil)
     }
 
-    @Test func testRelationshipWithAnniversary() async throws {
+    @Test func relationshipWithAnniversary() {
         let anniversary = Date()
         let relationship = Relationship(
             type: .spouse,
@@ -40,9 +39,9 @@ struct RelationshipTests {
         #expect(relationship.birthday == nil)
     }
 
-    @Test func testRelationshipAge() async throws {
+    @Test func relationshipAge() throws {
         let calendar = Calendar.current
-        let birthday = calendar.date(byAdding: .year, value: -25, to: Date())!
+        let birthday = try #require(calendar.date(byAdding: .year, value: -25, to: Date()))
 
         let relationship = Relationship(
             type: .sibling,
@@ -53,9 +52,9 @@ struct RelationshipTests {
         #expect(relationship.age == 25)
     }
 
-    @Test func testRelationshipYearsTogether() async throws {
+    @Test func relationshipYearsTogether() throws {
         let calendar = Calendar.current
-        let anniversary = calendar.date(byAdding: .year, value: -10, to: Date())!
+        let anniversary = try #require(calendar.date(byAdding: .year, value: -10, to: Date()))
 
         let relationship = Relationship(
             type: .spouse,
@@ -66,7 +65,7 @@ struct RelationshipTests {
         #expect(relationship.yearsTogether == 10)
     }
 
-    @Test func testRelationshipDescription() async throws {
+    @Test func relationshipDescription() {
         let relationship = Relationship(
             type: .daughter,
             name: "Emma"
@@ -75,9 +74,9 @@ struct RelationshipTests {
         #expect(relationship.description.contains("Daughter Emma"))
     }
 
-    @Test func testRelationshipDescriptionWithAge() async throws {
+    @Test func relationshipDescriptionWithAge() throws {
         let calendar = Calendar.current
-        let birthday = calendar.date(byAdding: .year, value: -8, to: Date())!
+        let birthday = try #require(calendar.date(byAdding: .year, value: -8, to: Date()))
 
         let relationship = Relationship(
             type: .son,
@@ -90,9 +89,9 @@ struct RelationshipTests {
         #expect(description.contains("(age 8)"))
     }
 
-    @Test func testRelationshipDescriptionWithYearsTogether() async throws {
+    @Test func relationshipDescriptionWithYearsTogether() throws {
         let calendar = Calendar.current
-        let anniversary = calendar.date(byAdding: .year, value: -5, to: Date())!
+        let anniversary = try #require(calendar.date(byAdding: .year, value: -5, to: Date()))
 
         let relationship = Relationship(
             type: .spouse,
@@ -104,11 +103,92 @@ struct RelationshipTests {
         #expect(description.contains("Spouse Partner"))
         #expect(description.contains("5 years together"))
     }
+
+    @Test func relationshipDisplayLabelHandlesCustomAndEmptyLabel() {
+        let withCustom = Relationship(type: .other, name: "Sam", customLabel: "Mentor")
+        #expect(withCustom.displayLabel == "Mentor")
+
+        let withEmptyCustom = Relationship(type: .other, name: "Sam", customLabel: "")
+        #expect(withEmptyCustom.displayLabel == "Other")
+
+        let withNilCustom = Relationship(type: .partner, name: "Alex", customLabel: nil)
+        #expect(withNilCustom.displayLabel == "Partner")
+    }
+
+    @Test func relationshipCodableRoundTrip() throws {
+        let id = UUID()
+        let birthday = Date(timeIntervalSince1970: 946_684_800)
+        let anniversary = Date(timeIntervalSince1970: 1_577_836_800)
+        let original = Relationship(
+            id: id,
+            type: .spouse,
+            name: "Jordan Lee",
+            customLabel: "Best Partner",
+            birthday: birthday,
+            anniversary: anniversary
+        )
+
+        let data = try JSONEncoder().encode(original)
+        let decoded = try JSONDecoder().decode(Relationship.self, from: data)
+
+        #expect(decoded.id == id)
+        #expect(decoded.type == .spouse)
+        #expect(decoded.name == "Jordan Lee")
+        #expect(decoded.customLabel == "Best Partner")
+        #expect(decoded.birthday == birthday)
+        #expect(decoded.anniversary == anniversary)
+        #expect(decoded.person == nil)
+    }
+
+    @Test func relationshipDecodingMinimalJSON() throws {
+        let id = UUID()
+        let json = Data("""
+        {
+            "id": "\(id.uuidString)",
+            "type": "Son",
+            "name": "Morgan"
+        }
+        """.utf8)
+
+        let decoded = try JSONDecoder().decode(Relationship.self, from: json)
+        #expect(decoded.id == id)
+        #expect(decoded.type == .son)
+        #expect(decoded.name == "Morgan")
+        #expect(decoded.customLabel == nil)
+        #expect(decoded.birthday == nil)
+        #expect(decoded.anniversary == nil)
+    }
+
+    @Test func relationshipDecodingInvalidTypeThrows() {
+        let json = Data("""
+        {
+            "id": "\(UUID().uuidString)",
+            "type": "Coworker",
+            "name": "Taylor"
+        }
+        """.utf8)
+
+        #expect(throws: DecodingError.self) {
+            try JSONDecoder().decode(Relationship.self, from: json)
+        }
+    }
+
+    @Test func relationshipHashableConformance() {
+        let sharedId = UUID()
+        let first = Relationship(id: sharedId, type: .sibling, name: "Robin")
+        let second = Relationship(id: UUID(), type: .parent, name: "Pat")
+        var set = Set<Relationship>()
+        set.insert(first)
+        set.insert(second)
+        set.insert(first)
+        #expect(set.count == 2)
+        #expect(set.contains(first))
+        #expect(set.contains(second))
+    }
 }
 
 struct RelationshipTypeTests {
-
-    @Test func testRelationshipTypeDisplayNames() async throws {
+    @Test func relationshipTypeDisplayNames() {
         #expect(RelationshipType.spouse.displayName == "Spouse")
         #expect(RelationshipType.partner.displayName == "Partner")
         #expect(RelationshipType.son.displayName == "Son")
@@ -118,7 +198,7 @@ struct RelationshipTypeTests {
         #expect(RelationshipType.other.displayName == "Other")
     }
 
-    @Test func testRelationshipTypeSupportsAnniversary() async throws {
+    @Test func relationshipTypeSupportsAnniversary() {
         #expect(RelationshipType.spouse.supportsAnniversary == true)
         #expect(RelationshipType.partner.supportsAnniversary == true)
         #expect(RelationshipType.son.supportsAnniversary == false)
@@ -128,7 +208,7 @@ struct RelationshipTypeTests {
         #expect(RelationshipType.other.supportsAnniversary == false)
     }
 
-    @Test func testRelationshipTypeCaseIterable() async throws {
+    @Test func relationshipTypeCaseIterable() {
         let allCases = RelationshipType.allCases
         #expect(allCases.count == 7)
         #expect(allCases.contains(.spouse))

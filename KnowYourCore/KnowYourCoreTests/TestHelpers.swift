@@ -3,4 +3,5 @@
 // Remove this file once project references are updated, or keep as umbrella import site.
 @testable import KnowYourCore
 
-// Intentionally empty (migrated to: PersonFactoryHelper.swift, TeamFactoryHelper.swift, ExportVerifierHelper.swift, DesignTokenAssertsHelper.swift, TestModelContainerFactoryHelper.swift)
+// Intentionally empty (migrated to: PersonFactoryHelper.swift, TeamFactoryHelper.swift, ExportVerifierHelper.swift,
+// DesignTokenAssertsHelper.swift, TestModelContainerFactoryHelper.swift)

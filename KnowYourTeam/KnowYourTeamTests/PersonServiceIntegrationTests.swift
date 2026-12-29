@@ -1,13 +1,12 @@
-import Testing
-import SwiftUI
-import SwiftData
-@testable import KnowYourTeam
 @testable import KnowYourCore
+@testable import KnowYourTeam
+import SwiftData
+import SwiftUI
+import Testing
 
 @MainActor
 struct PersonServiceIntegrationTests {
-
-    @Test func testPersonServiceToUIIntegration() async throws {
+    @Test func personServiceToUIIntegration() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
@@ -31,7 +30,7 @@ struct PersonServiceIntegrationTests {
         #expect(personService.people.first?.lastName == "Doe")
     }
 
-    @Test func testPersonServiceCRUDOperations() async throws {
+    @Test func personServiceCRUDOperations() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
@@ -60,16 +59,34 @@ struct PersonServiceIntegrationTests {
         #expect(personService.people.isEmpty)
     }
 
-    @Test func testPersonServiceSearchIntegration() async throws {
+    @Test func personServiceSearchIntegration() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
 
         // Add multiple people
         let people = [
-            Person(firstName: "Alice", lastName: "Johnson", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior"),
-            Person(firstName: "Bob", lastName: "Smith", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Junior"),
-            Person(firstName: "Charlie", lastName: "Johnson", currentTitle: "Manager", onboardDate: Date(), onboardTitle: "Associate")
+            Person(
+                firstName: "Alice",
+                lastName: "Johnson",
+                currentTitle: "Engineer",
+                onboardDate: Date(),
+                onboardTitle: "Junior"
+            ),
+            Person(
+                firstName: "Bob",
+                lastName: "Smith",
+                currentTitle: "Designer",
+                onboardDate: Date(),
+                onboardTitle: "Junior"
+            ),
+            Person(
+                firstName: "Charlie",
+                lastName: "Johnson",
+                currentTitle: "Manager",
+                onboardDate: Date(),
+                onboardTitle: "Associate"
+            )
         ]
 
         for person in people {
@@ -87,25 +104,35 @@ struct PersonServiceIntegrationTests {
         #expect(engineerResults.first?.firstName == "Alice")
     }
 
-    @Test func testPersonServiceErrorHandling() async throws {
+    @Test func personServiceErrorHandling() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
 
         // Test invalid data handling
         await #expect(throws: PersonServiceError.invalidData) {
-            _ = try await personService.addPerson(firstName: "", lastName: "Doe", title: "Engineer", onboardDate: Date())
+            _ = try await personService.addPerson(
+                firstName: "",
+                lastName: "Doe",
+                title: "Engineer",
+                onboardDate: Date()
+            )
         }
 
         await #expect(throws: PersonServiceError.invalidData) {
-            _ = try await personService.addPerson(firstName: "Jane", lastName: "", title: "Engineer", onboardDate: Date())
+            _ = try await personService.addPerson(
+                firstName: "Jane",
+                lastName: "",
+                title: "Engineer",
+                onboardDate: Date()
+            )
         }
 
         // Verify no invalid person was added
         #expect(personService.people.isEmpty)
     }
 
-    @Test func testPersonServiceLoadingStates() async throws {
+    @Test func personServiceLoadingStates() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)

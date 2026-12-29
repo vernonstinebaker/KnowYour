@@ -603,6 +603,7 @@ class KnowYourTeamUITestBase: XCTestCase {
     ///   - file: The file where the expectation is being checked
     ///   - line: The line number where the expectation is being checked
     /// - Returns: The matching element if found, nil otherwise
+    @MainActor
     func waitForElement(matching predicate: NSPredicate, timeout: TimeInterval = UITestTimeout.standard, file: StaticString = #file, line: UInt = #line) -> XCUIElement? {
         let startTime = Date()
         let element = app.descendants(matching: .any).matching(predicate).firstMatch
@@ -805,6 +806,7 @@ class KnowYourTeamUITestBase: XCTestCase {
     }
 
     /// Verifies import impact stats in ShareImportView for given strategy
+    @MainActor
     func verifyImportImpact(peopleAdds: Int, teamsAdds: Int, addsLabel: String, timeout: TimeInterval = UITestTimeout.standard, file: StaticString = #file, line: UInt = #line) {
         print("Entering verifyImprotImpact with peopleAdds: \(peopleAdds), teamsAdds: \(teamsAdds), addsLabel: \(addsLabel)")
         let peopleImpact = waitForElement(matching: NSPredicate(format: "label CONTAINS '\(addsLabel)' AND label CONTAINS '\(peopleAdds)'"), timeout: timeout, file: file, line: line)

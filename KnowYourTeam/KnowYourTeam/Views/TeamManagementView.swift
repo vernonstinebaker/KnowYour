@@ -1,14 +1,15 @@
-import SwiftUI
-import SwiftData
 import KnowYourCore
 import os.log
+import SwiftData
+import SwiftUI
 #if canImport(UIKit)
-import UIKit
+    import UIKit
 #elseif canImport(AppKit)
-import AppKit
+    import AppKit
 #endif
 
 // MARK: - Adaptive Team Management Entry Point
+
 struct TeamManagementView: View {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamManagementView")
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -16,13 +17,13 @@ struct TeamManagementView: View {
     var body: some View {
         Group {
             #if os(macOS)
-            TeamManagementSplitView()
-            #else
-            if horizontalSizeClass == .regular {
                 TeamManagementSplitView()
-            } else {
-                TeamManagementStackView()
-            }
+            #else
+                if horizontalSizeClass == .regular {
+                    TeamManagementSplitView()
+                } else {
+                    TeamManagementStackView()
+                }
             #endif
         }
         .onAppear {
@@ -34,40 +35,80 @@ struct TeamManagementView: View {
 }
 
 // MARK: - Split (macOS + iPad regular)
+
 private struct TeamManagementSplitView: View {
-    @EnvironmentObject private var teamService: TeamService
-    @EnvironmentObject private var personService: PersonService
+    @Environment(TeamService.self) private var teamService
+    @Environment(PersonService.self) private var personService
 
     @State private var searchText = ""
-@State private var displayedTeams: [Team] = []
-@State private var selectedTeamId: UUID?
+    @State private var displayedTeams: [Team] = []
+    @State private var selectedTeamId: UUID?
+    @State private var showingAddTeamSheet = false
+    @State private var showingArchivedTeamsView = false
 
-@State private var showingAddTeamSheet = false
-@State private var showingArchivedTeamsView = false
-
-var body: some View {
-NavigationSplitView(sidebar: { sidebar }, detail: { detail })
-    .accessibilityIdentifier("team.management.root")
-    .navigationSplitViewColumnWidth(min: 280, ideal: 320)
-    .onAppear { updateDisplayedTeams() }
-    .onChange(of: teamService.teams) { updateDisplayedTeams() }
-    .onAppear { updateDisplayedTeams() }
-    .onChange(of: searchText) { updateDisplayedTeams() }
-    .onChange(of: teamService.teams) { updateDisplayedTeams() }
-        .onAppear { updateDisplayedTeams() }
-        .onChange(of: searchText) { updateDisplayedTeams() }
-        .onChange(of: teamService.teams) { updateDisplayedTeams() }
-}
-
-    private var sidebar: some View {
-        teamList
+    var body: some View {
+        NavigationSplitView(sidebar: { sidebar }, detail: { detail })
+            .accessibilityIdentifier("team.management.root")
+            .navigationSplitViewColumnWidth(min: 280, ideal: 320)
+            .onAppear {
+                updateDisplayedTeams()
+                if selectedTeamId == nil {
+                    selectedTeamId = displayedTeams.first?.id
+                }
+            }
+            .onChange(of: searchText) { updateDisplayedTeams() }
+            .onChange(of: teamService.teams) {
+                updateDisplayedTeams()
+                if let current = selectedTeamId, !displayedTeams.contains(where: { $0.id == current }) {
+                    selectedTeamId = displayedTeams.first?.id
+                }
+            }
+            .sheet(isPresented: $showingAddTeamSheet) {
+                AddTeamView { newTeam in
+                    let created = teamService.addTeam(newTeam)
+                    selectedTeamId = created.id
+                }
+            }
+            .sheet(isPresented: $showingArchivedTeamsView) {
+                ArchivedTeamsView()
+                    .environment(teamService)
+            }
     }
 
+    private var sidebar: some View {
+        VStack(spacing: 0) {
+            teamList
+            Divider()
+            VStack(spacing: 6) {
+                Button {
+                    showingAddTeamSheet = true
+                } label: {
+                    Label("Add Team", systemImage: "plus")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("team.management.add.team")
+
+                Button {
+                    showingArchivedTeamsView = true
+                } label: {
+                    Label("Archived Teams", systemImage: "archivebox")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.bordered)
+                .accessibilityIdentifier("team.management.view.archived")
+            }
+            .padding(12)
+        }
+        .searchable(text: $searchText, placement: .sidebar, prompt: "Search teams…")
+    }
+
+    @ViewBuilder
     private var detail: some View {
-        if let selectedTeamId = selectedTeamId {
-            AnyView(TeamMembersDetailView(teamId: selectedTeamId))
+        if let selectedTeamId {
+            TeamMembersDetailView(teamId: selectedTeamId)
         } else {
-            AnyView(selectTeamPlaceholder)
+            selectTeamPlaceholder
         }
     }
 
@@ -120,14 +161,16 @@ NavigationSplitView(sidebar: { sidebar }, detail: { detail })
         if searchText.isEmpty {
             displayedTeams = teams.sorted { $0.name < $1.name }
         } else {
-            displayedTeams = teams.filter { $0.name.localizedCaseInsensitiveContains(searchText) }.sorted { $0.name < $1.name }
+            displayedTeams = teams.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+                .sorted { $0.name < $1.name }
         }
     }
 }
 
 // MARK: - Stack (iPhone compact)
+
 private struct TeamManagementStackView: View {
-    @EnvironmentObject private var teamService: TeamService
+    @Environment(TeamService.self) private var teamService
 
     @State private var searchText = ""
     @State private var displayedTeams: [Team] = []
@@ -176,12 +219,16 @@ private struct TeamManagementStackView: View {
 
             Section {
                 Button { showingAddTeamSheet = true } label: {
-                    HStack { Image(systemName: "plus"); Text("Add Team") }
+                    HStack { Image(systemName: "plus")
+                        Text("Add Team")
+                    }
                 }
                 .accessibilityIdentifier("team.management.add.team")
 
                 Button { showingArchivedTeamsView = true } label: {
-                    HStack { Image(systemName: "archivebox"); Text("View Archived Teams") }
+                    HStack { Image(systemName: "archivebox")
+                        Text("View Archived Teams")
+                    }
                 }
                 .accessibilityIdentifier("team.management.view.archived")
             }
@@ -197,7 +244,7 @@ private struct TeamManagementStackView: View {
         }
         .sheet(isPresented: $showingArchivedTeamsView) {
             ArchivedTeamsView()
-                .environmentObject(teamService)
+                .environment(teamService)
         }
     }
 
@@ -206,16 +253,18 @@ private struct TeamManagementStackView: View {
         if searchText.isEmpty {
             displayedTeams = teams.sorted { $0.name < $1.name }
         } else {
-            displayedTeams = teams.filter { $0.name.localizedCaseInsensitiveContains(searchText) }.sorted { $0.name < $1.name }
+            displayedTeams = teams.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+                .sorted { $0.name < $1.name }
         }
     }
 }
 
 // MARK: - Members Detail (shared)
+
 private struct TeamMembersDetailView: View {
     private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "TeamMembersDetailView")
-    @EnvironmentObject private var teamService: TeamService
-    @EnvironmentObject private var personService: PersonService
+    @Environment(TeamService.self) private var teamService
+    @Environment(PersonService.self) private var personService
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -233,6 +282,7 @@ private struct TeamMembersDetailView: View {
     @State private var showingAddMemberSheet = false
     @State private var showingSelectPersonSheet = false
     @State private var showingDeleteTeamAlert = false
+    @State private var membershipErrorMessage: String?
 
     @State private var selectedTab: TeamDetailTab = .members
 
@@ -291,7 +341,7 @@ private struct TeamMembersDetailView: View {
                         try teamService.addPersonToTeam(personId: person.id, teamId: team.id)
                     } catch {
                         logger.error("Failed to add new person to team: \(error)")
-                        // TODO: Show user error feedback
+                        membershipErrorMessage = error.localizedDescription
                     }
                 }
             }
@@ -303,10 +353,21 @@ private struct TeamMembersDetailView: View {
                         try teamService.addPersonToTeam(personId: selectedPerson.id, teamId: team.id)
                     } catch {
                         logger.error("Failed to add existing person to team: \(error)")
-                        // TODO: Show user error feedback
+                        membershipErrorMessage = error.localizedDescription
                     }
                 }, teamId: team.id)
             }
+        }
+        .alert(
+            "Membership Error",
+            isPresented: Binding(
+                get: { membershipErrorMessage != nil },
+                set: { if !$0 { membershipErrorMessage = nil } }
+            )
+        ) {
+            Button("OK", role: .cancel) { membershipErrorMessage = nil }
+        } message: {
+            Text(membershipErrorMessage ?? "")
         }
         .alert("Archive Team?", isPresented: $showingDeleteTeamAlert) {
             Button("Cancel", role: .cancel) {}
@@ -317,20 +378,24 @@ private struct TeamMembersDetailView: View {
                     isEditingTeam = false
                     clearDrafts()
                     #if os(iOS)
-                    if horizontalSizeClass == .compact {
-                        dismiss()
-                    }
+                        if horizontalSizeClass == .compact {
+                            dismiss()
+                        }
                     #endif
                 }
             }
         } message: {
-            Text("This will archive the team and preserve membership history. You can restore it later from Archived Teams.")
+            Text(
+                "This will archive the team and preserve membership history. You can restore it later from Archived Teams."
+            )
         }
         .alert("Remove selected members?", isPresented: $showingRemoveMembersAlert) {
             Button("Cancel", role: .cancel) {}
             Button("Remove", role: .destructive) { removeSelectedMembers() }
         } message: {
-            Text("This will remove \(selectedMemberIds.count) selected member\(selectedMemberIds.count == 1 ? "" : "s") from the team. Membership history will be preserved.")
+            Text(
+                "This will remove \(selectedMemberIds.count) selected member\(selectedMemberIds.count == 1 ? "" : "s") from the team. Membership history will be preserved."
+            )
         }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -394,7 +459,7 @@ private struct TeamMembersDetailView: View {
                     .frame(width: 60, alignment: .leading)
                 TextField("Team description (optional)", text: $teamDescriptionDraft, axis: .vertical)
                     .textFieldStyle(.roundedBorder)
-                    .lineLimit(2...4)
+                    .lineLimit(2 ... 4)
                     .onChange(of: teamDescriptionDraft) { _, newValue in
                         team.teamDescription = newValue.isEmpty ? nil : newValue
                         teamService.updateTeam(team)
@@ -412,14 +477,13 @@ private struct TeamMembersDetailView: View {
         .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
     }
 
+    @ViewBuilder
     private func tabContent(team: Team) -> some View {
-        Group {
-            switch selectedTab {
-            case .members:
-                membersContent(team: team)
-            case .history:
-                TeamCompositionHistoryView(team: team, teamService: teamService, personService: personService)
-            }
+        switch selectedTab {
+        case .members:
+            membersContent(team: team)
+        case .history:
+            TeamCompositionHistoryView(team: team, teamService: teamService, personService: personService)
         }
     }
 
@@ -433,7 +497,7 @@ private struct TeamMembersDetailView: View {
             } else {
                 membersGrid(team: team, members: membersList)
             }
-            if isSelectionMode && !selectedMemberIds.isEmpty {
+            if isSelectionMode, !selectedMemberIds.isEmpty {
                 removeMembersButton
             } else if !isSelectionMode {
                 addMemberButtons(isEmpty: membersList.isEmpty)
@@ -466,59 +530,71 @@ private struct TeamMembersDetailView: View {
     private func addMemberButtons(isEmpty: Bool) -> some View {
         VStack(spacing: DesignTokens.Spacing.s) {
             #if os(iOS)
-            if horizontalSizeClass == .compact {
-                // iPhone portrait: stack buttons vertically, single per row
-                if !isEmpty {
-                    Button { showingAddMemberSheet = true } label: {
-                        HStack { Image(systemName: "person.badge.plus"); Text("Create New Person") }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
-                    .accessibilityIdentifier("team.management.add.member.new")
-                }
-                Button { showingSelectPersonSheet = true } label: {
-                    HStack { Image(systemName: "person.2"); Text("Add Existing Person") }
-                }
-                .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
-                .accessibilityIdentifier("team.management.add.member.existing")
-            } else {
-                // Larger iOS screens: show side-by-side
-                HStack(spacing: DesignTokens.Spacing.s) {
+                if horizontalSizeClass == .compact {
+                    // iPhone portrait: stack buttons vertically, single per row
                     if !isEmpty {
                         Button { showingAddMemberSheet = true } label: {
-                            HStack { Image(systemName: "person.badge.plus"); Text("Create New Person") }
+                            HStack { Image(systemName: "person.badge.plus")
+                                Text("Create New Person")
+                            }
                         }
                         .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
+                        .controlSize(.regular)
                         .accessibilityIdentifier("team.management.add.member.new")
                     }
                     Button { showingSelectPersonSheet = true } label: {
-                        HStack { Image(systemName: "person.2"); Text("Add Existing Person") }
+                        HStack { Image(systemName: "person.2")
+                            Text("Add Existing Person")
+                        }
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.regular)
+                    .accessibilityIdentifier("team.management.add.member.existing")
+                } else {
+                    // Larger iOS screens: show side-by-side
+                    HStack(spacing: DesignTokens.Spacing.s) {
+                        if !isEmpty {
+                            Button { showingAddMemberSheet = true } label: {
+                                HStack { Image(systemName: "person.badge.plus")
+                                    Text("Create New Person")
+                                }
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.regular)
+                            .accessibilityIdentifier("team.management.add.member.new")
+                        }
+                        Button { showingSelectPersonSheet = true } label: {
+                            HStack { Image(systemName: "person.2")
+                                Text("Add Existing Person")
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.regular)
+                        .accessibilityIdentifier("team.management.add.member.existing")
+                    }
+                }
+            #else
+                // macOS: always side-by-side
+                HStack(spacing: DesignTokens.Spacing.s) {
+                    if !isEmpty {
+                        Button { showingAddMemberSheet = true } label: {
+                            HStack { Image(systemName: "person.badge.plus")
+                                Text("Create New Person")
+                            }
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.regular)
+                        .accessibilityIdentifier("team.management.add.member.new")
+                    }
+                    Button { showingSelectPersonSheet = true } label: {
+                        HStack { Image(systemName: "person.2")
+                            Text("Add Existing Person")
+                        }
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.regular)
                     .accessibilityIdentifier("team.management.add.member.existing")
                 }
-            }
-            #else
-            // macOS: always side-by-side
-            HStack(spacing: DesignTokens.Spacing.s) {
-                if !isEmpty {
-                    Button { showingAddMemberSheet = true } label: {
-                        HStack { Image(systemName: "person.badge.plus"); Text("Create New Person") }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
-                    .accessibilityIdentifier("team.management.add.member.new")
-                }
-                Button { showingSelectPersonSheet = true } label: {
-                    HStack { Image(systemName: "person.2"); Text("Add Existing Person") }
-                }
-                .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
-                .accessibilityIdentifier("team.management.add.member.existing")
-            }
             #endif
         }
         .padding()
@@ -530,7 +606,7 @@ private struct TeamMembersDetailView: View {
                 showingRemoveMembersAlert = true
             }
             .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
+            .controlSize(.regular)
             .accessibilityIdentifier("team.management.remove.selected")
         }
         .padding()
@@ -569,7 +645,11 @@ private struct TeamMembersDetailView: View {
     }
 
     private func toggleMemberSelection(_ personId: UUID) {
-        if selectedMemberIds.contains(personId) { selectedMemberIds.remove(personId) } else { selectedMemberIds.insert(personId) }
+        if selectedMemberIds.contains(personId) {
+            selectedMemberIds.remove(personId)
+        } else {
+            selectedMemberIds.insert(personId)
+        }
     }
 
     private func removeSelectedMembers() {
@@ -582,7 +662,8 @@ private struct TeamMembersDetailView: View {
                 // Continue with other members rather than stopping
             }
         }
-        selectedMemberIds.removeAll(); isSelectionMode = false
+        selectedMemberIds.removeAll()
+        isSelectionMode = false
     }
 
     private func syncDrafts(with team: Team) {
@@ -598,14 +679,26 @@ private struct TeamMembersDetailView: View {
 }
 
 #Preview {
-    let schema = Schema([Person.self, Team.self, AppSettings.self, Relationship.self, Interest.self, EmploymentCompany.self, EmploymentRole.self] as! [any PersistentModel.Type])
+    let schema = Schema([
+        Person.self,
+        Team.self,
+        AppSettings.self,
+        Relationship.self,
+        Interest.self,
+        EmploymentCompany.self,
+        EmploymentRole.self,
+        TeamMembership.self
+    ])
     let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-    let container = try! ModelContainer(for: schema, configurations: [configuration])
-    let teamService = TeamService(container: container)
-    let personService = PersonService(persistenceService: InMemoryPersistenceService())
+    if let container = try? ModelContainer(for: schema, configurations: [configuration]) {
+        let teamService = TeamService(container: container)
+        let personService = PersonService(persistenceService: InMemoryPersistenceService())
 
-    TeamManagementView()
-        .environmentObject(teamService)
-        .environmentObject(personService)
-        .modelContainer(container)
+        TeamManagementView()
+            .environment(teamService)
+            .environment(personService)
+            .modelContainer(container)
+    } else {
+        Text("Preview unavailable")
+    }
 }

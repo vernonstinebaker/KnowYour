@@ -23,10 +23,10 @@ public final class Activity: Identifiable, Codable, Hashable {
 
     public required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.id = try container.decode(UUID.self, forKey: .id)
-        self.startDate = try container.decode(Date.self, forKey: .startDate)
-        self.endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
-        self.notes = try container.decodeIfPresent(String.self, forKey: .notes)
+        id = try container.decode(UUID.self, forKey: .id)
+        startDate = try container.decode(Date.self, forKey: .startDate)
+        endDate = try container.decodeIfPresent(Date.self, forKey: .endDate)
+        notes = try container.decodeIfPresent(String.self, forKey: .notes)
     }
 
     public func encode(to encoder: Encoder) throws {

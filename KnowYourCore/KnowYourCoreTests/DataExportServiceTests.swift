@@ -1,22 +1,26 @@
 import Foundation
-import Testing
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @MainActor
 struct DataExportServiceTests {
-    // Helper to build service graph with empty state
+    /// Helper to build service graph with empty state
     private func makeServices() throws -> (PersonService, TeamService, SettingsService, DataExportService) {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
         return (personService, teamService, settingsService, exportService)
     }
 
-    @Test func testFullExportEmptyState() async throws {
+    @Test func fullExportEmptyState() async throws {
         let (personService, teamService, _, exportService) = try makeServices()
         #expect(personService.people.isEmpty)
         #expect(teamService.teams.isEmpty)
@@ -29,7 +33,7 @@ struct DataExportServiceTests {
         _ = try ExportVerifier.roundTrip(export)
     }
 
-    @Test func testFullExportWithPeopleAndTeams() async throws {
+    @Test func fullExportWithPeopleAndTeams() async throws {
         let (personService, teamService, _, exportService) = try makeServices()
         // Create people
         let p1 = PersonFactory.make(first: "Alice", last: "Zephyr", title: "Engineer")
@@ -43,7 +47,10 @@ struct DataExportServiceTests {
 
         // Ensure there are non-default settings to prove omission
         let (_, _, settingsService, _) = try makeServices()
-        try await settingsService.updateNotificationSettings(NotificationSettings(enabledCategories: [.birthdays], quietHoursRanges: []))
+        try await settingsService.updateNotificationSettings(NotificationSettings(
+            enabledCategories: [.birthdays],
+            quietHoursRanges: []
+        ))
 
         let include = try await exportService.buildExport(options: .init(scope: .all, includeSettings: true))
         let exclude = try await exportService.buildExport(options: .init(scope: .all, includeSettings: false))
@@ -54,12 +61,13 @@ struct DataExportServiceTests {
         #expect(include.teams.count == exclude.teams.count)
         #expect(include.peopleCount == exclude.peopleCount)
         #expect(include.teamsCount == exclude.teamsCount)
-        #expect(include.checksum == exclude.checksum) // Checksum only considers people, teams, and memberships, not settings
+        #expect(include.checksum == exclude
+            .checksum) // Checksum only considers people, teams, and memberships, not settings
         #expect(include.validateIntegrity())
         #expect(exclude.validateIntegrity())
     }
 
-    @Test func testTeamMembershipHistoryPreservation() async throws {
+    @Test func teamMembershipHistoryPreservation() async throws {
         let (personService, teamService, _, exportService) = try makeServices()
 
         // Create test data with historical membership information
@@ -70,7 +78,7 @@ struct DataExportServiceTests {
         try await teamService.saveTeam(team)
 
         // Add person to team with a specific start date (1 year ago)
-        let oneYearAgo = Calendar.current.date(byAdding: .year, value: -1, to: Date())!
+        let oneYearAgo = try #require(Calendar.current.date(byAdding: .year, value: -1, to: Date()))
         await MainActor.run {
             let membership = TeamMembership(
                 personId: person.id,
@@ -121,8 +129,8 @@ struct DataExportServiceTests {
         #expect(personService.people.count == 1)
         #expect(teamService.teams.count == 1)
 
-        let restoredPerson = personService.people.first!
-        let restoredTeam = teamService.teams.first!
+        let restoredPerson = try #require(personService.people.first)
+        let restoredTeam = try #require(teamService.teams.first)
         #expect(restoredPerson.firstName == "John")
         #expect(restoredTeam.name == "Engineering Team")
 
@@ -139,7 +147,7 @@ struct DataExportServiceTests {
         #expect(currentTeams.first?.id == restoredTeam.id)
     }
 
-    @Test func testLegacyExportImportWithFallbackDates() async throws {
+    @Test func legacyExportImportWithFallbackDates() async throws {
         let (personService, teamService, settingsService, exportService) = try makeServices()
 
         // Create test data without team membership history (legacy style)
@@ -179,8 +187,8 @@ struct DataExportServiceTests {
         #expect(personService.people.count == 1)
         #expect(teamService.teams.count == 1)
 
-        let restoredPerson = personService.people.first!
-        let restoredTeam = teamService.teams.first!
+        let restoredPerson = try #require(personService.people.first)
+        let restoredTeam = try #require(teamService.teams.first)
 
         // Verify fallback membership record was created
         let membershipHistory = teamService.getTeamMembershipHistory(for: restoredPerson.id)

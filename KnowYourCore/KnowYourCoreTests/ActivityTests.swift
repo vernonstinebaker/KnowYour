@@ -1,32 +1,28 @@
-import XCTest
+import Foundation
 @testable import KnowYourCore
+import Testing
 
-final class ActivityTests: XCTestCase {
-
-    func testActivityInitialization() {
+struct ActivityTests {
+    @Test func activityInitialization() {
         let startDate = Date()
         let endDate = startDate.addingTimeInterval(3600)
         let notes = "This is a test activity."
         let activity = Activity(startDate: startDate, endDate: endDate, notes: notes)
 
-        XCTAssertNotNil(activity.id)
-        XCTAssertEqual(activity.startDate, startDate)
-        XCTAssertEqual(activity.endDate, endDate)
-        XCTAssertEqual(activity.notes, notes)
-        XCTAssertNil(activity.person)
+        #expect(activity.startDate == startDate)
+        #expect(activity.endDate == endDate)
+        #expect(activity.notes == notes)
+        #expect(activity.person == nil)
     }
 
-    func testActivityEncodingAndDecoding() throws {
+    @Test func activityEncodingAndDecoding() throws {
         let startDate = Date()
         let activity = Activity(startDate: startDate, notes: "Test")
 
-        let encoder = JSONEncoder()
-        let data = try encoder.encode(activity)
+        let data = try JSONEncoder().encode(activity)
+        let decodedActivity = try JSONDecoder().decode(Activity.self, from: data)
 
-        let decoder = JSONDecoder()
-        let decodedActivity = try decoder.decode(Activity.self, from: data)
-
-        XCTAssertEqual(activity.id, decodedActivity.id)
-        XCTAssertEqual(activity.notes, decodedActivity.notes)
+        #expect(activity.id == decodedActivity.id)
+        #expect(activity.notes == decodedActivity.notes)
     }
 }

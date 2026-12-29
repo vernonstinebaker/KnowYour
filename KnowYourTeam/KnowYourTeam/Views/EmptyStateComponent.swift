@@ -1,5 +1,5 @@
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 
 /// Unified empty state component that handles various empty states throughout the app
 public struct EmptyStateComponent: View {
@@ -15,7 +15,11 @@ public struct EmptyStateComponent: View {
         VStack(spacing: DesignTokens.Spacing.l) {
             // Icon
             Image.safeSystemName(configuration.iconName)
-                .font(DesignTokens.Typography.scaledSystem(size: configuration.iconSize, weight: .regular, dynamicTypeSize: dynamicTypeSize))
+                .font(DesignTokens.Typography.scaledSystem(
+                    size: configuration.iconSize,
+                    weight: .regular,
+                    dynamicTypeSize: dynamicTypeSize
+                ))
                 .foregroundColor(.secondary)
                 .accessibilityHidden(true)
 
@@ -56,8 +60,8 @@ public struct EmptyStateComponent: View {
 
 // MARK: - Configuration
 
-extension EmptyStateComponent {
-    public struct Configuration {
+public extension EmptyStateComponent {
+    struct Configuration {
         public let iconName: String
         public let iconSize: CGFloat
         public let title: String
@@ -76,7 +80,12 @@ extension EmptyStateComponent {
             message: String? = nil,
             action: ActionConfiguration? = nil,
             style: Style = .plain,
-            padding: EdgeInsets = EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets = EdgeInsets(
+                top: DesignTokens.Spacing.l,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.l,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: String
         ) {
             self.iconName = iconName
@@ -91,7 +100,7 @@ extension EmptyStateComponent {
         }
     }
 
-    public struct ActionConfiguration {
+    struct ActionConfiguration {
         public let title: String
         public let controlSize: ControlSize
         public let accessibilityIdentifier: String
@@ -113,7 +122,7 @@ extension EmptyStateComponent {
         }
     }
 
-    public enum Style {
+    enum Style {
         case plain
         case card
         case fullFrame
@@ -122,60 +131,76 @@ extension EmptyStateComponent {
 
 // MARK: - Preset Configurations
 
-extension EmptyStateComponent.Configuration {
+public extension EmptyStateComponent.Configuration {
     /// No team members configuration for general use
-    public static func noMembers(
+    static func noMembers(
         searchText: String = "",
         showAction: Bool = true,
         onAddPerson: (() -> Void)? = nil
     ) -> Self {
-        EmptyStateComponent.Configuration(
+        let actionConfig: EmptyStateComponent.ActionConfiguration? = if
+            showAction, searchText.isEmpty,
+            let onAddPerson
+        {
+            EmptyStateComponent.ActionConfiguration(
+                title: "Add Team Member",
+                accessibilityIdentifier: "empty.state.add.member.button",
+                handler: onAddPerson
+            )
+        } else {
+            nil
+        }
+        return EmptyStateComponent.Configuration(
             iconName: "person.fill",
             iconSize: 60,
             title: "No Team Members",
             message: searchText.isEmpty ? "Add your first team member to get started" : "No members match your search",
-            action: showAction && searchText.isEmpty && onAddPerson != nil ? EmptyStateComponent.ActionConfiguration(
-                title: "Add Team Member",
-                accessibilityIdentifier: "empty.state.add.member.button",
-                handler: onAddPerson!
-            ) : nil,
+            action: actionConfig,
             accessibilityIdentifier: "empty.state.no.members"
         )
     }
 
     /// No teams configuration
-    public static func noTeams(
+    static func noTeams(
         onAddTeam: (() -> Void)? = nil
     ) -> Self {
-        EmptyStateComponent.Configuration(
+        let actionConfig: EmptyStateComponent.ActionConfiguration? = onAddTeam.map { handler in
+            EmptyStateComponent.ActionConfiguration(
+                title: "Add Team",
+                accessibilityIdentifier: "empty.state.add.team.button",
+                handler: handler
+            )
+        }
+        return EmptyStateComponent.Configuration(
             iconName: "person.3.fill",
             iconSize: 60,
             title: "No Teams",
             message: "Create your first team to organize your team members",
-            action: onAddTeam != nil ? EmptyStateComponent.ActionConfiguration(
-                title: "Add Team",
-                accessibilityIdentifier: "empty.state.add.team.button",
-                handler: onAddTeam!
-            ) : nil,
+            action: actionConfig,
             accessibilityIdentifier: "empty.state.no.teams"
         )
     }
 
     /// No team history configuration
-    public static func noTeamHistory() -> Self {
+    static func noTeamHistory() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "person.2.slash",
             title: "No Team History",
             titleFont: DesignTokens.Typography.headline,
             message: "This person hasn't been assigned to any teams yet.",
             style: .card,
-            padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.xl, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.xl),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.xl,
+                leading: DesignTokens.Spacing.xl,
+                bottom: DesignTokens.Spacing.xl,
+                trailing: DesignTokens.Spacing.xl
+            ),
             accessibilityIdentifier: "team.history.empty.state"
         )
     }
 
     /// Management view empty members (with add button)
-    public static func managementNoMembers(
+    static func managementNoMembers(
         onAddMember: @escaping () -> Void
     ) -> Self {
         EmptyStateComponent.Configuration(
@@ -195,67 +220,92 @@ extension EmptyStateComponent.Configuration {
     }
 
     /// Person activity empty state
-    public static func personActivityEmpty() -> Self {
+    static func personActivityEmpty() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "clock.badge.questionmark",
             title: "No Activity",
             message: "Add activities to build a timeline of key interactions.",
             style: .card,
-            padding: EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.l,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.l,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: "profile.activity.empty"
         )
     }
 
     /// Person interests empty state
-    public static func personInterestsEmpty() -> Self {
+    static func personInterestsEmpty() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "sparkles",
             title: "No Interests",
             message: "Add interests to better understand engagement topics.",
             style: .card,
-            padding: EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.l,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.l,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: "profile.interests.empty"
         )
     }
 
     /// Person relationships empty state
-    public static func personRelationshipsEmpty() -> Self {
+    static func personRelationshipsEmpty() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "heart.text.square",
             title: "No Relationships",
             message: "Add family or personal relationships to better understand context.",
             style: .card,
-            padding: EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.l,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.l,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: "profile.relationships.empty"
         )
     }
 
     /// Person employment empty state
-    public static func personEmploymentEmpty() -> Self {
+    static func personEmploymentEmpty() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "building.2",
             title: "No Employment History",
             message: "Add past and current companies with roles to build a full timeline.",
             style: .card,
-            padding: EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.l,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.l,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: "profile.employment.empty"
         )
     }
 
     /// Team composition history empty state
-    public static func teamCompositionHistoryEmpty() -> Self {
+    static func teamCompositionHistoryEmpty() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "timeline.selection",
             title: "No Membership History",
             message: "This team doesn't have any membership history yet. Add members to start tracking the team's evolution.",
             style: .card,
-            padding: EdgeInsets(top: DesignTokens.Spacing.l, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.l, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.l,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.l,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: "team.composition.history.empty"
         )
     }
 
     /// Archived teams empty state
-    public static func archivedTeamsEmpty() -> Self {
+    static func archivedTeamsEmpty() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "archivebox",
             title: "No Archived Teams",
@@ -266,19 +316,24 @@ extension EmptyStateComponent.Configuration {
     }
 
     /// Quiet hours empty state
-    public static func quietHoursEmpty() -> Self {
+    static func quietHoursEmpty() -> Self {
         EmptyStateComponent.Configuration(
             iconName: "moon.zzz",
             title: "No quiet hours configured",
             message: "Add quiet hours to prevent notifications during specific times.",
             style: .plain,
-            padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.xl,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.xl,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: "quiet.hours.empty.state"
         )
     }
 
     /// Person search empty for selection screens
-    public static func personSearchEmpty(searchText: String, isSearching: Bool) -> Self {
+    static func personSearchEmpty(searchText: String, isSearching: Bool) -> Self {
         let title = isSearching ? "No Results" : "Start Searching"
         let message: String = isSearching
             ? "No people match '\(searchText)'"
@@ -288,7 +343,12 @@ extension EmptyStateComponent.Configuration {
             title: title,
             titleFont: DesignTokens.Typography.title3,
             message: message,
-            padding: EdgeInsets(top: DesignTokens.Spacing.xl, leading: DesignTokens.Spacing.l, bottom: DesignTokens.Spacing.xl, trailing: DesignTokens.Spacing.l),
+            padding: EdgeInsets(
+                top: DesignTokens.Spacing.xl,
+                leading: DesignTokens.Spacing.l,
+                bottom: DesignTokens.Spacing.xl,
+                trailing: DesignTokens.Spacing.l
+            ),
             accessibilityIdentifier: "person.search.empty"
         )
     }
@@ -303,13 +363,16 @@ private extension View {
         case .plain:
             self
         case .card:
-            self
-                .background(Color.secondary)
-                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card))
+            frame(maxWidth: .infinity)
+                .background(.thinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: DesignTokens.CornerRadius.card, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                )
                 .cardShadow()
         case .fullFrame:
-            self
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }

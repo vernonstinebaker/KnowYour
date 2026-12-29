@@ -1,12 +1,11 @@
 import Foundation
-import Testing
 import KnowYourCore
+import Testing
 
 @Suite(.serialized)
 @MainActor
 struct QuietHoursEngineTests {
-
-    @Test @MainActor func testNextAllowedDeliveryDateOutsideQuietHours() {
+    @Test @MainActor func nextAllowedDeliveryDateOutsideQuietHours() throws {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -16,12 +15,12 @@ struct QuietHoursEngineTests {
         ]
 
         // Test time at 2 PM (14:00) - should be allowed, return same time
-        let afternoonTime = calendar.date(bySettingHour: 14, minute: 0, second: 0, of: Date())!
+        let afternoonTime = try #require(calendar.date(bySettingHour: 14, minute: 0, second: 0, of: Date()))
         let result = engine.nextAllowedDeliveryDate(from: afternoonTime, ranges: quietRanges)
         #expect(abs(result.timeIntervalSince(afternoonTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
-    @Test @MainActor func testNextAllowedDeliveryDateInsideQuietHours() {
+    @Test @MainActor func nextAllowedDeliveryDateInsideQuietHours() throws {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -31,13 +30,13 @@ struct QuietHoursEngineTests {
         ]
 
         // Test time at 2 AM (02:00) - inside early morning quiet hours, should move to 8 AM
-        let earlyMorningTime = calendar.date(bySettingHour: 2, minute: 0, second: 0, of: Date())!
-        let expectedResult = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: Date())!
+        let earlyMorningTime = try #require(calendar.date(bySettingHour: 2, minute: 0, second: 0, of: Date()))
+        let expectedResult = try #require(calendar.date(bySettingHour: 8, minute: 0, second: 0, of: Date()))
         let result = engine.nextAllowedDeliveryDate(from: earlyMorningTime, ranges: quietRanges)
         #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }
 
-    @Test @MainActor func testNextAllowedDeliveryDateCrossMidnightLate() {
+    @Test @MainActor func nextAllowedDeliveryDateCrossMidnightLate() throws {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -47,14 +46,14 @@ struct QuietHoursEngineTests {
         ]
 
         // Test time at 11 PM (23:00) - inside late night quiet hours, should move to 8 AM tomorrow
-        let lateNightTime = calendar.date(bySettingHour: 23, minute: 0, second: 0, of: Date())!
-        let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date()))!
-        let expectedResult = calendar.date(bySettingHour: 8, minute: 0, second: 0, of: tomorrow)!
+        let lateNightTime = try #require(calendar.date(bySettingHour: 23, minute: 0, second: 0, of: Date()))
+        let tomorrow = try #require(calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date())))
+        let expectedResult = try #require(calendar.date(bySettingHour: 8, minute: 0, second: 0, of: tomorrow))
         let result = engine.nextAllowedDeliveryDate(from: lateNightTime, ranges: quietRanges)
         #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }
 
-    @Test @MainActor func testNextAllowedDeliveryDateMultipleRanges() {
+    @Test @MainActor func nextAllowedDeliveryDateMultipleRanges() throws {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -65,13 +64,13 @@ struct QuietHoursEngineTests {
         ]
 
         // Test time at 12:30 PM - inside lunch quiet hours, should move to 1 PM
-        let lunchTime = calendar.date(bySettingHour: 12, minute: 30, second: 0, of: Date())!
-        let expectedResult = calendar.date(bySettingHour: 13, minute: 0, second: 0, of: Date())!
+        let lunchTime = try #require(calendar.date(bySettingHour: 12, minute: 30, second: 0, of: Date()))
+        let expectedResult = try #require(calendar.date(bySettingHour: 13, minute: 0, second: 0, of: Date()))
         let result = engine.nextAllowedDeliveryDate(from: lunchTime, ranges: quietRanges)
         #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }
 
-    @Test @MainActor func testNextAllowedDeliveryDateAfterAllRanges() {
+    @Test @MainActor func nextAllowedDeliveryDateAfterAllRanges() throws {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -81,12 +80,12 @@ struct QuietHoursEngineTests {
         ]
 
         // Test time at 3 PM (15:00) - after all quiet hours today, should schedule at requested time
-        let afternoonTime = calendar.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
+        let afternoonTime = try #require(calendar.date(bySettingHour: 15, minute: 0, second: 0, of: Date()))
         let result = engine.nextAllowedDeliveryDate(from: afternoonTime, ranges: quietRanges)
         #expect(abs(result.timeIntervalSince(afternoonTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
-    @Test @MainActor func testNextAllowedDeliveryDateNoQuietHours() {
+    @Test @MainActor func nextAllowedDeliveryDateNoQuietHours() {
         let engine = QuietHoursEngine()
 
         // No quiet hours configured
@@ -98,7 +97,7 @@ struct QuietHoursEngineTests {
         #expect(abs(result.timeIntervalSince(testTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
-    @Test @MainActor func testNextAllowedDeliveryDateDisabledRanges() {
+    @Test @MainActor func nextAllowedDeliveryDateDisabledRanges() throws {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -108,12 +107,12 @@ struct QuietHoursEngineTests {
         ]
 
         // Test time at 2 AM - should be allowed since range is disabled
-        let earlyMorningTime = calendar.date(bySettingHour: 2, minute: 0, second: 0, of: Date())!
+        let earlyMorningTime = try #require(calendar.date(bySettingHour: 2, minute: 0, second: 0, of: Date()))
         let result = engine.nextAllowedDeliveryDate(from: earlyMorningTime, ranges: quietRanges)
         #expect(abs(result.timeIntervalSince(earlyMorningTime)) < 2.0, "Dates match within 2s tolerance")
     }
 
-    @Test @MainActor func testNextAllowedDeliveryDateSameDayRange() {
+    @Test @MainActor func nextAllowedDeliveryDateSameDayRange() throws {
         let engine = QuietHoursEngine()
         let calendar = Calendar.current
 
@@ -123,8 +122,8 @@ struct QuietHoursEngineTests {
         ]
 
         // Test time at 13:00 - inside quiet hours, should move to 15:00
-        let afternoonTime = calendar.date(bySettingHour: 13, minute: 0, second: 0, of: Date())!
-        let expectedResult = calendar.date(bySettingHour: 15, minute: 0, second: 0, of: Date())!
+        let afternoonTime = try #require(calendar.date(bySettingHour: 13, minute: 0, second: 0, of: Date()))
+        let expectedResult = try #require(calendar.date(bySettingHour: 15, minute: 0, second: 0, of: Date()))
         let result = engine.nextAllowedDeliveryDate(from: afternoonTime, ranges: quietRanges)
         #expect(abs(result.timeIntervalSince(expectedResult)) < 2.0, "Dates match within 2s tolerance")
     }

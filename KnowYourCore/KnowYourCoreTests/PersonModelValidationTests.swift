@@ -1,12 +1,11 @@
-import Testing
 import Foundation
 import KnowYourCore
+import Testing
 
 /// Unit tests for Person model validation logic
 /// Moved from UI tests to unit tests as this tests model data, not UI
 @Suite(.serialized)
 struct PersonModelValidationTests {
-
     private func makePerson(first: String, last: String, title: String, imageData: Data? = nil) -> Person {
         Person(
             firstName: first,
@@ -18,7 +17,7 @@ struct PersonModelValidationTests {
         )
     }
 
-    @Test func testPersonDataValidation() {
+    @Test func personDataValidation() {
         // Test person data validation without UI rendering
         let person = makePerson(first: "John", last: "Doe", title: "Software Engineer")
 
@@ -26,10 +25,10 @@ struct PersonModelValidationTests {
         #expect(person.lastName == "Doe")
         #expect(person.currentTitle == "Software Engineer")
         #expect(person.displayName == "John")
-        #expect(person.id != nil)
+        #expect(!person.id.uuidString.isEmpty)
     }
 
-    @Test func testPersonLongNameHandling() {
+    @Test func personLongNameHandling() {
         // Test long name handling logic
         let person = makePerson(first: "Christopher", last: "Rodriguez", title: "Senior Technical Lead")
 
@@ -42,7 +41,7 @@ struct PersonModelValidationTests {
         #expect(person.currentTitle.count > 5)
     }
 
-    @Test func testPersonImageData() {
+    @Test func personImageData() {
         // Test profile image data handling without UI
         let imageData = Data([1, 2, 3, 4, 5])
         let person = makePerson(first: "Alex", last: "Johnson", title: "Designer", imageData: imageData)
@@ -52,7 +51,7 @@ struct PersonModelValidationTests {
         #expect(imageData.count == 5)
     }
 
-    @Test func testPersonAccessibilityLogic() {
+    @Test func personAccessibilityLogic() {
         // Test accessibility logic without UI rendering
         let person = makePerson(first: "Maria", last: "Garcia", title: "Data Scientist")
 
@@ -72,7 +71,7 @@ struct PersonModelValidationTests {
         #expect(accessibilityContent.contains("Data Scientist"))
     }
 
-    @Test func testPersonDataProcessing() {
+    @Test func personDataProcessing() {
         // Test data processing logic for person cards
         let person1 = makePerson(first: "John", last: "Doe", title: "Developer")
         let person2 = makePerson(first: "Jane", last: "Smith", title: "Manager")

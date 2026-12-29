@@ -1,17 +1,18 @@
 import Foundation
-import Combine
+import Observation
 
 /// Service for calculating and scheduling reminders for important dates
 @MainActor
-public class ReminderService: ObservableObject {
-    @Published public private(set) var upcomingReminders: [Reminder] = []
+@Observable
+public class ReminderService {
+    public private(set) var upcomingReminders: [Reminder] = []
 
-    private let notificationService: NotificationService
-    private let personService: PersonService
-    private let settingsService: SettingsService
-    private let quietHoursEngine: QuietHoursEvaluating
+    @ObservationIgnored private let notificationService: NotificationService
+    @ObservationIgnored private let personService: PersonService
+    @ObservationIgnored private let settingsService: SettingsService
+    @ObservationIgnored private let quietHoursEngine: QuietHoursEvaluating
 
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored private var debounceTask: Task<Void, Never>?
 
     public init(
         notificationService: NotificationService,
@@ -62,7 +63,9 @@ public class ReminderService: ObservableObject {
             reminders.sort { $0.date < $1.date }
             upcomingReminders = Array(reminders.prefix(50))
 
-            print("ReminderService: Calculated \(reminders.count) total reminders, showing \(upcomingReminders.count) upcoming")
+            print(
+                "ReminderService: Calculated \(reminders.count) total reminders, showing \(upcomingReminders.count) upcoming"
+            )
 
             // Schedule notifications
             await scheduleNotifications(for: upcomingReminders)
@@ -89,10 +92,12 @@ public class ReminderService: ObservableObject {
         guard isEnabled else { return reminders }
 
         // Birthday reminders
-        if settings.enabledCategories.contains(.birthdays),
-           let birthday = person.birthday {
+        if
+            settings.enabledCategories.contains(.birthdays),
+            let birthday = person.birthday
+        {
             let reminderDays = personOverride?.customReminderDays ??
-                               settings.reminderDaysInAdvance[.birthdays] ?? 1
+                settings.reminderDaysInAdvance[.birthdays] ?? 1
 
             if let reminderDate = calculateReminderDate(for: birthday, daysInAdvance: reminderDays) {
                 let reminder = Reminder(
@@ -111,10 +116,13 @@ public class ReminderService: ObservableObject {
         // Work anniversary reminders
         if settings.enabledCategories.contains(.workAnniversaries) {
             let reminderDays = personOverride?.customReminderDays ??
-                               settings.reminderDaysInAdvance[.workAnniversaries] ?? 3
+                settings.reminderDaysInAdvance[.workAnniversaries] ?? 3
             let years = Calendar.current.dateComponents([.year], from: person.onboardDate, to: Date()).year ?? 0
 
-            if years >= 1, let reminderDate = calculateReminderDate(for: person.onboardDate, daysInAdvance: reminderDays) {
+            if years >= 1, let reminderDate = calculateReminderDate(
+                for: person.onboardDate,
+                daysInAdvance: reminderDays
+            ) {
                 let reminder = Reminder(
                     id: "anniversary-\(person.id.uuidString)",
                     personId: person.id,
@@ -131,7 +139,7 @@ public class ReminderService: ObservableObject {
         // Custom event reminders (based on activities)
         if settings.enabledCategories.contains(.customEvents) {
             let reminderDays = personOverride?.customReminderDays ??
-                               settings.reminderDaysInAdvance[.customEvents] ?? 1
+                settings.reminderDaysInAdvance[.customEvents] ?? 1
 
             for activity in person.activities where activity.startDate > Date() {
                 if let reminderDate = calculateReminderDate(for: activity.startDate, daysInAdvance: reminderDays) {
@@ -158,7 +166,10 @@ public class ReminderService: ObservableObject {
 
         // Get this year's occurrence of the event, preserving time-of-day
         let now = Date()
-        var eventComponents = calendar.dateComponents([.month, .day, .hour, .minute, .second, .nanosecond], from: eventDate)
+        var eventComponents = calendar.dateComponents(
+            [.month, .day, .hour, .minute, .second, .nanosecond],
+            from: eventDate
+        )
         eventComponents.year = calendar.component(.year, from: now)
 
         guard var thisYearEvent = calendar.date(from: eventComponents) else { return nil }
@@ -201,7 +212,9 @@ public class ReminderService: ObservableObject {
                 )
             } catch NotificationError.notAuthorized {
                 // Log but don't crash - user hasn't granted notification permissions
-                print("ReminderService: Cannot schedule reminder '\(reminder.id)' - notifications not authorized. User needs to grant permission in Settings.")
+                print(
+                    "ReminderService: Cannot schedule reminder '\(reminder.id)' - notifications not authorized. User needs to grant permission in Settings."
+                )
             } catch {
                 // Log other errors but continue with other reminders
                 print("ReminderService: Failed to schedule reminder '\(reminder.id)': \(error.localizedDescription)")
@@ -211,23 +224,31 @@ public class ReminderService: ObservableObject {
 
     /// Set up observers for settings and data changes
     private func setupObservers() {
-        // Observe notification settings changes
-        settingsService.objectWillChange
-            .debounce(for: .seconds(0.5), scheduler: DispatchQueue.main)
-            .sink { [weak self] _ in
-                Task { [weak self] in
-                    await self?.refreshReminders()
-                }
-            }
-            .store(in: &cancellables)
+        settingsService.onSettingsDidChange = { [weak self] in
+            self?.scheduleDebouncedRefresh()
+        }
+    }
 
-        // Observe person data changes (this would need to be implemented in PersonService)
-        // For now, we'll rely on manual refresh calls
+    private func scheduleDebouncedRefresh() {
+        debounceTask?.cancel()
+        debounceTask = Task { @MainActor [weak self] in
+            do {
+                try await Task.sleep(for: .milliseconds(500))
+            } catch {
+                return
+            }
+            guard !Task.isCancelled else { return }
+            await self?.refreshReminders()
+        }
+    }
+
+    deinit {
+        debounceTask?.cancel()
     }
 }
 
 /// Represents a scheduled reminder
-public struct Reminder: Identifiable, Hashable {
+public struct Reminder: Identifiable, Hashable, Sendable {
     public let id: String
     public let personId: UUID
     public let personName: String
@@ -242,7 +263,7 @@ public struct Reminder: Identifiable, Hashable {
 }
 
 /// Types of reminders that can be scheduled
-public enum ReminderType {
+public enum ReminderType: Sendable {
     case birthday
     case workAnniversary
     case customEvent

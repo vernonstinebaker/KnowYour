@@ -1,11 +1,10 @@
 import Foundation
-import Testing
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @Suite("Data Corruption Tests")
 struct DataCorruptionTests {
-
     // MARK: - Helper Methods
 
     @MainActor
@@ -15,14 +14,18 @@ struct DataCorruptionTests {
         let personService = PersonService(persistenceService: persistence)
         let teamService = TeamService(container: container)
         let settingsService = SettingsService(persistenceService: persistence)
-        let exportService = DataExportService(personService: personService, teamService: teamService, settingsService: settingsService)
+        let exportService = DataExportService(
+            personService: personService,
+            teamService: teamService,
+            settingsService: settingsService
+        )
         return (personService, teamService, settingsService, exportService)
     }
 
     // MARK: - JSON Corruption Tests
 
     @Test("Handle completely invalid JSON") @MainActor
-    func testCompletelyInvalidJSON() async throws {
+    func completelyInvalidJSON() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let invalidJSON = Data("this is not json at all".utf8)
@@ -38,7 +41,7 @@ struct DataCorruptionTests {
     }
 
     @Test("Handle malformed JSON structure") @MainActor
-    func testMalformedJSONStructure() async throws {
+    func malformedJSONStructure() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let malformedJSON = Data("""
@@ -60,7 +63,7 @@ struct DataCorruptionTests {
     }
 
     @Test("Handle JSON with missing required fields") @MainActor
-    func testJSONMissingRequiredFields() async throws {
+    func jSONMissingRequiredFields() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let incompleteJSON = Data("""
@@ -88,7 +91,7 @@ struct DataCorruptionTests {
     }
 
     @Test("Handle JSON with invalid UUID format") @MainActor
-    func testJSONInvalidUUIDs() async throws {
+    func jSONInvalidUUIDs() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let invalidUUIDJSON = Data("""
@@ -119,7 +122,7 @@ struct DataCorruptionTests {
     }
 
     @Test("Handle JSON with invalid date format") @MainActor
-    func testJSONInvalidDateFormat() async throws {
+    func jSONInvalidDateFormat() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let invalidDateJSON = Data("""
@@ -152,7 +155,7 @@ struct DataCorruptionTests {
     // MARK: - Data Validation Tests
 
     @Test("Handle team with invalid color") @MainActor
-    func testTeamInvalidColor() async throws {
+    func teamInvalidColor() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let invalidColorJSON = Data("""
@@ -185,7 +188,7 @@ struct DataCorruptionTests {
     }
 
     @Test("Handle person with extreme string lengths") @MainActor
-    func testPersonExtremeStringLengths() async throws {
+    func personExtremeStringLengths() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let extremeString = String(repeating: "a", count: 10000)
@@ -221,7 +224,7 @@ struct DataCorruptionTests {
     }
 
     @Test("Handle circular team membership references") @MainActor
-    func testCircularTeamMembershipReferences() async throws {
+    func circularTeamMembershipReferences() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let personId = UUID()
@@ -252,7 +255,7 @@ struct DataCorruptionTests {
             "teamMemberships": [],
             "settings": [:]
         ]
-        
+
         let circularJSON = try JSONSerialization.data(withJSONObject: jsonDict)
 
         // This should succeed - this is a valid relationship pattern
@@ -269,7 +272,7 @@ struct DataCorruptionTests {
     // MARK: - Settings Corruption Tests
 
     @Test("Handle corrupted notification settings") @MainActor
-    func testCorruptedNotificationSettings() async throws {
+    func corruptedNotificationSettings() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let corruptedSettingsJSON = Data("""
@@ -305,12 +308,12 @@ struct DataCorruptionTests {
     // MARK: - Large Data Corruption Tests
 
     @Test("Handle oversized JSON payload") @MainActor
-    func testOversizedJSONPayload() async throws {
+    func oversizedJSONPayload() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         // Create a very large JSON payload (1000 people) using dictionary
         var peopleArray: [[String: Any]] = []
-        for i in 0..<1000 {
+        for i in 0 ..< 1000 {
             let personDict: [String: Any] = [
                 "id": UUID().uuidString,
                 "firstName": "FirstName\(i)",
@@ -321,7 +324,7 @@ struct DataCorruptionTests {
             ]
             peopleArray.append(personDict)
         }
-        
+
         let jsonDict: [String: Any] = [
             "exportDate": "2025-01-01T00:00:00Z",
             "version": "2.0",
@@ -330,7 +333,7 @@ struct DataCorruptionTests {
             "teamMemberships": [],
             "settings": [:]
         ]
-        
+
         let largeJSONData = try JSONSerialization.data(withJSONObject: jsonDict)
 
         // This should succeed but test memory handling
@@ -345,7 +348,7 @@ struct DataCorruptionTests {
     // MARK: - Character Encoding Tests
 
     @Test("Handle invalid character encoding") @MainActor
-    func testInvalidCharacterEncoding() async throws {
+    func invalidCharacterEncoding() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         // Create data with invalid UTF-8 sequences
@@ -362,7 +365,7 @@ struct DataCorruptionTests {
     }
 
     @Test("Handle unicode edge cases") @MainActor
-    func testUnicodeEdgeCases() async throws {
+    func unicodeEdgeCases() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         let unicodeJSON = Data("""
@@ -398,7 +401,7 @@ struct DataCorruptionTests {
     // MARK: - Partial Corruption Recovery Tests
 
     @Test("Handle partially valid data with some corrupted entries") @MainActor
-    func testPartiallyValidDataWithCorruption() async throws {
+    func partiallyValidDataWithCorruption() async throws {
         let (_, _, _, exportService) = try makeServices()
 
         // JSON with one valid person and one invalid person

@@ -1,12 +1,11 @@
-import Testing
 import Foundation
-import UserNotifications
 @testable import KnowYourCore
+import Testing
+import UserNotifications
 
 @MainActor
 struct ReminderServiceTests {
-
-    @Test func testInitialState() async throws {
+    @Test func initialState() {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -19,7 +18,7 @@ struct ReminderServiceTests {
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
-    @Test func testRefreshRemindersWithDisabledNotifications() async throws {
+    @Test func refreshRemindersWithDisabledNotifications() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -33,7 +32,7 @@ struct ReminderServiceTests {
         try await settingsService.toggleNotificationsEnabled(false)
 
         // Create a test person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 7, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 7, to: Date()))
         let person = Person(
             firstName: "John",
             lastName: "Doe",
@@ -51,7 +50,7 @@ struct ReminderServiceTests {
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
-    @Test func testRefreshRemindersWithEnabledNotifications() async throws {
+    @Test func refreshRemindersWithEnabledNotifications() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -66,7 +65,7 @@ struct ReminderServiceTests {
         try await settingsService.updateReminderDays(for: .birthdays, days: 7)
 
         // Create a test person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 7, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 7, to: Date()))
         let person = Person(
             firstName: "John",
             lastName: "Doe",
@@ -88,7 +87,7 @@ struct ReminderServiceTests {
         #expect(reminder.body.contains("7 days"))
     }
 
-    @Test func testBirthdayReminderCalculation() async throws {
+    @Test func birthdayReminderCalculation() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -99,7 +98,7 @@ struct ReminderServiceTests {
             quietHoursEngine: QuietHoursEngine()
         )
         // Test birthday reminder calculation through public interface
-        let birthday = Calendar.current.date(byAdding: .day, value: 3, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 3, to: Date()))
         let person = Person(
             firstName: "Jane",
             lastName: "Smith",
@@ -124,7 +123,7 @@ struct ReminderServiceTests {
         #expect(reminder.body.contains("3 days"))
     }
 
-    @Test func testWorkAnniversaryReminderCalculation() async throws {
+    @Test func workAnniversaryReminderCalculation() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -135,7 +134,7 @@ struct ReminderServiceTests {
             quietHoursEngine: QuietHoursEngine()
         )
         // Test work anniversary reminder calculation through public interface
-        let onboardDate = Calendar.current.date(byAdding: .year, value: -2, to: Date())!
+        let onboardDate = try #require(Calendar.current.date(byAdding: .year, value: -2, to: Date()))
         let person = Person(
             firstName: "Bob",
             lastName: "Johnson",
@@ -158,7 +157,7 @@ struct ReminderServiceTests {
         #expect(reminder.body.contains("2 years"))
     }
 
-    @Test func testCustomEventReminderCalculation() async throws {
+    @Test func customEventReminderCalculation() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -169,7 +168,7 @@ struct ReminderServiceTests {
             quietHoursEngine: QuietHoursEngine()
         )
         // Test custom event reminder calculation through public interface
-        let eventDate = Calendar.current.date(byAdding: .day, value: 5, to: Date())!
+        let eventDate = try #require(Calendar.current.date(byAdding: .day, value: 5, to: Date()))
         let activity = Activity(
             startDate: eventDate,
             endDate: nil,
@@ -199,7 +198,7 @@ struct ReminderServiceTests {
         #expect(reminder.body.contains("5 days"))
     }
 
-    @Test func testDisabledCategory() async throws {
+    @Test func disabledCategory() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -213,7 +212,7 @@ struct ReminderServiceTests {
         try await settingsService.toggleNotificationCategory(.birthdays, isEnabled: false)
 
         // Create person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 2, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 2, to: Date()))
         let person = Person(
             firstName: "Test",
             lastName: "User",
@@ -231,7 +230,7 @@ struct ReminderServiceTests {
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
-    @Test func testPerPersonOverride() async throws {
+    @Test func perPersonOverride() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -248,7 +247,7 @@ struct ReminderServiceTests {
         settingsService.settings.notificationSettings.perPersonOverrides = overrides
 
         // Create person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 2, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 2, to: Date()))
         let person = Person(
             id: personId,
             firstName: "Test",
@@ -269,7 +268,7 @@ struct ReminderServiceTests {
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
-    @Test func testQuietHoursRespectsEnabledRanges() async throws {
+    @Test func quietHoursRespectsEnabledRanges() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -283,9 +282,8 @@ struct ReminderServiceTests {
         try await settingsService.toggleNotificationsEnabled(true)
         try await settingsService.updateReminderDays(for: .birthdays, days: 1)
 
-
         // Create a person with birthday tomorrow
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let tomorrow = try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
         let person = Person(
             firstName: "Quiet",
             lastName: "Hours",
@@ -303,7 +301,7 @@ struct ReminderServiceTests {
         #expect(reminderService.upcomingReminders.count == 1)
     }
 
-    @Test func testQuietHoursRangeDisabled() async throws {
+    @Test func quietHoursRangeDisabled() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -323,7 +321,7 @@ struct ReminderServiceTests {
         try await settingsService.updateNotificationSettings(updatedSettings)
 
         // Create person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
         let person = Person(
             firstName: "No",
             lastName: "Quiet",
@@ -343,7 +341,7 @@ struct ReminderServiceTests {
         #expect(reminderService.upcomingReminders.count == 1)
     }
 
-    @Test func testQuietHoursCustomRange() async throws {
+    @Test func quietHoursCustomRange() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -366,7 +364,7 @@ struct ReminderServiceTests {
         try await settingsService.updateNotificationSettings(updatedSettings)
 
         // Create person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
         let person = Person(
             firstName: "Custom",
             lastName: "Quiet",
@@ -386,7 +384,7 @@ struct ReminderServiceTests {
         #expect(reminderService.upcomingReminders.count == 1)
     }
 
-    @Test func testQuietHoursMidnightCrossing() async throws {
+    @Test func quietHoursMidnightCrossing() async throws {
         let persistenceService = InMemoryPersistenceService()
         let personService = PersonService(persistenceService: persistenceService)
         let settingsService = SettingsService(persistenceService: persistenceService)
@@ -409,7 +407,7 @@ struct ReminderServiceTests {
         try await settingsService.updateNotificationSettings(updatedSettings)
 
         // Create person with birthday
-        let birthday = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
+        let birthday = try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
         let person = Person(
             firstName: "Midnight",
             lastName: "Test",
@@ -510,7 +508,7 @@ struct ReminderServiceTests {
 //            currentTitle: "Tester",
 //            onboardDate: Date(),
 //            onboardTitle: "Tester",
-            //            birthday: birthdayAt2AM
+    //            birthday: birthdayAt2AM
 //        )
 //        try await personService.savePerson(person)
 //
@@ -529,7 +527,8 @@ struct ReminderServiceTests {
 //        let expectedReminderDate = Calendar.current.date(byAdding: .day, value: -1, to: birthdayAt2AM)!
 //
 //        // But since 2 AM is during quiet hours, it should be moved to 8 AM
-//        let expectedScheduledDate = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of: expectedReminderDate)!
+//        let expectedScheduledDate = Calendar.current.date(bySettingHour: 8, minute: 0, second: 0, of:
+//        expectedReminderDate)!
 //        #expect(reminder.date == expectedScheduledDate)
 //
 //        // Verify the.

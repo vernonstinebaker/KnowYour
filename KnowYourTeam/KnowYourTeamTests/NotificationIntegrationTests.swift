@@ -1,13 +1,12 @@
-import Testing
-import SwiftUI
-import SwiftData
-import UserNotifications
-@testable import KnowYourTeam
 @testable import KnowYourCore
+@testable import KnowYourTeam
+import SwiftData
+import SwiftUI
+import Testing
+import UserNotifications
 
 @MainActor
 struct NotificationIntegrationTests {
-
     // Helper: next occurrence of a month/day preserving time-of-day from eventDate
     private func nextOccurrence(of eventDate: Date, from now: Date = Date()) -> Date {
         let calendar = Calendar.current
@@ -21,8 +20,10 @@ struct NotificationIntegrationTests {
         return next
     }
 
-    // Helper to create services with test data
-    private func makeServicesWithData() async throws -> (PersonService, SettingsService, NotificationService, ReminderService) {
+    /// Helper to create services with test data
+    private func makeServicesWithData() async throws
+        -> (PersonService, SettingsService, NotificationService, ReminderService)
+    {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -41,7 +42,11 @@ struct NotificationIntegrationTests {
 
         // Set birthdays and work anniversaries
         person1.birthday = Calendar.current.date(byAdding: .day, value: 7, to: Date()) // 7 days from now
-        person1.onboardDate = try #require(Calendar.current.date(byAdding: .month, value: -1, to: Date())) // 1 month ago
+        person1.onboardDate = try #require(Calendar.current.date(
+            byAdding: .month,
+            value: -1,
+            to: Date()
+        )) // 1 month ago
 
         person2.birthday = Calendar.current.date(byAdding: .day, value: 14, to: Date()) // 14 days from now
         person2.onboardDate = try #require(Calendar.current.date(byAdding: .year, value: -2, to: Date())) // 2 years ago
@@ -52,7 +57,7 @@ struct NotificationIntegrationTests {
         return (personService, settingsService, notificationService, reminderService)
     }
 
-    @Test func testNotificationServiceAuthorization() async throws {
+    @Test func notificationServiceAuthorization() {
         let notificationService = NotificationService()
 
         // Test initial state
@@ -64,14 +69,14 @@ struct NotificationIntegrationTests {
         // In a real test environment, this would be mocked
     }
 
-    @Test func testReminderServiceInitialization() async throws {
+    @Test func reminderServiceInitialization() async throws {
         let (_, _, _, reminderService) = try await makeServicesWithData()
 
         // Test initial state
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
-    @Test func testReminderServiceWithDisabledNotifications() async throws {
+    @Test func reminderServiceWithDisabledNotifications() async throws {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Ensure notifications are disabled
@@ -86,7 +91,7 @@ struct NotificationIntegrationTests {
         #expect(reminderService.upcomingReminders.isEmpty)
     }
 
-    @Test func testReminderServiceWithEnabledNotifications() async throws {
+    @Test func reminderServiceWithEnabledNotifications() async throws {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications
@@ -110,7 +115,7 @@ struct NotificationIntegrationTests {
         #expect(anniversaryReminders.count >= 1) // At least Bob's anniversary
     }
 
-    @Test func testReminderServiceCategoryFiltering() async throws {
+    @Test func reminderServiceCategoryFiltering() async throws {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable only birthday notifications
@@ -129,7 +134,7 @@ struct NotificationIntegrationTests {
         #expect(anniversaryReminders.isEmpty)
     }
 
-    @Test func testReminderServiceTimingConfiguration() async throws {
+    @Test func reminderServiceTimingConfiguration() async throws {
         let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Set custom reminder timing
@@ -149,14 +154,14 @@ struct NotificationIntegrationTests {
             let secondsUntilReminder = reminder.date.timeIntervalSince(now)
             // Compute next occurrence of the person's birthday preserving time-of-day
             let person = try #require(people.first { $0.id == reminder.personId })
-            let eventDate = nextOccurrence(of: try #require(person.birthday), from: now)
+            let eventDate = try nextOccurrence(of: #require(person.birthday), from: now)
             let secondsUntilEvent = eventDate.timeIntervalSince(now)
-            let deltaDays = (secondsUntilEvent - secondsUntilReminder) / 86_400
+            let deltaDays = (secondsUntilEvent - secondsUntilReminder) / 86400
             #expect(abs(deltaDays - 7.0) < 1.0, "Reminder scheduled ~7 days before event (VM tolerance)")
         }
     }
 
-    @Test func testReminderServiceQuietHoursIntegration() async throws {
+    @Test func reminderServiceQuietHoursIntegration() async throws {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications and quiet hours
@@ -182,7 +187,7 @@ struct NotificationIntegrationTests {
         #expect(reminderService.upcomingReminders.count > 0)
     }
 
-    @Test func testReminderServicePersonSpecificSettings() async throws {
+    @Test func reminderServicePersonSpecificSettings() async throws {
         let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Get Alice and disable her birthday notifications
@@ -208,7 +213,7 @@ struct NotificationIntegrationTests {
         #expect(otherReminders.count > 0)
     }
 
-    @Test func testNotificationServiceReminderScheduling() async throws {
+    @Test func notificationServiceReminderScheduling() {
         let notificationService = NotificationService()
 
         // Test scheduling a notification (this would normally require authorization)
@@ -222,7 +227,7 @@ struct NotificationIntegrationTests {
         // The actual scheduling logic is tested in NotificationService unit tests
     }
 
-    @Test func testCrossPlatformNotificationSettings() async throws {
+    @Test func crossPlatformNotificationSettings() async throws {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Test that settings persist and work across service interactions
@@ -245,7 +250,7 @@ struct NotificationIntegrationTests {
         #expect(anniversaryReminders.count >= 1)
     }
 
-    @Test func testEndToEndQuietHoursScheduling() async throws {
+    @Test func endToEndQuietHoursScheduling() async throws {
         let (personService, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Set up quiet hours: 21:00-22:00 (to ensure times are in the future)
@@ -265,12 +270,17 @@ struct NotificationIntegrationTests {
         try await settingsService.saveSettings()
 
         // Create a person with birthday tomorrow at 21:30 (during quiet hours)
-        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: Date())!
-        let birthdayAt930PM = Calendar.current.date(bySettingHour: 21, minute: 30, second: 0, of: tomorrow)!
+        let tomorrow = try #require(Calendar.current.date(byAdding: .day, value: 1, to: Date()))
+        let birthdayAt930PM = try #require(Calendar.current.date(
+            bySettingHour: 21,
+            minute: 30,
+            second: 0,
+            of: tomorrow
+        ))
 
         // Update Alice's birthday to be at 21:30 tomorrow
         let people = try await personService.getAllPeople()
-        let aliceIndex = people.firstIndex { $0.firstName == "Alice" }!
+        let aliceIndex = try #require(people.firstIndex { $0.firstName == "Alice" })
         let alice = people[aliceIndex]
         let aliceModified = alice
         aliceModified.birthday = birthdayAt930PM
@@ -293,7 +303,7 @@ struct NotificationIntegrationTests {
         }
     }
 
-    @Test func testQuietHoursSettingsChangeTriggersRescheduling() async throws {
+    @Test func quietHoursSettingsChangeTriggersRescheduling() async throws {
         let (_, settingsService, _, reminderService) = try await makeServicesWithData()
 
         // Enable notifications initially

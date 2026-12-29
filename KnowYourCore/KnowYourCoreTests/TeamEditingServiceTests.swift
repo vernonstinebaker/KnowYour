@@ -1,15 +1,14 @@
-import Testing
 import Foundation
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 /// Unit tests for Team editing functionality
 /// Moved from UI tests to unit tests as this tests service functionality, not UI
 @MainActor
 @Suite(.serialized)
 struct TeamEditingServiceTests {
-
-    @Test func testEditTeamSheetPresentationFix() async throws {
+    @Test func editTeamSheetPresentationFix() throws {
         // Test basic team service functionality
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
@@ -27,7 +26,7 @@ struct TeamEditingServiceTests {
         #expect(teamService.teams.contains { $0.id == team2.id })
     }
 
-    @Test func testEditTeamViewStateInitialization() async throws {
+    @Test func editTeamViewStateInitialization() {
         // Test that team editing properly handles team data
         let testTeam = Team(name: "State Test Team", teamDescription: "State Description", color: .purple)
 
@@ -37,7 +36,7 @@ struct TeamEditingServiceTests {
         #expect(testTeam.color == .purple)
     }
 
-    @Test func testEditTeamViewWithNilDescription() async throws {
+    @Test func editTeamViewWithNilDescription() {
         // Test handling of teams with nil descriptions
         let teamWithNilDescription = Team(name: "Nil Desc Team", teamDescription: nil, color: .green)
 
@@ -45,7 +44,7 @@ struct TeamEditingServiceTests {
         #expect(teamWithNilDescription.teamDescription == nil)
     }
 
-    @Test func testEditTeamViewMultipleInstances() async throws {
+    @Test func editTeamViewMultipleInstances() {
         // Test that multiple team editing operations can coexist (simulating the original bug scenario)
         let team1 = Team(name: "Multi Test 1", color: .blue)
         let team2 = Team(name: "Multi Test 2", color: .red)
@@ -57,7 +56,7 @@ struct TeamEditingServiceTests {
         #expect(team3.name == "Multi Test 3")
     }
 
-    @Test func testTeamEditingServiceIntegration() async throws {
+    @Test func teamEditingServiceIntegration() throws {
         // Test the complete integration between UI and service layer
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
@@ -82,7 +81,7 @@ struct TeamEditingServiceTests {
         #expect(updatedTeam?.color == .red)
     }
 
-    @Test func testEditTeamViewSaveChangesLogic() async throws {
+    @Test func editTeamViewSaveChangesLogic() {
         // Test the save changes logic that happens in EditTeamView
         let team = Team(name: "Save Test", teamDescription: "Original Description", color: .blue)
 
@@ -103,7 +102,7 @@ struct TeamEditingServiceTests {
         #expect(team.color == .green)
     }
 
-    @Test func testEditTeamViewEmptyDescriptionHandling() async throws {
+    @Test func editTeamViewEmptyDescriptionHandling() {
         // Test that empty descriptions are converted to nil
         let team = Team(name: "Empty Desc Test", teamDescription: "Has Description", color: .blue)
 
@@ -116,7 +115,7 @@ struct TeamEditingServiceTests {
         #expect(team.teamDescription == nil)
     }
 
-    @Test func testSheetPresentationItemBased() async throws {
+    @Test func sheetPresentationItemBased() {
         // Test that the item-based sheet presentation works correctly
         // This tests the fix: .sheet(item: $teamToEdit) instead of .sheet(isPresented: $showingEditTeam)
 

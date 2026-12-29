@@ -1,15 +1,16 @@
-import SwiftUI
-import Combine
-import os.log
 import KnowYourCore
+import Observation
+import os.log
+import SwiftUI
 
 /// Centralized navigation router for type-safe, cross-platform navigation management
 @MainActor
-public final class Router: ObservableObject {
-    private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "Router")
+@Observable
+public final class Router {
+    @ObservationIgnored private let logger = Logger(subsystem: "plus.agility.KnowYourTeam", category: "Router")
 
     /// Sheets that can be presented
-        public enum Sheet: Identifiable, Hashable {
+    public enum Sheet: Identifiable, Hashable {
         case addPerson(teamId: UUID?)
         case addTeam
 
@@ -17,13 +18,13 @@ public final class Router: ObservableObject {
     }
 
     /// Navigation path managed by this router
-    @Published public var path: NavigationPath = NavigationPath()
+    public var path: NavigationPath = .init()
 
     /// The sheet to be presented
-    @Published public var presentedSheet: Sheet?
+    public var presentedSheet: Sheet?
 
     /// Command center for imperative actions
-    private weak var commandCenter: CommandCenter?
+    @ObservationIgnored private weak var commandCenter: CommandCenter?
 
     /// Public initializer
     init(commandCenter: CommandCenter? = nil) {
@@ -53,15 +54,19 @@ public final class Router: ObservableObject {
 
         switch routeType {
         case "person":
-            if pathComponents.count >= 3,
-               let personId = UUID(uuidString: pathComponents[2]) {
+            if
+                pathComponents.count >= 3,
+                let personId = UUID(uuidString: pathComponents[2])
+            {
                 navigate(to: .personProfile(personId))
                 logger.info("Handled deep link to person: \(personId)")
                 return true
             }
         case "team":
-            if pathComponents.count >= 3,
-               let teamId = UUID(uuidString: pathComponents[2]) {
+            if
+                pathComponents.count >= 3,
+                let teamId = UUID(uuidString: pathComponents[2])
+            {
                 // For now, navigate to team management - could be expanded to specific team view
                 navigate(to: .manageTeams)
                 logger.info("Handled deep link to team: \(teamId)")
@@ -89,8 +94,6 @@ public final class Router: ObservableObject {
 
     // MARK: - Convenience Methods
 
-
-
     /// Navigate to team management
     public func showTeamManagement() {
         logger.info("showTeamManagement called")
@@ -113,7 +116,7 @@ public final class Router: ObservableObject {
     public func showSettings() {
         navigate(to: .settings)
     }
-    
+
     /// Navigate to person profile
     public func showPersonProfile(_ person: Person) {
         navigate(to: .personProfile(person.id))

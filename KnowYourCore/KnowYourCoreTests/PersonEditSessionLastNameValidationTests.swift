@@ -1,10 +1,16 @@
-import Testing
 import Foundation
 @testable import KnowYourCore
+import Testing
 
 struct PersonEditSessionLastNameValidationTests {
-    @Test @MainActor func testSaveBlockedOnlyWhenLastNameEmpty() async throws {
-        let original = Person(firstName: "First", lastName: "Original", currentTitle: "Title", onboardDate: Date(), onboardTitle: "Title")
+    @Test @MainActor func saveBlockedOnlyWhenLastNameEmpty() {
+        let original = Person(
+            firstName: "First",
+            lastName: "Original",
+            currentTitle: "Title",
+            onboardDate: Date(),
+            onboardTitle: "Title"
+        )
         var session = PersonEditSession(person: original)
         // Clear last name -> validation error expected
         session.lastName = "   "

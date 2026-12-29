@@ -7,6 +7,8 @@ public final class MockProfileImageSelector: ProfileImageSelecting {
     public var supportsCameraCapture: Bool = false
     public var mockImageData: Data?
 
+    public static let sharedDefault = MockProfileImageSelector()
+
     public init() {}
 
     public func selectImage() async throws -> Data? {
@@ -18,16 +20,8 @@ public final class MockProfileImageSelector: ProfileImageSelecting {
     }
 }
 
-/// Environment key for dependency injection of ProfileImageSelecting
-public struct ProfileImageSelectorKey: EnvironmentKey {
-    public static let defaultValue: ProfileImageSelecting = MockProfileImageSelector()
-}
-
 public extension EnvironmentValues {
-    var profileImageSelector: ProfileImageSelecting {
-        get { self[ProfileImageSelectorKey.self] }
-        set { self[ProfileImageSelectorKey.self] = newValue }
-    }
+    @Entry var profileImageSelector: ProfileImageSelecting = MockProfileImageSelector.sharedDefault
 }
 
 /// Factory and configuration utilities for resolving the appropriate ProfileImageSelecting implementation.

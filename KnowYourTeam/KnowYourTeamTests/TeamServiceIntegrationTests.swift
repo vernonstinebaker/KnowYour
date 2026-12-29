@@ -1,13 +1,12 @@
-import Testing
-import SwiftUI
-import SwiftData
-@testable import KnowYourTeam
 @testable import KnowYourCore
+@testable import KnowYourTeam
+import SwiftData
+import SwiftUI
+import Testing
 
 @MainActor
 struct TeamServiceIntegrationTests {
-
-    @Test func testTeamServiceInitialization() async throws {
+    @Test func teamServiceInitialization() throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
 
@@ -17,7 +16,7 @@ struct TeamServiceIntegrationTests {
         #expect(teamService.selectedTeam == nil)
     }
 
-    @Test func testTeamServiceCreateAndRetrieve() async throws {
+    @Test func teamServiceCreateAndRetrieve() throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
 
@@ -41,7 +40,7 @@ struct TeamServiceIntegrationTests {
         #expect(teamService.selectedTeam?.name == "Engineering")
     }
 
-    @Test func testTeamServiceUpdateTeam() async throws {
+    @Test func teamServiceUpdateTeam() throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
 
@@ -62,7 +61,7 @@ struct TeamServiceIntegrationTests {
         #expect(teamService.teams.first?.teamDescription == "User experience design team")
     }
 
-    @Test func testTeamServiceDeleteTeam() async throws {
+    @Test func teamServiceDeleteTeam() throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
 
@@ -83,7 +82,7 @@ struct TeamServiceIntegrationTests {
         #expect(teamService.selectedTeamId == team2.id) // Selection moved to remaining team
     }
 
-    @Test func testTeamServiceMemberManagement() async throws {
+    @Test func teamServiceMemberManagement() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -93,8 +92,20 @@ struct TeamServiceIntegrationTests {
         let team = Team(name: "Engineering", color: .blue)
         _ = teamService.addTeam(team)
 
-        let person1 = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
-        let person2 = Person(firstName: "Bob", lastName: "Johnson", currentTitle: "Designer", onboardDate: Date(), onboardTitle: "Senior")
+        let person1 = Person(
+            firstName: "Alice",
+            lastName: "Smith",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Junior"
+        )
+        let person2 = Person(
+            firstName: "Bob",
+            lastName: "Johnson",
+            currentTitle: "Designer",
+            onboardDate: Date(),
+            onboardTitle: "Senior"
+        )
 
         try await personService.savePerson(person1)
         try await personService.savePerson(person2)
@@ -104,19 +115,23 @@ struct TeamServiceIntegrationTests {
         try teamService.addPersonToTeam(personId: person2.id, teamId: team.id)
 
         // Verify members
-        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).count == 2)
-        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person1.id) == true)
-        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person2.id) == true)
+        #expect(try teamService.getTeamMembers(teamId: #require(teamService.teams.first?.id)).count == 2)
+        #expect(try teamService.getTeamMembers(teamId: #require(teamService.teams.first?.id))
+            .contains(person1.id) == true)
+        #expect(try teamService.getTeamMembers(teamId: #require(teamService.teams.first?.id))
+            .contains(person2.id) == true)
 
         // Remove person from team
         try teamService.removePersonFromTeam(personId: person1.id, teamId: team.id)
 
-        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).count == 1)
-        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person1.id) == false)
-        #expect(teamService.getTeamMembers(teamId: teamService.teams.first!.id).contains(person2.id) == true)
+        #expect(try teamService.getTeamMembers(teamId: #require(teamService.teams.first?.id)).count == 1)
+        #expect(try teamService.getTeamMembers(teamId: #require(teamService.teams.first?.id))
+            .contains(person1.id) == false)
+        #expect(try teamService.getTeamMembers(teamId: #require(teamService.teams.first?.id))
+            .contains(person2.id) == true)
     }
 
-    @Test func testTeamServiceSelectionManagement() async throws {
+    @Test func teamServiceSelectionManagement() throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
 
@@ -140,7 +155,7 @@ struct TeamServiceIntegrationTests {
         #expect(teamService.selectedTeam == nil)
     }
 
-    @Test func testTeamServiceMultipleTeams() async throws {
+    @Test func teamServiceMultipleTeams() throws {
         let container = try TestModelContainerFactory.make()
         let teamService = TeamService(container: container)
 
@@ -157,11 +172,11 @@ struct TeamServiceIntegrationTests {
         #expect(teamService.teams.count == 3)
 
         // Verify all teams are present
-        let teamNames = teamService.teams.map { $0.name }.sorted()
+        let teamNames = teamService.teams.map(\.name).sorted()
         #expect(teamNames == ["Design", "Engineering", "Product"])
     }
 
-    @Test func testTeamServiceMembershipHistoryTracking() async throws {
+    @Test func teamServiceMembershipHistoryTracking() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -171,7 +186,13 @@ struct TeamServiceIntegrationTests {
         let team = Team(name: "Engineering", color: .blue)
         _ = teamService.addTeam(team)
 
-        let person = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
+        let person = Person(
+            firstName: "Alice",
+            lastName: "Smith",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Junior"
+        )
         try await personService.savePerson(person)
 
         // Add person to team
@@ -195,7 +216,7 @@ struct TeamServiceIntegrationTests {
         #expect(history.first?.team?.id == team.id)
     }
 
-    @Test func testTeamServiceSoftDeleteAndRestore() async throws {
+    @Test func teamServiceSoftDeleteAndRestore() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -205,7 +226,13 @@ struct TeamServiceIntegrationTests {
         let team = Team(name: "Engineering", color: .blue)
         _ = teamService.addTeam(team)
 
-        let person = Person(firstName: "Alice", lastName: "Smith", currentTitle: "Engineer", onboardDate: Date(), onboardTitle: "Junior")
+        let person = Person(
+            firstName: "Alice",
+            lastName: "Smith",
+            currentTitle: "Engineer",
+            onboardDate: Date(),
+            onboardTitle: "Junior"
+        )
         try await personService.savePerson(person)
 
         // Add person to team

@@ -1,13 +1,12 @@
-import Testing
 import Foundation
 import KnowYourCore
+import Testing
 
 /// Unit tests for empty state message validation logic
 /// Moved from UI tests to unit tests as this tests validation logic, not UI
 @Suite(.serialized)
 struct EmptyStateValidationTests {
-
-    @Test func testEmptyStateMessageValidation() {
+    @Test func emptyStateMessageValidation() {
         // Test empty state message validation rules
         let validEmptyStateTexts = [
             "No Team Members",
@@ -43,7 +42,7 @@ struct EmptyStateValidationTests {
         }
     }
 
-    @Test func testEmptyStateTextConditions() {
+    @Test func emptyStateTextConditions() {
         // Test empty state condition logic
         let personCount = 0
         let teamCount = 0
@@ -52,7 +51,7 @@ struct EmptyStateValidationTests {
         let noTeamMembersCondition = personCount == 0 && teamCount > 0
         #expect(teamCount == 0)
 
-        // Test no teams condition  
+        // Test no teams condition
         let noTeamsCondition = teamCount == 0
         #expect(noTeamsCondition)
     }

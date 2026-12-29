@@ -1,14 +1,15 @@
-import Testing
-import SwiftUI
-import SwiftData
-@testable import KnowYourTeam
 @testable import KnowYourCore
+@testable import KnowYourTeam
+import SwiftData
+import SwiftUI
+import Testing
 
 @MainActor
 struct ComprehensiveExportImportIntegrationTests {
-
-    // Helper to create services with realistic data
-    private func makeServicesWithRealisticData() async throws -> (PersonService, TeamService, SettingsService, DataExportService) {
+    /// Helper to create services with realistic data
+    private func makeServicesWithRealisticData() async throws
+        -> (PersonService, TeamService, SettingsService, DataExportService)
+    {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -78,7 +79,8 @@ struct ComprehensiveExportImportIntegrationTests {
         for person in engineers {
             try teamService.addPersonToTeam(personId: person.id, teamId: engineeringTeam.id)
         }
-        try teamService.addPersonToTeam(personId: executives[1].id, teamId: engineeringTeam.id) // CTO in engineering too
+        try teamService
+            .addPersonToTeam(personId: executives[1].id, teamId: engineeringTeam.id) // CTO in engineering too
         for person in designers {
             try teamService.addPersonToTeam(personId: person.id, teamId: designTeam.id)
         }
@@ -97,7 +99,7 @@ struct ComprehensiveExportImportIntegrationTests {
 
     // MARK: - Full Organization Export/Import Tests
 
-    @Test func testFullOrganizationExportImportCycle() async throws {
+    @Test func fullOrganizationExportImportCycle() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithRealisticData()
 
         // Capture initial state
@@ -118,10 +120,12 @@ struct ComprehensiveExportImportIntegrationTests {
 
         // Verify team membership integrity in export
         let engineeringTeamExport = fullExport.teams.first { $0.name == "Engineering" }
-        #expect(fullExport.teamMemberships.filter { $0.teamId == engineeringTeamExport?.id }.count == 5) // 4 engineers + CTO
+        #expect(fullExport.teamMemberships.filter { $0.teamId == engineeringTeamExport?.id }
+            .count == 5) // 4 engineers + CTO
 
         let productTeamExport = fullExport.teams.first { $0.name == "Product Development" }
-        #expect(fullExport.teamMemberships.filter { $0.teamId == productTeamExport?.id }.count == 4) // VP + 2 engineers + 1 designer
+        #expect(fullExport.teamMemberships.filter { $0.teamId == productTeamExport?.id }
+            .count == 4) // VP + 2 engineers + 1 designer
 
         // Create JSON export
         let jsonData = try exportService.exportAsJSON(fullExport)
@@ -159,7 +163,7 @@ struct ComprehensiveExportImportIntegrationTests {
         // Verify team structures were restored
         let restoredEngineering = teamService.teams.first { $0.name == "Engineering" }
         #expect(restoredEngineering != nil)
-        #expect(teamService.getTeamMembers(teamId: restoredEngineering!.id).count == 5)
+        #expect(try teamService.getTeamMembers(teamId: #require(restoredEngineering?.id)).count == 5)
         #expect(restoredEngineering?.color == .blue)
 
         // Verify cross-team memberships were preserved
@@ -169,13 +173,13 @@ struct ComprehensiveExportImportIntegrationTests {
         let executiveTeam = teamService.teams.first { $0.name == "Executive Team" }
         let engineeringTeam = teamService.teams.first { $0.name == "Engineering" }
 
-        #expect(teamService.getTeamMembers(teamId: executiveTeam!.id).contains(cto!.id))
-        #expect(teamService.getTeamMembers(teamId: engineeringTeam!.id).contains(cto!.id))
+        #expect(try teamService.getTeamMembers(teamId: #require(executiveTeam?.id)).contains(#require(cto?.id)))
+        #expect(try teamService.getTeamMembers(teamId: #require(engineeringTeam?.id)).contains(#require(cto?.id)))
     }
 
     // MARK: - Team-Scoped Export/Import Tests
 
-    @Test func testTeamScopedExportImportWithDependencies() async throws {
+    @Test func teamScopedExportImportWithDependencies() async throws {
         let (_, teamService, _, exportService) = try await makeServicesWithRealisticData()
 
         let engineeringTeam = try #require(teamService.teams.first { $0.name == "Engineering" })
@@ -188,12 +192,12 @@ struct ComprehensiveExportImportIntegrationTests {
         #expect(teamExport.validateIntegrity())
 
         // Verify only engineering team members are included
-        let engineeringTeamExport = teamExport.teams.first!
+        let engineeringTeamExport = try #require(teamExport.teams.first)
         #expect(engineeringTeamExport.name == "Engineering")
         #expect(teamExport.teamMemberships.filter { $0.teamId == engineeringTeamExport.id }.count == 5)
 
         // Verify all team members are in the people export
-        let memberIds = Set(teamExport.teamMemberships.filter { $0.teamId == engineeringTeamExport.id }.map { $0.personId })
+        let memberIds = Set(teamExport.teamMemberships.filter { $0.teamId == engineeringTeamExport.id }.map(\.personId))
         for memberId in memberIds {
             let memberInExport = teamExport.people.contains { $0.id == memberId }
             #expect(memberInExport)
@@ -223,10 +227,10 @@ struct ComprehensiveExportImportIntegrationTests {
         #expect(newTeamService.teams.first?.name == "Engineering")
 
         // Verify team membership is intact
-        let importedTeam = newTeamService.teams.first!
-        #expect(teamService.getTeamMembers(teamId: importedTeam.id).count == 5)
+        let importedTeam = try #require(newTeamService.teams.first)
+        #expect(newTeamService.getTeamMembers(teamId: importedTeam.id).count == 5)
 
-        for memberId in teamService.getTeamMembers(teamId: importedTeam.id) {
+        for memberId in newTeamService.getTeamMembers(teamId: importedTeam.id) {
             let memberExists = newPersonService.people.contains { $0.id == memberId }
             #expect(memberExists)
         }
@@ -234,7 +238,7 @@ struct ComprehensiveExportImportIntegrationTests {
 
     // MARK: - Merge Strategy Integration Tests
 
-    @Test func testMergeStrategyWithConflictResolution() async throws {
+    @Test func mergeStrategyWithConflictResolution() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithRealisticData()
 
         // Create initial export
@@ -280,7 +284,7 @@ struct ComprehensiveExportImportIntegrationTests {
         #expect(preservedDevopsTeam != nil)
     }
 
-    @Test func testReplaceStrategyCompleteOverwrite() async throws {
+    @Test func replaceStrategyCompleteOverwrite() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithRealisticData()
 
         // Create export of current state
@@ -346,7 +350,7 @@ struct ComprehensiveExportImportIntegrationTests {
 
     // MARK: - Large Dataset Integration Tests
 
-    @Test func testLargeDatasetExportImportIntegration() async throws {
+    @Test func largeDatasetExportImportIntegration() async throws {
         let container = try TestModelContainerFactory.make()
         let persistence = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistence)
@@ -368,11 +372,11 @@ struct ComprehensiveExportImportIntegrationTests {
 
         // Create 8 departments with 12-15 people each (96-120 total people)
         for (deptIndex, dept) in departments.enumerated() {
-            let peopleInDept = (12...15).randomElement()!
+            let peopleInDept = try #require((12 ... 15).randomElement())
             var deptPeople: [Person] = []
 
-            for personIndex in 0..<peopleInDept {
-                let firstName = names.randomElement()!
+            for personIndex in 0 ..< peopleInDept {
+                let firstName = try #require(names.randomElement())
                 let lastName = "\(dept)Person\(personIndex)"
                 let title = "\(roles.randomElement()!) \(dept) \(roles.randomElement()!)"
 
@@ -410,7 +414,7 @@ struct ComprehensiveExportImportIntegrationTests {
                 let deptTeam = departmentTeams[deptIndex]
                 let teamMembers = teamService.getTeamMembers(teamId: deptTeam.id)
                 // Add 3-5 people from each department
-                let membersToAdd = Array(teamMembers.prefix((3...5).randomElement()!))
+                let membersToAdd = try Array(teamMembers.prefix(#require((3 ... 5).randomElement())))
                 crossFunctionalMembers.append(contentsOf: membersToAdd)
             }
 
@@ -465,15 +469,19 @@ struct ComprehensiveExportImportIntegrationTests {
         for originalTeam in largeExport.teams {
             let importedTeam = try #require(importedExport.teams.first { $0.id == originalTeam.id })
             let importedTeamMembers = teamService.getTeamMembers(teamId: importedTeam.id)
-            #expect(importedTeamMembers.count == largeExport.teamMemberships.filter { $0.teamId == originalTeam.id }.count)
-            let expectedMemberIds = Set(largeExport.teamMemberships.filter { $0.teamId == originalTeam.id }.map { $0.personId })
+            #expect(importedTeamMembers.count == largeExport.teamMemberships.filter { $0.teamId == originalTeam.id }
+                .count)
+            let expectedMemberIds = Set(
+                largeExport.teamMemberships.filter { $0.teamId == originalTeam.id }
+                    .map(\.personId)
+            )
             #expect(Set(importedTeamMembers) == expectedMemberIds)
         }
     }
 
     // MARK: - Error Recovery Integration Tests
 
-    @Test func testPartialImportRecovery() async throws {
+    @Test func partialImportRecovery() async throws {
         let (personService, teamService, _, exportService) = try await makeServicesWithRealisticData()
 
         // Create valid export
@@ -481,7 +489,7 @@ struct ComprehensiveExportImportIntegrationTests {
         let validJsonData = try exportService.exportAsJSON(validExport)
 
         // Create partially corrupted import (remove some people but keep team references)
-        var jsonString = String(data: validJsonData, encoding: .utf8)!
+        var jsonString = try #require(String(data: validJsonData, encoding: .utf8))
 
         // Find and remove one person from the JSON while keeping team references
         // This should test the system's ability to handle missing references
@@ -492,7 +500,7 @@ struct ComprehensiveExportImportIntegrationTests {
         // Verify corruption actually occurred
         let corruptionOccurred = jsonString.count < originalLength
 
-        let corruptedJsonData = jsonString.data(using: .utf8)!
+        let corruptedJsonData = try #require(jsonString.data(using: .utf8))
 
         // Clear current data
         for person in personService.people {

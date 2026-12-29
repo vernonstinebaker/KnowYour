@@ -1,12 +1,11 @@
-import Testing
 import Foundation
-import SwiftData
 @testable import KnowYourCore
+import SwiftData
+import Testing
 
 @MainActor
 struct PersonServiceTests {
-
-    @Test func testPersonServiceInitialization() async throws {
+    @Test func personServiceInitialization() throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
@@ -16,7 +15,7 @@ struct PersonServiceTests {
         #expect(personService.error == nil)
     }
 
-    @Test func testSaveAndRetrievePerson() async throws {
+    @Test func saveAndRetrievePerson() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
@@ -38,7 +37,7 @@ struct PersonServiceTests {
         #expect(retrievedPeople.first?.currentTitle == "Engineer")
     }
 
-    @Test func testGetPersonById() async throws {
+    @Test func getPersonById() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
@@ -60,7 +59,7 @@ struct PersonServiceTests {
         #expect(retrievedPerson?.lastName == "Smith")
     }
 
-    @Test func testGetNonExistentPerson() async throws {
+    @Test func getNonExistentPerson() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
@@ -147,12 +146,12 @@ struct PersonServiceTests {
         #expect(noResults.isEmpty)
     }
 
-    @Test func testUpdatePerson() async throws {
+    @Test func updatePerson() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
 
-        var person = Person(
+        let person = Person(
             firstName: "David",
             lastName: "Wilson",
             currentTitle: "Junior Developer",
@@ -172,15 +171,33 @@ struct PersonServiceTests {
         #expect(retrievedPerson?.currentTitle == "Senior Developer")
     }
 
-    @Test func testMultiplePeople() async throws {
+    @Test func multiplePeople() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
 
         let people = [
-            Person(firstName: "Person1", lastName: "Last1", currentTitle: "Title1", onboardDate: Date(), onboardTitle: "Initial1"),
-            Person(firstName: "Person2", lastName: "Last2", currentTitle: "Title2", onboardDate: Date(), onboardTitle: "Initial2"),
-            Person(firstName: "Person3", lastName: "Last3", currentTitle: "Title3", onboardDate: Date(), onboardTitle: "Initial3")
+            Person(
+                firstName: "Person1",
+                lastName: "Last1",
+                currentTitle: "Title1",
+                onboardDate: Date(),
+                onboardTitle: "Initial1"
+            ),
+            Person(
+                firstName: "Person2",
+                lastName: "Last2",
+                currentTitle: "Title2",
+                onboardDate: Date(),
+                onboardTitle: "Initial2"
+            ),
+            Person(
+                firstName: "Person3",
+                lastName: "Last3",
+                currentTitle: "Title3",
+                onboardDate: Date(),
+                onboardTitle: "Initial3"
+            )
         ]
 
         for person in people {
@@ -188,57 +205,92 @@ struct PersonServiceTests {
         }
         let allPeople = try await personService.getAllPeople()
         #expect(allPeople.count == 3)
-        let firstNames = allPeople.map { $0.firstName }.sorted()
+        let firstNames = allPeople.map(\.firstName).sorted()
         #expect(firstNames == ["Person1", "Person2", "Person3"])
     }
 
-    @Test func testAddPersonValidationFailure() async throws {
+    @Test func addPersonValidationFailure() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
 
         // Empty first name
         await #expect(throws: PersonServiceError.invalidData) {
-            _ = try await personService.addPerson(firstName: "   ", lastName: "Doe", title: "Engineer", onboardDate: Date())
+            _ = try await personService.addPerson(
+                firstName: "   ",
+                lastName: "Doe",
+                title: "Engineer",
+                onboardDate: Date()
+            )
         }
     }
 
-    @Test func testAddPersonValidationEmptyLastName() async throws {
+    @Test func addPersonValidationEmptyLastName() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         await #expect(throws: PersonServiceError.invalidData) {
-            _ = try await personService.addPerson(firstName: "Jane", lastName: "   ", title: "Engineer", onboardDate: Date())
+            _ = try await personService.addPerson(
+                firstName: "Jane",
+                lastName: "   ",
+                title: "Engineer",
+                onboardDate: Date()
+            )
         }
     }
 
-    @Test func testAddPersonValidationEmptyTitle() async throws {
+    @Test func addPersonValidationEmptyTitle() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
         await #expect(throws: PersonServiceError.invalidData) {
-            _ = try await personService.addPerson(firstName: "Jane", lastName: "Doe", title: "  \n  ", onboardDate: Date())
+            _ = try await personService.addPerson(
+                firstName: "Jane",
+                lastName: "Doe",
+                title: "  \n  ",
+                onboardDate: Date()
+            )
         }
     }
 
-    @Test func testAddPersonTrimming() async throws {
+    @Test func addPersonTrimming() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
-        let person = try await personService.addPerson(firstName: "  Alice  ", lastName: "  Smith\t", title: "  Designer  ", onboardDate: Date())
+        let person = try await personService.addPerson(
+            firstName: "  Alice  ",
+            lastName: "  Smith\t",
+            title: "  Designer  ",
+            onboardDate: Date()
+        )
         #expect(person.firstName == "Alice")
         #expect(person.lastName == "Smith")
         #expect(person.currentTitle == "Designer")
     }
 
-    @Test func testAddPersonOrderingAfterAddition() async throws {
+    @Test func addPersonOrderingAfterAddition() async throws {
         let container = try TestModelContainerFactory.make()
         let persistenceService = SwiftDataPersistenceService(container: container)
         let personService = PersonService(persistenceService: persistenceService)
-        _ = try await personService.addPerson(firstName: "Charlie", lastName: "Zeta", title: "Engineer", onboardDate: Date())
-        _ = try await personService.addPerson(firstName: "Alice", lastName: "Alpha", title: "Engineer", onboardDate: Date())
-        _ = try await personService.addPerson(firstName: "Bob", lastName: "Beta", title: "Engineer", onboardDate: Date())
-        let people = personService.people.map { $0.displayName }
+        _ = try await personService.addPerson(
+            firstName: "Charlie",
+            lastName: "Zeta",
+            title: "Engineer",
+            onboardDate: Date()
+        )
+        _ = try await personService.addPerson(
+            firstName: "Alice",
+            lastName: "Alpha",
+            title: "Engineer",
+            onboardDate: Date()
+        )
+        _ = try await personService.addPerson(
+            firstName: "Bob",
+            lastName: "Beta",
+            title: "Engineer",
+            onboardDate: Date()
+        )
+        let people = personService.people.map(\.displayName)
         #expect(people == ["Alice", "Bob", "Charlie"], "People should be sorted by displayName after each add")
     }
 

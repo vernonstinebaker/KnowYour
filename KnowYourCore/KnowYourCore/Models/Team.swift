@@ -1,6 +1,6 @@
 import Foundation
-import SwiftUI
 import SwiftData
+import SwiftUI
 
 /// Protocol for models that support soft deletion instead of hard deletion
 /// Soft deletion preserves historical data while hiding entities from normal operations
@@ -49,7 +49,7 @@ public final class Team: Identifiable, Hashable {
     @Attribute public var deletedDate: Date?
 
     public var memberIds: Set<UUID> {
-        Set(memberships?.map { $0.personId } ?? [])
+        Set(memberships?.map(\.personId) ?? [])
     }
 
     public init(
@@ -66,7 +66,7 @@ public final class Team: Identifiable, Hashable {
         self.teamDescription = teamDescription
         self.color = color
         self.createdDate = createdDate
-        self.modifiedDate = Date()
+        modifiedDate = Date()
         self.isDeleted = isDeleted
         self.deletedDate = deletedDate
     }
@@ -102,25 +102,25 @@ public enum TeamColor: String, Codable, CaseIterable {
     public var color: Color {
         switch self {
         case .blue:
-            return .blue
+            .blue
         case .green:
-            return .green
+            .green
         case .orange:
-            return .orange
+            .orange
         case .red:
-            return .red
+            .red
         case .purple:
-            return .purple
+            .purple
         case .yellow:
-            return .yellow
+            .yellow
         case .pink:
-            return .pink
+            .pink
         case .indigo:
-            return .indigo
+            .indigo
         case .teal:
-            return .teal
+            .teal
         case .mint:
-            return .mint
+            .mint
         }
     }
 
@@ -130,10 +130,13 @@ public enum TeamColor: String, Codable, CaseIterable {
 }
 
 // MARK: - Team Extensions
-extension Team {
-    public static let sampleTeam = Team(
-        name: "Engineering Team",
-        teamDescription: "Software development and engineering team",
-        color: .blue
-    )
+
+public extension Team {
+    static var sampleTeam: Team {
+        Team(
+            name: "Engineering Team",
+            teamDescription: "Software development and engineering team",
+            color: .blue
+        )
+    }
 }

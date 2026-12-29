@@ -5,15 +5,15 @@
 //  Created by Assistant on 9/30/25.
 //
 
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 
 /// Reusable team pill component with consistent Liquid Glass styling
 struct TeamPillView: View {
-    let team: Team?  // nil for "All Teams"
+    let team: Team? // nil for "All Teams"
     let isSelected: Bool
     let onTap: (() -> Void)?
-    let icon: String?  // Optional icon override
+    let icon: String? // Optional icon override
     @State private var isHovered = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -24,15 +24,15 @@ struct TeamPillView: View {
         self.team = team
         self.isSelected = isSelected
         self.onTap = onTap
-        self.icon = nil
+        icon = nil
     }
 
     /// Initialize for "All Teams" option
     init(allTeams isSelected: Bool = false, onTap: (() -> Void)? = nil) {
-        self.team = nil
+        team = nil
         self.isSelected = isSelected
         self.onTap = onTap
-        self.icon = "person.3.fill"
+        icon = "person.3.fill"
     }
 
     /// Initialize with custom icon
@@ -71,7 +71,7 @@ struct TeamPillView: View {
                     .lineLimit(1)
 
                 // Accessibility: Add checkmark for selected state when color differentiation is disabled
-                if isSelected && differentiateWithoutColor {
+                if isSelected, differentiateWithoutColor {
                     Image(systemName: "checkmark")
                         .font(.caption.weight(.bold))
                         .foregroundColor(textColor)
@@ -92,61 +92,29 @@ struct TeamPillView: View {
     }
 
     private var textColor: Color {
-        if !isSelected {
-            return .white
-        } else {
-            #if os(iOS)
-            return .primary
-            #else
-              return .white.opacity(DesignTokens.Opacity.secondaryText)
-            #endif
-        }
+        isSelected ? .white : .primary
     }
 
     @ViewBuilder
     private var backgroundView: some View {
+        let tintColor = team?.color.color ?? Color.accentColor
         if isSelected {
-            // Selected state - flat with subtle tint
-            let hintColor = team?.color.color ?? Color.accentColor
+            // Selected state — crisp solid team color with legible white text in both Light & Dark Mode
             Capsule()
-                .glassCapsule()
+                .fill(tintColor.gradient)
                 .overlay(
                     Capsule()
-                        #if os(macOS)
-                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintMac * 1.2))  // Slightly stronger for selected
-                        #else
-                        .fill(hintColor.opacity(DesignTokens.Opacity.pillUnselectedTintIOS * 1.2))
-                        #endif
+                        .strokeBorder(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.75)
                 )
-                .overlay(
-                    Capsule()
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.strokeSecondary), lineWidth: 0.5)
-                )
+                .shadow(color: tintColor.opacity(0.28), radius: 4, x: 0, y: 2)
         } else {
-            // Default state - glossy with team color and glass effect
-            let selectedColor = team?.color.color ?? Color.accentColor
+            // Unselected state — subtle frosted capsule with team-colored border/hint
             Capsule()
-                .fill(selectedColor.opacity(DesignTokens.Opacity.pillSelectedBase))
+                .fill(.thinMaterial)
                 .overlay(
                     Capsule()
-                        .fill(DesignTokens.Gradients.pillSelectedGlass)
-                        .opacity(DesignTokens.Opacity.pillSelectedGlassOverlay)
+                        .strokeBorder(tintColor.opacity(0.32), lineWidth: 1)
                 )
-                .overlay(
-                    Capsule()
-                        .stroke(
-                            LinearGradient(
-                                 colors: [
-                                     Color.white.opacity(DesignTokens.Stroke.standardStrokeOpacity),
-                                     Color.white.opacity(DesignTokens.Opacity.strokeSecondary)
-                                 ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 0.8
-                        )
-                )
-                 .shadow(color: selectedColor.opacity(DesignTokens.Opacity.shadowStrong), radius: 5, x: 0, y: 2)
         }
     }
 }

@@ -1,5 +1,5 @@
-import SwiftUI
 import KnowYourCore
+import SwiftUI
 
 /// Navigation routes for the KnowYourTeam app
 public enum Route: Hashable, Sendable, Codable {
@@ -10,11 +10,11 @@ public enum Route: Hashable, Sendable, Codable {
     public var description: String {
         switch self {
         case .manageTeams:
-            return "manageTeams"
-        case .personProfile(let id):
-            return "personProfile(\(id))"
+            "manageTeams"
+        case let .personProfile(id):
+            "personProfile(\(id))"
         case .settings:
-            return "settings"
+            "settings"
         }
     }
 }
