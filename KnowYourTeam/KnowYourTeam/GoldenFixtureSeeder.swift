@@ -153,8 +153,8 @@ enum GoldenFixtureSeeder {
         ]
 
         for spec in specs {
-            let onboard = dateOffset(years: -spec.onboardYearsAgo, months: -2)
-            let birthday = dateOffset(years: -31, days: spec.birthdayOffsetDays)
+            let onboard = calendar.startOfDay(for: dateOffset(years: -spec.onboardYearsAgo, months: -2))
+            let birthday = calendar.startOfDay(for: dateOffset(years: -31, days: spec.birthdayOffsetDays))
             let initials = "\(spec.first.prefix(1))\(spec.last.prefix(1))"
             let avatarData = renderAvatarJPEG(initials: initials, top: spec.colors.0, bottom: spec.colors.1)
 

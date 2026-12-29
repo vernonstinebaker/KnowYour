@@ -677,6 +677,7 @@ struct NotificationSettingsDetailView: View {
     @Environment(NotificationService.self) private var notificationService
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @State private var permissionAlertMessage: String?
 
     var body: some View {
         NavigationStack {
@@ -690,7 +691,16 @@ struct NotificationSettingsDetailView: View {
                                 .font(DesignTokens.Typography.body)
                                 .foregroundStyle(.secondary)
                             Button("Enable Notifications") {
-                                Task { _ = try? await notificationService.requestAuthorization() }
+                                Task {
+                                    do {
+                                        let granted = try await notificationService.ensureAuthorization()
+                                        permissionAlertMessage = granted
+                                            ? "Notification permission granted."
+                                            : "Notifications are disabled. You can enable them later in System Settings."
+                                    } catch {
+                                        permissionAlertMessage = error.localizedDescription
+                                    }
+                                }
                             }
                             .buttonStyle(.borderedProminent)
                             .accessibilityIdentifier("notification.settings.enable.button")
@@ -784,6 +794,17 @@ struct NotificationSettingsDetailView: View {
                     }
                 }
             #endif
+                .alert(
+                    "Notification Permission",
+                    isPresented: Binding(
+                        get: { permissionAlertMessage != nil },
+                        set: { if !$0 { permissionAlertMessage = nil } }
+                    )
+                ) {
+                    Button("OK", role: .cancel) { permissionAlertMessage = nil }
+                } message: {
+                    Text(permissionAlertMessage ?? "")
+                }
         }
     }
 
@@ -919,53 +940,53 @@ private struct QuietHoursRow: View {
     let onDelete: () -> Void
 
     var body: some View {
-        HStack(spacing: 12) {
-            ServiceDot(state: range.isEnabled ? .healthy : .unavailable)
-
-            VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                ServiceDot(state: range.isEnabled ? .healthy : .unavailable)
                 Text(range.label)
                     .font(.system(size: 13, weight: .semibold, design: .rounded))
                     .foregroundStyle(range.isEnabled ? .primary : .secondary)
                     .lineLimit(1)
-                HStack(spacing: 6) {
-                    Text(formattedWindow)
-                        .font(.system(size: 11, design: .monospaced))
-                        .monospacedDigit()
-                        .foregroundStyle(.secondary)
-                        .textSelection(.enabled)
-                        .lineLimit(1)
-                    TagBadge(text: range.isEnabled ? "Active" : "Paused")
+                Spacer(minLength: 4)
+                Toggle(
+                    "Enable \(range.label)",
+                    isOn: Binding(get: { range.isEnabled }, set: { onToggle($0) })
+                )
+                .labelsHidden()
+                .toggleStyle(.switch)
+            }
+
+            HStack(spacing: 8) {
+                Text(formattedWindow)
+                    .font(.system(size: 11, design: .monospaced))
+                    .monospacedDigit()
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                TagBadge(text: range.isEnabled ? "Active" : "Paused")
+                Spacer(minLength: 4)
+                Button(action: onEdit) {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 12, weight: .medium))
+                        .frame(width: 26, height: 26)
                 }
+                .buttonStyle(.borderless)
+                .help("Edit quiet hours")
+                .accessibilityLabel("Edit \(range.label)")
+                .accessibilityIdentifier("quiet.hours.edit.\(range.id)")
+
+                Button(role: .destructive, action: onDelete) {
+                    Image(systemName: "trash")
+                        .font(.system(size: 12, weight: .medium))
+                        .frame(width: 26, height: 26)
+                }
+                .buttonStyle(.borderless)
+                .help("Delete quiet hours")
+                .accessibilityLabel("Delete \(range.label)")
+                .accessibilityIdentifier("quiet.hours.delete.\(range.id)")
             }
-
-            Spacer()
-
-            Toggle(
-                "Enable \(range.label)",
-                isOn: Binding(get: { range.isEnabled }, set: { onToggle($0) })
-            )
-            .labelsHidden()
-            .toggleStyle(.switch)
-
-            Button(action: onEdit) {
-                Image(systemName: "pencil")
-                    .font(.system(size: 12, weight: .medium))
-                    .frame(width: 26, height: 26)
-            }
-            .buttonStyle(.borderless)
-            .help("Edit quiet hours")
-            .accessibilityLabel("Edit \(range.label)")
-            .accessibilityIdentifier("quiet.hours.edit.\(range.id)")
-
-            Button(role: .destructive, action: onDelete) {
-                Image(systemName: "trash")
-                    .font(.system(size: 12, weight: .medium))
-                    .frame(width: 26, height: 26)
-            }
-            .buttonStyle(.borderless)
-            .help("Delete quiet hours")
-            .accessibilityLabel("Delete \(range.label)")
-            .accessibilityIdentifier("quiet.hours.delete.\(range.id)")
+            .padding(.leading, 18)
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 12)

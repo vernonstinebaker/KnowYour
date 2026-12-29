@@ -213,10 +213,8 @@ struct PersonProfileView: View {
             // Sidebar Column
             sidebarColumn
                 .frame(width: sidebarWidth)
-                .overlay(
-                    Rectangle()
-                        .stroke(Color.white.opacity(DesignTokens.Opacity.glassStroke), lineWidth: 0.5)
-                )
+
+            Divider()
 
             // Main Content Column
             mainContentColumn(availableWidth: max(0, availableWidth - sidebarWidth))

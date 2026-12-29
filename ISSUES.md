@@ -46,3 +46,13 @@
 | I-35 | R2 | Bug | `PersonProfileView` / `GoldenFixtureSeeder` | Point-in-time activities displayed `"Dec 18, 2026 at 19:56 – Present"`; parent fixture birthday was `-29` years (younger than Ethan). | Fixed (`openEndedLabel: nil` for activities, `startOfDay`, realistic relative ages) |
 | I-36 | R2 | Bug | `MenuBarContent` / `KnowYourTeamApp` | `openWindow(id: "")` lacked an explicit `WindowGroup(id: "main")`; menu bar action rows lacked hover affordance. | Fixed (`WindowGroup(id: "main")`, `MenuBarActionRow`) |
 | I-37 | R2 | Build | `Inject Git Version` | Incremental Release build skipped `Inject Git Version` (Xcode CLI lacks `run-on-every-build`), overwriting `Info.plist` with `0.0.0 / 0`. | Mitigated (always run clean Release build; document 1-click Xcode GUI toggle in `NEEDS_HUMAN.md`) |
+
+## Found & Fixed During Remote QA Round 3 (2026-12-29)
+
+| ID | Round | Severity | Area | Description | Status |
+|---|---|---|---|---|---|
+| I-38 | R3 | Visual | `SettingsView` (`QuietHoursRow`) | On compact iPhone, `"22:00 – 08..."` and `"12:30 – 13..."` truncated because dot, title, time, badge, toggle, pencil, and trash shared a single row. | Fixed (2-row layout: dot + title + toggle on row 1, time + badge + pencil/trash on row 2) |
+| I-39 | R3 | Contrast | `TeamManagementView` | `"4 members"` used `.foregroundStyle(.tertiary)`, producing low contrast on the selected Dark Mode sidebar row. | Fixed (`.foregroundStyle(.secondary)` + `.medium`) |
+| I-40 | R3 | Visual | `GoldenFixtureSeeder` | `onboardDate` / `company.startDate` / `role.startDate` retained wall-clock time (`"Oct 29, 2024 at 20:15 – Present"`). | Fixed (`calendar.startOfDay(for:)`) |
+| I-41 | R3 | Visual | `PersonProfileView` | Faint 0.5pt white rectangle stroked all four edges of the two-column sidebar in Dark Mode. | Fixed (clean trailing `Divider()`) |
+| I-42 | R3 | Tests | `EmptyStateComponent` | Unified welcome screen used `empty.state.add.person.button` instead of existing UI-test ID `empty.state.add.member.button`. | Fixed (restored `empty.state.add.member.button`) |

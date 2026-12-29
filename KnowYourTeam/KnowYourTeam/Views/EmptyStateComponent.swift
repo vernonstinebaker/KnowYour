@@ -422,7 +422,7 @@ public struct CombinedEmptyStateComponent: View {
                     }
                     .buttonStyle(.borderedProminent)
                     .controlSize(.large)
-                    .accessibilityIdentifier("empty.state.add.person.button")
+                    .accessibilityIdentifier("empty.state.add.member.button")
 
                     Button(action: onAddTeam) {
                         Label("Create a Team", systemImage: "person.3")

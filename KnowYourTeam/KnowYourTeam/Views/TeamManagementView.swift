@@ -123,9 +123,9 @@ private struct TeamManagementSplitView: View {
                         .foregroundColor(.primary)
                     let count = teamService.getTeamMembers(teamId: team.id).count
                     Text("\(count) member\(count == 1 ? "" : "s")")
-                        .font(.caption2)
+                        .font(.caption2.weight(.medium))
                         .monospacedDigit()
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                     if let description = team.teamDescription, !description.isEmpty {
                         Text(description)
                             .font(DesignTokens.Typography.caption)
@@ -208,9 +208,9 @@ private struct TeamManagementStackView: View {
                                     .fontWeight(.medium)
                                 let count = teamService.getTeamMembers(teamId: team.id).count
                                 Text("\(count) member\(count == 1 ? "" : "s")")
-                                    .font(.caption2)
+                                    .font(.caption2.weight(.medium))
                                     .monospacedDigit()
-                                    .foregroundStyle(.tertiary)
+                                    .foregroundStyle(.secondary)
                                 if let description = team.teamDescription, !description.isEmpty {
                                     Text(description)
                                         .font(DesignTokens.Typography.caption)
