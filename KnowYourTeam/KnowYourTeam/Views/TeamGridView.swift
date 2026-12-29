@@ -58,11 +58,16 @@ struct TeamGridView: View {
 
     private var gridItems: [GridItem] {
         #if os(iOS)
-            // Align grid cell minimum with PersonView's card width to prevent overlap
-            let minCardWidth: CGFloat = (horizontalSizeClass == .regular) ? 160 : 110
-            let spacing: CGFloat = DesignTokens.Layout.gridSpacing // unified spacing for iOS/iPadOS
+            // 2 comfortable columns on compact iPhone, generous adaptive grid on iPad
+            if horizontalSizeClass == .regular {
+                let spacing: CGFloat = DesignTokens.Layout.gridSpacing
+                return [
+                    GridItem(.adaptive(minimum: 180 + spacing, maximum: .infinity), spacing: spacing)
+                ]
+            }
             return [
-                GridItem(.adaptive(minimum: minCardWidth + spacing, maximum: .infinity), spacing: spacing)
+                GridItem(.flexible(), spacing: DesignTokens.Spacing.m),
+                GridItem(.flexible(), spacing: DesignTokens.Spacing.m)
             ]
         #else
             // macOS: adaptive grid with larger cards
@@ -77,11 +82,11 @@ struct TeamGridView: View {
     private var cardSize: CGSize {
         #if os(iOS)
             if horizontalSizeClass == .regular {
-                return CGSize(width: 160, height: 200)
+                return CGSize(width: 180, height: 224)
             }
-            return CGSize(width: 110, height: 145)
+            return CGSize(width: 186, height: 220)
         #else
-            return CGSize(width: 180, height: 220)
+            return CGSize(width: 184, height: 224)
         #endif
     }
 
@@ -244,7 +249,15 @@ struct TeamGridView: View {
                     Text(importCoordinator.importErrorMessage ?? "An unknown error occurred.")
                 }
             )
-            .sheet(isPresented: $showingSettings) { SettingsView() }
+            .sheet(isPresented: $showingSettings) {
+                #if os(iOS)
+                    NavigationStack {
+                        SettingsView(showsDoneButton: true)
+                    }
+                #else
+                    SettingsView()
+                #endif
+            }
             .sheet(isPresented: $showingAddToTeamSheet) {
                 let teamMemberCounts = Dictionary(uniqueKeysWithValues: teamService.teams.map { (
                     $0.id,
@@ -366,32 +379,36 @@ struct TeamGridView: View {
 
     private var teamGridView: some View {
         ScrollView {
-            VStack(spacing: 0) {
-                LazyVGrid(
-                    columns: gridItems,
-                    spacing: gridSpacing
-                ) {
-                    ForEach(filteredPeople) { person in
-                        PersonView(
-                            person: person,
-                            style: .card(cardSize: cardSize),
-                            isSelected: selectedPeople.contains(person.id),
-                            showSelectionIndicator: isSelectionMode
-                        ) {
-                            if isSelectionMode {
-                                if selectedPeople.contains(person.id) {
-                                    selectedPeople.remove(person.id)
-                                } else {
-                                    selectedPeople.insert(person.id)
-                                }
+            LazyVGrid(
+                columns: gridItems,
+                spacing: gridSpacing
+            ) {
+                ForEach(filteredPeople) { person in
+                    PersonView(
+                        person: person,
+                        style: .card(cardSize: cardSize),
+                        isSelected: selectedPeople.contains(person.id),
+                        showSelectionIndicator: isSelectionMode
+                    ) {
+                        if isSelectionMode {
+                            if selectedPeople.contains(person.id) {
+                                selectedPeople.remove(person.id)
                             } else {
-                                router.showPersonProfile(person)
+                                selectedPeople.insert(person.id)
                             }
+                        } else {
+                            router.showPersonProfile(person)
                         }
                     }
                 }
             }
+            .padding(.horizontal, DesignTokens.Spacing.l)
+            .padding(.top, DesignTokens.Spacing.m)
+            .padding(.bottom, 96)
         }
+        #if os(iOS)
+        .scrollEdgeEffectStyle(.soft, for: .bottom)
+        #endif
     }
 
     private var addMenuButton: some View {

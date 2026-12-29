@@ -42,6 +42,8 @@ private enum SettingsSection: String, CaseIterable, Identifiable {
 
 /// Settings view for configuring biographical information display, notifications, quiet hours, and version info.
 struct SettingsView: View {
+    var showsDoneButton: Bool = false
+
     @Environment(SettingsService.self) private var settingsService
     @Environment(NotificationService.self) private var notificationService
     @Environment(\.dismiss) private var dismiss
@@ -74,6 +76,13 @@ struct SettingsView: View {
             }
             .frame(minWidth: 820, idealWidth: 900, minHeight: 580, idealHeight: 680)
             .background(Color(nsColor: .windowBackgroundColor))
+            .onAppear {
+                if ProcessInfo.processInfo.arguments.contains("-OpenQuietHours") {
+                    selectedSection = .quietHours
+                } else if ProcessInfo.processInfo.arguments.contains("-OpenAbout") {
+                    selectedSection = .about
+                }
+            }
             .onExitCommand { dismiss() }
             .alert("Notification Permission", isPresented: $showingPermissionAlert) {
                 Button("OK", role: .cancel) {}
@@ -412,17 +421,23 @@ struct SettingsView: View {
                 }
 
                 Section("About") {
-                    HStack {
-                        Image(systemName: "info.circle.fill")
-                            .foregroundStyle(Color.accentColor)
-                        Text("Version")
-                        Spacer()
-                        Text(AppVersionInfo.current.formatted)
-                            .font(.subheadline.monospaced())
-                            .monospacedDigit()
-                            .foregroundStyle(.secondary)
-                            .textSelection(.enabled)
-                            .accessibilityIdentifier("settings.version.value")
+                    HStack(alignment: .center) {
+                        Label("Version", systemImage: "info.circle.fill")
+                            .symbolRenderingMode(.hierarchical)
+                            .foregroundStyle(.primary)
+                        Spacer(minLength: 12)
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(AppVersionInfo.current.shortVersion)
+                                .font(.subheadline.weight(.medium))
+                                .monospacedDigit()
+                                .foregroundStyle(.primary)
+                            Text("\(AppVersionInfo.current.buildNumber) · \(AppVersionInfo.current.gitCommit)")
+                                .font(.caption2.monospaced())
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        .textSelection(.enabled)
+                        .accessibilityIdentifier("settings.version.value")
                     }
                 }
             }
@@ -431,8 +446,10 @@ struct SettingsView: View {
         #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button("Done") { dismiss() }
+                if showsDoneButton {
+                    ToolbarItem(placement: .navigationBarTrailing) {
+                        Button("Done") { dismiss() }
+                    }
                 }
             }
         #endif
@@ -443,6 +460,11 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showingNotificationSettings) {
                 NotificationSettingsDetailView()
+            }
+            .onAppear {
+                if ProcessInfo.processInfo.arguments.contains("-OpenQuietHours") {
+                    showingNotificationSettings = true
+                }
             }
     }
 
@@ -735,8 +757,9 @@ struct NotificationSettingsDetailView: View {
                                             Text(days == 1 ? "1 day" : "\(days) days").tag(days)
                                         }
                                     }
+                                    .labelsHidden()
                                     .pickerStyle(.menu)
-                                    .frame(width: 120)
+                                    .fixedSize()
                                 }
                                 .padding(.leading, DesignTokens.Spacing.xxl)
                             }
@@ -899,18 +922,20 @@ private struct QuietHoursRow: View {
         HStack(spacing: 12) {
             ServiceDot(state: range.isEnabled ? .healthy : .unavailable)
 
-            VStack(alignment: .leading, spacing: 3) {
-                HStack(spacing: 8) {
-                    Text(range.label)
-                        .font(.system(size: 13, weight: .semibold, design: .rounded))
-                        .foregroundStyle(range.isEnabled ? .primary : .secondary)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(range.label)
+                    .font(.system(size: 13, weight: .semibold, design: .rounded))
+                    .foregroundStyle(range.isEnabled ? .primary : .secondary)
+                    .lineLimit(1)
+                HStack(spacing: 6) {
+                    Text(formattedWindow)
+                        .font(.system(size: 11, design: .monospaced))
+                        .monospacedDigit()
+                        .foregroundStyle(.secondary)
+                        .textSelection(.enabled)
+                        .lineLimit(1)
                     TagBadge(text: range.isEnabled ? "Active" : "Paused")
                 }
-                Text(formattedWindow)
-                    .font(.system(size: 11, design: .monospaced))
-                    .monospacedDigit()
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
             }
 
             Spacer()

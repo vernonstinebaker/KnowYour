@@ -53,17 +53,6 @@ struct TeamPillView: View {
                         .foregroundColor(textColor)
                 }
 
-                // Active indicator dot for selected pills
-                if isSelected {
-                    Circle()
-                        .fill(team?.color.color ?? Color.accentColor)
-                        .frame(width: 6, height: 6)
-                        .overlay(
-                            Circle()
-                                .stroke(Color.white.opacity(0.3), lineWidth: 0.5)
-                        )
-                }
-
                 // Display name
                 Text(team?.name ?? "All Teams")
                     .font(.subheadline.weight(.medium))

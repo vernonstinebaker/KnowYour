@@ -392,20 +392,60 @@ public struct CombinedEmptyStateComponent: View {
     }
 
     public var body: some View {
-        VStack(spacing: DesignTokens.Spacing.xxxl) {
-            // No Members Section
-            EmptyStateComponent(configuration: .noMembers(
-                searchText: searchText,
-                onAddPerson: onAddPerson
-            ))
+        VStack(spacing: DesignTokens.Spacing.l) {
+            if searchText.isEmpty {
+                Spacer(minLength: 24)
+                Image(systemName: "person.3.fill")
+                    .font(.system(size: 56, weight: .regular))
+                    .foregroundStyle(Color.accentColor.gradient)
+                    .accessibilityHidden(true)
 
-            // No Teams Section
-            EmptyStateComponent(configuration: .noTeams(
-                onAddTeam: onAddTeam
-            ))
+                VStack(spacing: DesignTokens.Spacing.s) {
+                    Text("Welcome to KnowYourTeam")
+                        .font(.title2.weight(.semibold))
+                        .foregroundStyle(.primary)
+                        .multilineTextAlignment(.center)
 
-            Spacer()
+                    Text(
+                        "Add the people you care about and organize them into teams so birthdays, milestones, and details stay top of mind."
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 340)
+                }
+
+                VStack(spacing: DesignTokens.Spacing.m) {
+                    Button(action: onAddPerson) {
+                        Label("Add First Person", systemImage: "person.badge.plus")
+                            .frame(minWidth: 200)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("empty.state.add.person.button")
+
+                    Button(action: onAddTeam) {
+                        Label("Create a Team", systemImage: "person.3")
+                            .frame(minWidth: 200)
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.large)
+                    .accessibilityIdentifier("empty.state.add.team.button")
+                }
+                .padding(.top, DesignTokens.Spacing.s)
+
+                Spacer()
+                Spacer()
+            } else {
+                EmptyStateComponent(configuration: .noMembers(
+                    searchText: searchText,
+                    onAddPerson: onAddPerson
+                ))
+                Spacer()
+            }
         }
-        .padding(.top, DesignTokens.Spacing.profileTopPadding)
+        .padding(.horizontal, DesignTokens.Spacing.xxl)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("empty.state.welcome")
     }
 }

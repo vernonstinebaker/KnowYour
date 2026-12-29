@@ -185,13 +185,22 @@ enum GoldenFixtureSeeder {
             }
 
             for (relType, relName, custom) in spec.relationships {
+                let relYearsAgo: Int = switch relType {
+                case .parent: -58
+                case .son, .daughter: -6
+                case .spouse, .partner: -30
+                case .sibling: -28
+                case .other: -31
+                }
                 person.relationships.append(
                     Relationship(
                         type: relType,
                         name: relName,
                         customLabel: custom,
-                        birthday: dateOffset(years: -29, days: 40),
-                        anniversary: relType.supportsAnniversary ? dateOffset(years: -5) : nil,
+                        birthday: calendar.startOfDay(for: dateOffset(years: relYearsAgo, days: 40)),
+                        anniversary: relType.supportsAnniversary
+                            ? calendar.startOfDay(for: dateOffset(years: -5))
+                            : nil,
                         person: person
                     )
                 )
@@ -199,7 +208,11 @@ enum GoldenFixtureSeeder {
 
             for (offsetDays, note) in spec.activities {
                 person.activities.append(
-                    Activity(startDate: dateOffset(days: offsetDays), notes: note, person: person)
+                    Activity(
+                        startDate: calendar.startOfDay(for: dateOffset(days: offsetDays)),
+                        notes: note,
+                        person: person
+                    )
                 )
             }
 
@@ -290,59 +303,57 @@ enum GoldenFixtureSeeder {
 
         // Subtle luminous top glow
         if
-            let glowColor = CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.24]),
+            let glowColor = CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.22]),
             let clearColor = CGColor(colorSpace: cs, components: [1.0, 1.0, 1.0, 0.0]),
             let glow = CGGradient(colorsSpace: cs, colors: [glowColor, clearColor] as CFArray, locations: [0, 1])
         {
-            let center = CGPoint(x: CGFloat(width) * 0.5, y: CGFloat(height) * 0.62)
+            let center = CGPoint(x: CGFloat(width) * 0.5, y: CGFloat(height) * 0.66)
             ctx.drawRadialGradient(
                 glow,
                 startCenter: center,
-                startRadius: 8,
+                startRadius: 12,
                 endCenter: center,
-                endRadius: 210,
+                endRadius: 230,
                 options: []
             )
         }
 
-        // Soft geometric emblem ring
-        ctx.setStrokeColor(red: 1, green: 1, blue: 1, alpha: 0.20)
-        ctx.setLineWidth(3)
-        let ringRect = CGRect(x: 110, y: 195, width: 140, height: 140)
-        ctx.strokeEllipse(in: ringRect)
-
-        // Centered initials drawn via AppKit or UIKit
+        // Centered initials drawn via AppKit or UIKit (no inner ring so portrait cards stay clean)
         guard let cgImage = ctx.makeImage() else { return nil }
         #if os(macOS)
             let img = NSImage(cgImage: cgImage, size: NSSize(width: width, height: height))
             img.lockFocus()
+            let font = NSFont.systemFont(ofSize: 92, weight: .bold)
             let attrs: [NSAttributedString.Key: Any] = [
-                .font: NSFont.systemFont(ofSize: 64, weight: .semibold),
-                .foregroundColor: NSColor.white.withAlphaComponent(0.95)
+                .font: font,
+                .foregroundColor: NSColor.white.withAlphaComponent(0.92),
+                .kern: 2.0
             ]
             let attrStr = NSAttributedString(string: initials, attributes: attrs)
             let textSize = attrStr.size()
-            attrStr.draw(at: NSPoint(x: (CGFloat(width) - textSize.width) / 2, y: 265 - textSize.height / 2))
+            attrStr.draw(at: NSPoint(x: (CGFloat(width) - textSize.width) / 2, y: 268 - textSize.height / 2))
             img.unlockFocus()
             guard let tiff = img.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff) else { return nil }
-            return rep.representation(using: .jpeg, properties: [.compressionFactor: 0.88])
+            return rep.representation(using: .jpeg, properties: [.compressionFactor: 0.90])
         #else
             let renderer = UIGraphicsImageRenderer(size: CGSize(width: width, height: height))
             let rendered = renderer.image { _ in
                 UIImage(cgImage: cgImage).draw(in: CGRect(x: 0, y: 0, width: width, height: height))
+                let font = UIFont.systemFont(ofSize: 92, weight: .bold)
                 let attrs: [NSAttributedString.Key: Any] = [
-                    .font: UIFont.systemFont(ofSize: 64, weight: .semibold),
-                    .foregroundColor: UIColor.white.withAlphaComponent(0.95)
+                    .font: font,
+                    .foregroundColor: UIColor.white.withAlphaComponent(0.92),
+                    .kern: 2.0
                 ]
                 let attrStr = NSAttributedString(string: initials, attributes: attrs)
                 let textSize = attrStr.size()
                 let origin = CGPoint(
                     x: (CGFloat(width) - textSize.width) / 2,
-                    y: CGFloat(height) - 265 - textSize.height / 2
+                    y: CGFloat(height) - 268 - textSize.height / 2
                 )
                 attrStr.draw(at: origin)
             }
-            return rendered.jpegData(compressionQuality: 0.88)
+            return rendered.jpegData(compressionQuality: 0.90)
         #endif
     }
 }

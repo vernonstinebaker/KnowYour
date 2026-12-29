@@ -30,3 +30,19 @@
 | I-24 | Medium | Logic | `DataExportService.replaceAllData` silently swallows `importSettings` errors and `deletePerson` errors; `SettingsService` error handling needs proper test coverage. | Fixed |
 | I-25 | Medium | UI | `TeamGridView.swift` uses `isPresented: .constant(importCoordinator.importErrorMessage != nil)` and `MenuBarContent.swift` lacks quick Open Main Window / Settings actions and uses `.buttonStyle(.plain)` without hover affordance. | Fixed |
 | I-26 | Low | Safety | `KnowYourTeam` tests/UI tests & `KnowYourCore` test helpers: remove commented-out dead code, clean compiler warnings (`#UnnecessaryEffectMarker`, `#VariableNeverMutated`, `#NoUsage`). | Fixed in `KnowYourCore`, `KnowYourCoreTests`, `KnowYourTeam`, `KnowYourTeamTests`; `KnowYourTeamUITests` Swift 6 `@MainActor` warnings remain to clean during QA |
+
+## Found & Fixed During Remote QA Rounds 1–2 (2026-12-29)
+
+| ID | Round | Severity | Area | Description | Status |
+|---|---|---|---|---|---|
+| I-27 | R1 | Visual | `TeamPillView` | Selected `"All Teams"` pill drew a stray hollow white circle next to the icon because the inner dot filled with `Color.accentColor` on a solid accent gradient capsule. | Fixed (removed redundant dot) |
+| I-28 | R1 | Visual | `TeamGridView` / `PersonView` | Compact iPhone 3-column `110x145` cards truncated `"Owen Gallag..."`; missing outer scroll padding on grid. | Fixed (2-column compact layout, generous padding, `.headline` name, `.scrollEdgeEffectStyle(.soft, for: .bottom)`) |
+| I-29 | R1 | UX | `EmptyStateComponent` | First-launch empty state stacked two separate empty states (`No Team Members` + `No Teams`). | Fixed (`CombinedEmptyStateComponent` unified welcome screen) |
+| I-30 | R1 | Visual | `PersonProfileView` | Compact iPhone segmented control truncated `"Relationshi..."`; `LazyVGrid` broke `"Woodworking"` across two lines; sparse iPad/macOS sidebar. | Fixed (scrollable pill strip + `ScrollViewReader`, `FlowLayout`, enriched sidebar with team pills & facts) |
+| I-31 | R1 | Visual/UX | `SettingsView` | Pushed iOS Settings showed both `< Back` and `Done`; About Version wrapped clumsily across lines. | Fixed (`showsDoneButton` parameter, clean two-line right-aligned Version readout) |
+| I-32 | R1 | Visual | `TeamManagementView` | Team rows lacked member counts and truncated descriptions to 1 line; Add Member buttons floated detached at bottom. | Fixed (member count + 2-line descriptions, anchored `.bar` footer) |
+| I-33 | R2 | Bug | `SettingsView` | `NotificationSettingsDetailView` showed duplicate `"Remind me"` label above the lead-time picker (`Text` + unhidden `Picker` label). | Fixed (`.labelsHidden()` + `.fixedSize()`) |
+| I-34 | R2 | Visual | `SettingsView` | `QuietHoursRow` wrapped `"Overnight Quiet Hours"` awkwardly next to `ACTIVE` badge and action buttons on compact iPhone. | Fixed (label on row 1, time + badge on row 2) |
+| I-35 | R2 | Bug | `PersonProfileView` / `GoldenFixtureSeeder` | Point-in-time activities displayed `"Dec 18, 2026 at 19:56 – Present"`; parent fixture birthday was `-29` years (younger than Ethan). | Fixed (`openEndedLabel: nil` for activities, `startOfDay`, realistic relative ages) |
+| I-36 | R2 | Bug | `MenuBarContent` / `KnowYourTeamApp` | `openWindow(id: "")` lacked an explicit `WindowGroup(id: "main")`; menu bar action rows lacked hover affordance. | Fixed (`WindowGroup(id: "main")`, `MenuBarActionRow`) |
+| I-37 | R2 | Build | `Inject Git Version` | Incremental Release build skipped `Inject Git Version` (Xcode CLI lacks `run-on-every-build`), overwriting `Info.plist` with `0.0.0 / 0`. | Mitigated (always run clean Release build; document 1-click Xcode GUI toggle in `NEEDS_HUMAN.md`) |

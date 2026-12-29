@@ -116,16 +116,21 @@ private struct TeamManagementSplitView: View {
         List(displayedTeams, id: \.id, selection: $selectedTeamId) { team in
             HStack(spacing: DesignTokens.Spacing.m) {
                 TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
-                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                VStack(alignment: .leading, spacing: 2) {
                     Text(team.name)
                         .font(DesignTokens.Typography.subheadline)
                         .fontWeight(.medium)
                         .foregroundColor(.primary)
+                    let count = teamService.getTeamMembers(teamId: team.id).count
+                    Text("\(count) member\(count == 1 ? "" : "s")")
+                        .font(.caption2)
+                        .monospacedDigit()
+                        .foregroundStyle(.tertiary)
                     if let description = team.teamDescription, !description.isEmpty {
                         Text(description)
                             .font(DesignTokens.Typography.caption)
                             .foregroundColor(.secondary)
-                            .lineLimit(1)
+                            .lineLimit(2)
                     }
                 }
                 Spacer()
@@ -197,15 +202,20 @@ private struct TeamManagementStackView: View {
                     } label: {
                         HStack(spacing: DesignTokens.Spacing.m) {
                             TeamAvatarView(team: team, size: 32, font: DesignTokens.Typography.caption)
-                            VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                            VStack(alignment: .leading, spacing: 2) {
                                 Text(team.name)
                                     .font(DesignTokens.Typography.subheadline)
                                     .fontWeight(.medium)
+                                let count = teamService.getTeamMembers(teamId: team.id).count
+                                Text("\(count) member\(count == 1 ? "" : "s")")
+                                    .font(.caption2)
+                                    .monospacedDigit()
+                                    .foregroundStyle(.tertiary)
                                 if let description = team.teamDescription, !description.isEmpty {
                                     Text(description)
                                         .font(DesignTokens.Typography.caption)
                                         .foregroundColor(.secondary)
-                                        .lineLimit(1)
+                                        .lineLimit(2)
                                 }
                             }
                             Spacer()
@@ -528,76 +538,76 @@ private struct TeamMembersDetailView: View {
     }
 
     private func addMemberButtons(isEmpty: Bool) -> some View {
-        VStack(spacing: DesignTokens.Spacing.s) {
-            #if os(iOS)
-                if horizontalSizeClass == .compact {
-                    // iPhone portrait: stack buttons vertically, single per row
-                    if !isEmpty {
-                        Button { showingAddMemberSheet = true } label: {
-                            HStack { Image(systemName: "person.badge.plus")
-                                Text("Create New Person")
+        VStack(spacing: 0) {
+            Divider()
+            Group {
+                #if os(iOS)
+                    if horizontalSizeClass == .compact {
+                        // iPhone portrait: stack buttons vertically, single per row
+                        VStack(spacing: DesignTokens.Spacing.s) {
+                            if !isEmpty {
+                                Button { showingAddMemberSheet = true } label: {
+                                    Label("Create New Person", systemImage: "person.badge.plus")
+                                        .frame(maxWidth: .infinity)
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.regular)
+                                .accessibilityIdentifier("team.management.add.member.new")
                             }
+                            Button { showingSelectPersonSheet = true } label: {
+                                Label("Add Existing Person", systemImage: "person.2")
+                                    .frame(maxWidth: .infinity)
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.regular)
+                            .accessibilityIdentifier("team.management.add.member.existing")
                         }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.regular)
-                        .accessibilityIdentifier("team.management.add.member.new")
-                    }
-                    Button { showingSelectPersonSheet = true } label: {
-                        HStack { Image(systemName: "person.2")
-                            Text("Add Existing Person")
+                    } else {
+                        // Larger iOS screens: clean anchored action bar
+                        HStack(spacing: DesignTokens.Spacing.m) {
+                            Spacer()
+                            if !isEmpty {
+                                Button { showingAddMemberSheet = true } label: {
+                                    Label("Create New Person", systemImage: "person.badge.plus")
+                                }
+                                .buttonStyle(.borderedProminent)
+                                .controlSize(.regular)
+                                .accessibilityIdentifier("team.management.add.member.new")
+                            }
+                            Button { showingSelectPersonSheet = true } label: {
+                                Label("Add Existing Person", systemImage: "person.2")
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.regular)
+                            .accessibilityIdentifier("team.management.add.member.existing")
+                            Spacer()
                         }
                     }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
-                    .accessibilityIdentifier("team.management.add.member.existing")
-                } else {
-                    // Larger iOS screens: show side-by-side
-                    HStack(spacing: DesignTokens.Spacing.s) {
+                #else
+                    // macOS: clean anchored action bar
+                    HStack(spacing: DesignTokens.Spacing.m) {
+                        Spacer()
                         if !isEmpty {
                             Button { showingAddMemberSheet = true } label: {
-                                HStack { Image(systemName: "person.badge.plus")
-                                    Text("Create New Person")
-                                }
+                                Label("Create New Person", systemImage: "person.badge.plus")
                             }
                             .buttonStyle(.borderedProminent)
                             .controlSize(.regular)
                             .accessibilityIdentifier("team.management.add.member.new")
                         }
                         Button { showingSelectPersonSheet = true } label: {
-                            HStack { Image(systemName: "person.2")
-                                Text("Add Existing Person")
-                            }
+                            Label("Add Existing Person", systemImage: "person.2")
                         }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.bordered)
                         .controlSize(.regular)
                         .accessibilityIdentifier("team.management.add.member.existing")
+                        Spacer()
                     }
-                }
-            #else
-                // macOS: always side-by-side
-                HStack(spacing: DesignTokens.Spacing.s) {
-                    if !isEmpty {
-                        Button { showingAddMemberSheet = true } label: {
-                            HStack { Image(systemName: "person.badge.plus")
-                                Text("Create New Person")
-                            }
-                        }
-                        .buttonStyle(.borderedProminent)
-                        .controlSize(.regular)
-                        .accessibilityIdentifier("team.management.add.member.new")
-                    }
-                    Button { showingSelectPersonSheet = true } label: {
-                        HStack { Image(systemName: "person.2")
-                            Text("Add Existing Person")
-                        }
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.regular)
-                    .accessibilityIdentifier("team.management.add.member.existing")
-                }
-            #endif
+                #endif
+            }
+            .padding()
         }
-        .padding()
+        .background(.bar)
     }
 
     private var removeMembersButton: some View {

@@ -77,51 +77,31 @@
                     Divider()
                 }
 
-                Button {
+                MenuBarActionRow(title: "Add Person…", systemImage: "person.badge.plus") {
                     commandCenter.send(.addPerson)
                     activateMainAppWindow()
-                } label: {
-                    Label("Add Person…", systemImage: "person.badge.plus")
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
 
-                Button {
+                MenuBarActionRow(title: "Add Team…", systemImage: "person.3.sequence") {
                     commandCenter.send(.addTeam)
                     activateMainAppWindow()
-                } label: {
-                    Label("Add Team…", systemImage: "person.3.sequence")
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
 
-                Button {
+                MenuBarActionRow(title: "Manage Teams", systemImage: "square.grid.2x2") {
                     commandCenter.send(.manageTeams)
                     activateMainAppWindow()
-                } label: {
-                    Label("Manage Teams", systemImage: "square.grid.2x2")
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
 
-                Button {
+                MenuBarActionRow(title: "Settings…", systemImage: "gearshape") {
                     commandCenter.send(.settings)
                     activateMainAppWindow()
-                } label: {
-                    Label("Settings…", systemImage: "gearshape")
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
 
                 Divider()
 
-                Button {
+                MenuBarActionRow(title: "Quit KnowYourTeam", systemImage: "power") {
                     NSApp.terminate(nil)
-                } label: {
-                    Label("Quit KnowYourTeam", systemImage: "power")
-                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .buttonStyle(.plain)
             }
             .padding(12)
             .frame(minWidth: 250)
@@ -145,8 +125,31 @@
         private func activateMainAppWindow() {
             NSApp.activate(ignoringOtherApps: true)
             if NSApp.windows.filter({ $0.canBecomeMain && $0.isVisible }).isEmpty {
-                openWindow(id: "")
+                openWindow(id: "main")
             }
+        }
+    }
+
+    private struct MenuBarActionRow: View {
+        let title: String
+        let systemImage: String
+        let action: () -> Void
+        @State private var isHovered = false
+
+        var body: some View {
+            Button(action: action) {
+                Label(title, systemImage: systemImage)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 4)
+                    .padding(.horizontal, 6)
+                    .background(
+                        RoundedRectangle(cornerRadius: 6)
+                            .fill(isHovered ? Color.primary.opacity(0.08) : Color.clear)
+                    )
+                    .contentShape(RoundedRectangle(cornerRadius: 6))
+            }
+            .buttonStyle(.plain)
+            .onHover { isHovered = $0 }
         }
     }
 #endif

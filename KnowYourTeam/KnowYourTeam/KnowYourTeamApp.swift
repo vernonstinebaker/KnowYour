@@ -71,8 +71,20 @@ struct KnowYourTeamApp: App {
         router = Router(commandCenter: commandCenter)
     }
 
+    private var forcedColorScheme: ColorScheme? {
+        let args = ProcessInfo.processInfo.arguments
+        if let idx = args.firstIndex(of: "-ForceAppearance"), idx + 1 < args.count {
+            switch args[idx + 1].lowercased() {
+            case "dark": return .dark
+            case "light": return .light
+            default: return nil
+            }
+        }
+        return nil
+    }
+
     var body: some Scene {
-        WindowGroup {
+        WindowGroup(id: "main") {
             ContentView()
                 .accessibilityIdentifier("content.view")
                 .modelContainer(Self.container)
@@ -84,6 +96,7 @@ struct KnowYourTeamApp: App {
                 .environment(router)
                 .environment(commandCenter)
                 .environment(\.profileImageSelector, profileImageSelector)
+                .preferredColorScheme(forcedColorScheme)
                 .task {
                     await settingsService.loadSettings()
                     await GoldenFixtureSeeder.seedIfNeeded(

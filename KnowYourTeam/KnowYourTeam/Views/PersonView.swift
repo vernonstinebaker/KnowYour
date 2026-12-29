@@ -220,17 +220,17 @@ public struct PersonView: View {
             Spacer()
             VStack(spacing: DesignTokens.Spacing.xs) {
                 Text(person.fullName)
-                    .font(DesignTokens.Typography.subheadline.weight(.semibold))
+                    .font(DesignTokens.Typography.headline)
                     .foregroundColor(.white)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
+                    .minimumScaleFactor(0.75)
 
                 Text(person.currentTitle)
                     .font(DesignTokens.Typography.caption)
                     .foregroundColor(.white.opacity(DesignTokens.Opacity.secondaryText))
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.9)
+                    .minimumScaleFactor(0.85)
             }
             .padding(.horizontal, DesignTokens.Spacing.m)
             .padding(.bottom, DesignTokens.Spacing.l)

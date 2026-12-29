@@ -149,6 +149,13 @@ struct PersonProfileView: View {
                     }
                 }
                 notificationTokens = [finishToken, cancelToken]
+                let args = ProcessInfo.processInfo.arguments
+                if let idx = args.firstIndex(of: "-OpenProfileTab"), idx + 1 < args.count {
+                    let tabName = args[idx + 1].lowercased()
+                    if let match = ProfileTab.allCases.first(where: { $0.rawValue.lowercased() == tabName }) {
+                        selectedTab = match
+                    }
+                }
             }
             .onDisappear {
                 for token in notificationTokens {
@@ -234,47 +241,113 @@ struct PersonProfileView: View {
     // MARK: - Sidebar Column
 
     private var sidebarColumn: some View {
-        VStack(spacing: 0) {
-            // Profile Header
-            VStack(spacing: DesignTokens.Spacing.xxl) {
-                profileImageView(size: 120)
-                    .accessibilityIdentifier("profile.image.display")
-                    .floatingShadow()
+        let assignedTeams = teamService.teams.filter { teamService.getTeamMembers(teamId: $0.id).contains(person.id) }
 
-                VStack(spacing: DesignTokens.Spacing.s) {
-                    Text(person.fullName)
-                        .font(scaledTitleFont())
-                        .foregroundColor(.primary)
-                        .multilineTextAlignment(.center)
+        return ScrollView {
+            VStack(spacing: 0) {
+                // Profile Header
+                VStack(spacing: DesignTokens.Spacing.xl) {
+                    profileImageView(size: 132)
+                        .accessibilityIdentifier("profile.image.display")
+                        .floatingShadow()
 
-                    if !person.currentTitle.isEmpty {
-                        Text(person.currentTitle)
-                            .font(scaledBodyFont())
-                            .foregroundColor(.secondary)
+                    VStack(spacing: DesignTokens.Spacing.xs) {
+                        Text(person.fullName)
+                            .font(scaledTitleFont())
+                            .foregroundColor(.primary)
                             .multilineTextAlignment(.center)
+
+                        if !person.currentTitle.isEmpty {
+                            Text(person.currentTitle)
+                                .font(scaledBodyFont())
+                                .foregroundColor(.secondary)
+                                .multilineTextAlignment(.center)
+                        }
                     }
-                }
 
-                // Inline Team List + Quick Stats (tenure)
-                VStack(spacing: DesignTokens.Spacing.s) {
-                    HStack(spacing: DesignTokens.Spacing.xxxl) {
-                        tenureStat
+                    if !assignedTeams.isEmpty {
+                        FlowLayout(spacing: DesignTokens.Spacing.xs) {
+                            ForEach(assignedTeams) { team in
+                                HStack(spacing: 5) {
+                                    Circle()
+                                        .fill(team.color.color)
+                                        .frame(width: 7, height: 7)
+                                    Text(team.name)
+                                        .font(.caption.weight(.medium))
+                                        .foregroundStyle(.primary)
+                                        .lineLimit(1)
+                                }
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(team.color.color.opacity(0.12), in: Capsule())
+                            }
+                        }
                     }
+
+                    tenureStat
+                        .padding(.top, DesignTokens.Spacing.xs)
                 }
-                .padding(.top, DesignTokens.Spacing.s)
-            }
-            .padding(.horizontal, DesignTokens.Spacing.xxl)
-            .padding(.top, DesignTokens.Spacing.profileTopPadding)
-            .padding(.bottom, DesignTokens.Spacing.xxxl)
-
-            Divider()
-
-            // Quick Actions
-            VStack(spacing: DesignTokens.Spacing.l) {}
                 .padding(.horizontal, DesignTokens.Spacing.xxl)
-                .padding(.vertical, DesignTokens.Spacing.xxl)
+                .padding(.top, DesignTokens.Spacing.profileTopPadding)
+                .padding(.bottom, DesignTokens.Spacing.xxl)
 
-            Spacer()
+                Divider()
+                    .padding(.horizontal, DesignTokens.Spacing.xl)
+
+                // At-a-glance facts
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.m) {
+                    if let birthday = person.birthday, settingsService.settings.biographicalDisplay.showBirthday {
+                        sidebarFactRow(
+                            icon: "gift.fill",
+                            label: "Birthday",
+                            value: birthday.formatted(date: .abbreviated, time: .omitted)
+                        )
+                    }
+                    if settingsService.settings.biographicalDisplay.showOnboardDate {
+                        sidebarFactRow(
+                            icon: "calendar",
+                            label: "Started",
+                            value: person.onboardDate.formatted(date: .abbreviated, time: .omitted)
+                        )
+                    }
+                    sidebarFactRow(
+                        icon: "heart.fill",
+                        label: "Relationships",
+                        value: "\(person.relationships.count)"
+                    )
+                    sidebarFactRow(
+                        icon: "clock.fill",
+                        label: "Activities",
+                        value: "\(person.activities.count)"
+                    )
+                    if let email = person.email, !email.isEmpty {
+                        sidebarFactRow(icon: "envelope.fill", label: "Email", value: email)
+                    }
+                    if let phone = person.phone, !phone.isEmpty {
+                        sidebarFactRow(icon: "phone.fill", label: "Phone", value: phone)
+                    }
+                }
+                .padding(.horizontal, DesignTokens.Spacing.xxl)
+                .padding(.vertical, DesignTokens.Spacing.xl)
+            }
+        }
+    }
+
+    private func sidebarFactRow(icon: String, label: String, value: String) -> some View {
+        HStack(spacing: DesignTokens.Spacing.m) {
+            Image(systemName: icon)
+                .font(.caption.weight(.medium))
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 18)
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 8)
+            Text(value)
+                .font(.caption.weight(.medium))
+                .monospacedDigit()
+                .foregroundStyle(.primary)
+                .lineLimit(1)
         }
     }
 
@@ -482,7 +555,62 @@ struct PersonProfileView: View {
 
     // MARK: - Tab Navigation Bar
 
+    @ViewBuilder
     private var tabNavigationBar: some View {
+        #if os(iOS)
+            if sizeClass == .compact {
+                ScrollViewReader { scrollProxy in
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: DesignTokens.Spacing.s) {
+                            ForEach(ProfileTab.allCases, id: \.self) { tab in
+                                let isSelected = selectedTab == tab
+                                Button {
+                                    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.18)) {
+                                        selectedTab = tab
+                                    }
+                                } label: {
+                                    Text(tab.rawValue)
+                                        .font(.subheadline.weight(isSelected ? .semibold : .medium))
+                                        .foregroundStyle(isSelected ? .white : .primary)
+                                        .lineLimit(1)
+                                        .fixedSize()
+                                        .padding(.horizontal, 14)
+                                        .padding(.vertical, 7)
+                                        .background(
+                                            Capsule()
+                                                .fill(isSelected ? Color.accentColor : Color.secondary.opacity(0.12))
+                                        )
+                                }
+                                .buttonStyle(.plain)
+                                .id(tab)
+                                .accessibilityIdentifier("profile.tab.\(tab.rawValue.lowercased())")
+                            }
+                        }
+                        .padding(.horizontal, DesignTokens.Spacing.l)
+                        .padding(.vertical, DesignTokens.Spacing.s)
+                    }
+                    .onAppear {
+                        scrollProxy.scrollTo(selectedTab, anchor: .center)
+                    }
+                    .onChange(of: selectedTab) { _, newTab in
+                        withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) {
+                            scrollProxy.scrollTo(newTab, anchor: .center)
+                        }
+                    }
+                }
+            } else {
+                segmentedTabPicker
+                    .padding(.horizontal, DesignTokens.Spacing.l)
+                    .padding(.vertical, DesignTokens.Spacing.s)
+            }
+        #else
+            segmentedTabPicker
+                .padding(.horizontal, DesignTokens.Spacing.xl)
+                .padding(.vertical, DesignTokens.Spacing.s)
+        #endif
+    }
+
+    private var segmentedTabPicker: some View {
         Picker("", selection: $selectedTab) {
             ForEach(ProfileTab.allCases, id: \.self) { tab in
                 Text(tab.rawValue).tag(tab)
@@ -495,7 +623,15 @@ struct PersonProfileView: View {
     // MARK: - Tab Content
 
     private func tabContentView(availableWidth: CGFloat) -> some View {
-        ScrollView {
+        let horizontalPadding: CGFloat = {
+            #if os(iOS)
+                sizeClass == .compact ? DesignTokens.Spacing.l : DesignTokens.Spacing.xxxl
+            #else
+                DesignTokens.Spacing.xxxl
+            #endif
+        }()
+
+        return ScrollView {
             VStack(spacing: 0) {
                 switch selectedTab {
                 case .overview:
@@ -512,8 +648,8 @@ struct PersonProfileView: View {
 
                 Spacer(minLength: 100)
             }
-            .padding(.horizontal, DesignTokens.Spacing.xxxl)
-            .padding(.top, 32)
+            .padding(.horizontal, horizontalPadding)
+            .padding(.top, 20)
             .padding(.bottom, 48)
         }
     }
@@ -646,7 +782,7 @@ struct PersonProfileView: View {
     private func activityDisplayRow(_ activity: Activity) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.s) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text(dateRangeString(start: activity.startDate, end: activity.endDate))
+                Text(dateRangeString(start: activity.startDate, end: activity.endDate, openEndedLabel: nil))
                     .font(.caption.weight(.semibold))
                 Spacer()
             }
@@ -1079,23 +1215,24 @@ struct PersonProfileView: View {
                     EmptyStateComponent(configuration: .personInterestsEmpty())
                 } else {
                     infoCard {
-                        let columns = [GridItem(.adaptive(minimum: 80), spacing: DesignTokens.Spacing.s)]
-                        LazyVGrid(columns: columns, alignment: .leading, spacing: DesignTokens.Spacing.s) {
+                        FlowLayout(spacing: DesignTokens.Spacing.s) {
                             ForEach(
                                 person.interests
                                     .sorted { $0.name.lowercased() < $1.name.lowercased() }
                             ) { interest in
                                 Text(interest.name)
-                                    .font(.caption)
+                                    .font(.caption.weight(.medium))
+                                    .lineLimit(1)
+                                    .fixedSize()
                                     .padding(.horizontal, DesignTokens.Spacing.m)
-                                    .padding(.vertical, DesignTokens.Spacing.xs)
-                                    .background(.ultraThinMaterial)
+                                    .padding(.vertical, DesignTokens.Spacing.xs + 2)
+                                    .background(Color.accentColor.opacity(0.10))
                                     .clipShape(Capsule(style: .continuous))
                                     .overlay(
                                         Capsule(style: .continuous)
                                             .stroke(
-                                                Color.white.opacity(DesignTokens.Opacity.glassStroke),
-                                                lineWidth: 0.5
+                                                Color.accentColor.opacity(0.22),
+                                                lineWidth: 0.75
                                             )
                                     )
                                     .accessibilityIdentifier("profile.interest.display.\(interest.id.uuidString)")
@@ -1435,7 +1572,7 @@ struct PersonProfileView: View {
         )
     }
 
-    private func dateRangeString(start: Date, end: Date?) -> String {
+    private func dateRangeString(start: Date, end: Date?, openEndedLabel: String? = "Present") -> String {
         let cal = Calendar.current
         func hasTime(_ date: Date) -> Bool {
             let comps = cal.dateComponents([.hour, .minute, .second], from: date)
@@ -1447,7 +1584,8 @@ struct PersonProfileView: View {
         if includeTime { formatter.timeStyle = .short } else { formatter.timeStyle = .none }
         let startString = formatter.string(from: start)
         if let end { return "\(startString) – \(formatter.string(from: end))" }
-        return "\(startString) – Present"
+        if let openEndedLabel { return "\(startString) – \(openEndedLabel)" }
+        return startString
     }
 
     @ViewBuilder
