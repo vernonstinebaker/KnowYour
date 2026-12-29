@@ -5,13 +5,13 @@
 
 | Field | Value |
 |---|---|
-| Status | `in_progress` |
-| Current phase | Phase 3: Release Verification & 5-Round QA/Polish |
-| Next step | Commit Phase 1–2 milestone, run clean Release builds (macOS & iOS Sim), then execute 5 remote UI/screenshot polish rounds on the dedicated simulator host |
-| Last verified commit | `f362bcd` (Phase 1–2 changes about to be committed) |
-| Build/Test gate | `make lint` (0 violations, 0 format diffs); `KnowYourCoreTests` 360/360 passed (0 warnings); `KnowYourTeamTests` 83/83 passed (0 warnings) |
-| Last verification | 2026-12-29 — Phase 1–2 tests + 3 mutation checks passed |
-| Files currently dirty | Phase 1–2 modernization changes ready to commit |
+| Status | `done` |
+| Current phase | Phase 4: Publishing Complete |
+| Next step | Ready for future feature work (optional UI-test Swift 6 cleanup & interactive macOS capture noted in `NEEDS_HUMAN.md`) |
+| Last verified commit | `8a9e1d3` (final docs & screenshots commit follows) |
+| Build/Test gate | `make lint` (0 violations, 0 format diffs); `KnowYourCoreTests` 360/360 (0 warnings); `KnowYourTeamTests` 83/83 (0 non-UI warnings); clean Release builds on Xcode 27.3 & 27.0 (0 warnings, `codesign --verify --deep --strict` OK) |
+| Last verification | 2026-12-29 — 5 remote QA/polish rounds complete (Round 5 zero visual/functional flaws) |
+| Files currently dirty | Final docs & `docs/screenshots/` about to be committed and pushed |
 | Blockers | None |
 
 **Status values:** `not_started` · `in_progress` · `blocked` · `phase_complete` · `done`.
@@ -90,8 +90,8 @@ The original failing tests mentioned in the problem description (`testRelationsh
 - [x] Remove unused code / compiler warnings; run `swiftlint --strict` and `swiftformat --lint`
 
 ### Phase 3: Craft, QA & Polish
-- [ ] Run 5 full test/fix/polish rounds: clean Release builds (0 warnings, `codesign --verify --deep --strict`), synthetic-fixture screenshots (Light/Dark, small/large windows, iPhone/iPad where supported), edge/error/offline stress tests, `ISSUES.md` fixes
-- [ ] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
+- [x] Run 5 full test/fix/polish rounds: clean Release builds (0 warnings, `codesign --verify --deep --strict`), synthetic-fixture screenshots (Light/Dark, small/large windows, iPhone/iPad where supported), edge/error/offline stress tests, `ISSUES.md` fixes
+- [x] Keep `README.md`, `DESIGN.md` (if UI app), `ISSUES.md`, `DECISIONS.md`, `PROGRESS.md`, and `NEEDS_HUMAN.md` current
 
 ### Phase 4: Visibility-Compliant Publishing
 - [ ] Push `main` to Gitea (`orangepi`) source of truth

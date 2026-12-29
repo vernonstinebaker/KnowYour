@@ -19,12 +19,13 @@ KnowYourTeam uses a calm, translucent **Liquid Glass** aesthetic inspired by nat
 - Version string displays all three fleet fields in Settings → About: `YYYY.M.D (YYYYMMDDNN, shortHash)`, selectable and monospaced.
 
 ## Layout & Navigation
-- **People Grid (`TeamGridView`):** Adaptive multi-column grid (`110pt` compact iOS, `160pt` iPad, `180pt` macOS) with horizontal team filter pills pinned in a top safe-area inset, searchable by name/title, floating `+` menu, and contextual selection toolbar.
-- **Person Profile (`PersonProfileView`):** Adaptive two-column layout (`≥760pt` or regular horizontal size class) with fixed sidebar and tabbed detail (Overview, Teams, Relationships, Employment, Activity); single-column hero + segmented tabs on compact iPhone widths. Primary actions (Share, Edit) sit trailing; Cancel/Save replace them while editing.
-- **Team Management (`TeamManagementView`):** `NavigationSplitView` on macOS/iPad with Add Team and Archived Teams controls in the sidebar; stack navigation on iPhone.
+- **People Grid (`TeamGridView`):** 2-column grid on compact iPhone (`186pt` cards), generous adaptive grid on iPad (`180pt` min) and macOS (`184pt` cards), horizontal team filter pills pinned in a top safe-area inset (no redundant inner dot on selected pills), soft bottom scroll edge effect on iOS 26+, searchable by name/title, floating `+` menu, and contextual selection toolbar.
+- **Person Profile (`PersonProfileView`):** Adaptive two-column layout (`≥760pt` or regular horizontal size class) with a trailing `Divider()`, assigned team color pills, and at-a-glance facts sidebar; single-column hero + horizontally scrollable pill tab strip (`ScrollViewReader`) on compact iPhone widths so labels never truncate. Interests render via a custom `FlowLayout` so pills never break mid-word. Primary actions (Share, Edit) sit trailing; Cancel/Save replace them while editing.
+- **Team Management (`TeamManagementView`):** `NavigationSplitView` on macOS/iPad with member counts, 2-line descriptions, Add Team / Archived Teams controls in the sidebar, and an anchored `.bar` footer for member creation/selection; stack navigation on iPhone.
 - **macOS Settings (`SettingsView`):** Ported `llmchat-mac-settings-ui` shell — fixed `210pt` sidebar with sliding `matchedGeometryEffect` selection highlight, full-bleed `SettingsHeader`, `SettingsSectionCard`, `SettingsSubsection`, `InsightStatCard`, and `TagBadge`. Quiet Hours uses a labeled **Add Quiet Hours** button beneath the list, a single shared Add/Edit sheet dialog, and visible pencil/trash actions per row.
-- **iOS/iPadOS Settings:** Native grouped `Form` sharing the same Quiet Hours Add/Edit sheet, bindings, notification status, and version readout.
-- **Menu Bar Extra (macOS):** Quick access to recent people, Add Person, Add Team, Manage Teams, Settings, and Quit with clear item counts.
+- **iOS/iPadOS Settings:** Native grouped `Form` sharing the same Quiet Hours Add/Edit sheet (2-row `QuietHoursRow` layout so timestamps never truncate), `.labelsHidden()` category lead-time pickers, notification permission feedback alerts, clean two-line Version readout, and conditional `Done` button only when presented as a sheet.
+- **Menu Bar Extra (macOS):** Quick access to recent people, Add Person, Add Team, Manage Teams, Settings, and Quit with explicit `WindowGroup(id: "main")` activation and hover-highlighted action rows.
+- **First-Launch Empty State:** Unified `CombinedEmptyStateComponent` welcome screen offering primary **Add First Person** and secondary **Create a Team** actions rather than stacked duplicate empty states.
 
 ## Motion & Accessibility
 - Subtle spring and ease-out transitions respecting `@Environment(\.accessibilityReduceMotion)`.

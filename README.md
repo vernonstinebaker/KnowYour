@@ -79,6 +79,7 @@ For synthetic fixture screenshots and interactive testing:
 - [`ISSUES.md`](./ISSUES.md) — audited issues and fix tracking
 - [`PROGRESS.md`](./PROGRESS.md) — milestone progress log
 - [`NEEDS_HUMAN.md`](./NEEDS_HUMAN.md) — human-gated physical device / distribution items
+- [`docs/screenshots/`](./docs/screenshots/) — synthetic-fixture screenshots across iPhone and iPad (Light & Dark)
 
 ## License and Support
 

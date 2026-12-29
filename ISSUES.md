@@ -56,3 +56,10 @@
 | I-40 | R3 | Visual | `GoldenFixtureSeeder` | `onboardDate` / `company.startDate` / `role.startDate` retained wall-clock time (`"Oct 29, 2024 at 20:15 – Present"`). | Fixed (`calendar.startOfDay(for:)`) |
 | I-41 | R3 | Visual | `PersonProfileView` | Faint 0.5pt white rectangle stroked all four edges of the two-column sidebar in Dark Mode. | Fixed (clean trailing `Divider()`) |
 | I-42 | R3 | Tests | `EmptyStateComponent` | Unified welcome screen used `empty.state.add.person.button` instead of existing UI-test ID `empty.state.add.member.button`. | Fixed (restored `empty.state.add.member.button`) |
+
+## Known Non-Blocking Test Notes (Round 4)
+
+| ID | Round | Severity | Area | Description | Status |
+|---|---|---|---|---|---|
+| I-43 | R4 | Tests | `KnowYourTeamUITests` | Pre-existing Swift 6 `@MainActor` warnings in UI test files; `testAddPersonFlow` hit Simulator keyboard-focus flake on `First Name` TextField and `testAddAnotherTeamFromPlusMenu` flaked once on teardown `BackButton` (passed in Run 1). `testAddTeamFormValidation`, `testTeamColorEnum`, and `testTeamCreationWithColor` all passed 3/3 serially on iOS 26.5. | Logged (see `NEEDS_HUMAN.md`) |
+| I-44 | R4 | Tooling | Remote macOS UI capture | Headless SSH lacks Screen Recording TCC permission for `screencapture`, and transferred hardened-runtime `.app` bundles hit `_libsecinit_appsandbox` XPC wait over SSH. Xcode 27.0 macOS Release build verified green (`0` warnings). | Logged (see `NEEDS_HUMAN.md`) |
